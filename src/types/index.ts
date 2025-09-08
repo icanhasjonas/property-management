@@ -579,3 +579,101 @@ export interface InvitationAcceptance {
 		credential?: any // For passkey or password setup
 	}
 }
+
+// Account Recovery System
+export type RecoveryStatus = 'initiated' | 'pending_approval' | 'approved' | 'completed' | 'expired' | 'rejected'
+export type RecoveryMethod = 'security_questions' | 'admin_approval'
+
+export interface SecurityQuestion {
+	id: string
+	question: string
+	category: 'personal' | 'property' | 'service'
+}
+
+export interface AccountRecovery {
+	id: string
+	userId: string
+	email: string
+	recoveryMethod: RecoveryMethod
+	status: RecoveryStatus
+	token: string // Unique token for recovery link
+	securityQuestions?: {
+		questionId: string
+		question: string
+		answer: string // Encrypted/hashed
+	}[]
+	adminNotes?: string
+	requestReason: string
+	ipAddress: string
+	userAgent: string
+	expiresAt: Date // 24 hours from creation
+	createdAt: Date
+	approvedAt?: Date
+	completedAt?: Date
+	approvedBy?: string // Admin user ID
+}
+
+export interface RecoveryRequest {
+	email: string
+	recoveryMethod: RecoveryMethod
+	reason: string
+	securityAnswers?: { questionId: string; answer: string }[]
+}
+
+export interface RecoveryCompletion {
+	token: string
+	newAuthMethod: {
+		type: 'passkey' | 'google' | 'microsoft' | 'password'
+		credential?: any
+	}
+}
+
+// Property Rental Status Management
+export type RentalConversionStatus = 'draft' | 'submitted' | 'under_review' | 'approved' | 'rejected' | 'completed'
+
+export interface RentalConversionRequest {
+	id: string
+	propertyId: string
+	requestedBy: string // User ID
+	currentStatus: 'rental' | 'non-rental'
+	targetStatus: 'rental' | 'non-rental'
+	status: RentalConversionStatus
+	
+	// Required information
+	agentDetails: {
+		agentId?: string
+		agentName: string
+		agentEmail: string
+		agentPhone: string
+		commissionRate: number
+	}
+	emergencyContacts: {
+		name: string
+		relationship: string
+		phone: string
+		email: string
+	}[]
+	rentalPlatforms: string[] // Airbnb, Booking.com, etc.
+	expectedOccupancyRate: number // percentage
+	
+	// Documents
+	documents: {
+		id: string
+		type: 'contract' | 'insurance' | 'license' | 'other'
+		fileName: string
+		uploadedAt: Date
+		url: string
+	}[]
+	
+	// Admin fields
+	adminNotes?: string
+	reviewedBy?: string
+	effectiveDate?: Date
+	proRatedFee?: number
+	
+	createdAt: Date
+	updatedAt: Date
+	submittedAt?: Date
+	approvedAt?: Date
+	completedAt?: Date
+}
