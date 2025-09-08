@@ -517,7 +517,7 @@ export default function AccountSettingsPage() {
 									'p-2 rounded-full',
 									authMethodConfig[newMethodType].color
 								)}>
-									<authMethodConfig[newMethodType].icon className="w-4 h-4" />
+									{React.createElement(authMethodConfig[newMethodType].icon, { className: "w-4 h-4" })}
 								</div>
 								<div>
 									<h4 className="font-medium">{authMethodConfig[newMethodType].label}</h4>
