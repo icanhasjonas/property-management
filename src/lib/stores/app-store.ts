@@ -1,6 +1,9 @@
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import { User, Property, UserAuthentication } from '@/types'
+import debug from 'debug'
+
+const logger = debug('app:lib:store')
 
 interface AppState {
 	// User & Auth
@@ -72,21 +75,29 @@ export const useAppStore = create<AppState>()(
 			setError: (error) => set({ error }),
 			
 			// Auth actions
-			login: (user, authMethods) => set({ 
-				user, 
-				isAuthenticated: true, 
-				authMethods,
-				error: null 
-			}),
+			login: (user, authMethods) => {
+				logger('Login called with user:', user, 'authMethods:', authMethods)
+				set({ 
+					user, 
+					isAuthenticated: true, 
+					authMethods,
+					error: null 
+				})
+				logger('Login state updated, isAuthenticated: true')
+			},
 			
-			logout: () => set({ 
-				user: null, 
-				isAuthenticated: false, 
-				authMethods: [],
-				currentProperty: null,
-				properties: [],
-				error: null 
-			}),
+			logout: () => {
+				logger('Logout called, clearing store state...')
+				set({ 
+					user: null, 
+					isAuthenticated: false, 
+					authMethods: [],
+					currentProperty: null,
+					properties: [],
+					error: null 
+				})
+				logger('Store state cleared, isAuthenticated: false')
+			},
 			
 			// Property actions
 			switchProperty: (propertyId) => {

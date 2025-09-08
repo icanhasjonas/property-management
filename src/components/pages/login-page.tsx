@@ -1,6 +1,9 @@
 
 
 import { useState, useEffect } from 'react'
+import debug from 'debug'
+
+const logger = debug('app:page:login')
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -33,7 +36,7 @@ interface AuthState {
 }
 
 export default function LoginPage() {
-	const { login } = useAuth()
+	const { login, isAuthenticated, user } = useAuth()
 	const { navigate } = useNavigation()
 	const [authState, setAuthState] = useState<AuthState>({
 		isLoading: false,
@@ -41,6 +44,8 @@ export default function LoginPage() {
 		success: null,
 		method: null
 	})
+	
+	logger('LoginPage initialized, isAuthenticated:', isAuthenticated, 'user:', user)
 	
 	// Form states
 	const [email, setEmail] = useState('')
@@ -100,6 +105,16 @@ export default function LoginPage() {
 			}]
 			login(user, authMethods)
 			
+			// Also store in localStorage for AuthGuard
+			const token = `passkey-token-${Date.now()}-${result.user.id}`
+			localStorage.setItem('auth-token', token)
+			localStorage.setItem('user-info', JSON.stringify({
+				id: result.user.id,
+				email: result.user.email,
+				name: result.user.name,
+			}))
+			logger('Passkey user stored in localStorage for AuthGuard')
+			
 			setAuthState({ 
 				isLoading: false, 
 				error: null, 
@@ -142,6 +157,16 @@ export default function LoginPage() {
 				createdAt: new Date()
 			}]
 			login(userData, authMethods)
+			
+			// Also store in localStorage for AuthGuard
+			const token = `oauth-token-${Date.now()}-${user.id}`
+			localStorage.setItem('auth-token', token)
+			localStorage.setItem('user-info', JSON.stringify({
+				id: user.id,
+				email: user.email,
+				name: user.name,
+			}))
+			logger('OAuth user stored in localStorage for AuthGuard')
 			
 			setAuthState({ 
 				isLoading: false, 
@@ -231,6 +256,16 @@ export default function LoginPage() {
 			}]
 			login(userData, authMethods)
 			
+			// Also store in localStorage for AuthGuard
+			const sessionToken = `magic-token-${Date.now()}-${result.user.id}`
+			localStorage.setItem('auth-token', sessionToken)
+			localStorage.setItem('user-info', JSON.stringify({
+				id: result.user.id,
+				email: result.user.email,
+				name: result.user.name,
+			}))
+			logger('Magic link user stored in localStorage for AuthGuard')
+			
 			setAuthState({ 
 				isLoading: false, 
 				error: null, 
@@ -253,7 +288,10 @@ export default function LoginPage() {
 	}
 
 	const handlePasswordAuth = async () => {
+		logger('handlePasswordAuth called with email:', email, 'password:', password ? '[SET]' : '[EMPTY]')
+		
 		if (!email || !password) {
+			logger('Missing email or password')
 			setAuthState({ 
 				isLoading: false, 
 				error: 'Please enter both email and password', 
@@ -263,15 +301,30 @@ export default function LoginPage() {
 			return
 		}
 
+		logger('Starting password authentication...')
 		setAuthState({ isLoading: true, error: null, success: null, method: 'password' })
 		
 		try {
 			// Simulate password authentication
 			await new Promise(resolve => setTimeout(resolve, 1500))
 			
+			// Find user from mock data based on email
+			const mockUserData = {
+				'john.smith@example.com': { id: 'user-1', name: 'John Smith' },
+				'sarah.johnson@example.com': { id: 'user-2', name: 'Sarah Johnson' },
+				'admin@maleebeach.com': { id: 'admin-1', name: 'Admin User' },
+			}
+			
+			const userInfo = mockUserData[email as keyof typeof mockUserData] || { 
+				id: 'user_default', 
+				name: email.split('@')[0] 
+			}
+			
+			logger('User info determined:', userInfo)
+			
 			const userData = {
-				id: 'user_password_123',
-				name: 'Demo User',
+				id: userInfo.id,
+				name: userInfo.name,
 				email,
 				preferredLanguage: 'en' as const,
 				createdAt: new Date(),
@@ -281,12 +334,25 @@ export default function LoginPage() {
 			}
 			const authMethods = [{
 				id: `auth_${Date.now()}`,
-				userId: 'user_password_123',
+				userId: userInfo.id,
 				method: 'password' as const,
 				lastUsedAt: new Date(),
 				createdAt: new Date()
 			}]
+			
+			logger('Calling login with userData:', userData, 'authMethods:', authMethods)
 			login(userData, authMethods)
+			logger('Login called successfully')
+			
+			// Also store in localStorage for AuthGuard
+			const token = `demo-token-${Date.now()}-${userInfo.id}`
+			localStorage.setItem('auth-token', token)
+			localStorage.setItem('user-info', JSON.stringify({
+				id: userInfo.id,
+				email: userData.email,
+				name: userInfo.name,
+			}))
+			logger('User stored in localStorage for AuthGuard')
 			
 			setAuthState({ 
 				isLoading: false, 
@@ -295,8 +361,14 @@ export default function LoginPage() {
 				method: 'password' 
 			})
 			
-			setTimeout(() => navigate('/dashboard'), 1000)
+			logger('Scheduling navigation to /dashboard in 1 second...')
+			setTimeout(() => {
+				logger('Attempting to navigate to /dashboard')
+				navigate('/dashboard')
+				logger('Navigate called')
+			}, 1000)
 		} catch (error) {
+			logger('Password authentication error:', error)
 			setAuthState({ 
 				isLoading: false, 
 				error: error instanceof Error ? error.message : 'Password authentication failed', 
@@ -335,8 +407,12 @@ export default function LoginPage() {
 						</div>
 					)}
 
-					<Tabs defaultValue="passkey" className="space-y-4">
-						<TabsList className="grid w-full grid-cols-3">
+					<Tabs defaultValue="password" className="space-y-4">
+						<TabsList className="grid w-full grid-cols-4">
+							<TabsTrigger value="password" onClick={resetAuthState}>
+								<Key className="w-4 h-4 mr-2" />
+								Password
+							</TabsTrigger>
 							<TabsTrigger value="passkey" onClick={resetAuthState}>
 								<Fingerprint className="w-4 h-4 mr-2" />
 								Passkey
@@ -350,6 +426,61 @@ export default function LoginPage() {
 								Magic Link
 							</TabsTrigger>
 						</TabsList>
+
+						{/* Password Authentication */}
+						<TabsContent value="password" className="space-y-4">
+							<div className="space-y-2">
+								<Label htmlFor="password-email">Email Address</Label>
+								<Input
+									id="password-email"
+									type="email"
+									placeholder="your@email.com"
+									value={email}
+									onChange={(e) => setEmail(e.target.value)}
+									required
+								/>
+							</div>
+
+							<div className="space-y-2">
+								<Label htmlFor="password">Password</Label>
+								<div className="relative">
+									<Input
+										id="password"
+										type={showPassword ? 'text' : 'password'}
+										placeholder="Enter any password"
+										value={password}
+										onChange={(e) => setPassword(e.target.value)}
+										required
+									/>
+									<Button
+										type="button"
+										variant="ghost"
+										size="sm"
+										className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+										onClick={() => setShowPassword(!showPassword)}
+									>
+										{showPassword ? (
+											<EyeOff className="h-4 w-4" />
+										) : (
+											<Eye className="h-4 w-4" />
+										)}
+									</Button>
+								</div>
+							</div>
+
+							<Button 
+								onClick={handlePasswordAuth}
+								disabled={authState.isLoading}
+								className="w-full"
+							>
+								{authState.isLoading && authState.method === 'password' ? (
+									<Loader2 className="w-4 h-4 mr-2 animate-spin" />
+								) : (
+									<Key className="w-4 h-4 mr-2" />
+								)}
+								Sign In
+							</Button>
+						</TabsContent>
 
 						{/* Passkey Authentication */}
 						<TabsContent value="passkey" className="space-y-4">
@@ -461,10 +592,43 @@ export default function LoginPage() {
 					</Tabs>
 
 					{/* Demo credentials */}
-					<div className="mt-6 p-3 bg-gray-50 rounded-md">
+					<div className="mt-6 p-3 bg-gray-50 rounded-md space-y-2">
 						<p className="text-xs text-muted-foreground text-center">
 							<strong>Demo Mode:</strong> All authentication methods work in demo mode
 						</p>
+						<div className="text-xs text-muted-foreground">
+							<p className="font-medium mb-1">Try these demo users:</p>
+							<ul className="space-y-1">
+								<li>
+									<button 
+										type="button"
+										onClick={() => setEmail('john.smith@example.com')}
+										className="text-left hover:text-blue-600 hover:underline cursor-pointer"
+									>
+										• john.smith@example.com
+									</button>
+								</li>
+								<li>
+									<button 
+										type="button"
+										onClick={() => setEmail('sarah.johnson@example.com')}
+										className="text-left hover:text-blue-600 hover:underline cursor-pointer"
+									>
+										• sarah.johnson@example.com
+									</button>
+								</li>
+								<li>
+									<button 
+										type="button"
+										onClick={() => setEmail('admin@maleebeach.com')}
+										className="text-left hover:text-blue-600 hover:underline cursor-pointer"
+									>
+										• admin@maleebeach.com
+									</button>
+								</li>
+							</ul>
+							<p className="mt-2 italic">Use any password for demo accounts</p>
+						</div>
 					</div>
 				</CardContent>
 			</Card>

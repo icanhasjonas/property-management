@@ -1,5 +1,8 @@
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useCallback } from 'react'
+import debug from 'debug'
+
+const logger = debug('app:lib:navigation')
 
 /**
  * Enhanced navigation utilities for smooth page transitions
@@ -20,10 +23,13 @@ export function useNavigation() {
 		path: string, 
 		options: NavigationOptions = {}
 	) => {
+		logger('navigate called with path:', path, 'options:', options, 'current pathname:', pathname)
 		const { replace = false } = options
 
+		logger('calling navigateFunction with path:', path, 'replace:', replace)
 		navigateFunction(path, { replace })
-	}, [navigateFunction])
+		logger('navigateFunction called successfully')
+	}, [navigateFunction, pathname])
 
 	const navigateBack = useCallback(() => {
 		window.history.back()

@@ -8,6 +8,7 @@ import LoginPage from '@/components/pages/login-page'
 import DashboardPage from '@/components/pages/dashboard-page'
 import PropertiesPage from '@/components/pages/properties-page'
 import ServicesPage from '@/components/pages/services-page'
+import { ServiceSchedulingPage } from '@/components/pages/service-scheduling-page'
 
 // Layout imports
 import { Sidebar } from '@/components/layout/sidebar'
@@ -39,7 +40,8 @@ export function SPARouter() {
 		// Protect dashboard routes
 		if (pathname.startsWith('/dashboard') || pathname.startsWith('/properties') || 
 			pathname.startsWith('/services') || pathname.startsWith('/work-orders') || 
-			pathname.startsWith('/invoices') || pathname.startsWith('/admin')) {
+			pathname.startsWith('/invoices') || pathname.startsWith('/admin') ||
+			pathname.startsWith('/scheduling')) {
 			if (!isAuthenticated) {
 				router.replace('/login')
 			}
@@ -67,6 +69,8 @@ export function SPARouter() {
 				return <PropertiesPage />
 			case '/services':
 				return <ServicesPage />
+			case '/scheduling':
+				return <ServiceSchedulingPage />
 			default:
 				// Handle unknown routes
 				if (pathname.startsWith('/dashboard')) {
@@ -77,6 +81,9 @@ export function SPARouter() {
 				}
 				if (pathname.startsWith('/services')) {
 					return <ServicesPage />
+				}
+				if (pathname.startsWith('/scheduling')) {
+					return <ServiceSchedulingPage />
 				}
 				// For root route, show login page instead of 404
 				if (pathname === '/') {

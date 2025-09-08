@@ -102,11 +102,11 @@ This file tracks the implementation status of all user stories from the Product 
 - [ ] Bulk service management for multiple properties (v2 feature)
 
 ### US-3.3: Service Scheduling & Alerts
-- [ ] Calendar view of scheduled services
-- [ ] Upcoming service notifications (48-hour, day-of)
-- [ ] Renewal alerts (30, 14, 7 days before)
-- [ ] Service history log
-- [ ] Export schedule to calendar apps
+- [x] Calendar view of scheduled services
+- [x] Upcoming service notifications (48-hour, day-of)
+- [x] Renewal alerts (30, 14, 7 days before)
+- [x] Service history log
+- [x] Export schedule to calendar apps
 
 ## Epic 4: Work Order Management
 
@@ -273,11 +273,27 @@ This file tracks the implementation status of all user stories from the Product 
 
 **Last Updated**: September 8, 2025
 **Total User Stories**: 28
-**Completed**: 12 (Service Subscription Management now complete!)
-**In Progress**: 6
+**Completed**: 13 (Service Scheduling & Alerts now complete!)
+**In Progress**: 5
 **Remaining**: 10
 
 ## Recent Achievements (September 8, 2025)
+
+### ✅ Completed: Service Scheduling & Alerts (US-3.3)
+**Complete service scheduling and notification system:**
+- Interactive calendar view with scheduled services and event details
+- Comprehensive service history with search, filtering, and rating display
+- Notification alerts system with configurable preferences
+- iCal calendar export functionality for external calendar integration
+- Service event tracking with completion photos and technician notes
+
+**Key Features Implemented:**
+- `ServiceCalendar` component with calendar/list views and event management
+- `ServiceHistory` component with statistics, search/filter, and CSV export
+- `ServiceAlerts` component with notification settings and alert management
+- Complete scheduling data model with ServiceSchedule, ServiceEvent, and ServiceAlert types
+- Service Scheduling page with tabbed interface and property context switching
+- Integration with existing navigation and routing system
 
 ### ✅ Completed: Service Subscription Management (US-3.2)
 **Full subscription workflow with approval system:**

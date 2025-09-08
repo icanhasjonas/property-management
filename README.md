@@ -1,6 +1,6 @@
 # Malee Beach Community Portal - Dashboard
 
-A Next.js 15 single-page application (SPA) for managing vacation rental properties at Malee Beach, Ko Lanta, Thailand.
+A modern Vite + React Router single-page application (SPA) for managing vacation rental properties at Malee Beach, Ko Lanta, Thailand.
 
 ## Features
 
@@ -12,12 +12,14 @@ A Next.js 15 single-page application (SPA) for managing vacation rental properti
 
 ## Tech Stack
 
-- **Framework**: Next.js 15 with App Router and Turbopack
+- **Build Tool**: Vite 7 with React SWC plugin
+- **Router**: React Router v7 with lazy loading
 - **Language**: TypeScript 5
 - **Styling**: Tailwind CSS 4 + shadcn/ui components
 - **State Management**: Zustand with persistence
 - **Server State**: TanStack Query
-- **Build Output**: Static export to `dist/` directory
+- **Fonts**: @fontsource (Geist + Geist Mono)
+- **Build Output**: Static build to `dist/` directory
 - **Deployment**: CloudFlare Workers with static assets
 
 ## Development
@@ -37,24 +39,27 @@ npm install
 npm run dev
 
 # Open browser
-open http://localhost:3000
+open http://localhost:3001
 ```
 
 ### Available Scripts
 
-- `npm run dev` - Start development server with Turbopack
-- `npm run build:static` - Build and export static SPA to `dist/`
+- `npm run dev` - Start Vite development server (lightning fast HMR)
+- `npm run build` - Build production SPA to `dist/`
+- `npm run preview` - Preview production build locally
 - `npm run lint` - Run ESLint
+- `npm run deploy` - Build and deploy to CloudFlare
 
 ## Static Build & Deployment
 
 ### Building for Production
 
 ```bash
-# Generate static build
-npm run build:static
+# Generate optimized build
+npm run build
 
 # Files will be output to ./dist/
+# Bundle size: ~279KB (gzipped: ~85KB)
 ```
 
 ### CloudFlare Workers Deployment
@@ -73,7 +78,7 @@ The project is configured for CloudFlare Workers hosting with static assets:
 
 3. **Or deploy manually**:
    ```bash
-   npm run build:static
+   npm run build
    wrangler deploy
    ```
 
@@ -81,26 +86,29 @@ The project is configured for CloudFlare Workers hosting with static assets:
 
 - **`wrangler.toml`**: CloudFlare Workers configuration
 - **`worker.ts`**: TypeScript worker for serving SPA with routing
-- **`next.config.ts`**: Next.js static export configuration
+- **`vite.config.ts`**: Vite build configuration with optimized chunking
+- **`index.html`**: Application entry point
 - **`tsconfig.worker.json`**: Separate TypeScript config for worker
 
 ## Project Structure
 
 ```
 src/
-├── app/                    # Next.js app router
-│   ├── (auth)/            # Authentication pages
-│   └── (dashboard)/       # Dashboard pages
 ├── components/            # React components
 │   ├── auth/             # Authentication components
 │   ├── layout/           # Layout components
+│   ├── pages/            # Page components
 │   └── ui/               # shadcn/ui components
 ├── lib/                  # Utilities and configurations
 │   ├── api/              # API functions (client-side)
 │   ├── actions/          # Form actions (client-side)
 │   └── stores/           # Zustand state stores
-└── types/                # TypeScript type definitions
+├── types/                # TypeScript type definitions
+├── router.tsx            # React Router configuration
+└── main.tsx              # Application entry point
 
+index.html                # HTML entry point
+vite.config.ts           # Vite configuration
 dist/                     # Static build output
 worker.ts                 # CloudFlare Worker
 wrangler.toml            # CloudFlare configuration

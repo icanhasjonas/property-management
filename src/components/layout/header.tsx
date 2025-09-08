@@ -32,6 +32,10 @@ import {
 } from 'lucide-react'
 import { useAuth, useProperties, useUI } from '@/lib/stores/app-store'
 import { logoutAction } from '@/lib/actions/client-auth-actions'
+import { useNavigation } from '@/lib/navigation'
+import debug from 'debug'
+
+const logger = debug('app:component:header')
 import { Property } from '@/types'
 import { PropertySelectorCompact } from '@/components/properties/property-selector'
 
@@ -184,10 +188,23 @@ function NotificationsDropdown() {
 
 function UserMenu() {
 	const { user, logout } = useAuth()
+	const { navigate } = useNavigation()
 
 	const handleLogout = async () => {
+		logger('handleLogout called, clearing auth data...')
+		
+		// Clear localStorage first
 		await logoutAction()
+		logger('logoutAction completed - localStorage cleared')
+		
+		// Clear Zustand store
 		logout()
+		logger('logout() completed - Zustand store cleared')
+		
+		// Navigate to login page
+		logger('Navigating to /login...')
+		navigate('/login', { replace: true })
+		logger('Navigation to /login completed')
 	}
 
 	return (

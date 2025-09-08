@@ -8,6 +8,7 @@ import {
 	Home,
 	Building,
 	Wrench,
+	Calendar,
 	ClipboardList,
 	FileText,
 	ScrollText,
@@ -42,6 +43,11 @@ const navigation: NavigationItem[] = [
 		name: 'Services',
 		href: '/services',
 		icon: Wrench,
+	},
+	{
+		name: 'Service Scheduling',
+		href: '/scheduling',
+		icon: Calendar,
 	},
 	{
 		name: 'Work Orders',

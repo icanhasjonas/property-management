@@ -174,6 +174,60 @@ export interface PropertyService {
 	
 	// Technical asset information
 	technicalAssets?: TechnicalAsset[]
+	
+	// Scheduling information
+	schedule?: ServiceSchedule
+}
+
+// Service Scheduling
+export interface ServiceSchedule {
+	id: string
+	propertyServiceId: string
+	frequency: 'daily' | 'weekly' | 'bi-weekly' | 'monthly' | 'quarterly' | 'annually'
+	nextServiceDate?: Date
+	lastServiceDate?: Date
+	preferredTimeSlot?: 'morning' | 'afternoon' | 'evening'
+	specialInstructions?: string
+	isActive: boolean
+	
+	// Recurring pattern
+	recurringPattern?: {
+		interval: number // e.g., every 2 weeks
+		daysOfWeek?: number[] // 0=Sunday, 1=Monday, etc.
+		dayOfMonth?: number // for monthly services
+		monthOfYear?: number // for annual services
+	}
+}
+
+export interface ServiceEvent {
+	id: string
+	propertyServiceId: string
+	serviceId: string
+	serviceName: string
+	propertyId: string
+	status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'rescheduled'
+	scheduledDate: Date
+	actualDate?: Date
+	duration?: number // in minutes
+	technicianNotes?: string
+	userRating?: number
+	completionPhotos?: string[]
+	
+	// Rescheduling
+	originalDate?: Date
+	rescheduleReason?: string
+	rescheduledBy?: string
+}
+
+export interface ServiceAlert {
+	id: string
+	propertyServiceId: string
+	type: 'upcoming_service' | 'renewal_reminder' | 'service_completed' | 'service_cancelled'
+	message: string
+	scheduledDate: Date
+	sentAt?: Date
+	isRead: boolean
+	priority: 'low' | 'medium' | 'high'
 }
 
 export interface TechnicalAsset {

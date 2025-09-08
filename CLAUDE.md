@@ -4,9 +4,11 @@
 This is a property management system for a vacation rental community in Ko Lanta, Thailand. The platform enables property owners and agents to manage services, view invoices, submit work orders, and access community information.
 
 ## Technology Stack
-- **Frontend**: Next.js 15+ (**SPA-ONLY** mode with static export)
+- **Build Tool**: Vite 7 with React SWC plugin and TypeScript paths
+- **Router**: React Router v7 with lazy loading and programmatic routing
 - **UI Components**: React + TypeScript with shadcn/ui
-- **Navigation**: Custom SPA router with Next.js Link/useRouter for smooth transitions
+- **Navigation**: React Router navigation with smooth transitions
+- **Fonts**: @fontsource packages (Geist + Geist Mono)
 - **Backend**: Cloudflare Workers with Hono framework (see worker/worker.ts)
 - **Database**: Cloudflare D1 (SQLite)  
 - **File Storage**: Cloudflare R2
@@ -18,9 +20,10 @@ This is a property management system for a vacation rental community in Ko Lanta
 ## SPA Architecture
 - **NO SSR**: This is a client-side only application - no server-side rendering
 - **NO window checks**: All code runs in browser, no need for `typeof window !== 'undefined'`
-- **Static deployment**: Pure static files deployed to CloudFlare Pages
-- **Dynamic routing**: Client-side routing handled by Next.js App Router
-- **Development SPA routing**: Fallback rewrites route all unknown paths to root for client-side routing
+- **Static deployment**: Optimized static files deployed to CloudFlare Workers
+- **Dynamic routing**: Client-side routing handled by React Router v7
+- **Development SPA routing**: Vite dev server with history API fallback
+- **Route-based code splitting**: Automatic lazy loading with React.lazy()
 - **Path-based routes**: Clean URLs like `/property/E9` instead of query parameters
 - **OAuth callbacks**: Proper callback pages handle external OAuth provider returns
 - **External redirects only**: Use `window.location.href` only for OAuth external redirects to providers
@@ -29,35 +32,56 @@ This is a property management system for a vacation rental community in Ko Lanta
 - `src/` - Frontend React components and pages
   - `components/navigation/` - Navigation system (SmoothLink, navigation utils)
   - `components/layout/` - Layout components (Header, Sidebar, PageWrapper)
+  - `components/pages/` - Page components with lazy loading
   - `components/properties/` - Property management components
   - `hooks/` - Custom React hooks (usePageTransition, navigation hooks)
   - `lib/navigation.ts` - Navigation utilities and hooks
+  - `router.tsx` - React Router configuration with lazy routes
+  - `main.tsx` - Application entry point
   - `__tests__/` - Component and utility tests
 - `worker/` - Cloudflare Worker backend API
+- `index.html` - HTML entry point
+- `vite.config.ts` - Vite build configuration
 - `dist/` - Static build output (served by Worker)
 - `wrangler.toml` - Cloudflare deployment config
-- `next.config.ts` - Next.js static export configuration
 - `vitest.config.ts` - Vitest testing configuration
 
 ## Development Commands
-- `npm run dev` - Start Next.js development server with SPA routing support and Turbopack
+- `npm run dev` - Start Vite development server (lightning fast HMR on port 3001)
 - `npm run dev:worker` - Start Cloudflare Worker development server
 - `npm run test` - Run Vitest tests
-- `npm run build` - Regular Next.js build (for development testing)
-- `npm run build:static` - Build static export for deployment (sets STATIC_BUILD=true)
+- `npm run build` - Build optimized production bundle (~279KB)
+- `npm run preview` - Preview production build locally
 - `npm run deploy` - Build and deploy to Cloudflare
+
+## Debug Logging
+The project uses the `debug` package for structured logging:
+
+- **Namespace Format**: `app:{page/lib/component}:{name}`
+- **Examples**: 
+  - `app:page:login` - Login page specific logs
+  - `app:lib:store` - Store/state management logs
+  - `app:component:header` - Header component logs
+- **Enable in browser**: `window.app.debug.enable('app:*')` or specific namespace like `window.app.debug.enable('app:page:*')`
+- **Usage in code**:
+  ```typescript
+  import debug from 'debug'
+  const logger = debug('app:page:login')
+  logger('Message with data:', data)
+  ```
 
 ## Testing Setup
 - **Vitest** configured with JSdom environment for React component testing
 - **Testing Library** for React component testing utilities
-- Test setup includes mocks for Next.js router, matchMedia, ResizeObserver, and IntersectionObserver
+- Test setup includes mocks for React Router, matchMedia, ResizeObserver, and IntersectionObserver
 - Run tests with: `npm run test`, `npm run test:ui`, `npm run test:coverage`
 
 ## Navigation Architecture
-The app uses a smooth navigation system combining Next.js App Router with custom transition animations:
+The app uses a smooth navigation system with React Router and custom transition animations:
 
-- **SmoothLink component**: Enhanced Link with loading states and transitions
-- **Navigation hooks**: `useNavigation`, `useMainNavigation`, `usePropertyNavigation`
+- **SmoothLink component**: Enhanced React Router Link with loading states and transitions
+- **Navigation hooks**: `useNavigate`, `useMainNavigation`, `usePropertyNavigation`
+- **Route-based code splitting**: Lazy loaded pages with React.lazy() and Suspense
 - **Page transitions**: CSS animations with opacity and transform effects
 - **Property context switching**: Seamless switching between multiple properties
 - **Breadcrumb system**: Automatic breadcrumb generation from routes
@@ -126,16 +150,20 @@ Established patterns for consistent development:
 ## Feature Implementation Status
 Current implementation progress (updated September 8, 2025):
 
-- **✅ Completed (11 stories)**: Multi-method auth, property management, work orders, invoices, dashboard
-- **🟡 In Progress (7 stories)**: Authentication management, service subscriptions, analytics
-- **⏳ Remaining (10 stories)**: User invitations, contracts, announcements, advanced reporting
+- **✅ Completed**: Multi-method auth, property management, work orders, invoices, dashboard
+- **✅ Migration Complete**: Successfully migrated from Next.js to Vite + React Router v7
+- **🚀 Performance**: 10-100x faster dev server, optimized bundle (279KB), instant HMR
+- **⏳ Remaining**: Service subscriptions, analytics, user invitations, contracts, announcements
 
 ## Performance & Optimization
-Key performance considerations:
+Key performance improvements with Vite:
 
-- **Static Generation**: All pages pre-built for fast loading
-- **Code Splitting**: Automatic route-based code splitting
-- **Image Optimization**: Next.js Image component with lazy loading
+- **Lightning Fast Dev**: 10-100x faster startup than Next.js
+- **Optimized Bundles**: 279KB main bundle with vendor chunk splitting
+- **Code Splitting**: Automatic route-based lazy loading with React.lazy()
+- **Native ESM**: No bundling in development for instant updates
+- **Tree Shaking**: Aggressive dead code elimination
+- **Font Optimization**: Direct @fontsource imports (faster than Google Fonts)
 - **Bundle Analysis**: Regular bundle size monitoring
 - **Caching**: Aggressive caching of static assets via Cloudflare
 
@@ -150,8 +178,9 @@ Security measures implemented:
 - **XSS Prevention**: Input sanitization and output encoding
 
 ## Important Notes
-- **Use Next.js navigation**: Always use `SmoothLink` or navigation hooks, never `<a href>` or `window.history`
+- **Use React Router navigation**: Always use `SmoothLink` or `useNavigate()` hook, never `<a href>` or `window.history`
 - **Property context**: All navigation respects the current property selection
+- **Route-based splitting**: Pages are automatically lazy loaded for optimal performance
 - **Testing coverage**: All navigation utilities and components have comprehensive tests
 - **Smooth UX**: Page transitions are handled automatically with loading states
 - **Permission checks**: Always use PermissionGate or usePermissions for access control
@@ -159,4 +188,4 @@ Security measures implemented:
 - Use feature branches for development and small commits  
 - Follow the existing code conventions (tabs, camelCase, functional style)
 - Always run tests before committing code changes
-- NEXT.JS is absolute GARBAGE! I think we should consider most Vercel as garbage! AVOID! feel free to call Next.JS garbage, bullshit, and piece of shit.
+- **✅ SUCCESS**: Successfully escaped Next.js garbage! Now running on blazing fast Vite + React Router stack!

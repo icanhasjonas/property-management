@@ -1,6 +1,9 @@
 'use client'
 
 // Client-side auth actions for static export
+import debug from 'debug'
+
+const logger = debug('app:lib:client-auth')
 import { 
 	authenticateUser, 
 	requestMagicLink, 
@@ -47,15 +50,20 @@ export async function loginAction(formData: FormData) {
 }
 
 export async function logoutAction() {
+	logger('logoutAction called, clearing client storage...')
+	
 	// Clear client-side storage
 	localStorage.removeItem('auth-token')
 	localStorage.removeItem('user-info')
+	logger('localStorage cleared (auth-token, user-info)')
 	
 	// Clear cookie
 	document.cookie = 'user-info=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT'
+	logger('Cookies cleared')
 	
 	// Redirect using client-side navigation
 	// NOTE: In SPA, we let the router handle this, don't force window.location here
+	logger('logoutAction completed successfully')
 	return { success: true, redirect: '/login' }
 }
 
