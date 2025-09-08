@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/badge'
 import { Icons } from '@/components/ui/icons'
 import { loginAction, requestMagicLinkAction, verifyMagicLinkAction } from '@/lib/actions/client-auth-actions'
 import { useAuth } from '@/lib/stores/app-store'
+import { authenticateWithDemoPasskey, isPasskeySupported } from '@/lib/auth/demo-passkey'
 
 // Icons component (we'll create this)
 const AuthIcons = {
@@ -59,7 +60,7 @@ export function LoginForm({ redirectTo = '/dashboard' }: LoginFormProps) {
 	const { login } = useAuth()
 
 	function handleMethodLogin(method: 'passkey' | 'google' | 'microsoft') {
-		if (!email) {
+		if (!email && method !== 'passkey') {
 			setError('Please enter your email address')
 			return
 		}
@@ -68,24 +69,71 @@ export function LoginForm({ redirectTo = '/dashboard' }: LoginFormProps) {
 		setSuccess(null)
 
 		startTransition(async () => {
-			const formData = new FormData()
-			formData.append('email', email)
-			formData.append('method', method)
+			if (method === 'passkey') {
+				// Use real passkey authentication for existing registered passkeys
+				try {
+					if (!isPasskeySupported()) {
+						throw new Error('Passkeys are not supported in this browser')
+					}
 
-			const result = await loginAction(formData)
-			
-			if (result.success && result.user) {
-				setSuccess('Login successful! Redirecting...')
-				
-				// Update app store
-				login(result.user, []) // Auth methods will be loaded separately
-				
-				// Redirect after a short delay
-				setTimeout(() => {
-					navigate(redirectTo)
-				}, 1000)
+					const result = await authenticateWithDemoPasskey(email || undefined)
+					
+					if (result.success && result.userId) {
+						setSuccess('Passkey authentication successful! Redirecting...')
+						
+						// Mock user data based on passkey result
+						const user = {
+							id: result.userId,
+							email: email || 'demo@maleebeach.com',
+							name: 'Demo User',
+							phone: '+66 123 456 789',
+							preferredLanguage: 'en' as const,
+							createdAt: new Date(),
+							updatedAt: new Date(),
+							lastLoginAt: new Date(),
+							status: 'active' as const,
+						}
+						
+						// Update app store
+						login(user, []) // Auth methods will be loaded separately
+						
+						// Redirect after a short delay
+						setTimeout(() => {
+							navigate(redirectTo)
+						}, 1000)
+					} else {
+						// If no passkeys found, guide user to create one
+						throw new Error(
+							result.error?.includes('No passkeys registered') || result.error?.includes('No passkeys available')
+								? 'No passkeys found. Please login with another method and create a passkey in Account Settings.'
+								: result.error || 'Passkey authentication failed'
+						)
+					}
+				} catch (error) {
+					console.error('Passkey auth failed:', error)
+					setError(error instanceof Error ? error.message : 'Passkey authentication failed')
+				}
 			} else {
-				setError(result.message || 'Login failed')
+				// Use existing mock OAuth flow
+				const formData = new FormData()
+				formData.append('email', email)
+				formData.append('method', method)
+
+				const result = await loginAction(formData)
+				
+				if (result.success && result.user) {
+					setSuccess('Login successful! Redirecting...')
+					
+					// Update app store
+					login(result.user, []) // Auth methods will be loaded separately
+					
+					// Redirect after a short delay
+					setTimeout(() => {
+						navigate(redirectTo)
+					}, 1000)
+				} else {
+					setError(result.message || 'Login failed')
+				}
 			}
 		})
 	}

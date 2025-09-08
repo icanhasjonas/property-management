@@ -35,6 +35,13 @@ import { cn } from '@/lib/utils'
 import { useAuth, useAppStore } from '@/lib/stores/app-store'
 import { UserAuthentication } from '@/types'
 import { useToast } from '@/hooks/use-toast'
+import { 
+	registerDemoPasskey, 
+	removeDemoPasskey, 
+	getDemoPasskeysForUser,
+	isPasskeySupported,
+	isPlatformAuthenticatorAvailable
+} from '@/lib/auth/demo-passkey'
 
 // Mock authentication methods for demo
 const generateMockAuthMethods = (userId: string): UserAuthentication[] => [
@@ -105,26 +112,56 @@ export default function AccountSettingsPage() {
 	// Initialize auth methods on mount
 	useEffect(() => {
 		if (user && authMethods.length === 0) {
-			const mockMethods = generateMockAuthMethods(user.id)
-			setAuthMethods(mockMethods)
+			// Load existing passkeys from localStorage
+			const existingPasskeys = getDemoPasskeysForUser(user.id)
+			const mockOAuthMethods = generateMockAuthMethods(user.id).filter(m => m.method !== 'passkey')
+			
+			// Combine real passkeys with mock OAuth methods
+			const allMethods = [...existingPasskeys, ...mockOAuthMethods]
+			setAuthMethods(allMethods)
 		}
 	}, [user, authMethods.length, setAuthMethods])
+
+	// Check if user has any passkeys
+	const hasPasskeys = authMethods.some(method => method.method === 'passkey')
+	const passkeySupported = isPasskeySupported()
 
 	const handleAddAuthMethod = async (method: 'passkey' | 'google' | 'microsoft' | 'password') => {
 		if (!user) return
 		
 		setIsLoading(true)
 		try {
-			// Simulate API call
-			await new Promise(resolve => setTimeout(resolve, 2000))
+			let newMethod: UserAuthentication
 			
-			const newMethod: UserAuthentication = {
-				id: `auth-${Date.now()}`,
-				userId: user.id,
-				method,
-				deviceName: getDeviceName(method),
-				lastUsedAt: new Date(),
-				createdAt: new Date(),
+			if (method === 'passkey') {
+				// Use real WebAuthn/Passkey functionality
+				const result = await registerDemoPasskey(user.id, user.email, user.name)
+				
+				if (!result.success) {
+					throw new Error(result.error || 'Failed to register passkey')
+				}
+				
+				newMethod = {
+					id: `auth-${Date.now()}`,
+					userId: user.id,
+					method: 'passkey',
+					credentialId: result.credentialId,
+					deviceName: getDeviceName(method),
+					lastUsedAt: new Date(),
+					createdAt: new Date(),
+				}
+			} else {
+				// Simulate API call for other methods
+				await new Promise(resolve => setTimeout(resolve, 2000))
+				
+				newMethod = {
+					id: `auth-${Date.now()}`,
+					userId: user.id,
+					method,
+					deviceName: getDeviceName(method),
+					lastUsedAt: new Date(),
+					createdAt: new Date(),
+				}
 			}
 			
 			setAuthMethods([...authMethods, newMethod])
@@ -133,12 +170,15 @@ export default function AccountSettingsPage() {
 			
 			toast({
 				title: "Authentication method added",
-				description: `${authMethodConfig[method].label} has been successfully added to your account.`,
+				description: method === 'passkey' 
+					? 'Passkey has been successfully registered and stored securely on your device.'
+					: `${authMethodConfig[method].label} has been successfully added to your account.`,
 			})
 		} catch (error) {
+			console.error('Auth method addition failed:', error)
 			toast({
 				title: "Error",
-				description: "Failed to add authentication method. Please try again.",
+				description: error instanceof Error ? error.message : "Failed to add authentication method. Please try again.",
 				variant: "destructive",
 			})
 		} finally {
@@ -161,8 +201,16 @@ export default function AccountSettingsPage() {
 		
 		setIsLoading(true)
 		try {
-			// Simulate API call
-			await new Promise(resolve => setTimeout(resolve, 1000))
+			if (selectedMethod.method === 'passkey' && selectedMethod.credentialId) {
+				// Remove passkey from local storage
+				const removed = removeDemoPasskey(selectedMethod.credentialId)
+				if (!removed) {
+					console.warn('Passkey not found in local storage, continuing with removal')
+				}
+			} else {
+				// Simulate API call for other methods
+				await new Promise(resolve => setTimeout(resolve, 1000))
+			}
 			
 			const updatedMethods = authMethods.filter(m => m.id !== selectedMethod.id)
 			setAuthMethods(updatedMethods)
@@ -171,9 +219,12 @@ export default function AccountSettingsPage() {
 			
 			toast({
 				title: "Authentication method removed",
-				description: `${authMethodConfig[selectedMethod.method].label} has been removed from your account.`,
+				description: selectedMethod.method === 'passkey'
+					? 'Passkey has been removed from your device and account.'
+					: `${authMethodConfig[selectedMethod.method].label} has been removed from your account.`,
 			})
 		} catch (error) {
+			console.error('Auth method removal failed:', error)
 			toast({
 				title: "Error",
 				description: "Failed to remove authentication method. Please try again.",
@@ -317,6 +368,31 @@ export default function AccountSettingsPage() {
 							</div>
 						</CardHeader>
 						<CardContent className="space-y-4">
+							{/* Passkey Recommendation Banner */}
+							{passkeySupported && !hasPasskeys && (
+								<Alert className="border-blue-200 bg-blue-50">
+									<Shield className="h-4 w-4 text-blue-600" />
+									<AlertDescription className="text-blue-800">
+										<div className="flex items-center justify-between">
+											<div>
+												<p className="font-medium">Set up Passkeys for enhanced security</p>
+												<p className="text-sm">Passkeys provide the most secure and convenient way to sign in using your device's built-in authentication.</p>
+											</div>
+											<Button
+												size="sm"
+												className="ml-4 bg-blue-600 hover:bg-blue-700"
+												onClick={() => {
+													setNewMethodType('passkey')
+													setShowAddDialog(true)
+												}}
+											>
+												Create Passkey
+											</Button>
+										</div>
+									</AlertDescription>
+								</Alert>
+							)}
+
 							{authMethods.length === 0 ? (
 								<Alert>
 									<AlertTriangle className="h-4 w-4" />
