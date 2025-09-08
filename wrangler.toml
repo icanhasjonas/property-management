@@ -5,6 +5,11 @@ compatibility_date = "2025-09-01"
 compatibility_flags = ["nodejs_compat"]
 tsconfig = "worker/tsconfig.json"
 
+# Custom domain configuration
+[[routes]]
+pattern = "app.maleebeach.com"
+custom_domain = true
+
 # CloudFlare Workers Configuration with Static Assets
 # Static files are served from /dist
 [assets]
@@ -17,3 +22,4 @@ name = "malee-dashboard"
 
 [vars]
 ENVIRONMENT = "production"
+
