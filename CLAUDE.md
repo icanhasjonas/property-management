@@ -231,3 +231,4 @@ Security measures implemented:
 - Follow the existing code conventions (tabs, camelCase, functional style)
 - Always run tests before committing code changes
 - **✅ SUCCESS**: Successfully escaped Next.js garbage! Now running on blazing fast Vite + React Router stack!
+- Find good react/html components using `shadcn` tool or `magic` tool

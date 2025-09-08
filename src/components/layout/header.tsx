@@ -93,19 +93,37 @@ function PropertySelector({ properties, currentProperty, onPropertyChange }: Pro
 	)
 }
 
-function GlobalSearch() {
-	const [query, setQuery] = useState('')
+function CommandPaletteTrigger() {
+	const [open, setOpen] = useState(false)
+
+	const handleClick = () => {
+		// Trigger the command palette by dispatching the keyboard event
+		const event = new KeyboardEvent('keydown', {
+			key: 'k',
+			metaKey: true,
+			bubbles: true,
+		})
+		document.dispatchEvent(event)
+	}
+
+	const getShortcutText = () => {
+		const isMac = navigator.platform.toLowerCase().includes('mac')
+		return isMac ? '⌘K' : 'Ctrl+K'
+	}
 
 	return (
-		<div className="relative max-w-sm">
-			<Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-			<Input
-				placeholder="Search properties, services..."
-				value={query}
-				onChange={(e) => setQuery(e.target.value)}
-				className="pl-10 pr-4"
-			/>
-		</div>
+		<Button 
+			variant="outline" 
+			className="relative max-w-sm justify-start text-sm text-muted-foreground"
+			onClick={handleClick}
+		>
+			<Search className="mr-2 h-4 w-4" />
+			<span className="hidden lg:inline-flex">Search or jump to...</span>
+			<span className="lg:hidden">Search...</span>
+			<kbd className="pointer-events-none absolute right-1.5 top-1.5 hidden h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium opacity-100 sm:flex">
+				{getShortcutText()}
+			</kbd>
+		</Button>
 	)
 }
 
@@ -270,9 +288,9 @@ export function Header() {
 					<PropertySelectorCompact />
 				</div>
 
-				{/* Center - Search */}
+				{/* Center - Command Palette Trigger */}
 				<div className="hidden md:block flex-1 max-w-md mx-4">
-					<GlobalSearch />
+					<CommandPaletteTrigger />
 				</div>
 
 				{/* Right side */}
@@ -291,9 +309,9 @@ export function Header() {
 				</div>
 			</div>
 
-			{/* Mobile Search */}
+			{/* Mobile Command Palette Trigger */}
 			<div className="mt-3 md:hidden">
-				<GlobalSearch />
+				<CommandPaletteTrigger />
 			</div>
 		</header>
 	)

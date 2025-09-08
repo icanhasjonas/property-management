@@ -79,7 +79,7 @@ export function ContractDetailsModal({ contract, isOpen, onClose }: ContractDeta
 
 	return (
 		<Dialog open={isOpen} onOpenChange={onClose}>
-			<DialogContent className="max-w-6xl w-[95vw] max-h-[90vh] overflow-hidden">
+			<DialogContent className="max-w-7xl w-[98vw] max-h-[95vh] overflow-hidden">
 				<DialogHeader>
 					<div className="flex items-start justify-between">
 						<div className="space-y-1">
@@ -128,7 +128,7 @@ export function ContractDetailsModal({ contract, isOpen, onClose }: ContractDeta
 					</TabsList>
 
 					<TabsContent value="details" className="flex-1 overflow-auto space-y-6">
-						<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+						<div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
 							{/* Basic Information */}
 							<Card>
 								<CardHeader>
@@ -237,33 +237,36 @@ export function ContractDetailsModal({ contract, isOpen, onClose }: ContractDeta
 						</div>
 
 						{/* Contract Parties */}
-						<Card>
-							<CardHeader>
-								<CardTitle className="text-lg flex items-center gap-2">
-									<Users className="h-5 w-5" />
-									Contract Parties
-								</CardTitle>
-							</CardHeader>
-							<CardContent>
-								<div className="space-y-4">
-									{contract.parties.map((party, index) => (
-										<div key={index} className="flex items-center justify-between p-3 border rounded-lg">
-											<div>
-												<p className="font-medium">{party.name}</p>
-												<p className="text-sm text-muted-foreground capitalize">{party.role}</p>
+						<div className="lg:col-span-2 xl:col-span-3">
+							<Card>
+								<CardHeader>
+									<CardTitle className="text-lg flex items-center gap-2">
+										<Users className="h-5 w-5" />
+										Contract Parties
+									</CardTitle>
+								</CardHeader>
+								<CardContent>
+									<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+										{contract.parties.map((party, index) => (
+											<div key={index} className="flex items-center justify-between p-4 border rounded-lg">
+												<div>
+													<p className="font-medium">{party.name}</p>
+													<p className="text-sm text-muted-foreground capitalize">{party.role}</p>
+												</div>
+												{party.contactInfo && (
+													<p className="text-sm text-muted-foreground">{party.contactInfo}</p>
+												)}
 											</div>
-											{party.contactInfo && (
-												<p className="text-sm text-muted-foreground">{party.contactInfo}</p>
-											)}
-										</div>
-									))}
-								</div>
-							</CardContent>
-						</Card>
+										))}
+									</div>
+								</CardContent>
+							</Card>
+						</div>
 
 						{/* Alerts & Notifications */}
 						{contract.alertBeforeExpiry && contract.alertBeforeExpiry.length > 0 && (
-							<Card>
+							<div className="lg:col-span-2 xl:col-span-3">
+								<Card>
 								<CardHeader>
 									<CardTitle className="text-lg flex items-center gap-2">
 										<AlertCircle className="h-5 w-5" />
@@ -282,7 +285,8 @@ export function ContractDetailsModal({ contract, isOpen, onClose }: ContractDeta
 										))}
 									</div>
 								</CardContent>
-							</Card>
+								</Card>
+							</div>
 						)}
 					</TabsContent>
 

@@ -233,3 +233,14 @@
     backdrop-filter: blur(12px);
   }
 }
+
+/* Override default button hover scaling */
+.login-button {
+  transition: background-color 300ms ease, border-color 300ms ease, opacity 300ms ease !important;
+  transform: none !important;
+}
+
+.login-button:hover {
+  transform: none !important;
+  scale: none !important;
+}

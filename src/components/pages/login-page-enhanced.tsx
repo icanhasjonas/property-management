@@ -530,7 +530,7 @@ export default function LoginPageEnhanced() {
 								<Button 
 									onClick={handlePasswordAuth}
 									disabled={authState.isLoading}
-									className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white border-0 shadow-lg"
+									className="login-button w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white border-0 shadow-lg"
 								>
 									{authState.isLoading && authState.method === 'password' ? (
 										<Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -561,7 +561,7 @@ export default function LoginPageEnhanced() {
 								<Button 
 									onClick={handlePasskeyAuth}
 									disabled={authState.isLoading}
-									className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white border-0 shadow-lg"
+									className="login-button w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white border-0 shadow-lg"
 								>
 									{authState.isLoading && authState.method === 'passkey' ? (
 										<Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -585,7 +585,7 @@ export default function LoginPageEnhanced() {
 										variant="outline"
 										onClick={() => handleOAuthAuth('google')}
 										disabled={authState.isLoading}
-										className="w-full bg-white/10 border-white/20 text-white hover:bg-white/20"
+										className="login-button w-full bg-white/10 border-white/20 text-white hover:bg-white/20"
 									>
 										{authState.isLoading && authState.method === 'oauth' ? (
 											<Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -599,7 +599,7 @@ export default function LoginPageEnhanced() {
 										variant="outline"
 										onClick={() => handleOAuthAuth('microsoft')}
 										disabled={authState.isLoading}
-										className="w-full bg-white/10 border-white/20 text-white hover:bg-white/20"
+										className="login-button w-full bg-white/10 border-white/20 text-white hover:bg-white/20"
 									>
 										{authState.isLoading && authState.method === 'oauth' ? (
 											<Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -629,7 +629,7 @@ export default function LoginPageEnhanced() {
 								<Button 
 									onClick={handleMagicLinkRequest}
 									disabled={authState.isLoading || countdown > 0 || magicLinkSent}
-									className="w-full bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 text-white border-0 shadow-lg"
+									className="login-button w-full bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 text-white border-0 shadow-lg"
 								>
 									{authState.isLoading && authState.method === 'magic-link' ? (
 										<Loader2 className="w-4 h-4 mr-2 animate-spin" />
