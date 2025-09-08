@@ -1,0 +1,286 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuLabel,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from '@/components/ui/select'
+import { 
+	Search,
+	Bell,
+	Menu,
+	Building,
+	User,
+	Settings,
+	LogOut,
+	Plus,
+} from 'lucide-react'
+import { useAuth, useProperties, useUI } from '@/lib/stores/app-store'
+import { logoutAction } from '@/lib/actions/client-auth-actions'
+import { Property } from '@/types'
+
+interface PropertySelectorProps {
+	properties: Property[]
+	currentProperty: Property | null
+	onPropertyChange: (propertyId: string) => void
+}
+
+function PropertySelector({ properties, currentProperty, onPropertyChange }: PropertySelectorProps) {
+	if (properties.length <= 1) return null
+
+	return (
+		<div className="flex items-center space-x-2">
+			<Building className="w-4 h-4 text-gray-500" />
+			<Select 
+				value={currentProperty?.id || ''}
+				onValueChange={onPropertyChange}
+			>
+				<SelectTrigger className="w-48">
+					<SelectValue placeholder="Select property">
+						{currentProperty ? (
+							<div className="flex items-center space-x-2">
+								<span className="font-medium">{currentProperty.displayName}</span>
+								<Badge variant="outline" className="text-xs">
+									{currentProperty.type}
+								</Badge>
+							</div>
+						) : (
+							'Select property'
+						)}
+					</SelectValue>
+				</SelectTrigger>
+				<SelectContent>
+					{properties.map((property) => (
+						<SelectItem key={property.id} value={property.id}>
+							<div className="flex items-center justify-between w-full">
+								<span className="font-medium">{property.displayName}</span>
+								<div className="flex items-center space-x-1 ml-2">
+									<Badge variant="outline" className="text-xs">
+										{property.type}
+									</Badge>
+									{property.rental.enabled && (
+										<Badge variant="secondary" className="text-xs">
+											Rental
+										</Badge>
+									)}
+								</div>
+							</div>
+						</SelectItem>
+					))}
+				</SelectContent>
+			</Select>
+		</div>
+	)
+}
+
+function GlobalSearch() {
+	const [query, setQuery] = useState('')
+
+	return (
+		<div className="relative max-w-sm">
+			<Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+			<Input
+				placeholder="Search properties, services..."
+				value={query}
+				onChange={(e) => setQuery(e.target.value)}
+				className="pl-10 pr-4"
+			/>
+		</div>
+	)
+}
+
+function NotificationsDropdown() {
+	// Mock notifications
+	const notifications = [
+		{
+			id: 1,
+			title: 'Work Order Completed',
+			description: 'Pool maintenance for Villa E9 has been completed',
+			time: '5 min ago',
+			unread: true,
+		},
+		{
+			id: 2,
+			title: 'Invoice Due Soon',
+			description: 'Invoice INV-2024-09-E9 is due in 3 days',
+			time: '2 hours ago',
+			unread: true,
+		},
+		{
+			id: 3,
+			title: 'Service Approved',
+			description: 'Garden maintenance subscription has been approved',
+			time: '1 day ago',
+			unread: false,
+		},
+	]
+
+	const unreadCount = notifications.filter(n => n.unread).length
+
+	return (
+		<DropdownMenu>
+			<DropdownMenuTrigger asChild>
+				<Button variant="ghost" size="sm" className="relative">
+					<Bell className="w-4 h-4" />
+					{unreadCount > 0 && (
+						<Badge 
+							className="absolute -top-1 -right-1 w-5 h-5 p-0 flex items-center justify-center text-xs"
+						>
+							{unreadCount}
+						</Badge>
+					)}
+				</Button>
+			</DropdownMenuTrigger>
+			<DropdownMenuContent align="end" className="w-80">
+				<DropdownMenuLabel className="flex items-center justify-between">
+					Notifications
+					{unreadCount > 0 && (
+						<Badge variant="secondary">{unreadCount} new</Badge>
+					)}
+				</DropdownMenuLabel>
+				<DropdownMenuSeparator />
+				{notifications.map((notification) => (
+					<DropdownMenuItem key={notification.id} className="flex-col items-start p-3">
+						<div className="flex w-full justify-between items-start">
+							<div className="flex-1">
+								<p className="font-medium text-sm">{notification.title}</p>
+								<p className="text-sm text-muted-foreground mt-1">
+									{notification.description}
+								</p>
+								<p className="text-xs text-muted-foreground mt-1">
+									{notification.time}
+								</p>
+							</div>
+							{notification.unread && (
+								<div className="w-2 h-2 bg-blue-600 rounded-full ml-2" />
+							)}
+						</div>
+					</DropdownMenuItem>
+				))}
+				<DropdownMenuSeparator />
+				<DropdownMenuItem className="justify-center">
+					View all notifications
+				</DropdownMenuItem>
+			</DropdownMenuContent>
+		</DropdownMenu>
+	)
+}
+
+function UserMenu() {
+	const { user, logout } = useAuth()
+
+	const handleLogout = async () => {
+		await logoutAction()
+		logout()
+	}
+
+	return (
+		<DropdownMenu>
+			<DropdownMenuTrigger asChild>
+				<Button variant="ghost" className="p-1">
+					<Avatar className="w-8 h-8">
+						<AvatarImage src="/api/avatar" />
+						<AvatarFallback>
+							{user?.name?.split(' ').map(n => n[0]).join('') || 'U'}
+						</AvatarFallback>
+					</Avatar>
+				</Button>
+			</DropdownMenuTrigger>
+			<DropdownMenuContent align="end">
+				<DropdownMenuLabel>
+					<div className="flex flex-col">
+						<span>{user?.name}</span>
+						<span className="text-sm text-muted-foreground font-normal">
+							{user?.email}
+						</span>
+					</div>
+				</DropdownMenuLabel>
+				<DropdownMenuSeparator />
+				<DropdownMenuItem>
+					<User className="w-4 h-4 mr-2" />
+					Profile
+				</DropdownMenuItem>
+				<DropdownMenuItem>
+					<Settings className="w-4 h-4 mr-2" />
+					Settings
+				</DropdownMenuItem>
+				<DropdownMenuSeparator />
+				<DropdownMenuItem onClick={handleLogout} className="text-red-600">
+					<LogOut className="w-4 h-4 mr-2" />
+					Sign Out
+				</DropdownMenuItem>
+			</DropdownMenuContent>
+		</DropdownMenu>
+	)
+}
+
+export function Header() {
+	const { currentProperty, properties, switchProperty } = useProperties()
+	const { sidebarCollapsed, toggleSidebar } = useUI()
+
+	return (
+		<header className="bg-white border-b border-gray-200 px-4 lg:px-6 py-3">
+			<div className="flex items-center justify-between">
+				{/* Left side */}
+				<div className="flex items-center space-x-4">
+					{/* Mobile menu button */}
+					<Button 
+						variant="ghost" 
+						size="sm" 
+						className="md:hidden"
+						onClick={toggleSidebar}
+					>
+						<Menu className="w-4 h-4" />
+					</Button>
+
+					{/* Property Selector */}
+					<PropertySelector
+						properties={properties}
+						currentProperty={currentProperty}
+						onPropertyChange={switchProperty}
+					/>
+				</div>
+
+				{/* Center - Search */}
+				<div className="hidden md:block flex-1 max-w-md mx-4">
+					<GlobalSearch />
+				</div>
+
+				{/* Right side */}
+				<div className="flex items-center space-x-2">
+					{/* Quick Actions */}
+					<Button variant="ghost" size="sm" className="hidden lg:flex">
+						<Plus className="w-4 h-4 mr-2" />
+						Quick Add
+					</Button>
+
+					{/* Notifications */}
+					<NotificationsDropdown />
+
+					{/* User Menu */}
+					<UserMenu />
+				</div>
+			</div>
+
+			{/* Mobile Search */}
+			<div className="mt-3 md:hidden">
+				<GlobalSearch />
+			</div>
+		</header>
+	)
+}

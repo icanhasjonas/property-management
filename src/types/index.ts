@@ -1,0 +1,435 @@
+// Common Interfaces
+export interface GeoLocation {
+	lat: number  // Latitude (-90 to 90)
+	lng: number  // Longitude (-180 to 180)
+}
+
+// User and Authentication
+export interface User {
+	id: string
+	email: string
+	name: string
+	phone?: string
+	alternatePhone?: string
+	preferredLanguage: 'en' | 'th'
+	createdAt: Date
+	updatedAt: Date
+	lastLoginAt?: Date
+	status: 'active' | 'suspended' | 'deleted'
+}
+
+export interface UserAuthentication {
+	id: string
+	userId: string
+	method: 'passkey' | 'google' | 'microsoft' | 'password'
+	credentialId?: string // For passkey
+	deviceName?: string
+	lastUsedAt: Date
+	createdAt: Date
+}
+
+export interface UserSession {
+	id: string
+	userId: string
+	authenticationId: string
+	token: string
+	expiresAt: Date
+	ipAddress: string
+	userAgent: string
+	createdAt: Date
+}
+
+// Property Management
+export type PropertyType = 'HOUSE' | 'APARTMENT' | 'ROW_HOUSE'
+
+export interface Property {
+	id: string // Format: "A123"
+	displayName: string // e.g., "Villa E9"
+	type: PropertyType
+	status: 'active' | 'inactive' | 'maintenance'
+	
+	// Specifications
+	specifications: {
+		bedrooms: number
+		bathrooms: number
+		maxOccupancy: number
+		internalSqm: number
+		plotSizeSqm: number
+		yearBuilt?: number
+		lastRenovation?: Date
+	}
+	
+	// Location
+	location: {
+		geo: GeoLocation
+		address?: string
+		zone?: string
+	}
+	
+	// Pool (optional)
+	pool?: {
+		size: number // in sqm
+		depth: number // in meters
+		tileMaterial: 'ceramic' | 'mosaic' | 'natural_stone' | 'glass'
+		type: 'private' | 'shared'
+	}
+	
+	// Rental
+	rental: {
+		enabled: boolean
+		agentId?: string
+		platforms?: string[] // Airbnb, Booking.com, etc.
+		averageOccupancy?: number
+		conversionDate?: Date
+	}
+	
+	description: string
+	roomDescriptions: Record<string, string>
+	amenities: string[]
+	
+	createdAt: Date
+	updatedAt: Date
+}
+
+export interface PropertyOwnership {
+	id: string
+	propertyId: string
+	userId: string
+	ownershipType: 'primary' | 'joint'
+	ownershipPercentage: number
+	startDate: Date
+	endDate?: Date
+	status: 'active' | 'transferred' | 'archived'
+}
+
+export interface PropertyImage {
+	id: string
+	propertyId: string
+	category: 'hero' | 'exterior' | 'interior' | 'room' | 'amenity'
+	roomName?: string
+	url: string // R2 URL
+	caption?: string
+	displayOrder: number
+	uploadedBy: string
+	uploadedAt: Date
+}
+
+// Service Management
+export interface Service {
+	id: string
+	name: string
+	category: 'utilities' | 'maintenance' | 'security' | 'landscaping' | 'pool' | 'other'
+	description: string
+	billingFrequency: 'monthly' | 'quarterly' | 'annually' | 'on_demand'
+	isMandatory: boolean
+	availableForTypes: PropertyType[]
+	basePricing: {
+		type: 'fixed' | 'variable' | 'tiered'
+		baseAmount?: number
+		calculationMethod?: string // e.g., "per_sqm", "per_bedroom"
+	}
+	tiers?: ServiceTier[]
+	prerequisites?: string[] // Service IDs
+}
+
+export interface ServiceTier {
+	id: string
+	name: string
+	description: string
+	price: number
+	features: string[]
+}
+
+export interface PropertyService {
+	id: string
+	propertyId: string
+	serviceId: string
+	tierId?: string
+	status: 'active' | 'pending_approval' | 'pending_cancellation' | 'cancelled'
+	customConfiguration?: Record<string, any> // For pool size, materials, etc.
+	
+	// Dates
+	startDate: Date
+	endDate?: Date
+	nextBillingDate?: Date
+	cancellationRequestDate?: Date
+	cancellationEffectiveDate?: Date
+	
+	// Billing
+	currentRate: number
+	billingFrequency: string
+	lastBilledAmount?: number
+	lastBilledDate?: Date
+	
+	notes?: string
+	approvedBy?: string
+	approvedAt?: Date
+}
+
+// Work Orders
+export type WorkOrderPriority = 'LOW' | 'NORMAL' | 'URGENT' | 'DANGEROUS'
+export type WorkOrderStatus = 'draft' | 'submitted' | 'acknowledged' | 'in_progress' | 'completed' | 'cancelled'
+
+export interface WorkOrder {
+	id: string
+	referenceNumber: string // Human-readable
+	propertyId: string
+	
+	// Request details
+	title: string
+	description: string
+	category: 'plumbing' | 'electrical' | 'structural' | 'appliance' | 'pool' | 'garden' | 'other'
+	priority: WorkOrderPriority
+	
+	// Status tracking
+	status: WorkOrderStatus
+	statusHistory: StatusChange[]
+	
+	// People
+	submittedBy: string
+	assignedTo?: string
+	
+	// Scheduling
+	preferredDate?: Date
+	scheduledDate?: Date
+	completedDate?: Date
+	
+	// Cost
+	estimatedCost?: number
+	actualCost?: number
+	
+	// External
+	externalId?: string // UpKeep ID
+	externalStatus?: string
+	
+	// Metadata
+	images?: string[] // R2 URLs
+	dangerConfirmedAt?: Date
+	createdAt: Date
+	updatedAt: Date
+}
+
+export interface StatusChange {
+	status: string
+	changedBy: string
+	changedAt: Date
+	notes?: string
+}
+
+// Financial
+export interface Invoice {
+	id: string
+	invoiceNumber: string
+	propertyId: string
+	
+	// Billing period
+	periodStart: Date
+	periodEnd: Date
+	
+	// Amounts
+	lineItems: InvoiceLineItem[]
+	subtotal: number
+	taxAmount: number
+	totalAmount: number
+	currency: 'THB' | 'USD' | 'EUR'
+	exchangeRate?: number
+	
+	// Status
+	status: 'draft' | 'issued' | 'sent' | 'paid' | 'overdue' | 'cancelled'
+	
+	// Dates
+	issuedDate: Date
+	dueDate: Date
+	paidDate?: Date
+	
+	// Payment
+	paymentInstructions: string
+	paymentReference?: string
+	paymentMethod?: string
+	
+	// Files
+	pdfUrl?: string // R2 URL
+	
+	// External
+	externalId?: string // PeakAccounting ID
+	
+	createdAt: Date
+	updatedAt: Date
+}
+
+export interface InvoiceLineItem {
+	id: string
+	serviceId?: string
+	description: string
+	quantity: number
+	unitPrice: number
+	amount: number
+	calculationDetails?: string // Explanation of how amount was calculated
+	propertyMetricsUsed?: Record<string, any>
+}
+
+// Contracts
+export interface Contract {
+	id: string
+	propertyId?: string // null for community contracts
+	
+	// Contract details
+	type: 'community' | 'service' | 'agent' | 'insurance' | 'other'
+	title: string
+	description?: string
+	contractNumber?: string
+	
+	// Parties
+	parties: ContractParty[]
+	
+	// Dates
+	startDate: Date
+	endDate?: Date
+	signedDate?: Date
+	
+	// Renewal
+	autoRenew: boolean
+	renewalNoticeDays?: number
+	renewalTerms?: string
+	
+	// Alerts
+	alertBeforeExpiry?: number[] // Days before expiry to alert
+	lastAlertSent?: Date
+	
+	// Files
+	documentUrl: string // R2 URL
+	documentVersion: number
+	
+	// Sharing
+	visibility: 'private' | 'owners' | 'community'
+	sharedWith: string[] // User IDs
+	
+	// Metadata
+	tags?: string[]
+	uploadedBy: string
+	createdAt: Date
+	updatedAt: Date
+}
+
+export interface ContractParty {
+	name: string
+	role: 'owner' | 'agent' | 'service_provider' | 'community' | 'other'
+	contactInfo?: string
+}
+
+// Permissions
+export type PermissionType = 
+	| 'view_property'
+	| 'view_invoices'
+	| 'view_contracts'
+	| 'submit_work_orders'
+	| 'modify_services'
+	| 'manage_permissions'
+	| 'approve_service_changes'
+	| 'manage_contracts'
+	| 'export_reports';
+
+export interface UserPermission {
+	id: string
+	propertyId: string
+	userId: string
+	
+	// Single permission
+	permission: PermissionType
+	
+	// Time-based validity
+	notBefore: Date  // Permission becomes active
+	notAfter?: Date  // Permission expires (null = permanent)
+	
+	// Audit trail
+	grantedBy: string
+	grantedAt: Date
+	revokedBy?: string
+	revokedAt?: Date
+	
+	// Metadata
+	notes?: string
+	createdAt: Date
+	updatedAt: Date
+}
+
+// Community
+export interface Announcement {
+	id: string
+	title: string
+	content: string // Rich text/HTML
+	priority: 'low' | 'normal' | 'high' | 'urgent'
+	
+	// Targeting
+	targetAudience: 'all' | 'owners' | 'agents' | 'specific'
+	targetProperties?: string[] // If specific
+	
+	// Dates
+	publishDate: Date
+	expiryDate?: Date
+	
+	// Tracking
+	readBy: ReadReceipt[]
+	
+	// Files
+	attachments?: string[] // R2 URLs
+	
+	createdBy: string
+	createdAt: Date
+	updatedAt: Date
+}
+
+export interface ReadReceipt {
+	userId: string
+	readAt: Date
+}
+
+// Audit & Logging
+export interface AuditLog {
+	id: string
+	userId: string
+	action: string
+	entityType: string
+	entityId: string
+	changes?: Record<string, any>
+	ipAddress: string
+	userAgent: string
+	timestamp: Date
+}
+
+// Application State
+export interface AppState {
+	// User & Auth
+	user: User | null
+	isAuthenticated: boolean
+	authMethods: UserAuthentication[]
+	
+	// Properties
+	currentProperty: Property | null
+	properties: Property[]
+	
+	// UI State
+	sidebarCollapsed: boolean
+	theme: 'light' | 'dark' | 'system'
+	
+	// Loading states
+	isLoading: boolean
+	error: string | null
+}
+
+// API Response Types
+export interface ApiResponse<T> {
+	data: T
+	success: boolean
+	message?: string
+	errors?: string[]
+}
+
+export interface PaginatedResponse<T> {
+	data: T[]
+	total: number
+	page: number
+	limit: number
+	hasNextPage: boolean
+	hasPreviousPage: boolean
+}

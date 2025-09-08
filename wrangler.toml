@@ -1,0 +1,18 @@
+#:schema node_modules/wrangler/config-schema.json
+name = "malee-dashboard"
+main = "worker/worker.ts"
+compatibility_date = "2024-03-18"
+compatibility_flags = ["nodejs_compat"]
+tsconfig = "worker/tsconfig.json"
+
+# CloudFlare Workers Configuration with Static Assets
+# Static files are served from /dist
+[assets]
+directory = "dist"
+binding = "ASSETS"
+
+[env.production]
+name = "malee-dashboard"
+
+[vars]
+ENVIRONMENT = "production"

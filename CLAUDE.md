@@ -1,0 +1,1 @@
+- This is a SPA/Single Page Application using TypeScript and React like components

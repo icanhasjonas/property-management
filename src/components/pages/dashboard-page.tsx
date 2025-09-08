@@ -1,0 +1,286 @@
+'use client'
+
+import { Card, CardContent } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { 
+	Building, 
+	Wrench, 
+	ClipboardList, 
+	FileText, 
+	TrendingUp,
+	Calendar,
+	AlertTriangle,
+	CheckCircle 
+} from 'lucide-react'
+
+function MetricCard({ 
+	title, 
+	value, 
+	description, 
+	icon: Icon, 
+	trend 
+}: {
+	title: string
+	value: string | number
+	description: string
+	icon: React.ComponentType<{ className?: string }>
+	trend?: 'up' | 'down' | 'neutral'
+}) {
+	return (
+		<Card>
+			<CardContent className="p-6">
+				<div className="flex items-center justify-between">
+					<div>
+						<p className="text-sm font-medium text-muted-foreground">{title}</p>
+						<p className="text-2xl font-bold">{value}</p>
+						<p className="text-xs text-muted-foreground">{description}</p>
+					</div>
+					<div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+						<Icon className="w-6 h-6 text-primary" />
+					</div>
+				</div>
+			</CardContent>
+		</Card>
+	)
+}
+
+function PropertySummary() {
+	return (
+		<Card className="col-span-2">
+			<CardContent className="p-6">
+				<div className="flex items-center mb-4">
+					<Building className="w-5 h-5 mr-2" />
+					<h3 className="text-lg font-semibold">Property Overview</h3>
+				</div>
+				<p className="text-sm text-muted-foreground mb-4">Your properties at a glance</p>
+				
+				<div className="space-y-4">
+					{/* Villa E9 */}
+					<div className="flex items-center justify-between p-4 border rounded-lg">
+						<div className="flex items-center space-x-3">
+							<div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+								<Building className="w-5 h-5 text-blue-600" />
+							</div>
+							<div>
+								<p className="font-medium">Villa E9</p>
+								<div className="flex items-center space-x-2 text-sm text-muted-foreground">
+									<span>3 bed • Private pool</span>
+									<Badge variant="secondary" className="text-xs">Rental</Badge>
+								</div>
+							</div>
+						</div>
+						<div className="text-right">
+							<p className="font-medium">₿8,881</p>
+							<p className="text-sm text-muted-foreground">Monthly cost</p>
+						</div>
+					</div>
+
+					{/* Apartment A12 */}
+					<div className="flex items-center justify-between p-4 border rounded-lg">
+						<div className="flex items-center space-x-3">
+							<div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+								<Building className="w-5 h-5 text-green-600" />
+							</div>
+							<div>
+								<p className="font-medium">Apartment A12</p>
+								<div className="flex items-center space-x-2 text-sm text-muted-foreground">
+									<span>2 bed • Sea view</span>
+									<Badge variant="outline" className="text-xs">Personal</Badge>
+								</div>
+							</div>
+						</div>
+						<div className="text-right">
+							<p className="font-medium">₿4,700</p>
+							<p className="text-sm text-muted-foreground">Monthly cost</p>
+						</div>
+					</div>
+
+					{/* Row House R5 */}
+					<div className="flex items-center justify-between p-4 border rounded-lg">
+						<div className="flex items-center space-x-3">
+							<div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+								<Building className="w-5 h-5 text-purple-600" />
+							</div>
+							<div>
+								<p className="font-medium">Row House R5</p>
+								<div className="flex items-center space-x-2 text-sm text-muted-foreground">
+									<span>2 bed • Rooftop terrace</span>
+									<Badge variant="secondary" className="text-xs">Rental</Badge>
+								</div>
+							</div>
+						</div>
+						<div className="text-right">
+							<p className="font-medium">₿6,200</p>
+							<p className="text-sm text-muted-foreground">Monthly cost</p>
+						</div>
+					</div>
+				</div>
+			</CardContent>
+		</Card>
+	)
+}
+
+function RecentActivity() {
+	const activities = [
+		{
+			id: 1,
+			title: 'Work Order Completed',
+			description: 'Pool maintenance for Villa E9',
+			time: '2 hours ago',
+			type: 'completed',
+			icon: CheckCircle,
+		},
+		{
+			id: 2,
+			title: 'Invoice Generated',
+			description: 'Monthly invoice for September',
+			time: '1 day ago',
+			type: 'invoice',
+			icon: FileText,
+		},
+		{
+			id: 3,
+			title: 'Service Subscription',
+			description: 'Garden maintenance activated',
+			time: '2 days ago',
+			type: 'service',
+			icon: Wrench,
+		},
+		{
+			id: 4,
+			title: 'Urgent Work Order',
+			description: 'AC repair needed in Apartment A12',
+			time: '3 days ago',
+			type: 'urgent',
+			icon: AlertTriangle,
+		},
+	]
+
+	return (
+		<Card>
+			<CardContent className="p-6">
+				<div className="flex items-center mb-4">
+					<Calendar className="w-5 h-5 mr-2" />
+					<h3 className="text-lg font-semibold">Recent Activity</h3>
+				</div>
+				<p className="text-sm text-muted-foreground mb-4">Latest updates across your properties</p>
+				
+				<div className="space-y-3">
+					{activities.map((activity) => {
+						const Icon = activity.icon
+						return (
+							<div key={activity.id} className="flex items-center space-x-3">
+								<div className={`w-8 h-8 rounded-full flex items-center justify-center ${
+									activity.type === 'completed' ? 'bg-green-100' :
+									activity.type === 'urgent' ? 'bg-red-100' :
+									activity.type === 'invoice' ? 'bg-blue-100' :
+									'bg-gray-100'
+								}`}>
+									<Icon className={`w-4 h-4 ${
+										activity.type === 'completed' ? 'text-green-600' :
+										activity.type === 'urgent' ? 'text-red-600' :
+										activity.type === 'invoice' ? 'text-blue-600' :
+										'text-gray-600'
+									}`} />
+								</div>
+								<div className="flex-1">
+									<p className="text-sm font-medium">{activity.title}</p>
+									<p className="text-xs text-muted-foreground">{activity.description}</p>
+								</div>
+								<p className="text-xs text-muted-foreground">{activity.time}</p>
+							</div>
+						)
+					})}
+				</div>
+			</CardContent>
+		</Card>
+	)
+}
+
+function QuickActions() {
+	return (
+		<Card>
+			<CardContent className="p-6">
+				<h3 className="text-lg font-semibold mb-2">Quick Actions</h3>
+				<p className="text-sm text-muted-foreground mb-4">Common tasks and shortcuts</p>
+				
+				<div className="space-y-3">
+					<Button variant="outline" className="w-full justify-start">
+						<ClipboardList className="w-4 h-4 mr-2" />
+						Submit Work Order
+					</Button>
+					<Button variant="outline" className="w-full justify-start">
+						<FileText className="w-4 h-4 mr-2" />
+						View Latest Invoice
+					</Button>
+					<Button variant="outline" className="w-full justify-start">
+						<Wrench className="w-4 h-4 mr-2" />
+						Manage Services
+					</Button>
+					<Button 
+						variant="outline" 
+						className="w-full justify-start"
+						onClick={() => window.history.pushState(null, '', '/properties')}
+					>
+						<Building className="w-4 h-4 mr-2" />
+						Property Details
+					</Button>
+				</div>
+			</CardContent>
+		</Card>
+	)
+}
+
+export default function DashboardPage() {
+	return (
+		<div className="p-6">
+			<div className="mb-6">
+				<h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+				<p className="text-muted-foreground">
+					Welcome back! Here&apos;s what&apos;s happening with your properties.
+				</p>
+			</div>
+
+			{/* Metrics */}
+			<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-6">
+				<MetricCard
+					title="Total Properties"
+					value="3"
+					description="2 rentals, 1 personal"
+					icon={Building}
+				/>
+				<MetricCard
+					title="Monthly Costs"
+					value="₿19,781"
+					description="+2.5% from last month"
+					icon={TrendingUp}
+				/>
+				<MetricCard
+					title="Active Services"
+					value="12"
+					description="Across all properties"
+					icon={Wrench}
+				/>
+				<MetricCard
+					title="Open Work Orders"
+					value="2"
+					description="1 urgent, 1 normal"
+					icon={ClipboardList}
+				/>
+			</div>
+
+			{/* Main Content */}
+			<div className="grid gap-6 lg:grid-cols-3">
+				{/* Property Summary */}
+				<PropertySummary />
+
+				{/* Recent Activity */}
+				<div className="space-y-6">
+					<RecentActivity />
+					<QuickActions />
+				</div>
+			</div>
+		</div>
+	)
+}

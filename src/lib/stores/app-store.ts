@@ -1,0 +1,182 @@
+import { create } from 'zustand'
+import { persist, createJSONStorage } from 'zustand/middleware'
+import { User, Property, UserAuthentication } from '@/types'
+
+interface AppState {
+	// User & Auth
+	user: User | null
+	isAuthenticated: boolean
+	authMethods: UserAuthentication[]
+	
+	// Properties  
+	currentProperty: Property | null
+	properties: Property[]
+	
+	// UI State
+	sidebarCollapsed: boolean
+	theme: 'light' | 'dark' | 'system'
+	
+	// Loading & Error States
+	isLoading: boolean
+	error: string | null
+	
+	// Actions
+	setUser: (user: User | null) => void
+	setAuthMethods: (methods: UserAuthentication[]) => void
+	setCurrentProperty: (property: Property | null) => void
+	setProperties: (properties: Property[]) => void
+	toggleSidebar: () => void
+	setSidebarCollapsed: (collapsed: boolean) => void
+	setTheme: (theme: 'light' | 'dark' | 'system') => void
+	setLoading: (loading: boolean) => void
+	setError: (error: string | null) => void
+	
+	// Auth actions
+	login: (user: User, authMethods: UserAuthentication[]) => void
+	logout: () => void
+	
+	// Property actions
+	switchProperty: (propertyId: string) => void
+	updateProperty: (property: Property) => void
+	
+	// Reset state
+	reset: () => void
+}
+
+const initialState = {
+	user: null,
+	isAuthenticated: false,
+	authMethods: [],
+	currentProperty: null,
+	properties: [],
+	sidebarCollapsed: false,
+	theme: 'system' as const,
+	isLoading: false,
+	error: null,
+}
+
+export const useAppStore = create<AppState>()(
+	persist(
+		(set, get) => ({
+			...initialState,
+			
+			// Basic setters
+			setUser: (user) => set({ user, isAuthenticated: !!user }),
+			setAuthMethods: (authMethods) => set({ authMethods }),
+			setCurrentProperty: (currentProperty) => set({ currentProperty }),
+			setProperties: (properties) => set({ properties }),
+			toggleSidebar: () => set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
+			setSidebarCollapsed: (collapsed) => set({ sidebarCollapsed: collapsed }),
+			setTheme: (theme) => set({ theme }),
+			setLoading: (isLoading) => set({ isLoading }),
+			setError: (error) => set({ error }),
+			
+			// Auth actions
+			login: (user, authMethods) => set({ 
+				user, 
+				isAuthenticated: true, 
+				authMethods,
+				error: null 
+			}),
+			
+			logout: () => set({ 
+				user: null, 
+				isAuthenticated: false, 
+				authMethods: [],
+				currentProperty: null,
+				properties: [],
+				error: null 
+			}),
+			
+			// Property actions
+			switchProperty: (propertyId) => {
+				const { properties } = get()
+				const property = properties.find(p => p.id === propertyId)
+				if (property) {
+					set({ currentProperty: property })
+				}
+			},
+			
+			updateProperty: (updatedProperty) => {
+				const { properties, currentProperty } = get()
+				const updatedProperties = properties.map(p => 
+					p.id === updatedProperty.id ? updatedProperty : p
+				)
+				
+				set({ 
+					properties: updatedProperties,
+					currentProperty: currentProperty?.id === updatedProperty.id 
+						? updatedProperty 
+						: currentProperty
+				})
+			},
+			
+			// Reset state
+			reset: () => set(initialState),
+		}),
+		{
+			name: 'malee-app-store',
+			storage: createJSONStorage(() => localStorage),
+			// Only persist certain fields
+			partialize: (state) => ({
+				user: state.user,
+				isAuthenticated: state.isAuthenticated,
+				authMethods: state.authMethods,
+				currentProperty: state.currentProperty,
+				properties: state.properties,
+				sidebarCollapsed: state.sidebarCollapsed,
+				theme: state.theme,
+			}),
+		}
+	)
+)
+
+// Selectors for easy access
+export const useAuth = () => {
+	const { user, isAuthenticated, authMethods, login, logout, setAuthMethods } = useAppStore()
+	return { user, isAuthenticated, authMethods, login, logout, setAuthMethods }
+}
+
+export const useProperties = () => {
+	const { 
+		currentProperty, 
+		properties, 
+		setCurrentProperty, 
+		setProperties, 
+		switchProperty, 
+		updateProperty 
+	} = useAppStore()
+	return { 
+		currentProperty, 
+		properties, 
+		setCurrentProperty, 
+		setProperties, 
+		switchProperty, 
+		updateProperty 
+	}
+}
+
+export const useUI = () => {
+	const { 
+		sidebarCollapsed, 
+		theme, 
+		isLoading, 
+		error,
+		toggleSidebar, 
+		setSidebarCollapsed, 
+		setTheme, 
+		setLoading, 
+		setError 
+	} = useAppStore()
+	return { 
+		sidebarCollapsed, 
+		theme, 
+		isLoading, 
+		error,
+		toggleSidebar, 
+		setSidebarCollapsed, 
+		setTheme, 
+		setLoading, 
+		setError 
+	}
+}
