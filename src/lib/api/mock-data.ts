@@ -439,6 +439,7 @@ export const mockInvoices: Invoice[] = [
 
 // Mock Contracts
 export const mockContracts: Contract[] = [
+	// EXPIRED CONTRACT
 	{
 		id: 'contract-1',
 		propertyId: 'E9',
@@ -451,19 +452,132 @@ export const mockContracts: Contract[] = [
 			{ name: 'Malee Beach Management', role: 'agent', contactInfo: 'management@maleebeach.com' },
 		],
 		startDate: new Date('2024-01-01'),
-		endDate: new Date('2024-12-31'),
+		endDate: new Date('2024-12-31'), // Already expired
 		signedDate: new Date('2023-12-15'),
 		autoRenew: true,
 		renewalNoticeDays: 30,
 		alertBeforeExpiry: [90, 60, 30, 14],
-		documentUrl: 'https://example.com/contracts/pma-2024-e9.pdf',
+		documentUrl: 'https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf',
 		documentVersion: 1,
 		visibility: 'private',
 		sharedWith: ['user-1'],
 		uploadedBy: 'user-1',
 		createdAt: new Date('2023-12-15'),
 		updatedAt: new Date('2023-12-15'),
+		status: 'expired',
+		value: 120000,
 	},
+	// ACTIVE CONTRACT  
+	{
+		id: 'contract-2',
+		propertyId: 'E9',
+		type: 'service',
+		title: 'Pool Maintenance Service Agreement',
+		description: 'Weekly pool cleaning and chemical balancing service',
+		contractNumber: 'POOL-2025-E9',
+		parties: [
+			{ name: 'John Smith', role: 'owner', contactInfo: 'john.smith@example.com' },
+			{ name: 'Tropical Pool Services', role: 'service_provider', contactInfo: 'info@tropicalpool.com' },
+		],
+		startDate: new Date('2025-01-01'),
+		endDate: new Date('2025-12-31'), // Active (future)
+		signedDate: new Date('2024-12-20'),
+		autoRenew: true,
+		renewalNoticeDays: 60,
+		alertBeforeExpiry: [90, 60, 30, 14],
+		documentUrl: 'https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf',
+		documentVersion: 1,
+		visibility: 'private',
+		sharedWith: ['user-1'],
+		uploadedBy: 'user-1',
+		createdAt: new Date('2024-12-20'),
+		updatedAt: new Date('2024-12-20'),
+		status: 'active',
+		value: 24000,
+	},
+	// EXPIRING CONTRACT (expires within 60 days)
+	{
+		id: 'contract-3',
+		propertyId: 'E9',
+		type: 'insurance',
+		title: 'Property Insurance Policy',
+		description: 'Comprehensive property and liability insurance coverage',
+		contractNumber: 'INS-2024-E9',
+		parties: [
+			{ name: 'John Smith', role: 'owner', contactInfo: 'john.smith@example.com' },
+			{ name: 'Thailand General Insurance', role: 'service_provider', contactInfo: 'claims@tgi.co.th' },
+		],
+		startDate: new Date('2024-10-01'),
+		endDate: new Date('2025-10-15'), // Expires in about 1 month from Sep 2025
+		signedDate: new Date('2024-09-15'),
+		autoRenew: false,
+		renewalNoticeDays: 30,
+		alertBeforeExpiry: [60, 30, 14, 7],
+		documentUrl: 'https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf',
+		documentVersion: 1,
+		visibility: 'private',
+		sharedWith: ['user-1'],
+		uploadedBy: 'user-1',
+		createdAt: new Date('2024-09-15'),
+		updatedAt: new Date('2024-09-15'),
+		status: 'active',
+		value: 45000,
+	},
+	// COMMUNITY CONTRACT (Active, no property specific)
+	{
+		id: 'contract-4',
+		type: 'community',
+		title: 'Community Management Services',
+		description: 'Comprehensive community management and maintenance services',
+		contractNumber: 'CMS-2025-MB',
+		parties: [
+			{ name: 'Malee Beach Community Association', role: 'community', contactInfo: 'board@maleebeach.com' },
+			{ name: 'Koh Lanta Property Management Co.', role: 'agent', contactInfo: 'contact@klpm.co.th' },
+		],
+		startDate: new Date('2025-01-01'),
+		endDate: new Date('2027-12-31'), // Long-term active
+		signedDate: new Date('2024-11-15'),
+		autoRenew: true,
+		renewalNoticeDays: 90,
+		alertBeforeExpiry: [180, 90, 60, 30],
+		documentUrl: 'https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf',
+		documentVersion: 1,
+		visibility: 'community',
+		sharedWith: ['user-1', 'admin-1'],
+		uploadedBy: 'admin-1',
+		createdAt: new Date('2024-11-15'),
+		updatedAt: new Date('2024-11-15'),
+		status: 'active',
+		value: 850000,
+	},
+	// ANOTHER ACTIVE CONTRACT
+	{
+		id: 'contract-5',
+		propertyId: 'E9',
+		type: 'service',
+		title: 'Garden Maintenance Contract',
+		description: 'Monthly landscaping and garden maintenance services',
+		contractNumber: 'GARDEN-2025-E9',
+		parties: [
+			{ name: 'John Smith', role: 'owner', contactInfo: 'john.smith@example.com' },
+			{ name: 'Lanta Gardens Ltd.', role: 'service_provider', contactInfo: 'services@lantagardens.com' },
+		],
+		startDate: new Date('2025-01-01'),
+		endDate: new Date('2026-12-31'), // Active, long term
+		signedDate: new Date('2024-12-10'),
+		autoRenew: true,
+		renewalNoticeDays: 30,
+		alertBeforeExpiry: [90, 60, 30, 14],
+		documentUrl: 'https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf',
+		documentVersion: 1,
+		visibility: 'private',
+		sharedWith: ['user-1'],
+		uploadedBy: 'user-1',
+		createdAt: new Date('2024-12-10'),
+		updatedAt: new Date('2024-12-10'),
+		status: 'active',
+		value: 18000,
+	}
 ]
 
 // Mock Announcements

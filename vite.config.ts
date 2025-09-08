@@ -1,9 +1,20 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react-swc'
 import tsconfigPaths from 'vite-tsconfig-paths'
+import { ViteImageOptimizer } from 'vite-plugin-image-optimizer'
 
 export default defineConfig({
-	plugins: [react(), tsconfigPaths()],
+	plugins: [
+		react(), 
+		tsconfigPaths(),
+		ViteImageOptimizer({
+			png: { quality: 80 },
+			jpeg: { quality: 75 },
+			jpg: { quality: 75 },
+			webp: { quality: 80, lossless: false },
+			avif: { quality: 70 }
+		})
+	],
 	build: {
 		outDir: 'dist',
 		sourcemap: true,

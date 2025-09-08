@@ -147,6 +147,48 @@ Established patterns for consistent development:
 - **Code Review**: All changes require review before merging
 - **Documentation**: User stories in `docs/stories/` with PROGRESS.md tracking
 
+## User Story Documentation
+
+### Story Structure & Location
+All user stories are maintained in `docs/stories/` with comprehensive documentation:
+
+- **Story Files**: Individual `.md` files for each user story with detailed acceptance criteria
+- **Epic Organization**: Stories organized by domain (auth, property, service, work order, etc.)
+- **Naming Convention**: `{epic}-{number}-{description}.md` (e.g., `auth-01-multi-method-auth-setup.md`)
+- **Additional Epics**: `epics/{domain}/` folders for domain-specific stories
+- **Templates**: `templates/user-story-template.md` for consistent story creation
+
+### Progress Tracking System
+
+#### PROGRESS.md - Detailed Implementation Status
+The root `PROGRESS.md` file tracks implementation progress with:
+- **Epic-level tracking**: Progress by user story epic
+- **Checkbox status**: Detailed acceptance criteria completion tracking
+- **Story point tracking**: Completion metrics and remaining work
+- **Implementation notes**: Recent achievements and current focus areas
+- **Phase tracking**: Development phase progress and timeline
+
+#### docs/story-index.md - Story Overview
+The story index provides:
+- **Complete story catalog**: All 26 stories across 12 epics  
+- **Visual status indicators**: ✅ completed, 🔄 in progress, unmarked for not started
+- **Story point totals**: 149 total points, ~36% completion rate
+- **Priority classification**: High/Medium/Low priority organization
+- **Documentation structure**: File organization and naming conventions
+
+### Updating Progress
+When implementing features:
+1. **Update PROGRESS.md**: Mark acceptance criteria as complete with `[x]`
+2. **Update story-index.md**: Change status indicators (✅ 🔄) as needed  
+3. **Update story files**: Add implementation notes and technical details
+4. **Commit tracking**: Use git commits to track story completion milestones
+
+### Story Point System
+- **Scale**: 1-13 Fibonacci scale for complexity estimation
+- **Current totals**: 149 total story points across 26 stories
+- **Completion tracking**: 53 points completed, 13 in progress, 83 remaining
+- **Epic breakdown**: Points tracked per epic for milestone planning
+
 ## Feature Implementation Status
 Current implementation progress (updated September 8, 2025):
 

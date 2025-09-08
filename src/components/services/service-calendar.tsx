@@ -1,5 +1,3 @@
-"use client"
-
 import React, { useState, useMemo } from 'react'
 import { Calendar } from '@/components/ui/calendar'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -74,7 +72,7 @@ export function ServiceCalendar({ propertyId, className }: ServiceCalendarProps)
 			...upcomingEvents.map(event => [
 				'BEGIN:VEVENT',
 				`UID:${event.id}@malee.beach`,
-				`DTSTART:${event.scheduledDate.toISOString().replace(/[-:]/g, '').split('.')[0]}Z`,
+				`DTSTART:${new Date(event.scheduledDate).toISOString().replace(/[-:]/g, '').split('.')[0]}Z`,
 				`SUMMARY:${event.serviceName}`,
 				`DESCRIPTION:Service scheduled for property ${event.propertyId}`,
 				'END:VEVENT'

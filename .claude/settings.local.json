@@ -3,7 +3,11 @@
     "allow": [
       "Bash(cat:*)",
       "WebSearch",
-      "Bash(npm uninstall:*)"
+      "Bash(npm uninstall:*)",
+      "Read(//Users/jonas/projects/malee/maleemeach.com/src/assets/gallery/**)",
+      "mcp__shadcn__search_items_in_registries",
+      "mcp__shadcn__get_item_examples_from_registries",
+      "mcp__magic__21st_magic_component_inspiration"
     ],
     "deny": [],
     "ask": []

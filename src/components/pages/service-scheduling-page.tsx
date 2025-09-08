@@ -1,5 +1,3 @@
-"use client"
-
 import React from 'react'
 import { PageWrapper } from '@/components/layout/page-wrapper'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'

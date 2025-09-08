@@ -4,12 +4,14 @@ import { Layout } from './components/layout/layout'
 import { AuthGuard } from './components/auth/auth-guard'
 
 // Lazy load pages for code splitting
-const LoginPage = lazy(() => import('./components/pages/login-page'))
+const LoginPage = lazy(() => import('./components/pages/login-page-enhanced'))
 const DashboardPage = lazy(() => import('./components/pages/dashboard-page'))
 const PropertiesPage = lazy(() => import('./components/pages/properties-page'))
 const ServicesPage = lazy(() => import('./components/pages/services-page'))
+const ServiceSchedulingPage = lazy(() => import('./components/pages/service-scheduling-page-simple'))
 const WorkOrdersPage = lazy(() => import('./components/pages/work-orders-page'))
 const InvoicesPage = lazy(() => import('./components/pages/invoices-page'))
+const ContractsPage = lazy(() => import('./components/pages/contracts-page'))
 
 // OAuth callback pages (need to be sync for proper redirect handling)
 import GoogleCallbackPage from './components/pages/auth/google-callback-page'
@@ -102,6 +104,14 @@ export const router = createBrowserRouter([
 				),
 			},
 			{
+				path: 'scheduling',
+				element: (
+					<LazyPage>
+						<ServiceSchedulingPage />
+					</LazyPage>
+				),
+			},
+			{
 				path: 'work-orders',
 				element: (
 					<LazyPage>
@@ -114,6 +124,14 @@ export const router = createBrowserRouter([
 				element: (
 					<LazyPage>
 						<InvoicesPage />
+					</LazyPage>
+				),
+			},
+			{
+				path: 'contracts',
+				element: (
+					<LazyPage>
+						<ContractsPage />
 					</LazyPage>
 				),
 			},

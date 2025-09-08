@@ -399,6 +399,12 @@ export interface Contract {
 	alertBeforeExpiry?: number[] // Days before expiry to alert
 	lastAlertSent?: Date
 	
+	// Financial
+	value?: number // Contract value in Thai Baht
+	
+	// Status
+	status?: 'active' | 'expired' | 'cancelled' | 'pending'
+	
 	// Files
 	documentUrl: string // R2 URL
 	documentVersion: number
