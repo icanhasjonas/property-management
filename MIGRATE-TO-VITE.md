@@ -322,6 +322,11 @@ npm run build
 npm run deploy
 ```
 
+### Post-Migration Issues Fixed ✅
+- [x] Fixed React Router `useSearchParams` implementation 
+- [x] Converted query parameters to URL parameters (`/properties/E9` instead of `/properties?id=E9`)
+- [x] Updated navigation calls to use `navigate()` instead of `window.history.pushState`
+
 ### Remaining Tasks (Optional)
 - [ ] Update test mocks for React Router
 - [ ] Add theme system (replacement for next-themes)

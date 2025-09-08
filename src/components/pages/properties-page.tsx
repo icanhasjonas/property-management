@@ -1,7 +1,7 @@
 
 
 import { useState, useEffect, Suspense } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -36,6 +36,7 @@ import { Property } from '@/types'
 import PropertyDetailsPage from './property-details-page'
 
 function PropertyCard({ property }: { property: Property }) {
+	const navigate = useNavigate()
 	const amenityIcons: Record<string, React.ComponentType<{ className?: string }>> = {
 		'Pool': Waves,
 		'Garden': TreePine,
@@ -72,7 +73,7 @@ function PropertyCard({ property }: { property: Property }) {
 							<DropdownMenuLabel>Actions</DropdownMenuLabel>
 							<DropdownMenuSeparator />
 							<DropdownMenuItem 
-								onClick={() => window.history.pushState(null, '', `/properties?id=${property.id}`)}
+								onClick={() => navigate(`/properties/${property.id}`)}
 							>
 								<Eye className="w-4 h-4 mr-2" />
 								View Details
@@ -149,7 +150,7 @@ function PropertyCard({ property }: { property: Property }) {
 						<Button 
 							className="w-full" 
 							size="sm"
-							onClick={() => window.history.pushState(null, '', `/properties?id=${property.id}`)}
+							onClick={() => navigate(`/properties/${property.id}`)}
 						>
 							View Property Details
 						</Button>
@@ -252,12 +253,11 @@ function PropertyStats() {
 }
 
 function PropertiesContent() {
-	const searchParams = useSearchParams()
-	const propertyId = searchParams.get('id')
+	const { id } = useParams()
 	
-	// If property ID is provided, show property details instead of list
-	if (propertyId) {
-		return <PropertyDetailsPage propertyId={propertyId} />
+	// If property ID is in URL, show property details instead of list
+	if (id) {
+		return <PropertyDetailsPage propertyId={id} />
 	}
 
 	return (

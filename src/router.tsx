@@ -86,6 +86,14 @@ export const router = createBrowserRouter([
 				),
 			},
 			{
+				path: 'properties/:id',
+				element: (
+					<LazyPage>
+						<PropertiesPage />
+					</LazyPage>
+				),
+			},
+			{
 				path: 'services',
 				element: (
 					<LazyPage>
