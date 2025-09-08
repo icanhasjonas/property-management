@@ -476,11 +476,11 @@ export default function LoginPageEnhanced() {
 							<div className="w-20 h-20 mx-auto mb-6 bg-green-500 rounded-full flex items-center justify-center shadow-2xl animate-pulse ring-4 ring-green-400/50">
 								<CheckCircle className="w-12 h-12 text-white animate-bounce" />
 							</div>
-							<h2 className="text-4xl font-light text-green-400 tracking-wider">
+							<h2 className="text-4xl font-light text-green-400 dark:text-green-300 tracking-wider">
 								LOGIN SUCCESSFUL
 							</h2>
-							<div className="w-32 h-0.5 bg-green-400 mx-auto opacity-60" />
-							<p className="text-white/70 text-lg">
+							<div className="w-32 h-0.5 bg-green-400 dark:bg-green-300 mx-auto opacity-60" />
+							<p className="text-white/70 dark:text-slate-200/70 text-lg">
 								Welcome to Malee Beach Portal
 							</p>
 						</div>
@@ -495,11 +495,11 @@ export default function LoginPageEnhanced() {
 							<div className="w-20 h-20 mx-auto mb-6 bg-green-500 rounded-full flex items-center justify-center shadow-2xl">
 								<CheckCircle className="w-12 h-12 text-white" />
 							</div>
-							<h2 className="text-4xl font-light text-green-400 tracking-wider">
+							<h2 className="text-4xl font-light text-green-400 dark:text-green-300 tracking-wider">
 								LOGIN SUCCESSFUL
 							</h2>
-							<div className="w-32 h-0.5 bg-green-400 mx-auto opacity-60" />
-							<p className="text-white/70 text-lg">
+							<div className="w-32 h-0.5 bg-green-400 dark:bg-green-300 mx-auto opacity-60" />
+							<p className="text-white/70 dark:text-slate-200/70 text-lg">
 								Welcome to Malee Beach Portal
 							</p>
 						</div>

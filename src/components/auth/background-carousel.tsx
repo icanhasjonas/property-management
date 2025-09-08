@@ -64,6 +64,8 @@ export function BackgroundCarousel({
 	transitionDuration = 6000 
 }: BackgroundCarouselProps) {
 	const [currentImageIndex, setCurrentImageIndex] = useState(0)
+	const [nextImageIndex, setNextImageIndex] = useState(1)
+	const [isTransitioning, setIsTransitioning] = useState(false)
 	const [isLoaded, setIsLoaded] = useState(false)
 	const [loadedImages, setLoadedImages] = useState<Set<number>>(new Set())
 
@@ -98,18 +100,27 @@ export function BackgroundCarousel({
 		preloadImages()
 	}, [])
 
-	// Auto-advance carousel
+	// Auto-advance carousel with smooth crossfade blending
 	useEffect(() => {
 		if (!isLoaded) return
 
 		const interval = setInterval(() => {
-			setCurrentImageIndex(prev => (prev + 1) % backgroundImages.length)
+			// Start crossfade transition
+			setNextImageIndex((currentImageIndex + 1) % backgroundImages.length)
+			setIsTransitioning(true)
+			
+			// Complete transition - swap current and next after crossfade
+			setTimeout(() => {
+				setCurrentImageIndex(nextImageIndex)
+				setIsTransitioning(false)
+			}, 2000) // Allow full crossfade time
 		}, transitionDuration)
 
 		return () => clearInterval(interval)
-	}, [isLoaded, transitionDuration])
+	}, [isLoaded, transitionDuration, currentImageIndex, nextImageIndex])
 
 	const currentImage = backgroundImages[currentImageIndex]
+	const nextImage = backgroundImages[nextImageIndex]
 
 	if (!isLoaded) {
 		return (
@@ -122,46 +133,58 @@ export function BackgroundCarousel({
 
 	return (
 		<div className={cn("fixed inset-0 overflow-hidden", className)}>
-			{/* Main background image */}
+			{/* Current background image layer with Ken Burns effect */}
 			<div 
-				className="absolute inset-0 bg-cover bg-center transition-all duration-2000 ease-in-out"
+				className="absolute inset-0 bg-cover bg-center bg-no-repeat"
 				style={{
 					backgroundImage: `url(${currentImage.src})`,
-					animation: 'ken-burns 20s ease-in-out infinite alternate'
+					animation: 'ken-burns 20s ease-in-out infinite alternate',
+					opacity: isTransitioning ? 0.3 : 1, // Gradual fade instead of hard cut
+					transition: 'opacity 2s ease-in-out', // Longer crossfade
+					zIndex: isTransitioning ? 1 : 2 // Layer ordering for smooth blend
 				}}
 			/>
 			
-			{/* Gradient overlay for better text readability */}
+			{/* Next background image layer (crossfades in) with Ken Burns effect */}
+			<div 
+				className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+				style={{
+					backgroundImage: `url(${nextImage.src})`,
+					animation: 'ken-burns 20s ease-in-out infinite alternate',
+					opacity: isTransitioning ? 1 : 0,
+					transition: 'opacity 2s ease-in-out', // Longer crossfade
+					zIndex: isTransitioning ? 2 : 1 // Layer ordering for smooth blend
+				}}
+			/>
+			
+			{/* Current gradient overlay with smooth blending */}
 			<div 
 				className={cn(
-					"absolute inset-0 bg-gradient-to-br transition-colors duration-2000",
+					"absolute inset-0 bg-gradient-to-br",
 					currentImage.gradient
-				)} 
+				)}
+				style={{
+					opacity: isTransitioning ? 0.3 : 1, // Gradual fade
+					transition: 'opacity 2s ease-in-out',
+					zIndex: isTransitioning ? 3 : 4
+				}}
+			/>
+			
+			{/* Next gradient overlay (crossfades in) */}
+			<div 
+				className={cn(
+					"absolute inset-0 bg-gradient-to-br",
+					nextImage.gradient
+				)}
+				style={{
+					opacity: isTransitioning ? 1 : 0,
+					transition: 'opacity 2s ease-in-out',
+					zIndex: isTransitioning ? 4 : 3
+				}}
 			/>
 
 			{/* Additional overlay for login area */}
 			<div className="absolute inset-0 bg-black/20" />
-
-			{/* Ken Burns animation keyframes */}
-			<style jsx>{`
-				@keyframes ken-burns {
-					0% {
-						transform: scale(1) translate(0, 0);
-					}
-					25% {
-						transform: scale(1.05) translate(-1%, -1%);
-					}
-					50% {
-						transform: scale(1.08) translate(1%, 0);
-					}
-					75% {
-						transform: scale(1.05) translate(-0.5%, 1%);
-					}
-					100% {
-						transform: scale(1.02) translate(0.5%, -0.5%);
-					}
-				}
-			`}</style>
 
 			{/* Image indicators */}
 			<div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex space-x-2">
