@@ -1,0 +1,40 @@
+import { useEffect } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+
+export default function GoogleCallbackPage() {
+	const navigate = useNavigate()
+	const [searchParams] = useSearchParams()
+
+	useEffect(() => {
+		const code = searchParams.get('code')
+		const error = searchParams.get('error')
+		const state = searchParams.get('state')
+
+		if (error) {
+			console.error('Google OAuth error:', error)
+			navigate('/login?error=oauth_error', { replace: true })
+			return
+		}
+
+		if (code) {
+			// Handle OAuth code exchange
+			// This would typically make an API call to exchange the code for tokens
+			console.log('Google OAuth code received:', code, 'state:', state)
+			
+			// For now, redirect to dashboard
+			// In a real implementation, you'd exchange the code for tokens
+			navigate('/dashboard', { replace: true })
+		} else {
+			navigate('/login?error=no_code', { replace: true })
+		}
+	}, [navigate, searchParams])
+
+	return (
+		<div className="flex items-center justify-center min-h-screen">
+			<div className="text-center">
+				<div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+				<p className="mt-4 text-sm text-muted-foreground">Processing Google authentication...</p>
+			</div>
+		</div>
+	)
+}

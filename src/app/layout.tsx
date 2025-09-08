@@ -1,4 +1,4 @@
-'use client'
+
 
 import { Geist, Geist_Mono } from "next/font/google";
 import { PermissionsProvider } from '@/lib/hooks/use-permissions';

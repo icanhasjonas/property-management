@@ -1,4 +1,4 @@
-'use client'
+
 
 import ServicesPage from '@/components/pages/services-page'
 

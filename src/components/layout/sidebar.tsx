@@ -1,8 +1,8 @@
-'use client'
+
 
 import { useState, useEffect } from 'react'
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { Link } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -71,7 +71,8 @@ const navigation: NavigationItem[] = [
 ]
 
 export function Sidebar() {
-	const pathname = usePathname()
+	const location = useLocation()
+	const pathname = location.pathname
 	const { sidebarCollapsed, toggleSidebar, setSidebarCollapsed } = useUI()
 	const [isMobile, setIsMobile] = useState(false)
 
@@ -146,7 +147,7 @@ export function Sidebar() {
 						return (
 							<Link
 								key={item.name}
-								href={item.href}
+								to={item.href}
 								className={cn(
 									'group flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors',
 									isActive

@@ -1,6 +1,4 @@
-'use client'
-
-import { useRouter, usePathname } from 'next/navigation'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { useCallback } from 'react'
 
 /**
@@ -14,33 +12,31 @@ export interface NavigationOptions {
 }
 
 export function useNavigation() {
-	const router = useRouter()
-	const pathname = usePathname()
+	const navigateFunction = useNavigate()
+	const location = useLocation()
+	const pathname = location.pathname
 
 	const navigate = useCallback((
 		path: string, 
 		options: NavigationOptions = {}
 	) => {
-		const { scroll = true, replace = false } = options
+		const { replace = false } = options
 
-		if (replace) {
-			router.replace(path, { scroll })
-		} else {
-			router.push(path, { scroll })
-		}
-	}, [router])
+		navigateFunction(path, { replace })
+	}, [navigateFunction])
 
 	const navigateBack = useCallback(() => {
-		router.back()
-	}, [router])
+		window.history.back()
+	}, [])
 
 	const navigateForward = useCallback(() => {
-		router.forward()
-	}, [router])
+		window.history.forward()
+	}, [])
 
 	const prefetch = useCallback((path: string) => {
-		router.prefetch(path)
-	}, [router])
+		// React Router handles prefetching automatically for Link components
+		// This is a no-op for compatibility
+	}, [])
 
 	const isCurrentPath = useCallback((path: string) => {
 		return pathname === path

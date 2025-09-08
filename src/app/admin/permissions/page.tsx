@@ -1,4 +1,4 @@
-'use client'
+
 
 import PermissionsManagementPage from '@/components/pages/permissions-management-page'
 

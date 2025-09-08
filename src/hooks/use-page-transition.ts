@@ -1,13 +1,12 @@
-'use client'
-
 import { useEffect, useState } from 'react'
-import { usePathname } from 'next/navigation'
+import { useLocation } from 'react-router-dom'
 
 /**
  * Hook for managing page transition states and animations
  */
 export function usePageTransition() {
-	const pathname = usePathname()
+	const location = useLocation()
+	const pathname = location.pathname
 	const [isTransitioning, setIsTransitioning] = useState(false)
 	const [previousPath, setPreviousPath] = useState<string | null>(null)
 
@@ -39,7 +38,8 @@ export function usePageTransition() {
  */
 export function useNavigationLoading() {
 	const [isLoading, setIsLoading] = useState(false)
-	const pathname = usePathname()
+	const location = useLocation()
+	const pathname = location.pathname
 
 	useEffect(() => {
 		setIsLoading(false)
@@ -59,7 +59,8 @@ export function useNavigationLoading() {
  * Hook for managing breadcrumb navigation
  */
 export function useBreadcrumbs() {
-	const pathname = usePathname()
+	const location = useLocation()
+	const pathname = location.pathname
 
 	const generateBreadcrumbs = () => {
 		const segments = pathname.split('/').filter(Boolean)

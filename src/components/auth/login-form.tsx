@@ -1,7 +1,7 @@
-'use client'
+
 
 import { useState, useTransition } from 'react'
-import { useRouter } from 'next/navigation'
+import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -55,7 +55,7 @@ export function LoginForm({ redirectTo = '/dashboard' }: LoginFormProps) {
 	const [isPending, startTransition] = useTransition()
 	const [magicLinkSent, setMagicLinkSent] = useState(false)
 	
-	const router = useRouter()
+	const navigate = useNavigate()
 	const { login } = useAuth()
 
 	function handleMethodLogin(method: 'passkey' | 'google' | 'microsoft') {
@@ -82,7 +82,7 @@ export function LoginForm({ redirectTo = '/dashboard' }: LoginFormProps) {
 				
 				// Redirect after a short delay
 				setTimeout(() => {
-					router.push(redirectTo)
+					navigate(redirectTo)
 				}, 1000)
 			} else {
 				setError(result.message || 'Login failed')

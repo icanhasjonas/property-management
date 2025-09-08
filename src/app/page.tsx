@@ -1,4 +1,4 @@
-'use client'
+
 
 import { SPARouter } from '@/components/spa-router'
 

@@ -1,4 +1,4 @@
-'use client'
+
 
 import { ReactNode, useEffect, useState } from 'react'
 import { usePageTransition } from '@/hooks/use-page-transition'

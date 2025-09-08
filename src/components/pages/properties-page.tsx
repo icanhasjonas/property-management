@@ -1,7 +1,7 @@
-'use client'
+
 
 import { useState, useEffect, Suspense } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'react-router-dom'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -32,7 +32,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { getProperties } from '@/lib/api/client-properties'
 import { Property } from '@/types'
-import Image from 'next/image'
+// Using regular img tags for now, can enhance with lazy loading later
 import PropertyDetailsPage from './property-details-page'
 
 function PropertyCard({ property }: { property: Property }) {
@@ -47,11 +47,11 @@ function PropertyCard({ property }: { property: Property }) {
 	return (
 		<Card className="overflow-hidden hover:shadow-lg transition-shadow">
 			<div className="relative h-48 bg-gradient-to-br from-blue-100 to-indigo-100">
-				<Image
+				<img
 					src={`https://picsum.photos/400/200?random=${property.id}`}
 					alt={property.displayName}
-					fill
-					className="object-cover"
+					className="absolute inset-0 w-full h-full object-cover"
+					loading="lazy"
 				/>
 				<div className="absolute top-4 left-4">
 					<Badge 

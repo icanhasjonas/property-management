@@ -1,4 +1,4 @@
-'use client'
+
 
 import { X, CheckCircle, AlertCircle, AlertTriangle, Info } from 'lucide-react'
 import { Button } from '@/components/ui/button'

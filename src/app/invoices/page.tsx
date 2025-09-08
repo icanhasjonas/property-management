@@ -1,4 +1,4 @@
-'use client'
+
 
 import InvoicesPage from '@/components/pages/invoices-page'
 

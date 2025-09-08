@@ -1,0 +1,119 @@
+import { createBrowserRouter, Navigate } from 'react-router-dom'
+import { lazy, Suspense } from 'react'
+import { Layout } from './components/layout/layout'
+import { AuthGuard } from './components/auth/auth-guard'
+
+// Lazy load pages for code splitting
+const LoginPage = lazy(() => import('./components/pages/login-page'))
+const DashboardPage = lazy(() => import('./components/pages/dashboard-page'))
+const PropertiesPage = lazy(() => import('./components/pages/properties-page'))
+const ServicesPage = lazy(() => import('./components/pages/services-page'))
+const WorkOrdersPage = lazy(() => import('./components/pages/work-orders-page'))
+const InvoicesPage = lazy(() => import('./components/pages/invoices-page'))
+
+// OAuth callback pages (need to be sync for proper redirect handling)
+import GoogleCallbackPage from './components/pages/auth/google-callback-page'
+import MicrosoftCallbackPage from './components/pages/auth/microsoft-callback-page'
+import MagicLinkVerifyPage from './components/pages/auth/magic-link-verify-page'
+
+// Loading component
+function PageLoader() {
+	return (
+		<div className="flex items-center justify-center min-h-screen">
+			<div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+		</div>
+	)
+}
+
+// Wrapper for lazy loaded pages
+function LazyPage({ children }: { children: React.ReactNode }) {
+	return (
+		<Suspense fallback={<PageLoader />}>
+			{children}
+		</Suspense>
+	)
+}
+
+export const router = createBrowserRouter([
+	{
+		path: '/',
+		element: <Navigate to="/dashboard" replace />,
+	},
+	{
+		path: '/login',
+		element: (
+			<LazyPage>
+				<LoginPage />
+			</LazyPage>
+		),
+	},
+	// OAuth callback routes (no lazy loading for proper redirect handling)
+	{
+		path: '/auth/callback/google',
+		element: <GoogleCallbackPage />,
+	},
+	{
+		path: '/auth/callback/microsoft',
+		element: <MicrosoftCallbackPage />,
+	},
+	{
+		path: '/auth/magic-link/verify',
+		element: <MagicLinkVerifyPage />,
+	},
+	// Protected routes with layout
+	{
+		path: '/',
+		element: (
+			<AuthGuard>
+				<Layout />
+			</AuthGuard>
+		),
+		children: [
+			{
+				path: 'dashboard',
+				element: (
+					<LazyPage>
+						<DashboardPage />
+					</LazyPage>
+				),
+			},
+			{
+				path: 'properties',
+				element: (
+					<LazyPage>
+						<PropertiesPage />
+					</LazyPage>
+				),
+			},
+			{
+				path: 'services',
+				element: (
+					<LazyPage>
+						<ServicesPage />
+					</LazyPage>
+				),
+			},
+			{
+				path: 'work-orders',
+				element: (
+					<LazyPage>
+						<WorkOrdersPage />
+					</LazyPage>
+				),
+			},
+			{
+				path: 'invoices',
+				element: (
+					<LazyPage>
+						<InvoicesPage />
+					</LazyPage>
+				),
+			},
+		],
+	},
+	// Catch all route - redirect to dashboard
+	{
+		path: '*',
+		element: <Navigate to="/dashboard" replace />,
+	},
+])

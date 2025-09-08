@@ -1,7 +1,4 @@
-'use client'
-
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { Link, useNavigate } from 'react-router-dom'
 import { ReactNode, forwardRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 
@@ -9,9 +6,7 @@ interface SmoothLinkProps {
 	href: string
 	children: ReactNode
 	className?: string
-	prefetch?: boolean
 	replace?: boolean
-	scroll?: boolean
 	onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void
 	disabled?: boolean
 	external?: boolean
@@ -25,15 +20,13 @@ export const SmoothLink = forwardRef<HTMLAnchorElement, SmoothLinkProps>(
 		href, 
 		children, 
 		className,
-		prefetch = true,
 		replace = false,
-		scroll = true,
 		onClick,
 		disabled = false,
 		external = false,
 		...props 
 	}, ref) => {
-		const router = useRouter()
+		const navigate = useNavigate()
 		const [isNavigating, setIsNavigating] = useState(false)
 
 		const handleClick = async (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -62,12 +55,8 @@ export const SmoothLink = forwardRef<HTMLAnchorElement, SmoothLinkProps>(
 			setIsNavigating(true)
 
 			try {
-				// Use router for navigation with options
-				if (replace) {
-					router.replace(href, { scroll })
-				} else {
-					router.push(href, { scroll })
-				}
+				// Use navigate for navigation with options
+				navigate(href, { replace })
 			} catch (error) {
 				console.error('Navigation error:', error)
 			} finally {
@@ -100,8 +89,7 @@ export const SmoothLink = forwardRef<HTMLAnchorElement, SmoothLinkProps>(
 		return (
 			<Link
 				ref={ref}
-				href={href}
-				prefetch={prefetch}
+				to={href}
 				onClick={handleClick}
 				className={cn(
 					'transition-all duration-200',
