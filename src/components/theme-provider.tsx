@@ -20,29 +20,36 @@ export function ThemeProvider({
 	useEffect(() => {
 		const root = window.document.documentElement
 
-		root.classList.remove('light', 'dark')
+		// Use requestAnimationFrame to ensure atomic DOM updates
+		requestAnimationFrame(() => {
+			if (theme === 'system') {
+				const systemTheme = window.matchMedia('(prefers-color-scheme: dark)')
+					.matches
+					? 'dark'
+					: 'light'
 
-		if (theme === 'system') {
-			const systemTheme = window.matchMedia('(prefers-color-scheme: dark)')
-				.matches
-				? 'dark'
-				: 'light'
-
-			root.classList.add(systemTheme)
-			
-			// Listen for system theme changes
-			const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
-			const handleChange = () => {
+				// Atomically switch themes to prevent flash
 				root.classList.remove('light', 'dark')
-				const newSystemTheme = mediaQuery.matches ? 'dark' : 'light'
-				root.classList.add(newSystemTheme)
+				root.classList.add(systemTheme)
+				
+				// Listen for system theme changes
+				const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+				const handleChange = () => {
+					requestAnimationFrame(() => {
+						const newSystemTheme = mediaQuery.matches ? 'dark' : 'light'
+						root.classList.remove('light', 'dark')
+						root.classList.add(newSystemTheme)
+					})
+				}
+
+				mediaQuery.addEventListener('change', handleChange)
+				return () => mediaQuery.removeEventListener('change', handleChange)
 			}
 
-			mediaQuery.addEventListener('change', handleChange)
-			return () => mediaQuery.removeEventListener('change', handleChange)
-		}
-
-		root.classList.add(theme)
+			// Atomically switch themes to prevent flash
+			root.classList.remove('light', 'dark')
+			root.classList.add(theme)
+		})
 	}, [theme])
 
 	const value = {
