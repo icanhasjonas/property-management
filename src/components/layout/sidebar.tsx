@@ -67,10 +67,9 @@ const navigation: NavigationItem[] = [
 		badge: 'New',
 	},
 	{
-		name: 'Settings',
+		name: 'Account Settings',
 		href: '/settings',
 		icon: Settings,
-		adminOnly: true,
 	},
 ]
 

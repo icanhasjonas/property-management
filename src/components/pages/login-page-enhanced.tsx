@@ -57,12 +57,16 @@ export default function LoginPageEnhanced() {
 	const [countdown, setCountdown] = useState(0)
 	const [currentTab, setCurrentTab] = useState('password')
 	const [isCardVisible, setIsCardVisible] = useState(false)
+	const [isZoomingOut, setIsZoomingOut] = useState(false)
+	const [showSuccessMessage, setShowSuccessMessage] = useState(false)
+	const [isFadingToWhite, setIsFadingToWhite] = useState(false)
 
 	// Card entrance animation
 	useEffect(() => {
 		const timer = setTimeout(() => setIsCardVisible(true), 500)
 		return () => clearTimeout(timer)
 	}, [])
+
 
 	// Check for magic link token on mount
 	useEffect(() => {
@@ -87,6 +91,31 @@ export default function LoginPageEnhanced() {
 
 	const resetAuthState = () => {
 		setAuthState({ isLoading: false, error: null, success: null, method: null })
+	}
+
+	const triggerCinematicTransition = (successMessage: string, callback: () => void) => {
+		// 🎬 CINEMATIC SEQUENCE START
+		// Stage 1: Fast zoom-out → BLACK (0.8s)
+		// 🎵 Perfect for: Sharp "whoosh" sound effect
+		setIsZoomingOut(true)
+		
+		// Stage 2: Show success message on black background (1.5s)
+		// 🎵 Perfect for: Success chime + applause
+		setTimeout(() => {
+			setShowSuccessMessage(true)
+		}, 800) // Wait for faster zoom-out to complete
+		
+		// Stage 3: Start fade from black to white background (0.5s)
+		// 🎵 Perfect for: Gentle transition chord
+		setTimeout(() => {
+			setIsFadingToWhite(true)
+		}, 2100) // Show success for 1.3s, then start fade
+		
+		// Stage 4: Navigate to dashboard with white background
+		// 🎵 Perfect for: Subtle arrival sound
+		setTimeout(() => {
+			callback()
+		}, 2800) // Total: 0.8s zoom + 1.3s success + 0.5s fade + 0.2s buffer
 	}
 
 	const handlePasskeyAuth = async () => {
@@ -132,7 +161,8 @@ export default function LoginPageEnhanced() {
 				method: 'passkey' 
 			})
 			
-			setTimeout(() => navigate('/dashboard'), 1000)
+			// Trigger cinematic transition
+			triggerCinematicTransition('Login Successful!', () => navigate('/dashboard'))
 		} catch (error) {
 			setAuthState({ 
 				isLoading: false, 
@@ -185,7 +215,8 @@ export default function LoginPageEnhanced() {
 				method: 'oauth' 
 			})
 			
-			setTimeout(() => navigate('/dashboard'), 1000)
+			// Trigger cinematic transition
+			triggerCinematicTransition('Login Successful!', () => navigate('/dashboard'))
 		} catch (error) {
 			setAuthState({ 
 				isLoading: false, 
@@ -286,7 +317,8 @@ export default function LoginPageEnhanced() {
 			// Clear token from URL
 			window.history.replaceState({}, '', '/login')
 			
-			setTimeout(() => navigate('/dashboard'), 1000)
+			// Trigger cinematic transition
+			triggerCinematicTransition('Login Successful!', () => navigate('/dashboard'))
 		} catch (error) {
 			setAuthState({ 
 				isLoading: false, 
@@ -371,12 +403,12 @@ export default function LoginPageEnhanced() {
 				method: 'password' 
 			})
 			
-			logger('Scheduling navigation to /dashboard in 1 second...')
-			setTimeout(() => {
-				logger('Attempting to navigate to /dashboard')
+			logger('Triggering cinematic transition to dashboard...')
+			// Trigger cinematic transition
+			triggerCinematicTransition('Login Successful!', () => {
+				logger('Navigating to /dashboard via cinematic transition')
 				navigate('/dashboard')
-				logger('Navigate called')
-			}, 1000)
+			})
 		} catch (error) {
 			logger('Password authentication error:', error)
 			setAuthState({ 
@@ -389,7 +421,10 @@ export default function LoginPageEnhanced() {
 	}
 
 	return (
-		<div className="min-h-screen relative overflow-hidden">
+		<div className={cn(
+			"min-h-screen relative overflow-hidden",
+			isZoomingOut && "zoom-out-cinematic"
+		)}>
 			{/* Background Carousel */}
 			<BackgroundCarousel />
 
@@ -399,9 +434,69 @@ export default function LoginPageEnhanced() {
 				particleCount={40} 
 				color="rgba(255, 255, 255, 0.4)" 
 			/>
+
+			{/* Cinematic Transition Overlay */}
+			{(isZoomingOut || showSuccessMessage || isFadingToWhite) && (
+				<div className={cn(
+					"fixed inset-0 z-50 flex items-center justify-center",
+					"transition-all duration-1500 ease-out",
+					isZoomingOut ? "scale-150 opacity-100" : "scale-1 opacity-100"
+				)}>
+					{/* Black overlay that transitions to white */}
+					<div className={cn(
+						"absolute inset-0 transition-all ease-out",
+						isFadingToWhite 
+							? "bg-white opacity-100 duration-500" 
+							: isZoomingOut 
+								? "bg-black opacity-100 duration-200"  // Faster black fill
+								: "bg-black opacity-100 duration-0"
+					)} />
+					
+					{/* Success message */}
+					{showSuccessMessage && !isFadingToWhite && (
+						<div className={cn(
+							"relative z-10 text-center space-y-4",
+							"animate-fade-in-success"
+						)}>
+							<div className="w-20 h-20 mx-auto mb-6 bg-green-500 rounded-full flex items-center justify-center shadow-2xl animate-pulse ring-4 ring-green-400/50">
+								<CheckCircle className="w-12 h-12 text-white animate-bounce" />
+							</div>
+							<h2 className="text-4xl font-light text-green-400 tracking-wider">
+								LOGIN SUCCESSFUL
+							</h2>
+							<div className="w-32 h-0.5 bg-green-400 mx-auto opacity-60" />
+							<p className="text-white/70 text-lg">
+								Welcome to Malee Beach Portal
+							</p>
+						</div>
+					)}
+
+					{/* Fade-out message during white transition */}
+					{isFadingToWhite && (
+						<div className={cn(
+							"relative z-10 text-center space-y-4",
+							"animate-fade-out-success"
+						)}>
+							<div className="w-20 h-20 mx-auto mb-6 bg-green-500 rounded-full flex items-center justify-center shadow-2xl">
+								<CheckCircle className="w-12 h-12 text-white" />
+							</div>
+							<h2 className="text-4xl font-light text-green-400 tracking-wider">
+								LOGIN SUCCESSFUL
+							</h2>
+							<div className="w-32 h-0.5 bg-green-400 mx-auto opacity-60" />
+							<p className="text-white/70 text-lg">
+								Welcome to Malee Beach Portal
+							</p>
+						</div>
+					)}
+				</div>
+			)}
 			
 			{/* Login Content */}
-			<div className="relative z-10 min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8">
+			<div className={cn(
+				"relative z-10 min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8",
+				isZoomingOut && "zoom-out-cinematic"
+			)}>
 				<Card className={cn(
 					"w-full max-w-md sm:max-w-lg md:max-w-md transition-all duration-1000 ease-out",
 					// Glassmorphism effect
@@ -411,8 +506,8 @@ export default function LoginPageEnhanced() {
 					isCardVisible 
 						? "opacity-100 translate-y-0 scale-100" 
 						: "opacity-0 translate-y-8 scale-95",
-					// Subtle floating animation
-					"animate-pulse-slow",
+					// Subtle floating animation (disabled during zoom-out)
+					!isZoomingOut && "animate-pulse-slow",
 					// Mobile optimizations
 					"mx-4 sm:mx-0"
 				)}>

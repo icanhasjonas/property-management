@@ -12,6 +12,7 @@ const ServiceSchedulingPage = lazy(() => import('./components/pages/service-sche
 const WorkOrdersPage = lazy(() => import('./components/pages/work-orders-page'))
 const InvoicesPage = lazy(() => import('./components/pages/invoices-page'))
 const ContractsPage = lazy(() => import('./components/pages/contracts-page'))
+const AccountSettingsPage = lazy(() => import('./components/pages/account-settings-page'))
 
 // OAuth callback pages (need to be sync for proper redirect handling)
 import GoogleCallbackPage from './components/pages/auth/google-callback-page'
@@ -132,6 +133,14 @@ export const router = createBrowserRouter([
 				element: (
 					<LazyPage>
 						<ContractsPage />
+					</LazyPage>
+				),
+			},
+			{
+				path: 'settings',
+				element: (
+					<LazyPage>
+						<AccountSettingsPage />
 					</LazyPage>
 				),
 			},

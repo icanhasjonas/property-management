@@ -79,7 +79,7 @@ export function ContractDetailsModal({ contract, isOpen, onClose }: ContractDeta
 
 	return (
 		<Dialog open={isOpen} onOpenChange={onClose}>
-			<DialogContent className="max-w-7xl w-[98vw] max-h-[95vh] overflow-hidden">
+			<DialogContent className="!max-w-none !w-[95vw] max-h-[95vh] overflow-hidden contract-modal" style={{ width: '95vw !important', maxWidth: 'none !important', minWidth: '95vw' }}>
 				<DialogHeader>
 					<div className="flex items-start justify-between">
 						<div className="space-y-1">

@@ -1,0 +1,541 @@
+import { useState, useEffect } from 'react'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from '@/components/ui/card'
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+} from '@/components/ui/dialog'
+import { Badge } from '@/components/ui/badge'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { 
+	User,
+	Shield,
+	Smartphone,
+	Globe,
+	Key,
+	Trash2,
+	Plus,
+	AlertTriangle,
+	CheckCircle
+} from 'lucide-react'
+import { cn } from '@/lib/utils'
+import { useAuth, useAppStore } from '@/lib/stores/app-store'
+import { UserAuthentication } from '@/types'
+import { useToast } from '@/hooks/use-toast'
+
+// Mock authentication methods for demo
+const generateMockAuthMethods = (userId: string): UserAuthentication[] => [
+	{
+		id: 'auth-1',
+		userId,
+		method: 'passkey',
+		deviceName: 'MacBook Pro (Touch ID)',
+		lastUsedAt: new Date('2025-01-08T10:30:00'),
+		createdAt: new Date('2025-01-01T09:00:00'),
+	},
+	{
+		id: 'auth-2', 
+		userId,
+		method: 'google',
+		deviceName: 'Chrome on iPhone',
+		lastUsedAt: new Date('2025-01-07T15:45:00'),
+		createdAt: new Date('2025-01-02T14:20:00'),
+	},
+	{
+		id: 'auth-3',
+		userId,
+		method: 'microsoft',
+		deviceName: 'Edge on Windows',
+		lastUsedAt: new Date('2024-12-20T11:15:00'),
+		createdAt: new Date('2024-12-01T16:30:00'),
+	}
+]
+
+const authMethodConfig = {
+	passkey: {
+		label: 'Passkey',
+		icon: Shield,
+		description: 'Secure biometric authentication',
+		color: 'bg-green-100 text-green-800',
+	},
+	google: {
+		label: 'Google',
+		icon: Globe,
+		description: 'Sign in with Google account',
+		color: 'bg-blue-100 text-blue-800',
+	},
+	microsoft: {
+		label: 'Microsoft',
+		icon: Globe,
+		description: 'Sign in with Microsoft account',
+		color: 'bg-orange-100 text-orange-800',
+	},
+	password: {
+		label: 'Password',
+		icon: Key,
+		description: 'Username and password',
+		color: 'bg-gray-100 text-gray-800',
+	},
+}
+
+export default function AccountSettingsPage() {
+	const { user } = useAuth()
+	const { authMethods, setAuthMethods } = useAppStore()
+	const { toast } = useToast()
+	
+	const [isLoading, setIsLoading] = useState(false)
+	const [showAddDialog, setShowAddDialog] = useState(false)
+	const [showRemoveDialog, setShowRemoveDialog] = useState(false)
+	const [selectedMethod, setSelectedMethod] = useState<UserAuthentication | null>(null)
+	const [newMethodType, setNewMethodType] = useState<'passkey' | 'google' | 'microsoft' | 'password' | null>(null)
+
+	// Initialize auth methods on mount
+	useEffect(() => {
+		if (user && authMethods.length === 0) {
+			const mockMethods = generateMockAuthMethods(user.id)
+			setAuthMethods(mockMethods)
+		}
+	}, [user, authMethods.length, setAuthMethods])
+
+	const handleAddAuthMethod = async (method: 'passkey' | 'google' | 'microsoft' | 'password') => {
+		if (!user) return
+		
+		setIsLoading(true)
+		try {
+			// Simulate API call
+			await new Promise(resolve => setTimeout(resolve, 2000))
+			
+			const newMethod: UserAuthentication = {
+				id: `auth-${Date.now()}`,
+				userId: user.id,
+				method,
+				deviceName: getDeviceName(method),
+				lastUsedAt: new Date(),
+				createdAt: new Date(),
+			}
+			
+			setAuthMethods([...authMethods, newMethod])
+			setShowAddDialog(false)
+			setNewMethodType(null)
+			
+			toast({
+				title: "Authentication method added",
+				description: `${authMethodConfig[method].label} has been successfully added to your account.`,
+			})
+		} catch (error) {
+			toast({
+				title: "Error",
+				description: "Failed to add authentication method. Please try again.",
+				variant: "destructive",
+			})
+		} finally {
+			setIsLoading(false)
+		}
+	}
+
+	const handleRemoveAuthMethod = async () => {
+		if (!selectedMethod) return
+		
+		// Prevent removing the last authentication method
+		if (authMethods.length <= 1) {
+			toast({
+				title: "Cannot remove method",
+				description: "You must have at least one authentication method.",
+				variant: "destructive",
+			})
+			return
+		}
+		
+		setIsLoading(true)
+		try {
+			// Simulate API call
+			await new Promise(resolve => setTimeout(resolve, 1000))
+			
+			const updatedMethods = authMethods.filter(m => m.id !== selectedMethod.id)
+			setAuthMethods(updatedMethods)
+			setShowRemoveDialog(false)
+			setSelectedMethod(null)
+			
+			toast({
+				title: "Authentication method removed",
+				description: `${authMethodConfig[selectedMethod.method].label} has been removed from your account.`,
+			})
+		} catch (error) {
+			toast({
+				title: "Error",
+				description: "Failed to remove authentication method. Please try again.",
+				variant: "destructive",
+			})
+		} finally {
+			setIsLoading(false)
+		}
+	}
+
+	const getDeviceName = (method: 'passkey' | 'google' | 'microsoft' | 'password') => {
+		const deviceNames = {
+			passkey: 'Current Device (Biometric)',
+			google: 'Chrome Browser',
+			microsoft: 'Microsoft Edge',
+			password: 'Password Login',
+		}
+		return deviceNames[method]
+	}
+
+	const getTimeAgo = (date: Date) => {
+		const now = new Date()
+		const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60))
+		
+		if (diffInHours < 1) return 'Just now'
+		if (diffInHours < 24) return `${diffInHours} hours ago`
+		
+		const diffInDays = Math.floor(diffInHours / 24)
+		if (diffInDays < 7) return `${diffInDays} days ago`
+		
+		const diffInWeeks = Math.floor(diffInDays / 7)
+		if (diffInWeeks < 4) return `${diffInWeeks} weeks ago`
+		
+		return date.toLocaleDateString()
+	}
+
+	if (!user) {
+		return <div>Loading...</div>
+	}
+
+	return (
+		<div className="space-y-6">
+			{/* Header */}
+			<div>
+				<h1 className="text-3xl font-bold tracking-tight">Account Settings</h1>
+				<p className="text-muted-foreground">
+					Manage your account information and security settings
+				</p>
+			</div>
+
+			<Tabs defaultValue="profile" className="space-y-6">
+				<TabsList>
+					<TabsTrigger value="profile">Profile</TabsTrigger>
+					<TabsTrigger value="security">Security</TabsTrigger>
+				</TabsList>
+
+				<TabsContent value="profile" className="space-y-6">
+					<Card>
+						<CardHeader>
+							<CardTitle className="flex items-center space-x-2">
+								<User className="w-5 h-5" />
+								<span>Profile Information</span>
+							</CardTitle>
+							<CardDescription>
+								Update your personal information and preferences
+							</CardDescription>
+						</CardHeader>
+						<CardContent className="space-y-4">
+							<div className="grid grid-cols-2 gap-4">
+								<div className="space-y-2">
+									<Label htmlFor="name">Full Name</Label>
+									<Input
+										id="name"
+										value={user.name}
+										readOnly
+										className="bg-muted"
+									/>
+								</div>
+								<div className="space-y-2">
+									<Label htmlFor="email">Email Address</Label>
+									<Input
+										id="email"
+										type="email"
+										value={user.email}
+										readOnly
+										className="bg-muted"
+									/>
+								</div>
+							</div>
+							<div className="grid grid-cols-2 gap-4">
+								<div className="space-y-2">
+									<Label htmlFor="phone">Phone Number</Label>
+									<Input
+										id="phone"
+										value={user.phone || ''}
+										placeholder="Not provided"
+										readOnly
+										className="bg-muted"
+									/>
+								</div>
+								<div className="space-y-2">
+									<Label htmlFor="language">Preferred Language</Label>
+									<Input
+										id="language"
+										value={user.preferredLanguage === 'en' ? 'English' : 'Thai'}
+										readOnly
+										className="bg-muted"
+									/>
+								</div>
+							</div>
+							<Alert>
+								<AlertTriangle className="h-4 w-4" />
+								<AlertDescription>
+									Profile information is managed by your administrator. Contact support to make changes.
+								</AlertDescription>
+							</Alert>
+						</CardContent>
+					</Card>
+				</TabsContent>
+
+				<TabsContent value="security" className="space-y-6">
+					<Card>
+						<CardHeader>
+							<div className="flex items-start justify-between">
+								<div className="space-y-1">
+									<CardTitle className="flex items-center space-x-2">
+										<Shield className="w-5 h-5" />
+										<span>Authentication Methods</span>
+									</CardTitle>
+									<CardDescription>
+										Manage how you sign in to your account. You must have at least one method.
+									</CardDescription>
+								</div>
+								<Button
+									onClick={() => setShowAddDialog(true)}
+									size="sm"
+								>
+									<Plus className="w-4 h-4 mr-2" />
+									Add Method
+								</Button>
+							</div>
+						</CardHeader>
+						<CardContent className="space-y-4">
+							{authMethods.length === 0 ? (
+								<Alert>
+									<AlertTriangle className="h-4 w-4" />
+									<AlertDescription>
+										Loading authentication methods...
+									</AlertDescription>
+								</Alert>
+							) : (
+								<div className="space-y-3">
+									{authMethods.map((method) => {
+										const config = authMethodConfig[method.method]
+										const Icon = config.icon
+										
+										return (
+											<div
+												key={method.id}
+												className="flex items-center justify-between p-4 border rounded-lg"
+											>
+												<div className="flex items-center space-x-4">
+													<div className={cn(
+														'p-2 rounded-full',
+														config.color
+													)}>
+														<Icon className="w-4 h-4" />
+													</div>
+													<div className="space-y-1">
+														<div className="flex items-center space-x-2">
+															<h4 className="font-medium">{config.label}</h4>
+															<Badge variant="secondary" className="text-xs">
+																{method.method === 'passkey' ? 'Recommended' : 'OAuth'}
+															</Badge>
+														</div>
+														<div className="text-sm text-muted-foreground">
+															<p>{method.deviceName}</p>
+															<p>Last used: {getTimeAgo(method.lastUsedAt)}</p>
+														</div>
+													</div>
+												</div>
+												<div className="flex items-center space-x-2">
+													<Button
+														variant="ghost"
+														size="sm"
+														onClick={() => {
+															setSelectedMethod(method)
+															setShowRemoveDialog(true)
+														}}
+														disabled={authMethods.length <= 1}
+													>
+														<Trash2 className="w-4 h-4" />
+													</Button>
+												</div>
+											</div>
+										)
+									})}
+								</div>
+							)}
+							
+							{authMethods.length <= 1 && (
+								<Alert>
+									<AlertTriangle className="h-4 w-4" />
+									<AlertDescription>
+										You must have at least one authentication method. Add another method before removing this one.
+									</AlertDescription>
+								</Alert>
+							)}
+						</CardContent>
+					</Card>
+				</TabsContent>
+			</Tabs>
+
+			{/* Add Authentication Method Dialog */}
+			<Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
+				<DialogContent>
+					<DialogHeader>
+						<DialogTitle>Add Authentication Method</DialogTitle>
+						<DialogDescription>
+							Choose a new way to sign in to your account.
+						</DialogDescription>
+					</DialogHeader>
+					
+					{!newMethodType ? (
+						<div className="space-y-3">
+							{Object.entries(authMethodConfig).map(([key, config]) => {
+								const method = key as keyof typeof authMethodConfig
+								const Icon = config.icon
+								const isAlreadyAdded = authMethods.some(m => m.method === method)
+								
+								return (
+									<Button
+										key={method}
+										variant="outline"
+										className="w-full justify-start h-auto p-4"
+										onClick={() => setNewMethodType(method)}
+										disabled={isAlreadyAdded}
+									>
+										<div className="flex items-center space-x-3">
+											<div className={cn('p-2 rounded-full', config.color)}>
+												<Icon className="w-4 h-4" />
+											</div>
+											<div className="text-left">
+												<div className="flex items-center space-x-2">
+													<h4 className="font-medium">{config.label}</h4>
+													{isAlreadyAdded && (
+														<Badge variant="secondary" className="text-xs">
+															Already added
+														</Badge>
+													)}
+												</div>
+												<p className="text-sm text-muted-foreground">
+													{config.description}
+												</p>
+											</div>
+										</div>
+									</Button>
+								)
+							})}
+						</div>
+					) : (
+						<div className="space-y-4">
+							<div className="flex items-center space-x-3 p-4 border rounded-lg">
+								<div className={cn(
+									'p-2 rounded-full',
+									authMethodConfig[newMethodType].color
+								)}>
+									<authMethodConfig[newMethodType].icon className="w-4 h-4" />
+								</div>
+								<div>
+									<h4 className="font-medium">{authMethodConfig[newMethodType].label}</h4>
+									<p className="text-sm text-muted-foreground">
+										{authMethodConfig[newMethodType].description}
+									</p>
+								</div>
+							</div>
+							
+							<Alert>
+								<CheckCircle className="h-4 w-4" />
+								<AlertDescription>
+									In a real application, you would be redirected to complete the authentication setup for {authMethodConfig[newMethodType].label}.
+								</AlertDescription>
+							</Alert>
+						</div>
+					)}
+					
+					<DialogFooter>
+						<Button 
+							variant="outline" 
+							onClick={() => {
+								setShowAddDialog(false)
+								setNewMethodType(null)
+							}}
+						>
+							Cancel
+						</Button>
+						{newMethodType && (
+							<Button
+								onClick={() => handleAddAuthMethod(newMethodType)}
+								disabled={isLoading}
+							>
+								{isLoading ? 'Adding...' : 'Add Method'}
+							</Button>
+						)}
+					</DialogFooter>
+				</DialogContent>
+			</Dialog>
+
+			{/* Remove Authentication Method Dialog */}
+			<Dialog open={showRemoveDialog} onOpenChange={setShowRemoveDialog}>
+				<DialogContent>
+					<DialogHeader>
+						<DialogTitle>Remove Authentication Method</DialogTitle>
+						<DialogDescription>
+							Are you sure you want to remove this authentication method?
+						</DialogDescription>
+					</DialogHeader>
+					
+					{selectedMethod && (
+						<div className="flex items-center space-x-3 p-4 border rounded-lg">
+							<div className={cn(
+								'p-2 rounded-full',
+								authMethodConfig[selectedMethod.method].color
+							)}>
+								<authMethodConfig[selectedMethod.method].icon className="w-4 h-4" />
+							</div>
+							<div>
+								<h4 className="font-medium">{authMethodConfig[selectedMethod.method].label}</h4>
+								<p className="text-sm text-muted-foreground">
+									{selectedMethod.deviceName}
+								</p>
+							</div>
+						</div>
+					)}
+					
+					<Alert variant="destructive">
+						<AlertTriangle className="h-4 w-4" />
+						<AlertDescription>
+							You will no longer be able to sign in using this method. Make sure you have another way to access your account.
+						</AlertDescription>
+					</Alert>
+					
+					<DialogFooter>
+						<Button 
+							variant="outline" 
+							onClick={() => {
+								setShowRemoveDialog(false)
+								setSelectedMethod(null)
+							}}
+						>
+							Cancel
+						</Button>
+						<Button
+							variant="destructive"
+							onClick={handleRemoveAuthMethod}
+							disabled={isLoading || authMethods.length <= 1}
+						>
+							{isLoading ? 'Removing...' : 'Remove Method'}
+						</Button>
+					</DialogFooter>
+				</DialogContent>
+			</Dialog>
+		</div>
+	)
+}
