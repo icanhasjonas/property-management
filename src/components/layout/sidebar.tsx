@@ -1,5 +1,3 @@
-
-
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useLocation } from 'react-router-dom'
@@ -49,7 +47,7 @@ const navigation: NavigationItem[] = [
 		name: 'Work Orders',
 		href: '/work-orders',
 		icon: ClipboardList,
-		badge: 2, // Mock active work orders count
+		badge: 2,
 	},
 	{
 		name: 'Invoices',
@@ -63,8 +61,8 @@ const navigation: NavigationItem[] = [
 		badge: 'New',
 	},
 	{
-		name: 'Admin',
-		href: '/admin',
+		name: 'Settings',
+		href: '/settings',
 		icon: Settings,
 		adminOnly: true,
 	},
@@ -77,25 +75,25 @@ export function Sidebar() {
 	const [isMobile, setIsMobile] = useState(false)
 
 	useEffect(() => {
-		const checkScreenSize = () => {
+		const handleResize = () => {
 			const mobile = window.innerWidth < 768
 			setIsMobile(mobile)
 			
 			// Auto-collapse on mobile
-			if (mobile && !sidebarCollapsed) {
+			if (mobile) {
 				setSidebarCollapsed(true)
 			}
 		}
 
-		checkScreenSize()
-		window.addEventListener('resize', checkScreenSize)
-		return () => window.removeEventListener('resize', checkScreenSize)
-	}, [setSidebarCollapsed, sidebarCollapsed])
+		handleResize()
+		window.addEventListener('resize', handleResize)
+		return () => window.removeEventListener('resize', handleResize)
+	}, [setSidebarCollapsed])
 
 	return (
 		<>
 			{/* Mobile Overlay */}
-			{!sidebarCollapsed && isMobile && (
+			{isMobile && !sidebarCollapsed && (
 				<div 
 					className="fixed inset-0 bg-black/50 z-40 md:hidden"
 					onClick={() => setSidebarCollapsed(true)}
@@ -103,93 +101,97 @@ export function Sidebar() {
 			)}
 
 			{/* Sidebar */}
-			<div className={cn(
-				'fixed left-0 top-0 z-50 h-screen bg-white border-r border-gray-200 transition-all duration-300 ease-in-out md:relative md:z-0',
+			<nav className={cn(
+				'fixed top-0 left-0 h-full bg-white border-r border-gray-200 transition-all duration-300 ease-in-out md:relative md:z-0 z-50',
 				sidebarCollapsed ? 'w-16' : 'w-64',
 				// Mobile positioning
 				isMobile && sidebarCollapsed && '-translate-x-full',
 				isMobile && !sidebarCollapsed && 'w-64'
 			)}>
-				{/* Header */}
-				<div className="flex items-center justify-between p-4 border-b">
-					{!sidebarCollapsed && (
-						<div className="flex items-center space-x-2">
-							<div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-								<Building className="w-4 h-4 text-white" />
+				<div className="flex flex-col h-full">
+					{/* Header */}
+					<div className="flex items-center justify-between p-4 border-b flex-shrink-0">
+						{!sidebarCollapsed && (
+							<div className="flex items-center space-x-2">
+								<div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+									<Building className="w-4 h-4 text-white" />
+								</div>
+								<span className="font-semibold text-lg">Malee Beach</span>
 							</div>
-							<span className="font-semibold text-lg">Malee Beach</span>
-						</div>
-					)}
-					
-					<Button
-						variant="ghost"
-						size="sm"
-						onClick={toggleSidebar}
-						className={cn(
-							'p-1.5 h-auto',
-							sidebarCollapsed && 'w-full justify-center'
 						)}
-					>
-						{sidebarCollapsed ? (
-							<ChevronRight className="w-4 h-4" />
-						) : (
-							<ChevronLeft className="w-4 h-4" />
-						)}
-					</Button>
-				</div>
-
-				{/* Navigation */}
-				<nav className="p-2 space-y-1 overflow-y-auto" style={{height: 'calc(100vh - 140px)'}}>
-					{navigation.map((item) => {
-						const isActive = pathname === item.href || pathname?.startsWith(item.href + '/')
-						const Icon = item.icon
-
-						return (
-							<Link
-								key={item.name}
-								to={item.href}
-								className={cn(
-									'group flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors',
-									isActive
-										? 'bg-blue-50 text-blue-700 border-r-2 border-blue-700'
-										: 'text-gray-700 hover:bg-gray-50 hover:text-gray-900',
-									sidebarCollapsed && 'justify-center px-2'
-								)}
-								title={sidebarCollapsed ? item.name : undefined}
-							>
-								<Icon className={cn(
-									'flex-shrink-0 w-5 h-5',
-									!sidebarCollapsed && 'mr-3'
-								)} />
-								
-								{!sidebarCollapsed && (
-									<>
-										<span className="flex-1">{item.name}</span>
-										{item.badge && (
-											<Badge 
-												variant={isActive ? "default" : "secondary"}
-												className="ml-2 text-xs"
-											>
-												{item.badge}
-											</Badge>
-										)}
-									</>
-								)}
-							</Link>
-						)
-					})}
-				</nav>
-
-				{/* Footer */}
-				{!sidebarCollapsed && (
-					<div className="absolute bottom-0 left-0 right-0 p-4 border-t bg-gray-50">
-						<div className="text-xs text-gray-500">
-							<p className="font-medium">Demo Mode</p>
-							<p>Version 1.0.0</p>
-						</div>
+						
+						<Button
+							variant="ghost"
+							size="sm"
+							onClick={toggleSidebar}
+							className={cn(
+								'p-1.5 h-auto',
+								sidebarCollapsed && 'w-full justify-center'
+							)}
+						>
+							{sidebarCollapsed ? (
+								<ChevronRight className="w-4 h-4" />
+							) : (
+								<ChevronLeft className="w-4 h-4" />
+							)}
+						</Button>
 					</div>
-				)}
-			</div>
+
+					{/* Scrollable Content Area */}
+					<div className="flex-1 overflow-auto">
+						{/* Navigation */}
+						<div className="p-2 space-y-1">
+							{navigation.map((item) => {
+								const isActive = pathname === item.href || pathname?.startsWith(item.href + '/')
+								const Icon = item.icon
+
+								return (
+									<Link
+										key={item.name}
+										to={item.href}
+										className={cn(
+											'group flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors',
+											isActive
+												? 'bg-blue-50 text-blue-700 border-r-2 border-blue-700'
+												: 'text-gray-700 hover:text-blue-600 hover:bg-blue-50',
+											sidebarCollapsed && 'justify-center px-2'
+										)}
+									>
+										<Icon className={cn(
+											'flex-shrink-0 w-5 h-5',
+											isActive ? 'text-blue-700' : 'text-gray-500 group-hover:text-blue-600',
+											!sidebarCollapsed && 'mr-3'
+										)} />
+										{!sidebarCollapsed && (
+											<>
+												<span className="truncate">{item.name}</span>
+												{item.badge && (
+													<Badge 
+														variant="secondary" 
+														className="ml-auto text-xs"
+													>
+														{item.badge}
+													</Badge>
+												)}
+											</>
+										)}
+									</Link>
+								)
+							})}
+						</div>
+
+						{/* Footer inside scrollable area */}
+						{!sidebarCollapsed && (
+							<div className="mt-auto p-4 border-t bg-gray-50 mx-2 rounded-lg mb-2">
+								<div className="text-xs text-gray-500">
+									<p className="font-medium">Demo Mode</p>
+									<p>Version 1.0.0</p>
+								</div>
+							</div>
+						)}
+					</div>
+				</div>
+			</nav>
 		</>
 	)
 }
