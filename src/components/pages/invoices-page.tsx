@@ -10,6 +10,14 @@ import {
 	CardTitle,
 } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { Checkbox } from '@/components/ui/checkbox'
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+	DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu'
 import { 
 	FileText,
 	Download,
@@ -19,7 +27,9 @@ import {
 	AlertCircle,
 	CheckCircle,
 	Clock,
-	DollarSign
+	DollarSign,
+	FileDown,
+	Package
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Invoice } from '@/types'
@@ -50,14 +60,260 @@ function calculateDaysOverdue(dueDate: Date): number {
 export default function InvoicesPage() {
 	const [invoices] = useState<Invoice[]>(mockInvoices)
 	const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null)
+	const [selectedInvoices, setSelectedInvoices] = useState<string[]>([])
+	const [isDownloading, setIsDownloading] = useState(false)
 
 	const handleViewInvoice = (invoice: Invoice) => {
 		setSelectedInvoice(invoice)
 	}
 
-	const handleDownloadInvoice = (invoice: Invoice) => {
-		// In real app, this would download the PDF
-		console.log('Downloading invoice:', invoice.invoiceNumber)
+	const generateInvoicePDF = async (invoice: Invoice): Promise<string> => {
+		// Create HTML content for the invoice
+		const htmlContent = `
+			<!DOCTYPE html>
+			<html>
+			<head>
+				<meta charset="utf-8">
+				<title>Invoice ${invoice.invoiceNumber}</title>
+				<style>
+					body { font-family: Arial, sans-serif; margin: 40px; color: #333; }
+					.header { display: flex; justify-content: space-between; margin-bottom: 30px; }
+					.company-info h1 { color: #2563eb; margin: 0; }
+					.invoice-info { text-align: right; }
+					.invoice-details { margin: 30px 0; }
+					.line-items { width: 100%; border-collapse: collapse; margin: 20px 0; }
+					.line-items th, .line-items td { border-bottom: 1px solid #ddd; padding: 12px; text-align: left; }
+					.line-items th { background-color: #f8fafc; font-weight: 600; }
+					.totals { text-align: right; margin-top: 20px; }
+					.totals div { margin: 5px 0; }
+					.total-final { font-weight: bold; font-size: 18px; border-top: 2px solid #333; padding-top: 10px; }
+					.status-badge { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 500; }
+					.status-paid { background-color: #dcfce7; color: #166534; }
+					.status-overdue { background-color: #fee2e2; color: #dc2626; }
+					.status-issued { background-color: #dbeafe; color: #1d4ed8; }
+				</style>
+			</head>
+			<body>
+				<div class="header">
+					<div class="company-info">
+						<h1>Malee Beach Community Portal</h1>
+						<p>Ko Lanta, Thailand</p>
+						<p>Email: billing@maleebeach.com</p>
+					</div>
+					<div class="invoice-info">
+						<h2>${invoice.invoiceNumber}</h2>
+						<p><strong>Issue Date:</strong> ${invoice.periodStart.toLocaleDateString()}</p>
+						<p><strong>Due Date:</strong> ${invoice.dueDate.toLocaleDateString()}</p>
+						<p><strong>Status:</strong> <span class="status-badge status-${invoice.status}">${statusConfig[invoice.status].label}</span></p>
+					</div>
+				</div>
+
+				<div class="invoice-details">
+					<h3>Billing Period</h3>
+					<p>${invoice.periodStart.toLocaleDateString()} - ${invoice.periodEnd.toLocaleDateString()}</p>
+				</div>
+
+				<table class="line-items">
+					<thead>
+						<tr>
+							<th>Description</th>
+							<th>Quantity</th>
+							<th>Unit Price</th>
+							<th>Amount</th>
+						</tr>
+					</thead>
+					<tbody>
+						${invoice.lineItems.map(item => `
+							<tr>
+								<td>
+									<strong>${item.description}</strong>
+									${item.calculationDetails ? `<br><small style="color: #666;">${item.calculationDetails}</small>` : ''}
+								</td>
+								<td>${item.quantity}</td>
+								<td>${formatCurrency(item.unitPrice, invoice.currency)}</td>
+								<td>${formatCurrency(item.amount, invoice.currency)}</td>
+							</tr>
+						`).join('')}
+					</tbody>
+				</table>
+
+				<div class="totals">
+					<div>Subtotal: ${formatCurrency(invoice.subtotal, invoice.currency)}</div>
+					${invoice.taxAmount > 0 ? `<div>Tax: ${formatCurrency(invoice.taxAmount, invoice.currency)}</div>` : ''}
+					<div class="total-final">Total: ${formatCurrency(invoice.totalAmount, invoice.currency)}</div>
+				</div>
+
+				${invoice.paymentInstructions ? `
+					<div style="margin-top: 30px; padding: 20px; background-color: #f8fafc; border-left: 4px solid #2563eb;">
+						<h4>Payment Instructions</h4>
+						<p>${invoice.paymentInstructions}</p>
+						${invoice.paymentReference ? `<p><strong>Reference:</strong> ${invoice.paymentReference}</p>` : ''}
+					</div>
+				` : ''}
+
+				${invoice.paidDate ? `
+					<div style="margin-top: 20px; padding: 15px; background-color: #dcfce7; border: 1px solid #16a34a; border-radius: 8px; color: #166534;">
+						<strong>✓ Paid on ${invoice.paidDate.toLocaleDateString()}</strong>
+						${invoice.paymentMethod ? ` via ${invoice.paymentMethod}` : ''}
+					</div>
+				` : ''}
+			</body>
+			</html>
+		`
+
+		// Create a blob URL for the HTML content
+		const blob = new Blob([htmlContent], { type: 'text/html' })
+		return URL.createObjectURL(blob)
+	}
+
+	const generateInvoiceCSV = (invoice: Invoice): string => {
+		const csvRows = [
+			// Header
+			['Invoice Number', 'Date', 'Due Date', 'Status', 'Description', 'Quantity', 'Unit Price', 'Amount', 'Currency'],
+			// Line items
+			...invoice.lineItems.map(item => [
+				invoice.invoiceNumber,
+				invoice.periodStart.toLocaleDateString(),
+				invoice.dueDate.toLocaleDateString(),
+				statusConfig[invoice.status].label,
+				`"${item.description}"`,
+				item.quantity.toString(),
+				item.unitPrice.toString(),
+				item.amount.toString(),
+				invoice.currency
+			]),
+			// Summary row
+			['', '', '', '', 'SUBTOTAL', '', '', invoice.subtotal.toString(), invoice.currency],
+			...(invoice.taxAmount > 0 ? [['', '', '', '', 'TAX', '', '', invoice.taxAmount.toString(), invoice.currency]] : []),
+			['', '', '', '', 'TOTAL', '', '', invoice.totalAmount.toString(), invoice.currency]
+		]
+
+		return csvRows.map(row => row.join(',')).join('\n')
+	}
+
+	const handleDownloadInvoice = async (invoice: Invoice, format: 'pdf' | 'csv' = 'pdf') => {
+		try {
+			if (format === 'pdf') {
+				const htmlUrl = await generateInvoicePDF(invoice)
+				
+				// Open the HTML in a new window for the user to print as PDF
+				const printWindow = window.open(htmlUrl, '_blank')
+				if (printWindow) {
+					printWindow.onload = () => {
+						// Auto-trigger print dialog after a short delay
+						setTimeout(() => {
+							printWindow.print()
+						}, 500)
+					}
+				} else {
+					alert('Please allow pop-ups to download invoices as PDF')
+				}
+			} else if (format === 'csv') {
+				const csvContent = generateInvoiceCSV(invoice)
+				const blob = new Blob([csvContent], { type: 'text/csv' })
+				const url = URL.createObjectURL(blob)
+				
+				const a = document.createElement('a')
+				a.href = url
+				a.download = `invoice-${invoice.invoiceNumber}.csv`
+				document.body.appendChild(a)
+				a.click()
+				document.body.removeChild(a)
+				URL.revokeObjectURL(url)
+			}
+		} catch (error) {
+			console.error('Error generating invoice download:', error)
+			alert('Failed to download invoice. Please try again.')
+		}
+	}
+
+	const handleBulkDownload = async (format: 'pdf' | 'csv' = 'csv') => {
+		if (selectedInvoices.length === 0) {
+			alert('Please select invoices to download')
+			return
+		}
+
+		setIsDownloading(true)
+		
+		try {
+			const selectedInvoiceObjects = invoices.filter(inv => selectedInvoices.includes(inv.id))
+			
+			if (format === 'csv') {
+				// Generate combined CSV for all selected invoices
+				const allCsvRows = [
+					['Invoice Number', 'Date', 'Due Date', 'Status', 'Description', 'Quantity', 'Unit Price', 'Amount', 'Currency']
+				]
+				
+				selectedInvoiceObjects.forEach(invoice => {
+					invoice.lineItems.forEach(item => {
+						allCsvRows.push([
+							invoice.invoiceNumber,
+							invoice.periodStart.toLocaleDateString(),
+							invoice.dueDate.toLocaleDateString(),
+							statusConfig[invoice.status].label,
+							`"${item.description}"`,
+							item.quantity.toString(),
+							item.unitPrice.toString(),
+							item.amount.toString(),
+							invoice.currency
+						])
+					})
+					
+					// Add summary rows for each invoice
+					allCsvRows.push(['', '', '', '', `${invoice.invoiceNumber} SUBTOTAL`, '', '', invoice.subtotal.toString(), invoice.currency])
+					if (invoice.taxAmount > 0) {
+						allCsvRows.push(['', '', '', '', `${invoice.invoiceNumber} TAX`, '', '', invoice.taxAmount.toString(), invoice.currency])
+					}
+					allCsvRows.push(['', '', '', '', `${invoice.invoiceNumber} TOTAL`, '', '', invoice.totalAmount.toString(), invoice.currency])
+					allCsvRows.push(['', '', '', '', '', '', '', '', '']) // Separator row
+				})
+
+				const csvContent = allCsvRows.map(row => row.join(',')).join('\n')
+				const blob = new Blob([csvContent], { type: 'text/csv' })
+				const url = URL.createObjectURL(blob)
+				
+				const a = document.createElement('a')
+				a.href = url
+				a.download = `invoices-${new Date().toISOString().slice(0, 10)}.csv`
+				document.body.appendChild(a)
+				a.click()
+				document.body.removeChild(a)
+				URL.revokeObjectURL(url)
+				
+			} else if (format === 'pdf') {
+				// For PDF bulk download, create separate PDF windows for each invoice
+				// In a real app, you might want to combine them into a single PDF
+				for (const invoice of selectedInvoiceObjects) {
+					await new Promise(resolve => setTimeout(resolve, 500)) // Delay to avoid popup blockers
+					await handleDownloadInvoice(invoice, 'pdf')
+				}
+			}
+			
+			// Clear selections
+			setSelectedInvoices([])
+			
+		} catch (error) {
+			console.error('Error with bulk download:', error)
+			alert('Failed to download invoices. Please try again.')
+		} finally {
+			setIsDownloading(false)
+		}
+	}
+
+	const toggleInvoiceSelection = (invoiceId: string) => {
+		setSelectedInvoices(prev => 
+			prev.includes(invoiceId) 
+				? prev.filter(id => id !== invoiceId)
+				: [...prev, invoiceId]
+		)
+	}
+
+	const selectAllInvoices = () => {
+		if (selectedInvoices.length === invoices.length) {
+			setSelectedInvoices([])
+		} else {
+			setSelectedInvoices(invoices.map(inv => inv.id))
+		}
 	}
 
 	const totalOutstanding = invoices
@@ -69,11 +325,44 @@ export default function InvoicesPage() {
 	return (
 		<div className="space-y-6">
 			{/* Header */}
-			<div>
-				<h1 className="text-3xl font-bold tracking-tight">Invoices</h1>
-				<p className="text-muted-foreground">
-					View and manage your property service invoices
-				</p>
+			<div className="flex items-start justify-between">
+				<div>
+					<h1 className="text-3xl font-bold tracking-tight">Invoices</h1>
+					<p className="text-muted-foreground">
+						View and manage your property service invoices
+					</p>
+				</div>
+				
+				{/* Bulk Actions */}
+				{selectedInvoices.length > 0 && (
+					<div className="flex items-center space-x-2">
+						<span className="text-sm text-muted-foreground">
+							{selectedInvoices.length} selected
+						</span>
+						<DropdownMenu>
+							<DropdownMenuTrigger asChild>
+								<Button variant="outline" disabled={isDownloading}>
+									<Package className="w-4 h-4 mr-2" />
+									{isDownloading ? 'Downloading...' : 'Bulk Download'}
+								</Button>
+							</DropdownMenuTrigger>
+							<DropdownMenuContent>
+								<DropdownMenuItem onClick={() => handleBulkDownload('csv')}>
+									<FileDown className="w-4 h-4 mr-2" />
+									Download as CSV
+								</DropdownMenuItem>
+								<DropdownMenuItem onClick={() => handleBulkDownload('pdf')}>
+									<FileText className="w-4 h-4 mr-2" />
+									Download as PDF
+								</DropdownMenuItem>
+								<DropdownMenuSeparator />
+								<DropdownMenuItem onClick={() => setSelectedInvoices([])}>
+									Clear Selection
+								</DropdownMenuItem>
+							</DropdownMenuContent>
+						</DropdownMenu>
+					</div>
+				)}
 			</div>
 
 			{/* Summary Cards */}
@@ -117,7 +406,16 @@ export default function InvoicesPage() {
 
 			{/* Invoice List */}
 			<div className="space-y-4">
-				<h2 className="text-xl font-semibold">Your Invoices</h2>
+				<div className="flex items-center justify-between">
+					<h2 className="text-xl font-semibold">Your Invoices</h2>
+					<div className="flex items-center space-x-2">
+						<Checkbox
+							checked={selectedInvoices.length === invoices.length}
+							onCheckedChange={selectAllInvoices}
+						/>
+						<span className="text-sm text-muted-foreground">Select All</span>
+					</div>
+				</div>
 				{invoices.map((invoice) => {
 					const StatusIcon = statusConfig[invoice.status].icon
 					const isOverdue = invoice.status === 'overdue'
@@ -127,26 +425,33 @@ export default function InvoicesPage() {
 						<Card key={invoice.id} className="transition-all hover:shadow-md">
 							<CardHeader>
 								<div className="flex items-start justify-between">
-									<div className="space-y-1">
-										<div className="flex items-center space-x-3">
-											<CardTitle className="text-lg">{invoice.invoiceNumber}</CardTitle>
-											<Badge className={cn("text-xs", statusConfig[invoice.status].color)}>
-												{statusConfig[invoice.status].label}
-											</Badge>
-											{isOverdue && (
-												<Badge variant="destructive" className="text-xs">
-													{daysOverdue} days overdue
+									<div className="flex items-start space-x-3">
+										<Checkbox
+											checked={selectedInvoices.includes(invoice.id)}
+											onCheckedChange={() => toggleInvoiceSelection(invoice.id)}
+											className="mt-1"
+										/>
+										<div className="space-y-1">
+											<div className="flex items-center space-x-3">
+												<CardTitle className="text-lg">{invoice.invoiceNumber}</CardTitle>
+												<Badge className={cn("text-xs", statusConfig[invoice.status].color)}>
+													{statusConfig[invoice.status].label}
 												</Badge>
-											)}
-										</div>
-										<div className="flex items-center space-x-4 text-sm text-muted-foreground">
-											<div className="flex items-center space-x-1">
-												<Calendar className="w-3 h-3" />
-												<span>Period: {invoice.periodStart.toLocaleDateString()} - {invoice.periodEnd.toLocaleDateString()}</span>
+												{isOverdue && (
+													<Badge variant="destructive" className="text-xs">
+														{daysOverdue} days overdue
+													</Badge>
+												)}
 											</div>
-											<div className="flex items-center space-x-1">
-												<CreditCard className="w-3 h-3" />
-												<span>Due: {invoice.dueDate.toLocaleDateString()}</span>
+											<div className="flex items-center space-x-4 text-sm text-muted-foreground">
+												<div className="flex items-center space-x-1">
+													<Calendar className="w-3 h-3" />
+													<span>Period: {invoice.periodStart.toLocaleDateString()} - {invoice.periodEnd.toLocaleDateString()}</span>
+												</div>
+												<div className="flex items-center space-x-1">
+													<CreditCard className="w-3 h-3" />
+													<span>Due: {invoice.dueDate.toLocaleDateString()}</span>
+												</div>
 											</div>
 										</div>
 									</div>
@@ -230,10 +535,24 @@ export default function InvoicesPage() {
 											<Eye className="w-4 h-4 mr-1" />
 											View
 										</Button>
-										<Button variant="outline" size="sm" onClick={() => handleDownloadInvoice(invoice)}>
-											<Download className="w-4 h-4 mr-1" />
-											Download PDF
-										</Button>
+										<DropdownMenu>
+											<DropdownMenuTrigger asChild>
+												<Button variant="outline" size="sm">
+													<Download className="w-4 h-4 mr-1" />
+													Download
+												</Button>
+											</DropdownMenuTrigger>
+											<DropdownMenuContent>
+												<DropdownMenuItem onClick={() => handleDownloadInvoice(invoice, 'pdf')}>
+													<FileText className="w-4 h-4 mr-2" />
+													PDF
+												</DropdownMenuItem>
+												<DropdownMenuItem onClick={() => handleDownloadInvoice(invoice, 'csv')}>
+													<FileDown className="w-4 h-4 mr-2" />
+													CSV
+												</DropdownMenuItem>
+											</DropdownMenuContent>
+										</DropdownMenu>
 									</div>
 								</div>
 							</CardContent>
