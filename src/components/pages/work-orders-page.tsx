@@ -21,6 +21,14 @@ import {
 } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+} from '@/components/ui/dialog'
 import { 
 	Plus,
 	FileText,
@@ -29,10 +37,15 @@ import {
 	CheckCircle,
 	Calendar,
 	User,
-	DollarSign
+	DollarSign,
+	Upload,
+	X,
+	Camera,
+	Image as ImageIcon
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { WorkOrder, WorkOrderPriority, WorkOrderStatus } from '@/types'
+import { useEffect } from 'react'
 
 // Mock work orders data
 const mockWorkOrders: WorkOrder[] = [
@@ -125,25 +138,123 @@ const statusConfig = {
 export default function WorkOrdersPage() {
 	const [showCreateForm, setShowCreateForm] = useState(false)
 	const [workOrders] = useState(mockWorkOrders)
+	const [showDangerousConfirm, setShowDangerousConfirm] = useState(false)
 	const [newWorkOrder, setNewWorkOrder] = useState({
 		title: '',
 		description: '',
 		category: '',
 		priority: 'NORMAL' as WorkOrderPriority,
-		preferredDate: ''
+		preferredDate: '',
+		photos: [] as File[]
 	})
 
+	// Load draft on mount
+	useEffect(() => {
+		const savedDraft = localStorage.getItem('work_order_draft')
+		if (savedDraft) {
+			try {
+				const draft = JSON.parse(savedDraft)
+				// Show confirmation to load draft
+				const shouldLoad = confirm(`Found a saved draft from ${new Date(draft.savedAt).toLocaleString()}. Would you like to continue editing?`)
+				if (shouldLoad) {
+					setNewWorkOrder(prev => ({
+						...prev,
+						...draft,
+						photos: [] // Photos aren't saved in drafts
+					}))
+					setShowCreateForm(true)
+				} else {
+					localStorage.removeItem('work_order_draft')
+				}
+			} catch (error) {
+				console.error('Error loading draft:', error)
+				localStorage.removeItem('work_order_draft')
+			}
+		}
+	}, [])
+
+	const handlePhotoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+		const files = Array.from(event.target.files || [])
+		const validFiles = files.filter(file => {
+			// Check file type
+			if (!file.type.startsWith('image/')) {
+				alert(`${file.name} is not an image file`)
+				return false
+			}
+			// Check file size (max 10MB)
+			if (file.size > 10 * 1024 * 1024) {
+				alert(`${file.name} is too large. Maximum size is 10MB`)
+				return false
+			}
+			return true
+		})
+
+		// Check total photo limit (max 5)
+		if (newWorkOrder.photos.length + validFiles.length > 5) {
+			alert(`You can only upload up to 5 photos per work order`)
+			return
+		}
+
+		setNewWorkOrder(prev => ({
+			...prev,
+			photos: [...prev.photos, ...validFiles]
+		}))
+	}
+
+	const removePhoto = (index: number) => {
+		setNewWorkOrder(prev => ({
+			...prev,
+			photos: prev.photos.filter((_, i) => i !== index)
+		}))
+	}
+
 	const handleSubmitWorkOrder = () => {
+		// Check if DANGEROUS priority requires confirmation
+		if (newWorkOrder.priority === 'DANGEROUS') {
+			setShowDangerousConfirm(true)
+			return
+		}
+		
+		submitWorkOrder()
+	}
+
+	const submitWorkOrder = () => {
 		// In real app, this would submit to API
-		console.log('Submitting work order:', newWorkOrder)
+		console.log('Submitting work order:', {
+			...newWorkOrder,
+			photoCount: newWorkOrder.photos.length,
+			referenceNumber: `WO-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 1000)).padStart(3, '0')}`
+		})
+		
+		// Clear any existing draft
+		localStorage.removeItem('work_order_draft')
+		
 		setShowCreateForm(false)
+		setShowDangerousConfirm(false)
 		setNewWorkOrder({
 			title: '',
 			description: '',
 			category: '',
 			priority: 'NORMAL',
-			preferredDate: ''
+			preferredDate: '',
+			photos: []
 		})
+
+		// Show success message
+		alert('Work order submitted successfully! You will receive a confirmation email with the reference number.')
+	}
+
+	const handleSaveDraft = () => {
+		// Save draft to localStorage
+		const draft = {
+			...newWorkOrder,
+			// Don't save photos in draft (too large for localStorage)
+			photos: [],
+			savedAt: new Date().toISOString()
+		}
+		localStorage.setItem('work_order_draft', JSON.stringify(draft))
+		
+		alert('Draft saved! You can continue editing later.')
 	}
 
 	const getStatusIcon = (status: WorkOrderStatus) => {
@@ -253,6 +364,75 @@ export default function WorkOrdersPage() {
 							</div>
 						</div>
 
+						{/* Photo Upload Section */}
+						<div className="space-y-2">
+							<Label htmlFor="photos">Photos (up to 5)</Label>
+							<div className="space-y-3">
+								{/* Upload Button */}
+								<div className="flex items-center gap-3">
+									<div className="relative">
+										<input
+											id="photos"
+											type="file"
+											multiple
+											accept="image/*"
+											onChange={handlePhotoUpload}
+											disabled={newWorkOrder.photos.length >= 5}
+											className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed"
+										/>
+										<Button
+											type="button"
+											variant="outline"
+											disabled={newWorkOrder.photos.length >= 5}
+											className="flex items-center space-x-2"
+										>
+											<Upload className="w-4 h-4" />
+											<span>Add Photos</span>
+										</Button>
+									</div>
+									{newWorkOrder.photos.length > 0 && (
+										<span className="text-sm text-muted-foreground">
+											{newWorkOrder.photos.length}/5 photos
+										</span>
+									)}
+								</div>
+
+								{/* Photo Previews */}
+								{newWorkOrder.photos.length > 0 && (
+									<div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+										{newWorkOrder.photos.map((photo, index) => (
+											<div key={index} className="relative group">
+												<div className="aspect-square rounded-lg overflow-hidden bg-gray-100 border">
+													<img
+														src={URL.createObjectURL(photo)}
+														alt={`Photo ${index + 1}`}
+														className="w-full h-full object-cover"
+													/>
+												</div>
+												<button
+													type="button"
+													onClick={() => removePhoto(index)}
+													className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+												>
+													<X className="w-3 h-3" />
+												</button>
+												<div className="absolute bottom-1 left-1 bg-black/60 text-white text-xs px-1.5 py-0.5 rounded">
+													{(photo.size / 1024 / 1024).toFixed(1)}MB
+												</div>
+											</div>
+										))}
+									</div>
+								)}
+
+								{/* Upload Hints */}
+								<div className="text-xs text-muted-foreground space-y-1">
+									<p>• Supported formats: JPG, PNG, GIF, WebP</p>
+									<p>• Maximum file size: 10MB per photo</p>
+									<p>• You can upload up to 5 photos</p>
+								</div>
+							</div>
+						</div>
+
 						{newWorkOrder.priority === 'DANGEROUS' && (
 							<Alert>
 								<AlertTriangle className="h-4 w-4" />
@@ -262,13 +442,22 @@ export default function WorkOrdersPage() {
 							</Alert>
 						)}
 
-						<div className="flex justify-end space-x-2">
-							<Button variant="outline" onClick={() => setShowCreateForm(false)}>
-								Cancel
+						<div className="flex justify-between">
+							<Button 
+								variant="ghost" 
+								onClick={handleSaveDraft}
+								disabled={!newWorkOrder.title && !newWorkOrder.description}
+							>
+								Save Draft
 							</Button>
-							<Button onClick={handleSubmitWorkOrder} disabled={!newWorkOrder.title || !newWorkOrder.category}>
-								Submit Work Order
-							</Button>
+							<div className="flex space-x-2">
+								<Button variant="outline" onClick={() => setShowCreateForm(false)}>
+									Cancel
+								</Button>
+								<Button onClick={handleSubmitWorkOrder} disabled={!newWorkOrder.title || !newWorkOrder.category}>
+									Submit Work Order
+								</Button>
+							</div>
 						</div>
 					</CardContent>
 				</Card>
@@ -367,6 +556,65 @@ export default function WorkOrdersPage() {
 					)
 				})}
 			</div>
+
+			{/* Dangerous Priority Confirmation Dialog */}
+			<Dialog open={showDangerousConfirm} onOpenChange={setShowDangerousConfirm}>
+				<DialogContent>
+					<DialogHeader>
+						<DialogTitle className="flex items-center space-x-2 text-red-600">
+							<AlertTriangle className="w-5 h-5" />
+							<span>Dangerous Priority Confirmation</span>
+						</DialogTitle>
+						<DialogDescription>
+							You have selected "Dangerous" priority for this work order. This will trigger immediate notifications and require urgent response from our maintenance team.
+						</DialogDescription>
+					</DialogHeader>
+					
+					<div className="space-y-4">
+						<Alert variant="destructive">
+							<AlertTriangle className="h-4 w-4" />
+							<AlertDescription>
+								<div className="space-y-2">
+									<p><strong>Dangerous priority is reserved for situations that pose immediate safety risks, such as:</strong></p>
+									<ul className="list-disc list-inside space-y-1 text-sm">
+										<li>Electrical hazards or exposed wiring</li>
+										<li>Gas leaks or strong chemical odors</li>
+										<li>Structural damage that could cause collapse</li>
+										<li>Flooding that threatens electrical systems</li>
+										<li>Any situation that could cause injury</li>
+									</ul>
+								</div>
+							</AlertDescription>
+						</Alert>
+						
+						<div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+							<h4 className="font-medium text-yellow-800 mb-2">What happens next:</h4>
+							<ul className="list-disc list-inside space-y-1 text-sm text-yellow-700">
+								<li>Our emergency response team will be notified immediately</li>
+								<li>You will receive a phone call within 2 hours to confirm details</li>
+								<li>A technician will be dispatched as soon as possible</li>
+								<li>You may be asked to evacuate the area if necessary</li>
+							</ul>
+						</div>
+					</div>
+					
+					<DialogFooter>
+						<Button 
+							variant="outline" 
+							onClick={() => setShowDangerousConfirm(false)}
+						>
+							Cancel
+						</Button>
+						<Button 
+							variant="destructive"
+							onClick={submitWorkOrder}
+							className="bg-red-600 hover:bg-red-700"
+						>
+							Confirm Dangerous Priority
+						</Button>
+					</DialogFooter>
+				</DialogContent>
+			</Dialog>
 		</div>
 	)
 }
