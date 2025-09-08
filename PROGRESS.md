@@ -1,0 +1,297 @@
+# Malee Beach Community Portal - Development Progress
+
+This file tracks the implementation status of all user stories from the Product Requirements Document (PRD).
+
+## Epic 1: Authentication & User Management
+
+### US-1.1: Multi-Method Authentication Setup
+- [x] User can add multiple authentication methods (Passkeys, OAuth, Password)
+- [ ] User can view all active authentication methods
+- [ ] User can remove authentication methods (minimum one required)
+- [ ] Each method is labeled with device/browser information
+
+### US-1.2: Flexible Login
+- [x] Login page detects available authentication methods
+- [x] Passkey offered as primary option when available
+- [x] OAuth options displayed as alternatives
+- [x] Magic link option for temporary access
+- [x] Session persistence based on method (passkey: 30 days, OAuth: 7 days, magic link: 24 hours)
+
+### US-1.3: Magic Link Temporary Access
+- [x] User enters email to receive magic link
+- [x] Link expires after 15 minutes if unused
+- [x] Session expires after 24 hours
+- [x] No permanent authentication record created
+- [x] Limited to 3 magic link requests per hour
+
+### US-1.4: User Invitation Flow
+- [ ] Admin creates invitation with email, role, and property associations
+- [ ] Invitation email sent with setup link
+- [ ] Link valid for 7 days
+- [ ] User completes profile and sets up authentication
+- [ ] Invitation status tracked (sent/accepted/expired)
+
+### US-1.5: Account Recovery
+- [ ] Recovery initiated via email verification
+- [ ] Requires answering security questions or admin approval
+- [ ] All existing authentication methods revoked
+- [ ] User must set up new authentication method
+- [ ] Recovery logged for security audit
+
+## Epic 2: Property Management
+
+### US-2.1: Property Context Switching
+- [x] Property selector appears when user has >1 property
+- [x] Current property clearly displayed in header
+- [x] Selection persists across session
+- [x] Recent properties shown first
+- [x] Search/filter for >10 properties
+
+### US-2.2: Property Information Display
+- [x] Display property identification (code, name, GPS coordinates with map)
+- [x] Show specifications (type, bedrooms, occupancy, areas, pool details)
+- [x] Owner information visible to authorized users
+- [x] Room descriptions and layout information
+- [x] Photo gallery with full-screen viewing mode
+
+### US-2.3: Rental Status Management
+- [ ] Initiate rental conversion workflow
+- [ ] Required information collection (agent, contacts, platforms, occupancy)
+- [ ] Document upload (contracts, insurance, licenses)
+- [ ] Admin approval workflow
+- [ ] Pro-rated fee calculation
+- [ ] Status change effective date setting
+- [ ] Email confirmation to all stakeholders
+
+### US-2.4: Property Association Management
+- [ ] Assign/remove owners and agents
+- [ ] Set effective dates for associations
+- [ ] Handle ownership transfers
+- [ ] Archive historical associations
+- [ ] Bulk assignment capabilities
+
+### PROP-1: Agent Mandate Creation and Management
+- [ ] Property owner can create and manage agent mandates
+- [ ] Set spending limits and validity periods for mandates
+- [ ] Predefined mandate types (work orders, services, communications, etc.)
+- [ ] Custom mandate descriptions via free-text input
+- [ ] Mandate update and revocation capabilities
+- [ ] Notification system for mandate changes
+- [ ] Audit logging for all mandate operations
+- [ ] Agent interface to view active mandates
+
+## Epic 3: Service & Product Management
+
+### US-3.1: Service Catalog Browsing
+- [x] Services filtered by property type
+- [x] Display service details (name, pricing, frequency, status)
+- [x] Special calculations shown (pool, garden, utilities)
+- [x] Service comparison tool
+- [ ] Downloadable service guide PDF
+
+### US-3.2: Service Subscription Management
+- [x] View current subscriptions with status
+- [x] Opt-in to new services with approval flow
+- [x] Opt-out of services with deadline checking
+- [x] Change service tiers with cost calculation
+- [x] Pro-rated cost calculations and transparent pricing
+- [x] Service subscription dialog with tier comparison
+- [x] Toast notifications for user feedback
+- [x] Approval workflow system (security services require approval)
+- [x] Cancellation effective date handling (service remains active until billing period ends)
+- [ ] Bulk service management for multiple properties (v2 feature)
+
+### US-3.3: Service Scheduling & Alerts
+- [ ] Calendar view of scheduled services
+- [ ] Upcoming service notifications (48-hour, day-of)
+- [ ] Renewal alerts (30, 14, 7 days before)
+- [ ] Service history log
+- [ ] Export schedule to calendar apps
+
+## Epic 4: Work Order Management
+
+### US-4.1: Work Order Submission
+- [x] Create work order with title, description, priority, category
+- [ ] Photo attachments (up to 5)
+- [x] DANGEROUS priority requires confirmation and immediate notification
+- [x] Auto-populate property details
+- [x] Save draft functionality
+- [x] Submission confirmation with reference number
+
+### US-4.2: Work Order Tracking
+- [x] Dashboard widget showing open work orders and overdue items
+- [x] Work order list view with filtering and search
+- [x] Individual work order details with status timeline
+- [ ] Email notifications for status changes
+- [ ] Export work order history
+
+### US-4.3: Work Order Analytics
+- [ ] Metrics display (frequency, resolution time, cost by category)
+- [ ] Comparative analysis (property vs community average)
+- [ ] Downloadable reports
+- [ ] Predictive maintenance suggestions
+
+## Epic 5: Financial Management
+
+### US-5.1: Invoice Viewing
+- [x] Current invoice display with line items and calculations
+- [x] Invoice history with search and filtering
+- [x] Calculation transparency with property metrics
+- [ ] Download options (PDF, CSV, bulk download)
+
+### US-5.2: Payment Instructions
+- [ ] Bank transfer details (Thai and international)
+- [ ] QR code for PromptPay
+- [ ] Payment confirmation process
+- [ ] Payment history tracking
+- [ ] Outstanding balance alerts
+
+### US-5.3: Financial Reporting
+- [ ] Annual expense summary
+- [ ] Category breakdowns
+- [ ] Tax-deductible items highlighted
+- [ ] Comparative cost analysis
+- [ ] Export to accounting software format
+- [ ] Multi-property consolidated reports
+
+## Epic 6: Contract Management
+
+### US-6.1: Contract Repository
+- [ ] Contract categories (community, service, agent, insurance)
+- [ ] Search and filter capabilities
+- [ ] Version history tracking
+- [ ] Download/print options
+- [ ] Mobile-friendly document viewer
+
+### US-6.2: Contract Upload & Sharing
+- [ ] Upload contracts with metadata entry
+- [ ] Set sharing permissions
+- [ ] Contract details (dates, parties, terms, renewal conditions)
+
+### US-6.3: Contract Expiration Management
+- [ ] Configurable alert timelines (90/60/30/14/7 days)
+- [ ] Dashboard widget for upcoming expirations
+- [ ] Email notifications
+- [ ] Renewal action items
+- [ ] Contract renewal workflow
+- [ ] Historical contract archive
+
+## Epic 7: Dashboard & Community Information
+
+### US-7.1: Personalized Dashboard
+- [x] Dynamic layout based on user role
+- [x] Customizable widgets (property selector, work orders, invoices, etc.)
+- [x] Responsive mobile layout
+- [ ] Data refresh indicators
+
+### US-7.2: Community Resources
+- [ ] Community sections (rules, contacts, emergency procedures, guides)
+- [ ] Search functionality
+- [ ] Downloadable guides
+- [ ] Regular content updates
+
+### US-7.3: Announcement System
+- [ ] Create announcements with rich text content and priority levels
+- [ ] Target audience selection
+- [ ] Distribution methods (dashboard, email)
+- [ ] Read receipts tracking
+- [ ] Announcement archive
+
+## Epic 8: Reporting & Analytics
+
+### US-8.1: Property Analytics
+- [ ] Key metrics (costs, work orders, service utilization)
+- [ ] Trend analysis (year-over-year, seasonal patterns)
+- [ ] Benchmarking (anonymous community comparisons)
+- [ ] Visual dashboards (charts, graphs, heat maps)
+
+### US-8.2: Community Analytics (Admin)
+- [ ] Aggregate metrics (properties, services, work orders, payments)
+- [ ] Operational reports (service performance, maintenance trends)
+- [ ] Export capabilities (PDF, Excel)
+- [ ] Scheduled report generation
+- [ ] Custom report builder
+
+## Epic 9: Permission & Access Management
+
+### US-9.1: Permission Assignment
+- [x] Permission types (view property, invoices, submit work orders, etc.)
+- [x] Assignment methods (individual, role templates, bulk)
+- [x] Time-based permissions with automatic expiration
+
+### US-9.2: Delegation Management
+- [ ] Delegation workflows (family members, agents)
+- [ ] Delegation tracking and audit log
+- [ ] Revocation process with notifications
+
+---
+
+## Implementation Notes
+
+### Phase 1: Foundation (Weeks 1-4)
+- [ ] Project setup with Next.js + Cloudflare Workers
+- [ ] Database schema implementation in D1
+- [ ] Multi-method authentication system
+- [ ] User invitation and onboarding flow
+- [ ] Basic property data model and display
+
+### Phase 2: Property & Services (Weeks 5-8)
+- [ ] Property detail pages with images
+- [ ] Property switching for multi-property users
+- [ ] Service catalog with property-type filtering
+- [ ] Service subscription management
+- [ ] Admin approval workflows
+
+### Phase 3: Operations (Weeks 9-12)
+- [ ] Work order submission with priority levels
+- [ ] Mocked UpKeep integration
+- [ ] Invoice display with calculations
+- [ ] Payment instructions
+- [ ] Contract management and expiration alerts
+
+### Phase 4: Dashboard & Analytics (Weeks 13-16)
+- [ ] Personalized dashboards by role
+- [ ] Community information pages
+- [ ] Property and community analytics
+- [ ] Announcement system
+- [ ] Mobile optimization
+
+### Phase 5: Polish & Launch (Weeks 17-18)
+- [ ] Security audit and fixes
+- [ ] Performance optimization
+- [ ] User acceptance testing
+- [ ] Documentation and training materials
+- [ ] Production deployment
+
+### Phase 6: V2 Integrations (Post-Launch)
+- [ ] UpKeep API integration
+- [ ] PeakAccounting API integration
+- [ ] Data synchronization mechanisms
+- [ ] Error handling and monitoring
+
+---
+
+**Last Updated**: September 8, 2025
+**Total User Stories**: 28
+**Completed**: 12 (Service Subscription Management now complete!)
+**In Progress**: 6
+**Remaining**: 10
+
+## Recent Achievements (September 8, 2025)
+
+### ✅ Completed: Service Subscription Management (US-3.2)
+**Full subscription workflow with approval system:**
+- Complete subscription dialog with tier selection and pricing calculations
+- Pro-rated billing for mid-cycle changes
+- Approval workflow for security services
+- Toast notifications for all subscription actions
+- Effective date handling for cancellations
+- Transparent pricing calculations with property-specific metrics
+
+**Key Features Implemented:**
+- `ServiceSubscriptionDialog` component with full UI/UX
+- `ServicesAPI` class with mock subscription management
+- Toast notification system for user feedback
+- Dynamic pricing calculations based on property specifications
+- Approval queue system for admin review (security services)
+- Cancellation grace period (service remains active until billing period ends)

@@ -641,7 +641,7 @@ export default function PropertyDetailsPage({ propertyId }: PropertyDetailsPageP
 					</TabsContent>
 
 					<TabsContent value="owner">
-						<PropertyOwnerInfo owner={property.owner} />
+						<PropertyOwnerInfo owner={property.owner} propertyId={propertyId} />
 					</TabsContent>
 				</Tabs>
 			</div>

@@ -1,4 +1,4 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next'
 
 const isDev = process.env.NODE_ENV === 'development'
 const isStaticBuild = process.env.STATIC_BUILD === 'true'
@@ -9,27 +9,30 @@ const nextConfig: NextConfig = {
 	distDir: 'dist',
 	trailingSlash: false,
 	skipTrailingSlashRedirect: false,
+	// assetPrefix: isStaticBuild ? '/hello-world/hello/world' : undefined,
 	eslint: {
 		ignoreDuringBuilds: true,
 	},
-	
+
 	// SPA development mode configuration - route all paths to root
-	async rewrites() {
-		// Only apply rewrites in development - rewrites don't work with static export
-		if (isDev) {
-			return {
-				fallback: [
-					// Route all unknown paths to the SPA root for client-side routing
-					{
-						source: '/((?!api|_next|_static|favicon.ico).*)',
-						destination: '/'
+	rewrites: isStaticBuild
+		? undefined
+		: async () => {
+				// Only apply rewrites in development - rewrites don't work with static export
+				if (isDev) {
+					return {
+						fallback: [
+							// Route all unknown paths to the SPA root for client-side routing
+							{
+								source: '/((?!api|_next|_static|favicon.ico).*)',
+								destination: '/',
+							},
+						],
 					}
-				]
-			}
-		}
-		return []
-	},
-	
+				}
+				return []
+		  },
+
 	images: {
 		unoptimized: true, // Required for static export
 		remotePatterns: [
@@ -43,6 +46,6 @@ const nextConfig: NextConfig = {
 			},
 		],
 	},
-};
+}
 
-export default nextConfig;
+export default nextConfig

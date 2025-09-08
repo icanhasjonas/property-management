@@ -6,6 +6,7 @@ import {
 	Invoice, 
 	Contract,
 	PropertyService,
+	PropertyType,
 	Announcement,
 	UserAuthentication 
 } from '@/types'
@@ -199,7 +200,7 @@ export const mockServices: Service[] = [
 		description: 'Weekly pool cleaning, chemical balancing, and equipment maintenance',
 		billingFrequency: 'monthly',
 		isMandatory: false,
-		availableForTypes: ['HOUSE', 'ROW_HOUSE'],
+		availableForTypes: ['HOUSE', 'ROW_HOUSE'] as PropertyType[],
 		basePricing: {
 			type: 'variable',
 			baseAmount: 1500,
@@ -221,6 +222,10 @@ export const mockServices: Service[] = [
 				features: ['Bi-weekly cleaning', 'Chemical balancing', 'Equipment maintenance', 'Filter cleaning'],
 			},
 		],
+		// Admin management fields
+		isVisible: true,
+		adminOnly: false,
+		approvalRequired: false,
 	},
 	{
 		id: 'svc-2',
@@ -229,7 +234,7 @@ export const mockServices: Service[] = [
 		description: 'Regular garden maintenance including lawn care, plant care, and landscaping',
 		billingFrequency: 'monthly',
 		isMandatory: false,
-		availableForTypes: ['HOUSE', 'ROW_HOUSE'],
+		availableForTypes: ['HOUSE', 'ROW_HOUSE'] as PropertyType[],
 		basePricing: {
 			type: 'variable',
 			baseAmount: 800,
@@ -251,6 +256,10 @@ export const mockServices: Service[] = [
 				features: ['Weekly maintenance', 'Landscaping', 'Plant replacement', 'Fertilizing'],
 			},
 		],
+		// Admin management fields
+		isVisible: true,
+		adminOnly: false,
+		approvalRequired: false,
 	},
 	{
 		id: 'svc-3',
@@ -259,11 +268,15 @@ export const mockServices: Service[] = [
 		description: 'Water, electricity, and internet services',
 		billingFrequency: 'monthly',
 		isMandatory: true,
-		availableForTypes: ['HOUSE', 'APARTMENT', 'ROW_HOUSE'],
+		availableForTypes: ['HOUSE', 'APARTMENT', 'ROW_HOUSE'] as PropertyType[],
 		basePricing: {
 			type: 'fixed',
 			baseAmount: 3500,
 		},
+		// Admin management fields
+		isVisible: true,
+		adminOnly: false,
+		approvalRequired: false,
 	},
 	{
 		id: 'svc-4',
@@ -272,11 +285,15 @@ export const mockServices: Service[] = [
 		description: '24/7 security patrol and monitoring',
 		billingFrequency: 'monthly',
 		isMandatory: true,
-		availableForTypes: ['HOUSE', 'APARTMENT', 'ROW_HOUSE'],
+		availableForTypes: ['HOUSE', 'APARTMENT', 'ROW_HOUSE'] as PropertyType[],
 		basePricing: {
 			type: 'fixed',
 			baseAmount: 1200,
 		},
+		// Admin management fields
+		isVisible: true,
+		adminOnly: false,
+		approvalRequired: true, // Security services need approval
 	},
 ]
 

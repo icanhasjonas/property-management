@@ -68,8 +68,9 @@ export function usePropertyNavigation() {
 	const { navigate, isPathActive } = useNavigation()
 
 	const goToPropertyDashboard = useCallback((propertyId?: string) => {
+		// Pure client-side routing - no dynamic routes needed
 		const path = propertyId 
-			? `/property/${propertyId}`
+			? `/properties?id=${propertyId}` 
 			: '/properties'
 		navigate(path)
 	}, [navigate])

@@ -20,14 +20,16 @@
   - Role templates
   - Bulk assignments
 - Time-based permissions:
-  - Temporary access
+  - Temporary access with explicit start/end dates
+  - Contract-based permissions (inherit contract start/end dates)
+  - Override capability with notBefore/notAfter dates
   - Recurring schedules
   - Automatic expiration
 
 ## Technical Requirements
 - Granular permission system
 - Role-based templates
-- Time-based permission management
+- Time-based permission management with contract integration
 - Bulk assignment interface
 - Permission audit trail
 - Automatic expiration handling

@@ -30,13 +30,14 @@ interface PropertyOwner {
 
 interface PropertyOwnerInfoProps {
 	owner: PropertyOwner
+	propertyId: string
 }
 
-// Mock permission check - in real app this would check user roles
-const hasOwnerInfoPermission = true // This should come from auth/permissions
+import { useCanViewOwnerInfo } from '@/lib/hooks/use-permissions'
 
-export function PropertyOwnerInfo({ owner }: PropertyOwnerInfoProps) {
+export function PropertyOwnerInfo({ owner, propertyId }: PropertyOwnerInfoProps) {
 	const [showSensitiveInfo, setShowSensitiveInfo] = useState(false)
+	const hasOwnerInfoPermission = useCanViewOwnerInfo(propertyId)
 
 	// Mask sensitive information
 	const maskPhone = (phone: string) => {

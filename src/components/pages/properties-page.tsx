@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Suspense } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -32,6 +33,7 @@ import {
 import { getProperties } from '@/lib/api/client-properties'
 import { Property } from '@/types'
 import Image from 'next/image'
+import PropertyDetailsPage from './property-details-page'
 
 function PropertyCard({ property }: { property: Property }) {
 	const amenityIcons: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -70,7 +72,7 @@ function PropertyCard({ property }: { property: Property }) {
 							<DropdownMenuLabel>Actions</DropdownMenuLabel>
 							<DropdownMenuSeparator />
 							<DropdownMenuItem 
-								onClick={() => window.history.pushState(null, '', `/properties/${property.id}`)}
+								onClick={() => window.history.pushState(null, '', `/properties?id=${property.id}`)}
 							>
 								<Eye className="w-4 h-4 mr-2" />
 								View Details
@@ -147,7 +149,7 @@ function PropertyCard({ property }: { property: Property }) {
 						<Button 
 							className="w-full" 
 							size="sm"
-							onClick={() => window.history.pushState(null, '', `/properties/${property.id}`)}
+							onClick={() => window.history.pushState(null, '', `/properties?id=${property.id}`)}
 						>
 							View Property Details
 						</Button>
@@ -249,7 +251,15 @@ function PropertyStats() {
 	)
 }
 
-export default function PropertiesPage() {
+function PropertiesContent() {
+	const searchParams = useSearchParams()
+	const propertyId = searchParams.get('id')
+	
+	// If property ID is provided, show property details instead of list
+	if (propertyId) {
+		return <PropertyDetailsPage propertyId={propertyId} />
+	}
+
 	return (
 		<div className="p-6">
 			<div className="mb-6">
@@ -287,5 +297,13 @@ export default function PropertiesPage() {
 				</TabsContent>
 			</Tabs>
 		</div>
+	)
+}
+
+export default function PropertiesPage() {
+	return (
+		<Suspense fallback={<div className="p-6"><p>Loading...</p></div>}>
+			<PropertiesContent />
+		</Suspense>
 	)
 }

@@ -7,6 +7,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import LoginPage from '@/components/pages/login-page'
 import DashboardPage from '@/components/pages/dashboard-page'
 import PropertiesPage from '@/components/pages/properties-page'
+import ServicesPage from '@/components/pages/services-page'
 
 // Layout imports
 import { Sidebar } from '@/components/layout/sidebar'
@@ -64,6 +65,8 @@ export function SPARouter() {
 				return <DashboardPage />
 			case '/properties':
 				return <PropertiesPage />
+			case '/services':
+				return <ServicesPage />
 			default:
 				// Handle unknown routes
 				if (pathname.startsWith('/dashboard')) {
@@ -71,6 +74,9 @@ export function SPARouter() {
 				}
 				if (pathname.startsWith('/properties')) {
 					return <PropertiesPage />
+				}
+				if (pathname.startsWith('/services')) {
+					return <ServicesPage />
 				}
 				// For root route, show login page instead of 404
 				if (pathname === '/') {

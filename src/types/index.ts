@@ -40,7 +40,7 @@ export interface UserSession {
 }
 
 // Property Management
-export type PropertyType = 'HOUSE' | 'APARTMENT' | 'ROW_HOUSE'
+export type PropertyType = 'HOUSE' | 'APARTMENT' | 'ROW_HOUSE' | 'VILLA'
 
 export interface Property {
 	id: string // Format: "A123"
@@ -130,6 +130,13 @@ export interface Service {
 	}
 	tiers?: ServiceTier[]
 	prerequisites?: string[] // Service IDs
+	
+	// Admin management fields
+	isVisible: boolean        // Controls catalog visibility to users
+	adminOnly: boolean       // Restricts to admin assignment only
+	approvalRequired: boolean // Requires admin approval for subscription
+	maxSubscribers?: number  // Limit total subscribers
+	geographicRestrictions?: string[] // Limit by location/property
 }
 
 export interface ServiceTier {
@@ -164,6 +171,48 @@ export interface PropertyService {
 	notes?: string
 	approvedBy?: string
 	approvedAt?: Date
+	
+	// Technical asset information
+	technicalAssets?: TechnicalAsset[]
+}
+
+export interface TechnicalAsset {
+	id: string
+	propertyServiceId: string
+	propertyId: string
+	serviceId: string
+	
+	// Asset identification
+	name: string
+	type: 'equipment' | 'infrastructure' | 'system' | 'software'
+	category: string // e.g., 'pool_equipment', 'internet_router', 'security_camera'
+	
+	// Provider information
+	provider: string
+	contractNumber?: string
+	installationDate: Date
+	warrantyEndDate?: Date
+	
+	// Technical specifications
+	model?: string
+	serialNumber?: string
+	specifications: Record<string, any> // Flexible specs (e.g., pool chemical type, wifi speed)
+	
+	// Maintenance information
+	lastServiceDate?: Date
+	nextServiceDate?: Date
+	maintenanceSchedule?: 'weekly' | 'monthly' | 'quarterly' | 'annually' | 'as_needed'
+	condition: 'excellent' | 'good' | 'fair' | 'poor' | 'needs_replacement'
+	
+	// Documentation
+	notes?: string
+	manualUrl?: string
+	photos?: string[]
+	
+	// Status tracking
+	status: 'active' | 'inactive' | 'maintenance' | 'decommissioned'
+	createdAt: Date
+	updatedAt: Date
 }
 
 // Work Orders
@@ -338,8 +387,12 @@ export interface UserPermission {
 	permission: PermissionType
 	
 	// Time-based validity
-	notBefore: Date  // Permission becomes active
-	notAfter?: Date  // Permission expires (null = permanent)
+	notBefore?: Date  // Permission becomes active (null = immediate or contract-based)
+	notAfter?: Date   // Permission expires (null = permanent or contract-based)
+	
+	// Contract-based permissions
+	contractId?: string  // If set, permission follows contract start/end dates
+	                     // notBefore/notAfter override contract dates if provided
 	
 	// Audit trail
 	grantedBy: string
