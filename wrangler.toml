@@ -1,7 +1,7 @@
 #:schema node_modules/wrangler/config-schema.json
 name = "malee-dashboard"
 main = "worker/worker.ts"
-compatibility_date = "2024-03-18"
+compatibility_date = "2025-09-01"
 compatibility_flags = ["nodejs_compat"]
 tsconfig = "worker/tsconfig.json"
 
@@ -10,6 +10,7 @@ tsconfig = "worker/tsconfig.json"
 [assets]
 directory = "dist"
 binding = "ASSETS"
+not_found_handling = "single-page-application"
 
 [env.production]
 name = "malee-dashboard"
