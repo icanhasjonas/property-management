@@ -9,6 +9,7 @@ import {
 	ScrollText,
 	Settings,
 	Users,
+	Plus,
 	LucideIcon,
 } from 'lucide-react'
 import {
@@ -31,10 +32,11 @@ interface Command {
 	label: string
 	description?: string
 	group: 'navigation' | 'properties' | 'admin'
-	action: () => void
+	action?: () => void
 	icon: LucideIcon
 	keywords: string[]
 	shortcut?: string
+	onSelect?: () => void // For nested navigation
 }
 
 interface CommandPaletteProps {
@@ -44,8 +46,11 @@ interface CommandPaletteProps {
 
 export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 	const [search, setSearch] = useState('')
+	const [pages, setPages] = useState<string[]>([])
 	const { navigate } = useNavigation()
-	const { properties } = useProperties()
+	const { properties, switchProperty } = useProperties()
+	
+	const page = pages[pages.length - 1]
 
 	const navigationCommands: Command[] = [
 		{
@@ -131,49 +136,155 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 		},
 	]
 
-	const propertyCommands: Command[] = properties.length > 0 ? properties.flatMap((property) => {
-		const displayName = property.displayName || property.id
-		return [
-			{
+	// For multiple properties, create navigation items, for single property, create direct commands
+	const propertyCommands: Command[] = properties.length > 1 
+		? properties.map((property) => {
+			const displayName = property.displayName || property.id
+			return {
 				id: `property-${property.id}`,
 				label: displayName,
-				description: `Go to ${displayName}`,
+				description: `Navigate to ${displayName}`,
 				group: 'properties',
-				action: () => navigate(`/properties/${property.id}`),
+				onSelect: () => setPages([...pages, `property-${property.id}`]),
 				icon: Building,
 				keywords: [property.id, displayName.toLowerCase(), 'property'],
-			},
-			{
-				id: `property-${property.id}-services`,
-				label: `${displayName} Services`,
-				description: `Services for ${displayName}`,
-				group: 'properties',
-				action: () => navigate(`/services?property=${property.id}`),
-				icon: Wrench,
-				keywords: [property.id, displayName.toLowerCase(), 'services'],
-			},
-			{
-				id: `property-${property.id}-work-orders`,
-				label: `${displayName} Work Orders`,
-				description: `Work orders for ${displayName}`,
-				group: 'properties',
-				action: () => navigate(`/work-orders?property=${property.id}`),
-				icon: ClipboardList,
-				keywords: [property.id, displayName.toLowerCase(), 'work orders'],
-			},
-			{
-				id: `property-${property.id}-invoices`,
-				label: `${displayName} Invoices`,
-				description: `Invoices for ${displayName}`,
-				group: 'properties',
-				action: () => navigate(`/invoices?property=${property.id}`),
-				icon: FileText,
-				keywords: [property.id, displayName.toLowerCase(), 'invoices'],
-			},
-		]
-	}) : []
+			}
+		})
+		: properties.flatMap((property) => {
+			const displayName = property.displayName || property.id
+			return [
+				{
+					id: `property-${property.id}`,
+					label: displayName,
+					description: `Go to ${displayName}`,
+					group: 'properties',
+					action: () => {
+						switchProperty(property.id)
+						navigate(`/properties/${property.id}`)
+					},
+					icon: Building,
+					keywords: [property.id, displayName.toLowerCase(), 'property'],
+				},
+				{
+					id: `property-${property.id}-services`,
+					label: `${displayName} Services`,
+					description: `Services for ${displayName}`,
+					group: 'properties',
+					action: () => {
+						switchProperty(property.id)
+						navigate(`/services`)
+					},
+					icon: Wrench,
+					keywords: [property.id, displayName.toLowerCase(), 'services'],
+				},
+				{
+					id: `property-${property.id}-work-orders`,
+					label: `${displayName} Work Orders`,
+					description: `Work orders for ${displayName}`,
+					group: 'properties',
+					action: () => {
+						switchProperty(property.id)
+						navigate(`/work-orders`)
+					},
+					icon: ClipboardList,
+					keywords: [property.id, displayName.toLowerCase(), 'work orders'],
+				},
+				{
+					id: `property-${property.id}-invoices`,
+					label: `${displayName} Invoices`,
+					description: `Invoices for ${displayName}`,
+					group: 'properties',
+					action: () => {
+						switchProperty(property.id)
+						navigate(`/invoices`)
+					},
+					icon: FileText,
+					keywords: [property.id, displayName.toLowerCase(), 'invoices'],
+				},
+			]
+		})
 
-	const allCommands = [...navigationCommands, ...propertyCommands]
+	// Function to get nested page commands
+	const getPageCommands = (currentPage: string): Command[] => {
+		if (currentPage.startsWith('property-')) {
+			const propertyId = currentPage.replace('property-', '')
+			const property = properties.find(p => p.id === propertyId)
+			if (!property) return []
+			
+			const displayName = property.displayName || property.id
+			return [
+				{
+					id: `${currentPage}-overview`,
+					label: 'Property Overview',
+					description: `View ${displayName} details`,
+					group: 'property-actions',
+					action: () => {
+						switchProperty(property.id)
+						navigate(`/properties/${property.id}`)
+					},
+					icon: Building,
+					keywords: ['overview', 'details', 'property'],
+				},
+				{
+					id: `${currentPage}-services`,
+					label: 'Services',
+					description: `Services for ${displayName}`,
+					group: 'property-actions',
+					action: () => {
+						switchProperty(property.id)
+						navigate(`/services`)
+					},
+					icon: Wrench,
+					keywords: ['services', 'maintenance', 'repairs'],
+				},
+				{
+					id: `${currentPage}-work-orders`,
+					label: 'Work Orders',
+					description: `Work orders for ${displayName}`,
+					group: 'property-actions',
+					action: () => {
+						switchProperty(property.id)
+						navigate(`/work-orders`)
+					},
+					icon: ClipboardList,
+					keywords: ['work', 'orders', 'requests', 'maintenance'],
+				},
+				{
+					id: `${currentPage}-invoices`,
+					label: 'Invoices',
+					description: `Invoices for ${displayName}`,
+					group: 'property-actions',
+					action: () => {
+						switchProperty(property.id)
+						navigate(`/invoices`)
+					},
+					icon: FileText,
+					keywords: ['invoices', 'bills', 'payments'],
+				},
+				{
+					id: `${currentPage}-create-work-order`,
+					label: 'Create Work Order...',
+					description: `Submit a work order for ${displayName}`,
+					group: 'property-actions',
+					action: () => {
+						switchProperty(property.id)
+						navigate(`/work-orders`)
+						// Dispatch event to open the modal after navigation with property ID
+						setTimeout(() => {
+							window.dispatchEvent(new CustomEvent('open-work-order-modal', {
+								detail: { propertyId: property.id }
+							}))
+						}, 100)
+					},
+					icon: Plus,
+					keywords: ['create', 'new', 'work', 'order', 'request', 'maintenance'],
+				},
+			]
+		}
+		return []
+	}
+
+	const allCommands = page ? getPageCommands(page) : [...navigationCommands, ...propertyCommands]
 
 	const filteredCommands = React.useMemo(() => {
 		if (!search) {
@@ -194,9 +305,15 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 
 	const handleSelect = useCallback((command: Command) => {
 		logger('Executing command:', command.id, command.label)
-		command.action()
-		onOpenChange(false)
-		setSearch('')
+		if (command.onSelect) {
+			command.onSelect()
+			setSearch('')
+		} else if (command.action) {
+			command.action()
+			onOpenChange(false)
+			setSearch('')
+			setPages([])
+		}
 	}, [onOpenChange])
 
 	const runCommand = useCallback((command: Command) => {
@@ -206,8 +323,20 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 	useEffect(() => {
 		if (!open) {
 			setSearch('')
+			setPages([])
 		}
 	}, [open])
+
+	const handleKeyDown = (e: React.KeyboardEvent) => {
+		// Escape or Backspace (when search is empty) goes to previous page
+		if (e.key === 'Escape' || (e.key === 'Backspace' && !search)) {
+			e.preventDefault()
+			if (pages.length > 0) {
+				setPages((pages) => pages.slice(0, -1))
+				setSearch('')
+			}
+		}
+	}
 
 	const groupedCommands = React.useMemo(() => {
 		const groups: Record<string, Command[]> = {}
@@ -227,14 +356,30 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 			case 'navigation': return 'Navigation'
 			case 'properties': return 'Properties'
 			case 'admin': return 'Administration'
-			default: return group
+			case 'property-actions': {
+				if (page && page.startsWith('property-')) {
+					const propertyId = page.replace('property-', '')
+					const property = properties.find(p => p.id === propertyId)
+					return property?.displayName || propertyId
+				}
+				return 'Property Actions'
+			}
+			default: {
+				// Handle dynamic property groups (property-{id})
+				if (group.startsWith('property-')) {
+					const propertyId = group.replace('property-', '')
+					const property = properties.find(p => p.id === propertyId)
+					return property?.displayName || propertyId
+				}
+				return group
+			}
 		}
 	}
 
 	return (
-		<CommandDialog open={open} onOpenChange={onOpenChange}>
+		<CommandDialog open={open} onOpenChange={onOpenChange} onKeyDown={handleKeyDown}>
 			<CommandInput
-				placeholder="Type a command or search..."
+				placeholder={page ? "Type a command or search..." : "Type a command or search..."}
 				value={search}
 				onValueChange={setSearch}
 			/>

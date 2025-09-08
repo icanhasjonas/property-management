@@ -105,11 +105,11 @@ export default function ContractsPage() {
 
 	const getContractTypeColor = (type: Contract['type']) => {
 		switch (type) {
-			case 'community': return 'bg-blue-100 text-blue-800'
-			case 'service': return 'bg-green-100 text-green-800'
-			case 'agent': return 'bg-purple-100 text-purple-800'
-			case 'insurance': return 'bg-orange-100 text-orange-800'
-			default: return 'bg-gray-100 text-gray-800'
+			case 'community': return 'bg-blue-500/10 text-blue-700 dark:text-blue-300'
+			case 'service': return 'bg-green-500/10 text-green-700 dark:text-green-300'
+			case 'agent': return 'bg-purple-500/10 text-purple-700 dark:text-purple-300'
+			case 'insurance': return 'bg-orange-500/10 text-orange-700 dark:text-orange-300'
+			default: return 'bg-muted text-muted-foreground'
 		}
 	}
 
@@ -119,13 +119,13 @@ export default function ContractsPage() {
 		const daysUntilExpiry = Math.ceil((contract.endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
 		
 		if (daysUntilExpiry < 0) {
-			return { label: 'Expired', color: 'bg-red-100 text-red-800' }
+			return { label: 'Expired', color: 'bg-red-500/10 text-red-700 dark:text-red-400' }
 		} else if (daysUntilExpiry <= 14) {
-			return { label: `Expires in ${daysUntilExpiry} days`, color: 'bg-red-100 text-red-800' }
+			return { label: `Expires in ${daysUntilExpiry} days`, color: 'bg-red-500/10 text-red-700 dark:text-red-400' }
 		} else if (daysUntilExpiry <= 30) {
-			return { label: `Expires in ${daysUntilExpiry} days`, color: 'bg-yellow-100 text-yellow-800' }
+			return { label: `Expires in ${daysUntilExpiry} days`, color: 'bg-yellow-500/10 text-yellow-700 dark:text-yellow-400' }
 		} else if (daysUntilExpiry <= 60) {
-			return { label: `Expires in ${daysUntilExpiry} days`, color: 'bg-orange-100 text-orange-800' }
+			return { label: `Expires in ${daysUntilExpiry} days`, color: 'bg-orange-500/10 text-orange-700 dark:text-orange-400' }
 		}
 		
 		return null
@@ -158,13 +158,13 @@ export default function ContractsPage() {
 
 				{/* Alert for expiring contracts */}
 				{expiringContracts.length > 0 && (
-					<Card className="border-orange-200 bg-orange-50">
+					<Card className="border-orange-500/50 bg-orange-500/10">
 						<CardHeader>
-							<CardTitle className="flex items-center gap-2 text-orange-800">
+							<CardTitle className="flex items-center gap-2 text-orange-700 dark:text-orange-400">
 								<AlertTriangle className="h-5 w-5" />
 								{expiringContracts.length} Contract{expiringContracts.length !== 1 ? 's' : ''} Expiring Soon
 							</CardTitle>
-							<CardDescription className="text-orange-700">
+							<CardDescription className="text-orange-600 dark:text-orange-500">
 								The following contracts require your attention for renewal or termination.
 							</CardDescription>
 						</CardHeader>
@@ -173,7 +173,7 @@ export default function ContractsPage() {
 								{expiringContracts.map(contract => (
 									<div key={contract.id} className="flex items-center justify-between text-sm">
 										<span className="font-medium">{contract.title}</span>
-										<Badge variant="secondary" className="bg-orange-100 text-orange-800">
+										<Badge variant="secondary" className="bg-orange-500/10 text-orange-700 dark:text-orange-400">
 											Expires {format(contract.endDate!, 'MMM d, yyyy')}
 										</Badge>
 									</div>
@@ -202,7 +202,7 @@ export default function ContractsPage() {
 					<TabsContent value="active" className="space-y-4">
 						<div className="grid gap-4">
 							{activeContracts.map(contract => (
-								<Card key={contract.id} className="hover:bg-gray-50 transition-colors">
+								<Card key={contract.id} className="hover:bg-muted/50 transition-colors">
 									<CardHeader>
 										<div className="flex items-start justify-between">
 											<div className="space-y-1">

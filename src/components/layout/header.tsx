@@ -29,10 +29,14 @@ import {
 	Settings,
 	LogOut,
 	Plus,
+	Wrench,
+	FileText,
+	CreditCard,
 } from 'lucide-react'
 import { useAuth, useProperties, useUI } from '@/lib/stores/app-store'
 import { logoutAction } from '@/lib/actions/client-auth-actions'
 import { useNavigation } from '@/lib/navigation'
+import { ThemeToggle } from '../theme-toggle'
 import debug from 'debug'
 
 const logger = debug('app:component:header')
@@ -204,6 +208,65 @@ function NotificationsDropdown() {
 	)
 }
 
+function QuickAddMenu() {
+	const { navigate } = useNavigation()
+	const { currentProperty } = useProperties()
+
+	const quickAddOptions = [
+		{
+			label: 'Work Order',
+			icon: Wrench,
+			action: () => {
+				// Navigate to work orders page and trigger the modal
+				navigate('/work-orders')
+				// Dispatch a custom event to open the modal with current property
+				setTimeout(() => {
+					window.dispatchEvent(new CustomEvent('open-work-order-modal', {
+						detail: { propertyId: currentProperty?.id }
+					}))
+				}, 100)
+			},
+			description: 'Submit a maintenance request'
+		},
+		{
+			label: 'Service Request',
+			icon: FileText,
+			action: () => navigate('/services'),
+			description: 'Request a new service'
+		},
+		{
+			label: 'Invoice Query',
+			icon: CreditCard,
+			action: () => navigate('/invoices'),
+			description: 'Ask about an invoice'
+		}
+	]
+
+	return (
+		<DropdownMenu>
+			<DropdownMenuTrigger asChild>
+				<Button variant="ghost" size="sm" className="hidden lg:flex">
+					<Plus className="w-4 h-4 mr-2" />
+					Quick Add
+				</Button>
+			</DropdownMenuTrigger>
+			<DropdownMenuContent align="end" className="w-56">
+				<DropdownMenuLabel>Quick Actions</DropdownMenuLabel>
+				<DropdownMenuSeparator />
+				{quickAddOptions.map((option) => (
+					<DropdownMenuItem key={option.label} onClick={option.action}>
+						<option.icon className="w-4 h-4 mr-2" />
+						<div>
+							<div className="font-medium">{option.label}</div>
+							<div className="text-xs text-muted-foreground">{option.description}</div>
+						</div>
+					</DropdownMenuItem>
+				))}
+			</DropdownMenuContent>
+		</DropdownMenu>
+	)
+}
+
 function UserMenu() {
 	const { user, logout } = useAuth()
 	const { navigate } = useNavigation()
@@ -251,9 +314,9 @@ function UserMenu() {
 					<User className="w-4 h-4 mr-2" />
 					Profile
 				</DropdownMenuItem>
-				<DropdownMenuItem>
+				<DropdownMenuItem onClick={() => navigate('/settings')}>
 					<Settings className="w-4 h-4 mr-2" />
-					Settings
+					Account Settings
 				</DropdownMenuItem>
 				<DropdownMenuSeparator />
 				<DropdownMenuItem onClick={handleLogout} className="text-red-600">
@@ -270,7 +333,7 @@ export function Header() {
 	const { sidebarCollapsed, toggleSidebar } = useUI()
 
 	return (
-		<header className="bg-white border-b border-gray-200 px-4 lg:px-6 py-3">
+		<header className="bg-background border-b border-border px-4 lg:px-6 py-3">
 			<div className="flex items-center justify-between">
 				{/* Left side */}
 				<div className="flex items-center space-x-4">
@@ -296,10 +359,10 @@ export function Header() {
 				{/* Right side */}
 				<div className="flex items-center space-x-2">
 					{/* Quick Actions */}
-					<Button variant="ghost" size="sm" className="hidden lg:flex">
-						<Plus className="w-4 h-4 mr-2" />
-						Quick Add
-					</Button>
+					<QuickAddMenu />
+
+					{/* Theme Toggle */}
+					<ThemeToggle />
 
 					{/* Notifications */}
 					<NotificationsDropdown />

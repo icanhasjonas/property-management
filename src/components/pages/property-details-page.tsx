@@ -1,6 +1,7 @@
 
 
 import { useState, useEffect } from 'react'
+import { useParams } from 'react-router-dom'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -23,10 +24,10 @@ import {
 	ArrowLeft,
 	Settings
 } from 'lucide-react'
-import { useNavigation } from '@/lib/navigation'
 import { PropertyImageGallery } from '@/components/properties/property-image-gallery'
 import { PropertyMap } from '@/components/properties/property-map'
 import { PropertyOwnerInfo } from '@/components/properties/property-owner-info'
+import { useProperties } from '@/lib/stores/app-store'
 import { cn } from '@/lib/utils'
 
 // Extended mock property data with all required fields from the user story
@@ -313,13 +314,13 @@ const mockPropertiesExtended = [
 	}
 ]
 
-interface PropertyDetailsPageProps {
-	propertyId: string
-}
-
-export default function PropertyDetailsPage({ propertyId }: PropertyDetailsPageProps) {
-	const { navigateBack } = useNavigation()
+export default function PropertyDetailsPage() {
+	const { id } = useParams<{ id: string }>()
+	const { currentProperty } = useProperties()
 	const [activeTab, setActiveTab] = useState('overview')
+	
+	// Use URL parameter ID or fall back to current property ID
+	const propertyId = id || currentProperty?.id
 	const property = mockPropertiesExtended.find(p => p.id === propertyId)
 
 	if (!property) {
@@ -331,39 +332,21 @@ export default function PropertyDetailsPage({ propertyId }: PropertyDetailsPageP
 					<p className="text-muted-foreground mb-4">
 						The property with ID "{propertyId}" could not be found.
 					</p>
-					<Button onClick={navigateBack} variant="outline">
-						<ArrowLeft className="w-4 h-4 mr-2" />
-						Go Back
-					</Button>
 				</div>
 			</div>
 		)
 	}
 
 	return (
-		<div className="min-h-screen bg-gray-50">
+		<div className="min-h-screen bg-background">
 			{/* Header */}
-			<div className="bg-white border-b">
+			<div className="bg-card border-b border-border">
 				<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 					<div className="flex items-center justify-between py-6">
 						<div className="flex items-center space-x-4">
-							<Button variant="ghost" size="sm" onClick={navigateBack}>
-								<ArrowLeft className="w-4 h-4 mr-2" />
-								Back
-							</Button>
 							<div className="flex items-center space-x-3">
-								<div className={cn(
-									"w-10 h-10 rounded-lg flex items-center justify-center",
-									property.type === 'HOUSE' && "bg-blue-100",
-									property.type === 'APARTMENT' && "bg-green-100",
-									property.type === 'ROW_HOUSE' && "bg-purple-100"
-								)}>
-									<Building className={cn(
-										"w-5 h-5",
-										property.type === 'HOUSE' && "text-blue-600",
-										property.type === 'APARTMENT' && "text-green-600",
-										property.type === 'ROW_HOUSE' && "text-purple-600"
-									)} />
+								<div className="w-10 h-10 rounded-lg flex items-center justify-center bg-muted">
+									<Building className="w-5 h-5 text-muted-foreground" />
 								</div>
 								<div>
 									<h1 className="text-2xl font-bold">{property.fullName}</h1>
@@ -404,9 +387,9 @@ export default function PropertyDetailsPage({ propertyId }: PropertyDetailsPageP
 								{/* Hero Image */}
 								<Card>
 									<CardContent className="p-0">
-										<div className="relative aspect-video bg-gray-200 rounded-lg overflow-hidden">
+										<div className="relative aspect-video bg-muted rounded-lg overflow-hidden">
 											<div className="absolute inset-0 flex items-center justify-center">
-												<Camera className="w-12 h-12 text-gray-400" />
+												<Camera className="w-12 h-12 text-muted-foreground" />
 											</div>
 											<Badge className="absolute top-4 left-4">
 												Primary Photo

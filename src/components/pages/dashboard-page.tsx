@@ -13,9 +13,10 @@ import {
 	AlertTriangle,
 	CheckCircle 
 } from 'lucide-react'
-import { useMainNavigation } from '@/lib/navigation'
+import { useMainNavigation, useNavigation } from '@/lib/navigation'
 import { NavigationButton } from '@/components/navigation/smooth-link'
 import { PageWrapper, PageHeader } from '@/components/layout/page-wrapper'
+import { useProperties } from '@/lib/stores/app-store'
 
 function MetricCard({ 
 	title, 
@@ -202,7 +203,32 @@ function RecentActivity() {
 }
 
 function QuickActions() {
-	const { goToWorkOrders, goToInvoices, goToServices, goToProperties } = useMainNavigation()
+	const { goToInvoices, goToServices } = useMainNavigation()
+	const { currentProperty } = useProperties()
+	const { navigate } = useNavigation()
+
+	const handleSubmitWorkOrder = () => {
+		// Trigger the work order modal by dispatching custom event
+		window.dispatchEvent(new CustomEvent('open-work-order-modal', { 
+			detail: { propertyId: currentProperty?.id } 
+		}))
+	}
+
+	const handleViewLatestInvoice = () => {
+		// Navigate to invoices page which will show the latest invoice first
+		goToInvoices()
+	}
+
+	const handleManageServices = () => {
+		goToServices()
+	}
+
+	const handlePropertyDetails = () => {
+		if (currentProperty) {
+			// Navigate to the specific current property details using React Router
+			navigate(`/properties/${currentProperty.id}`)
+		}
+	}
 
 	return (
 		<Card>
@@ -211,38 +237,44 @@ function QuickActions() {
 				<p className="text-sm text-muted-foreground mb-4">Common tasks and shortcuts</p>
 				
 				<div className="space-y-3">
-					<NavigationButton 
-						href="/work-orders" 
+					<Button 
 						variant="outline" 
 						className="w-full justify-start"
+						onClick={handleSubmitWorkOrder}
 					>
 						<ClipboardList className="w-4 h-4 mr-2" />
 						Submit Work Order
-					</NavigationButton>
-					<NavigationButton 
-						href="/invoices" 
+					</Button>
+					<Button 
 						variant="outline" 
 						className="w-full justify-start"
+						onClick={handleViewLatestInvoice}
 					>
 						<FileText className="w-4 h-4 mr-2" />
 						View Latest Invoice
-					</NavigationButton>
-					<NavigationButton 
-						href="/services" 
+					</Button>
+					<Button 
 						variant="outline" 
 						className="w-full justify-start"
+						onClick={handleManageServices}
 					>
 						<Wrench className="w-4 h-4 mr-2" />
 						Manage Services
-					</NavigationButton>
-					<NavigationButton 
-						href="/properties" 
+					</Button>
+					<Button 
 						variant="outline" 
 						className="w-full justify-start"
+						onClick={handlePropertyDetails}
+						disabled={!currentProperty}
 					>
 						<Building className="w-4 h-4 mr-2" />
 						Property Details
-					</NavigationButton>
+						{currentProperty && (
+							<span className="ml-auto text-xs text-muted-foreground">
+								{currentProperty.id}
+							</span>
+						)}
+					</Button>
 				</div>
 			</CardContent>
 		</Card>

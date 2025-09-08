@@ -270,7 +270,7 @@ export interface TechnicalAsset {
 }
 
 // Work Orders
-export type WorkOrderPriority = 'LOW' | 'NORMAL' | 'URGENT' | 'DANGEROUS'
+export type WorkOrderPriority = 'LOW' | 'NORMAL' | 'URGENT' | 'CRITICAL'
 export type WorkOrderStatus = 'draft' | 'submitted' | 'acknowledged' | 'in_progress' | 'completed' | 'cancelled'
 
 export interface WorkOrder {

@@ -18,7 +18,7 @@ const queryClient = new QueryClient({
 
 function AppInitializer({ children }: { children: React.ReactNode }) {
 	const { user, isAuthenticated, login } = useAuth()
-	const { setProperties, setCurrentProperty } = useProperties()
+	const { setProperties, initializePropertyContext } = useProperties()
 
 	useEffect(() => {
 		// Initialize app state from cookies/localStorage
@@ -40,10 +40,8 @@ function AppInitializer({ children }: { children: React.ReactNode }) {
 					const properties = await getUserProperties(user.id)
 					setProperties(properties)
 					
-					// Set first property as current if none selected
-					if (properties.length > 0) {
-						setCurrentProperty(properties[0])
-					}
+					// Initialize property context with validation
+					initializePropertyContext()
 				}
 			} catch (error) {
 				console.error('Failed to initialize app:', error)
@@ -51,7 +49,7 @@ function AppInitializer({ children }: { children: React.ReactNode }) {
 		}
 
 		initializeApp()
-	}, [isAuthenticated, user, login, setProperties, setCurrentProperty])
+	}, [isAuthenticated, user, login, setProperties, initializePropertyContext])
 
 	return <>{children}</>
 }

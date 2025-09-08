@@ -18,65 +18,103 @@ import {
 	X,
 	ChevronLeft,
 	ChevronRight,
+	Info,
+	List,
+	MapPin,
 } from 'lucide-react'
-import { useUI } from '@/lib/stores/app-store'
+import { useUI, useProperties } from '@/lib/stores/app-store'
 
 interface NavigationItem {
 	name: string
-	href: string
+	href: string | (() => string)  // Allow dynamic href function
 	icon: React.ComponentType<{ className?: string }>
 	badge?: string | number
 	adminOnly?: boolean
+	section?: 'main' | 'account' | 'management'
 }
 
-const navigation: NavigationItem[] = [
+// Main navigation items
+const mainNavigation: NavigationItem[] = [
 	{
 		name: 'Dashboard',
 		href: '/dashboard',
 		icon: Home,
+		section: 'main',
 	},
 	{
-		name: 'Properties',
-		href: '/properties',
-		icon: Building,
+		name: 'Property Info',
+		href: () => {
+			// This will be resolved dynamically in the component
+			return '/properties' // fallback
+		},
+		icon: Info,
+		section: 'main',
 	},
 	{
 		name: 'Services',
 		href: '/services',
 		icon: Wrench,
+		section: 'main',
 	},
 	{
 		name: 'Service Scheduling',
 		href: '/scheduling',
 		icon: Calendar,
+		section: 'main',
 	},
 	{
 		name: 'Work Orders',
 		href: '/work-orders',
 		icon: ClipboardList,
 		badge: 2,
+		section: 'main',
 	},
 	{
 		name: 'Invoices',
 		href: '/invoices',
 		icon: FileText,
+		section: 'main',
 	},
 	{
 		name: 'Contracts',
 		href: '/contracts',
 		icon: ScrollText,
 		badge: 'New',
+		section: 'main',
+	},
+]
+
+// Account section items
+const accountNavigation: NavigationItem[] = [
+	{
+		name: 'My Properties',
+		href: '/account/properties',
+		icon: List,
+		section: 'account',
+	},
+	{
+		name: 'Account Settings',
+		href: '/settings',
+		icon: Settings,
+		section: 'account',
+	},
+]
+
+// Management section items (admin only)
+const managementNavigation: NavigationItem[] = [
+	{
+		name: 'All Properties',
+		href: '/management/properties',
+		icon: MapPin,
+		adminOnly: true,
+		section: 'management',
 	},
 	{
 		name: 'User Invitations',
 		href: '/invitations',
 		icon: Users,
 		adminOnly: true,
-	},
-	{
-		name: 'Account Settings',
-		href: '/settings',
-		icon: Settings,
+		section: 'management',
 	},
 ]
 
@@ -84,7 +122,75 @@ export function Sidebar() {
 	const location = useLocation()
 	const pathname = location.pathname
 	const { sidebarCollapsed, toggleSidebar, setSidebarCollapsed } = useUI()
+	const { currentProperty } = useProperties()
 	const [isMobile, setIsMobile] = useState(false)
+
+	// Helper function to resolve navigation href
+	const resolveHref = (item: NavigationItem): string => {
+		if (typeof item.href === 'function') {
+			// Special case for Property Info - link to current property
+			if (item.name === 'Property Info' && currentProperty) {
+				return `/properties/${currentProperty.id}`
+			}
+			return item.href()
+		}
+		return item.href
+	}
+
+	// Helper function to render navigation section
+	const renderNavigationSection = (items: NavigationItem[], title?: string) => {
+		return (
+			<div className="mb-4">
+				{title && !sidebarCollapsed && (
+					<div className="px-3 mb-2">
+						<h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+							{title}
+						</h3>
+					</div>
+				)}
+				<div className="space-y-1">
+					{items.map((item) => {
+						const href = resolveHref(item)
+						const isActive = pathname === href || pathname?.startsWith(href + '/')
+						const Icon = item.icon
+
+						return (
+							<Link
+								key={item.name}
+								to={href}
+								className={cn(
+									'group flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors',
+									isActive
+										? 'bg-sidebar-accent text-sidebar-accent-foreground border-r-2 border-sidebar-primary'
+										: 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+									sidebarCollapsed && 'justify-center px-2'
+								)}
+							>
+								<Icon className={cn(
+									'flex-shrink-0 w-5 h-5',
+									isActive ? 'text-sidebar-primary' : 'text-muted-foreground group-hover:text-sidebar-accent-foreground',
+									!sidebarCollapsed && 'mr-3'
+								)} />
+								{!sidebarCollapsed && (
+									<>
+										<span className="truncate">{item.name}</span>
+										{item.badge && (
+											<Badge 
+												variant="secondary" 
+												className="ml-auto text-xs"
+											>
+												{item.badge}
+											</Badge>
+										)}
+									</>
+								)}
+							</Link>
+						)
+					})}
+				</div>
+			</div>
+		)
+	}
 
 	useEffect(() => {
 		const handleResize = () => {
@@ -114,7 +220,7 @@ export function Sidebar() {
 
 			{/* Sidebar */}
 			<nav className={cn(
-				'fixed top-0 left-0 h-full bg-white border-r border-gray-200 transition-all duration-300 ease-in-out md:relative md:z-0 z-50',
+				'fixed top-0 left-0 h-full bg-sidebar border-r border-sidebar-border transition-all duration-300 ease-in-out md:relative md:z-0 z-50',
 				sidebarCollapsed ? 'w-16' : 'w-64',
 				// Mobile positioning
 				isMobile && sidebarCollapsed && '-translate-x-full',
@@ -122,13 +228,13 @@ export function Sidebar() {
 			)}>
 				<div className="flex flex-col h-full">
 					{/* Header */}
-					<div className="flex items-center justify-between p-4 border-b flex-shrink-0">
+					<div className="flex items-center justify-between p-4 border-b border-sidebar-border flex-shrink-0">
 						{!sidebarCollapsed && (
 							<div className="flex items-center space-x-2">
-								<div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-									<Building className="w-4 h-4 text-white" />
+								<div className="w-8 h-8 bg-sidebar-primary rounded-lg flex items-center justify-center">
+									<Building className="w-4 h-4 text-sidebar-primary-foreground" />
 								</div>
-								<span className="font-semibold text-lg">Malee Beach</span>
+								<span className="font-semibold text-lg text-sidebar-foreground">Malee Beach</span>
 							</div>
 						)}
 						
@@ -152,50 +258,21 @@ export function Sidebar() {
 					{/* Scrollable Content Area */}
 					<div className="flex-1 overflow-auto">
 						{/* Navigation */}
-						<div className="p-2 space-y-1">
-							{navigation.map((item) => {
-								const isActive = pathname === item.href || pathname?.startsWith(item.href + '/')
-								const Icon = item.icon
-
-								return (
-									<Link
-										key={item.name}
-										to={item.href}
-										className={cn(
-											'group flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors',
-											isActive
-												? 'bg-blue-50 text-blue-700 border-r-2 border-blue-700'
-												: 'text-gray-700 hover:text-blue-600 hover:bg-blue-50',
-											sidebarCollapsed && 'justify-center px-2'
-										)}
-									>
-										<Icon className={cn(
-											'flex-shrink-0 w-5 h-5',
-											isActive ? 'text-blue-700' : 'text-gray-500 group-hover:text-blue-600',
-											!sidebarCollapsed && 'mr-3'
-										)} />
-										{!sidebarCollapsed && (
-											<>
-												<span className="truncate">{item.name}</span>
-												{item.badge && (
-													<Badge 
-														variant="secondary" 
-														className="ml-auto text-xs"
-													>
-														{item.badge}
-													</Badge>
-												)}
-											</>
-										)}
-									</Link>
-								)
-							})}
+						<div className="p-2">
+							{/* Main Navigation */}
+							{renderNavigationSection(mainNavigation)}
+							
+							{/* Account Section */}
+							{renderNavigationSection(accountNavigation, 'Account')}
+							
+							{/* Management Section - Only for admins */}
+							{renderNavigationSection(managementNavigation, 'Management')}
 						</div>
 
 						{/* Footer inside scrollable area */}
 						{!sidebarCollapsed && (
-							<div className="mt-auto p-4 border-t bg-gray-50 mx-2 rounded-lg mb-2">
-								<div className="text-xs text-gray-500">
+							<div className="mt-auto p-4 border-t border-sidebar-border bg-muted mx-2 rounded-lg mb-2">
+								<div className="text-xs text-muted-foreground">
 									<p className="font-medium">Demo Mode</p>
 									<p>Version 1.0.0</p>
 								</div>

@@ -2,17 +2,21 @@ import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { lazy, Suspense } from 'react'
 import { Layout } from './components/layout/layout'
 import { AuthGuard } from './components/auth/auth-guard'
+import { PageErrorBoundary } from './components/ui/error-boundary'
 
 // Lazy load pages for code splitting
 const LoginPage = lazy(() => import('./components/pages/login-page-enhanced'))
 const DashboardPage = lazy(() => import('./components/pages/dashboard-page'))
 const PropertiesPage = lazy(() => import('./components/pages/properties-page'))
+const PropertyDetailsPage = lazy(() => import('./components/pages/property-details-page'))
 const ServicesPage = lazy(() => import('./components/pages/services-page'))
 const ServiceSchedulingPage = lazy(() => import('./components/pages/service-scheduling-page-simple'))
 const WorkOrdersPage = lazy(() => import('./components/pages/work-orders-page'))
 const InvoicesPage = lazy(() => import('./components/pages/invoices-page'))
 const ContractsPage = lazy(() => import('./components/pages/contracts-page'))
 const AccountSettingsPage = lazy(() => import('./components/pages/account-settings-page'))
+const AccountPropertiesPage = lazy(() => import('./components/pages/account-properties-page'))
+const ManagementPropertiesPage = lazy(() => import('./components/pages/management-properties-page'))
 const UserInvitationsPage = lazy(() => import('./components/pages/user-invitations-page'))
 const InvitationAcceptPage = lazy(() => import('./components/pages/invitation-accept-page'))
 
@@ -30,12 +34,14 @@ function PageLoader() {
 	)
 }
 
-// Wrapper for lazy loaded pages
+// Wrapper for lazy loaded pages with error boundary
 function LazyPage({ children }: { children: React.ReactNode }) {
 	return (
-		<Suspense fallback={<PageLoader />}>
-			{children}
-		</Suspense>
+		<PageErrorBoundary>
+			<Suspense fallback={<PageLoader />}>
+				{children}
+			</Suspense>
+		</PageErrorBoundary>
 	)
 }
 
@@ -92,18 +98,26 @@ export const router = createBrowserRouter([
 				),
 			},
 			{
-				path: 'properties',
+				path: 'properties/:id',
 				element: (
 					<LazyPage>
-						<PropertiesPage />
+						<PropertyDetailsPage />
 					</LazyPage>
 				),
 			},
 			{
-				path: 'properties/:id',
+				path: 'account/properties',
 				element: (
 					<LazyPage>
-						<PropertiesPage />
+						<AccountPropertiesPage />
+					</LazyPage>
+				),
+			},
+			{
+				path: 'management/properties',
+				element: (
+					<LazyPage>
+						<ManagementPropertiesPage />
 					</LazyPage>
 				),
 			},

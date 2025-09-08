@@ -2,6 +2,8 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { RouterProvider } from 'react-router-dom'
 import { router } from './router'
+import { AppErrorBoundary } from './components/ui/error-boundary'
+import { ThemeProvider } from './components/theme-provider'
 import debug from 'debug'
 
 // Font imports
@@ -30,6 +32,10 @@ if (typeof window !== 'undefined') {
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
 	<React.StrictMode>
-		<RouterProvider router={router} />
+		<ThemeProvider defaultTheme="system" storageKey="malee-ui-theme">
+			<AppErrorBoundary>
+				<RouterProvider router={router} />
+			</AppErrorBoundary>
+		</ThemeProvider>
 	</React.StrictMode>
 )

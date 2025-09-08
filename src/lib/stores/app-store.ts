@@ -41,6 +41,7 @@ interface AppState {
 	// Property actions
 	switchProperty: (propertyId: string) => void
 	updateProperty: (property: Property) => void
+	initializePropertyContext: () => void
 	
 	// Reset state
 	reset: () => void
@@ -101,10 +102,41 @@ export const useAppStore = create<AppState>()(
 			
 			// Property actions
 			switchProperty: (propertyId) => {
-				const { properties } = get()
+				const { properties, user } = get()
 				const property = properties.find(p => p.id === propertyId)
-				if (property) {
+				
+				// Validate that the user has access to this property
+				if (property && user) {
+					// Additional access validation could go here
+					// For now, if the property exists in the user's properties list, they have access
 					set({ currentProperty: property })
+				} else {
+					console.warn(`Property ${propertyId} not found or user not authenticated`)
+				}
+			},
+			
+			// Initialize property context with validation
+			initializePropertyContext: () => {
+				const { currentProperty, properties, user } = get()
+				
+				if (!user || !properties.length) {
+					// User not authenticated or no properties - clear current property
+					set({ currentProperty: null })
+					return
+				}
+				
+				// If we have a persisted currentProperty, validate it's still accessible
+				if (currentProperty) {
+					const isValidProperty = properties.some(p => p.id === currentProperty.id)
+					if (!isValidProperty) {
+						// Current property is no longer valid, switch to first available property
+						const firstProperty = properties[0]
+						set({ currentProperty: firstProperty })
+						console.warn(`Previous property ${currentProperty.id} no longer accessible, switched to ${firstProperty.id}`)
+					}
+				} else if (properties.length > 0) {
+					// No current property set, select the first one
+					set({ currentProperty: properties[0] })
 				}
 			},
 			
@@ -155,7 +187,8 @@ export const useProperties = () => {
 		setCurrentProperty, 
 		setProperties, 
 		switchProperty, 
-		updateProperty 
+		updateProperty,
+		initializePropertyContext
 	} = useAppStore()
 	return { 
 		currentProperty, 
@@ -163,7 +196,8 @@ export const useProperties = () => {
 		setCurrentProperty, 
 		setProperties, 
 		switchProperty, 
-		updateProperty 
+		updateProperty,
+		initializePropertyContext
 	}
 }
 

@@ -41,11 +41,15 @@ import {
 	Upload,
 	X,
 	Camera,
-	Image as ImageIcon
+	Image as ImageIcon,
+	ArrowDown,
+	Zap,
+	Skull
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { WorkOrder, WorkOrderPriority, WorkOrderStatus } from '@/types'
 import { useEffect } from 'react'
+import { useProperties } from '@/lib/stores/app-store'
 
 // Mock work orders data
 const mockWorkOrders: WorkOrder[] = [
@@ -120,10 +124,10 @@ const mockWorkOrders: WorkOrder[] = [
 ]
 
 const priorityConfig = {
-	LOW: { label: 'Low', color: 'bg-gray-100 text-gray-700', icon: Clock },
+	LOW: { label: 'Low', color: 'bg-gray-100 text-gray-700', icon: ArrowDown },
 	NORMAL: { label: 'Normal', color: 'bg-blue-100 text-blue-700', icon: Clock },
-	URGENT: { label: 'Urgent', color: 'bg-orange-100 text-orange-700', icon: AlertTriangle },
-	DANGEROUS: { label: 'Dangerous', color: 'bg-red-100 text-red-700', icon: AlertTriangle }
+	URGENT: { label: 'Urgent', color: 'bg-orange-100 text-orange-700', icon: Zap },
+	CRITICAL: { label: 'Critical', color: 'bg-red-100 text-red-700', icon: AlertTriangle }
 }
 
 const statusConfig = {
@@ -136,19 +140,21 @@ const statusConfig = {
 }
 
 export default function WorkOrdersPage() {
+	const { currentProperty } = useProperties()
 	const [showCreateForm, setShowCreateForm] = useState(false)
 	const [workOrders] = useState(mockWorkOrders)
-	const [showDangerousConfirm, setShowDangerousConfirm] = useState(false)
+	const [showCriticalConfirm, setShowCriticalConfirm] = useState(false)
 	const [newWorkOrder, setNewWorkOrder] = useState({
 		title: '',
 		description: '',
 		category: '',
 		priority: 'NORMAL' as WorkOrderPriority,
 		preferredDate: '',
-		photos: [] as File[]
+		photos: [] as File[],
+		propertyId: currentProperty?.id || ''
 	})
 
-	// Load draft on mount
+	// Load draft on mount and handle external modal trigger
 	useEffect(() => {
 		const savedDraft = localStorage.getItem('work_order_draft')
 		if (savedDraft) {
@@ -170,6 +176,22 @@ export default function WorkOrdersPage() {
 				console.error('Error loading draft:', error)
 				localStorage.removeItem('work_order_draft')
 			}
+		}
+
+		// Listen for external modal trigger from header Quick Add
+		const handleOpenModal = (event: CustomEvent) => {
+			const propertyId = event.detail?.propertyId || currentProperty?.id || ''
+			setNewWorkOrder(prev => ({
+				...prev,
+				propertyId: propertyId
+			}))
+			setShowCreateForm(true)
+		}
+
+		window.addEventListener('open-work-order-modal', handleOpenModal as EventListener)
+		
+		return () => {
+			window.removeEventListener('open-work-order-modal', handleOpenModal as EventListener)
 		}
 	}, [])
 
@@ -209,9 +231,9 @@ export default function WorkOrdersPage() {
 	}
 
 	const handleSubmitWorkOrder = () => {
-		// Check if DANGEROUS priority requires confirmation
-		if (newWorkOrder.priority === 'DANGEROUS') {
-			setShowDangerousConfirm(true)
+		// Check if CRITICAL priority requires confirmation
+		if (newWorkOrder.priority === 'CRITICAL') {
+			setShowCriticalConfirm(true)
 			return
 		}
 		
@@ -230,14 +252,15 @@ export default function WorkOrdersPage() {
 		localStorage.removeItem('work_order_draft')
 		
 		setShowCreateForm(false)
-		setShowDangerousConfirm(false)
+		setShowCriticalConfirm(false)
 		setNewWorkOrder({
 			title: '',
 			description: '',
 			category: '',
 			priority: 'NORMAL',
 			preferredDate: '',
-			photos: []
+			photos: [],
+			propertyId: currentProperty?.id || ''
 		})
 
 		// Show success message
@@ -288,16 +311,17 @@ export default function WorkOrdersPage() {
 				</Button>
 			</div>
 
-			{/* Create Form */}
-			{showCreateForm && (
-				<Card>
-					<CardHeader>
-						<CardTitle>Submit New Work Order</CardTitle>
-						<CardDescription>
+			{/* Create Form Modal */}
+			<Dialog open={showCreateForm} onOpenChange={setShowCreateForm}>
+				<DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+					<DialogHeader>
+						<DialogTitle>Submit New Work Order</DialogTitle>
+						<DialogDescription>
 							Describe the issue and we'll assign it to our maintenance team
-						</CardDescription>
-					</CardHeader>
-					<CardContent className="space-y-4">
+						</DialogDescription>
+					</DialogHeader>
+					
+					<div className="space-y-4">
 						<div className="grid grid-cols-2 gap-4">
 							<div className="space-y-2">
 								<Label htmlFor="title">Title</Label>
@@ -343,13 +367,35 @@ export default function WorkOrdersPage() {
 								<Label htmlFor="priority">Priority</Label>
 								<Select value={newWorkOrder.priority} onValueChange={(value: WorkOrderPriority) => setNewWorkOrder({ ...newWorkOrder, priority: value })}>
 									<SelectTrigger>
-										<SelectValue />
+										<SelectValue placeholder="Select priority">
+											{newWorkOrder.priority && (
+												<div className="flex items-center gap-2">
+													{(() => {
+														const config = priorityConfig[newWorkOrder.priority]
+														const IconComponent = config.icon
+														return (
+															<>
+																<IconComponent className="h-4 w-4" />
+																{config.label}
+															</>
+														)
+													})()}
+												</div>
+											)}
+										</SelectValue>
 									</SelectTrigger>
 									<SelectContent>
-										<SelectItem value="LOW">Low</SelectItem>
-										<SelectItem value="NORMAL">Normal</SelectItem>
-										<SelectItem value="URGENT">Urgent</SelectItem>
-										<SelectItem value="DANGEROUS">Dangerous</SelectItem>
+										{Object.entries(priorityConfig).map(([key, config]) => {
+											const IconComponent = config.icon
+											return (
+												<SelectItem key={key} value={key}>
+													<div className="flex items-center gap-2">
+														<IconComponent className="h-4 w-4" />
+														{config.label}
+													</div>
+												</SelectItem>
+											)
+										})}
 									</SelectContent>
 								</Select>
 							</div>
@@ -433,35 +479,35 @@ export default function WorkOrdersPage() {
 							</div>
 						</div>
 
-						{newWorkOrder.priority === 'DANGEROUS' && (
+						{newWorkOrder.priority === 'CRITICAL' && (
 							<Alert>
 								<AlertTriangle className="h-4 w-4" />
 								<AlertDescription>
-									Dangerous priority issues require immediate attention. Our team will contact you within 2 hours.
+									Critical priority issues require immediate attention. Our team will contact you within 2 hours.
 								</AlertDescription>
 							</Alert>
 						)}
+					</div>
 
-						<div className="flex justify-between">
-							<Button 
-								variant="ghost" 
-								onClick={handleSaveDraft}
-								disabled={!newWorkOrder.title && !newWorkOrder.description}
-							>
-								Save Draft
+					<DialogFooter className="flex justify-between">
+						<Button 
+							variant="ghost" 
+							onClick={handleSaveDraft}
+							disabled={!newWorkOrder.title && !newWorkOrder.description}
+						>
+							Save Draft
+						</Button>
+						<div className="flex space-x-2">
+							<Button variant="outline" onClick={() => setShowCreateForm(false)}>
+								Cancel
 							</Button>
-							<div className="flex space-x-2">
-								<Button variant="outline" onClick={() => setShowCreateForm(false)}>
-									Cancel
-								</Button>
-								<Button onClick={handleSubmitWorkOrder} disabled={!newWorkOrder.title || !newWorkOrder.category}>
-									Submit Work Order
-								</Button>
-							</div>
+							<Button onClick={handleSubmitWorkOrder} disabled={!newWorkOrder.title || !newWorkOrder.category}>
+								Submit Work Order
+							</Button>
 						</div>
-					</CardContent>
-				</Card>
-			)}
+					</DialogFooter>
+				</DialogContent>
+			</Dialog>
 
 			{/* Work Orders List */}
 			<div className="space-y-4">
@@ -557,16 +603,16 @@ export default function WorkOrdersPage() {
 				})}
 			</div>
 
-			{/* Dangerous Priority Confirmation Dialog */}
-			<Dialog open={showDangerousConfirm} onOpenChange={setShowDangerousConfirm}>
+			{/* Critical Priority Confirmation Dialog */}
+			<Dialog open={showCriticalConfirm} onOpenChange={setShowCriticalConfirm}>
 				<DialogContent>
 					<DialogHeader>
 						<DialogTitle className="flex items-center space-x-2 text-red-600">
 							<AlertTriangle className="w-5 h-5" />
-							<span>Dangerous Priority Confirmation</span>
+							<span>Critical Priority Confirmation</span>
 						</DialogTitle>
 						<DialogDescription>
-							You have selected "Dangerous" priority for this work order. This will trigger immediate notifications and require urgent response from our maintenance team.
+							You have selected "Critical" priority for this work order. This will trigger immediate notifications and require urgent response from our maintenance team.
 						</DialogDescription>
 					</DialogHeader>
 					
@@ -575,7 +621,7 @@ export default function WorkOrdersPage() {
 							<AlertTriangle className="h-4 w-4" />
 							<AlertDescription>
 								<div className="space-y-2">
-									<p><strong>Dangerous priority is reserved for situations that pose immediate safety risks, such as:</strong></p>
+									<p><strong>Critical priority is reserved for situations that pose immediate safety risks, such as:</strong></p>
 									<ul className="list-disc list-inside space-y-1 text-sm">
 										<li>Electrical hazards or exposed wiring</li>
 										<li>Gas leaks or strong chemical odors</li>
@@ -601,7 +647,7 @@ export default function WorkOrdersPage() {
 					<DialogFooter>
 						<Button 
 							variant="outline" 
-							onClick={() => setShowDangerousConfirm(false)}
+							onClick={() => setShowCriticalConfirm(false)}
 						>
 							Cancel
 						</Button>

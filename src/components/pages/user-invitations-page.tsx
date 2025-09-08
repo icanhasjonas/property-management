@@ -58,31 +58,31 @@ import { cn } from '@/lib/utils'
 const statusConfig = {
 	sent: {
 		icon: Send,
-		color: 'bg-blue-100 text-blue-700 border-blue-200',
+		color: 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20',
 		label: 'Sent',
 	},
 	accepted: {
 		icon: CheckCircle,
-		color: 'bg-green-100 text-green-700 border-green-200',
+		color: 'bg-green-500/10 text-green-700 dark:text-green-300 border-green-500/20',
 		label: 'Accepted',
 	},
 	expired: {
 		icon: Clock,
-		color: 'bg-gray-100 text-gray-700 border-gray-200',
+		color: 'bg-muted text-muted-foreground border-muted',
 		label: 'Expired',
 	},
 	cancelled: {
 		icon: XCircle,
-		color: 'bg-red-100 text-red-700 border-red-200',
+		color: 'bg-red-500/10 text-red-700 dark:text-red-300 border-red-500/20',
 		label: 'Cancelled',
 	},
 }
 
 const roleConfig = {
-	owner: { label: 'Property Owner', color: 'bg-purple-100 text-purple-700' },
-	agent: { label: 'Agent', color: 'bg-blue-100 text-blue-700' },
-	family: { label: 'Family Member', color: 'bg-green-100 text-green-700' },
-	guest: { label: 'Guest', color: 'bg-gray-100 text-gray-700' },
+	owner: { label: 'Property Owner', color: 'bg-purple-500/10 text-purple-700 dark:text-purple-300' },
+	agent: { label: 'Agent', color: 'bg-blue-500/10 text-blue-700 dark:text-blue-300' },
+	family: { label: 'Family Member', color: 'bg-green-500/10 text-green-700 dark:text-green-300' },
+	guest: { label: 'Guest', color: 'bg-muted text-muted-foreground' },
 }
 
 function InvitationStatusBadge({ status }: { status: InvitationStatus }) {

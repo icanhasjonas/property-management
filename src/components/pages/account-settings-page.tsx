@@ -245,9 +245,10 @@ export default function AccountSettingsPage() {
 		return deviceNames[method]
 	}
 
-	const getTimeAgo = (date: Date) => {
+	const getTimeAgo = (date: Date | string) => {
 		const now = new Date()
-		const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60))
+		const dateObj = date instanceof Date ? date : new Date(date)
+		const diffInHours = Math.floor((now.getTime() - dateObj.getTime()) / (1000 * 60 * 60))
 		
 		if (diffInHours < 1) return 'Just now'
 		if (diffInHours < 24) return `${diffInHours} hours ago`

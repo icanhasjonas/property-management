@@ -32,6 +32,7 @@ import { ServicesAPI, ServiceSubscriptionRequest } from '@/lib/api/services-api'
 import { ServiceSubscriptionDialog } from '@/components/services/service-subscription-dialog'
 import { useToast } from '@/hooks/use-toast'
 import { ToastContainer } from '@/components/ui/toast'
+import { useProperties } from '@/lib/stores/app-store'
 // Mock property data for service calculations
 const mockProperties = [
 	{
@@ -200,7 +201,7 @@ function ServiceCard({ service, propertyService, property, onSubscribe, onUnsubs
 
 			<CardContent className="space-y-4">
 				{/* Pricing Information */}
-				<div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+				<div className="flex items-center justify-between p-3 bg-muted rounded-lg">
 					<div>
 						<div className="flex items-center space-x-2">
 							<span className="text-lg font-semibold">
@@ -241,7 +242,7 @@ function ServiceCard({ service, propertyService, property, onSubscribe, onUnsubs
 										key={tier.id}
 										className={cn(
 											"p-2 rounded border transition-colors",
-											isSelectedTier ? "border-green-300 bg-green-50" : "border-gray-200 hover:border-gray-300"
+											isSelectedTier ? "border-green-500/50 bg-green-500/10" : "border-border hover:border-muted-foreground/50"
 										)}
 									>
 										<div className="flex items-center justify-between">
@@ -330,17 +331,19 @@ function ServiceCard({ service, propertyService, property, onSubscribe, onUnsubs
 export default function ServicesPage() {
 	const [searchTerm, setSearchTerm] = useState('')
 	const [selectedCategory, setSelectedCategory] = useState<string>('all')
-	const [selectedProperty] = useState('E9') // This would come from property context
 	const [propertyServices, setPropertyServices] = useState<PropertyService[]>([])
 	const [isLoading, setIsLoading] = useState(true)
 	const { toasts, success, error, warning, removeToast } = useToast()
+	const { currentProperty, properties } = useProperties()
 	
-	const property = mockProperties.find(p => p.id === selectedProperty)
+	// Use global property context, fallback to mock data
+	const availableProperties = properties.length > 0 ? properties : mockProperties
+	const property = currentProperty || availableProperties[0]
 	
-	// Load property services on mount
+	// Load property services on mount and when property changes
 	useEffect(() => {
 		loadPropertyServices()
-	}, [selectedProperty])
+	}, [currentProperty?.id, property?.id])
 
 	const loadPropertyServices = async () => {
 		try {
