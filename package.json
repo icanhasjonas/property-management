@@ -14,7 +14,7 @@
     "test:run": "vitest run",
     "test:coverage": "vitest --coverage",
     "types": "wrangler types",
-    "deploy": "npm run build && wrangler deploy",
+    "deploy": "npm run build && wrangler deploy --env=production",
     "preview": "vite preview"
   },
   "dependencies": {
