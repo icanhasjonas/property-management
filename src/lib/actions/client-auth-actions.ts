@@ -55,7 +55,8 @@ export async function logoutAction() {
 	document.cookie = 'user-info=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT'
 	
 	// Redirect using client-side navigation
-	window.location.href = '/login'
+	// NOTE: In SPA, we let the router handle this, don't force window.location here
+	return { success: true, redirect: '/login' }
 }
 
 export async function requestMagicLinkAction(formData: FormData) {
@@ -110,8 +111,6 @@ export async function verifyMagicLinkAction(token: string) {
 
 // Get current session info from client storage
 export function getCurrentUser() {
-	if (typeof window === 'undefined') return null
-	
 	try {
 		const userInfo = localStorage.getItem('user-info')
 		if (!userInfo) return null
@@ -125,8 +124,6 @@ export function getCurrentUser() {
 
 // Check if user is authenticated
 export function isAuthenticated(): boolean {
-	if (typeof window === 'undefined') return false
-	
 	const token = localStorage.getItem('auth-token')
 	const user = getCurrentUser()
 	return !!(token && user)

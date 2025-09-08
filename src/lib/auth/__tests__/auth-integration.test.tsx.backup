@@ -1,0 +1,293 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
+import LoginPage from '@/components/pages/login-page'
+import { mockPasskeyAuth } from '../passkey'
+import { mockOAuth } from '../oauth'
+import { mockMagicLink } from '../magic-link'
+
+// Mock the auth store
+const mockLogin = vi.fn()
+const mockNavigate = vi.fn()
+
+vi.mock('@/lib/stores/app-store', () => ({
+	useAuth: () => ({
+		login: mockLogin
+	})
+}))
+
+vi.mock('@/lib/navigation', () => ({
+	useNavigation: () => ({
+		navigate: mockNavigate
+	})
+}))
+
+// Mock window.location for magic link tests
+Object.defineProperty(window, 'location', {
+	value: {
+		search: '',
+		pathname: '/login',
+		origin: 'http://localhost:3000'
+	},
+	writable: true
+})
+
+describe('Authentication Integration', () => {
+	beforeEach(() => {
+		vi.clearAllMocks()
+		window.location.search = ''
+	})
+
+	describe('Passkey Authentication', () => {
+		it('should authenticate with passkey successfully', async () => {
+			render(<LoginPage />)
+
+			// Click on passkey tab (should be default)
+			const passkeyButton = screen.getByRole('button', { name: /sign in with passkey/i })
+			
+			fireEvent.click(passkeyButton)
+
+			// Wait for authentication to complete
+			await waitFor(() => {
+				expect(mockLogin).toHaveBeenCalledWith(
+					expect.objectContaining({
+						authMethod: 'passkey',
+						deviceName: expect.any(String)
+					})
+				)
+			})
+
+			// Check success message
+			expect(screen.getByText('Authentication successful!')).toBeInTheDocument()
+		})
+
+		it('should show passkey with email', async () => {
+			render(<LoginPage />)
+
+			const emailInput = screen.getByLabelText(/email \(optional\)/i)
+			fireEvent.change(emailInput, { target: { value: 'test@example.com' } })
+
+			const passkeyButton = screen.getByRole('button', { name: /sign in with passkey/i })
+			fireEvent.click(passkeyButton)
+
+			await waitFor(() => {
+				expect(mockLogin).toHaveBeenCalled()
+			})
+		})
+	})
+
+	describe('OAuth Authentication', () => {
+		it('should authenticate with Google OAuth', async () => {
+			render(<LoginPage />)
+
+			// Switch to OAuth tab
+			const oauthTab = screen.getByRole('tab', { name: /oauth/i })
+			fireEvent.click(oauthTab)
+
+			// Click Google button
+			const googleButton = screen.getByRole('button', { name: /continue with google/i })
+			fireEvent.click(googleButton)
+
+			await waitFor(() => {
+				expect(mockLogin).toHaveBeenCalledWith(
+					expect.objectContaining({
+						authMethod: 'oauth',
+						provider: 'google'
+					})
+				)
+			})
+
+			expect(screen.getByText(/signed in with google!/i)).toBeInTheDocument()
+		})
+
+		it('should authenticate with Microsoft OAuth', async () => {
+			render(<LoginPage />)
+
+			const oauthTab = screen.getByRole('tab', { name: /oauth/i })
+			fireEvent.click(oauthTab)
+
+			const microsoftButton = screen.getByRole('button', { name: /continue with microsoft/i })
+			fireEvent.click(microsoftButton)
+
+			await waitFor(() => {
+				expect(mockLogin).toHaveBeenCalledWith(
+					expect.objectContaining({
+						authMethod: 'oauth',
+						provider: 'microsoft'
+					})
+				)
+			})
+
+			expect(screen.getByText(/signed in with microsoft!/i)).toBeInTheDocument()
+		})
+	})
+
+	describe('Magic Link Authentication', () => {
+		it('should send magic link successfully', async () => {
+			render(<LoginPage />)
+
+			const magicLinkTab = screen.getByRole('tab', { name: /magic link/i })
+			fireEvent.click(magicLinkTab)
+
+			const emailInput = screen.getByLabelText(/email address/i)
+			fireEvent.change(emailInput, { target: { value: 'test@example.com' } })
+
+			const sendButton = screen.getByRole('button', { name: /send magic link/i })
+			fireEvent.click(sendButton)
+
+			await waitFor(() => {
+				expect(screen.getByText(/magic link sent to test@example.com/i)).toBeInTheDocument()
+			})
+
+			expect(screen.getByText(/check your email/i)).toBeInTheDocument()
+		})
+
+		it('should validate email before sending magic link', async () => {
+			render(<LoginPage />)
+
+			const magicLinkTab = screen.getByRole('tab', { name: /magic link/i })
+			fireEvent.click(magicLinkTab)
+
+			// Try to send without email
+			const sendButton = screen.getByRole('button', { name: /send magic link/i })
+			fireEvent.click(sendButton)
+
+			await waitFor(() => {
+				expect(screen.getByText(/please enter a valid email address/i)).toBeInTheDocument()
+			})
+		})
+
+		it('should verify magic link token from URL', async () => {
+			// Set up URL with token
+			window.location.search = '?token=valid-magic-token'
+
+			render(<LoginPage />)
+
+			// Should automatically verify the token and log in
+			await waitFor(() => {
+				expect(mockLogin).toHaveBeenCalledWith(
+					expect.objectContaining({
+						authMethod: 'magic-link'
+					})
+				)
+			})
+
+			expect(screen.getByText(/magic link verified successfully!/i)).toBeInTheDocument()
+		})
+	})
+
+	describe('Error Handling', () => {
+		it('should handle passkey authentication errors', async () => {
+			// Mock passkey auth to fail
+			vi.spyOn(mockPasskeyAuth, 'authenticate').mockRejectedValue(
+				new Error('Passkey not found')
+			)
+
+			render(<LoginPage />)
+
+			const passkeyButton = screen.getByRole('button', { name: /sign in with passkey/i })
+			fireEvent.click(passkeyButton)
+
+			await waitFor(() => {
+				expect(screen.getByText(/passkey not found/i)).toBeInTheDocument()
+			})
+		})
+
+		it('should handle OAuth authentication errors', async () => {
+			// Mock OAuth to fail
+			vi.spyOn(mockOAuth, 'authenticate').mockRejectedValue(
+				new Error('OAuth provider unavailable')
+			)
+
+			render(<LoginPage />)
+
+			const oauthTab = screen.getByRole('tab', { name: /oauth/i })
+			fireEvent.click(oauthTab)
+
+			const googleButton = screen.getByRole('button', { name: /continue with google/i })
+			fireEvent.click(googleButton)
+
+			await waitFor(() => {
+				expect(screen.getByText(/oauth provider unavailable/i)).toBeInTheDocument()
+			})
+		})
+
+		it('should handle magic link verification errors', async () => {
+			// Mock magic link verification to fail
+			vi.spyOn(mockMagicLink, 'verify').mockRejectedValue(
+				new Error('Invalid or expired magic link')
+			)
+
+			window.location.search = '?token=invalid-token'
+
+			render(<LoginPage />)
+
+			await waitFor(() => {
+				expect(screen.getByText(/invalid or expired magic link/i)).toBeInTheDocument()
+			})
+		})
+	})
+
+	describe('Loading States', () => {
+		it('should show loading state during passkey authentication', async () => {
+			render(<LoginPage />)
+
+			const passkeyButton = screen.getByRole('button', { name: /sign in with passkey/i })
+			fireEvent.click(passkeyButton)
+
+			// Should show loading spinner immediately
+			expect(screen.getByRole('button', { name: /sign in with passkey/i })).toBeDisabled()
+		})
+
+		it('should show loading state during OAuth authentication', async () => {
+			render(<LoginPage />)
+
+			const oauthTab = screen.getByRole('tab', { name: /oauth/i })
+			fireEvent.click(oauthTab)
+
+			const googleButton = screen.getByRole('button', { name: /continue with google/i })
+			fireEvent.click(googleButton)
+
+			expect(googleButton).toBeDisabled()
+		})
+
+		it('should show loading state during magic link sending', async () => {
+			render(<LoginPage />)
+
+			const magicLinkTab = screen.getByRole('tab', { name: /magic link/i })
+			fireEvent.click(magicLinkTab)
+
+			const emailInput = screen.getByLabelText(/email address/i)
+			fireEvent.change(emailInput, { target: { value: 'test@example.com' } })
+
+			const sendButton = screen.getByRole('button', { name: /send magic link/i })
+			fireEvent.click(sendButton)
+
+			expect(sendButton).toBeDisabled()
+		})
+	})
+
+	describe('Rate Limiting', () => {
+		it('should enforce rate limiting for magic link requests', async () => {
+			// Simulate a recent magic link request
+			localStorage.setItem('magic_link_test@example.com', Date.now().toString())
+
+			render(<LoginPage />)
+
+			const magicLinkTab = screen.getByRole('tab', { name: /magic link/i })
+			fireEvent.click(magicLinkTab)
+
+			const emailInput = screen.getByLabelText(/email address/i)
+			fireEvent.change(emailInput, { target: { value: 'test@example.com' } })
+
+			const sendButton = screen.getByRole('button', { name: /send magic link/i })
+			fireEvent.click(sendButton)
+
+			await waitFor(() => {
+				expect(screen.getByText(/please wait.*seconds before requesting another link/i)).toBeInTheDocument()
+			})
+
+			// Clean up
+			localStorage.removeItem('magic_link_test@example.com')
+		})
+	})
+})

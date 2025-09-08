@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 
 // Import all page components
 import LoginPage from '@/components/pages/login-page'
@@ -15,83 +15,49 @@ import { AppProviders } from '@/components/providers/app-providers'
 import { getCurrentUser } from '@/lib/actions/client-auth-actions'
 
 export function SPARouter() {
-	const [currentRoute, setCurrentRoute] = useState('/')
+	const pathname = usePathname()
+	const router = useRouter()
 	const [isAuthenticated, setIsAuthenticated] = useState(false)
 
-	// Listen for route changes
-	useEffect(() => {
-		const updateRoute = () => {
-			setCurrentRoute(window.location.pathname)
-		}
-
-		// Initial route
-		updateRoute()
-
-		// Listen for navigation events
-		window.addEventListener('popstate', updateRoute)
-		
-		// Listen for pushState/replaceState events
-		const originalPushState = history.pushState
-		const originalReplaceState = history.replaceState
-
-		history.pushState = function(...args) {
-			originalPushState.apply(history, args)
-			updateRoute()
-		}
-
-		history.replaceState = function(...args) {
-			originalReplaceState.apply(history, args)
-			updateRoute()
-		}
-
-		return () => {
-			window.removeEventListener('popstate', updateRoute)
-			history.pushState = originalPushState
-			history.replaceState = originalReplaceState
-		}
-	}, [])
-
-	// Check authentication status
+	// Check authentication status when route changes
 	useEffect(() => {
 		const user = getCurrentUser()
 		setIsAuthenticated(!!user)
-	}, [currentRoute])
+	}, [pathname])
 
-	// Handle authentication redirects
+	// Handle authentication redirects using Next.js router
 	useEffect(() => {
-		if (currentRoute === '/') {
+		if (pathname === '/') {
 			if (isAuthenticated) {
-				window.history.replaceState(null, '', '/dashboard')
-				setCurrentRoute('/dashboard')
+				router.replace('/dashboard')
 			} else {
-				window.history.replaceState(null, '', '/login')
-				setCurrentRoute('/login')
+				router.replace('/login')
 			}
 		}
 
 		// Protect dashboard routes
-		if (currentRoute.startsWith('/dashboard') || currentRoute.startsWith('/properties')) {
+		if (pathname.startsWith('/dashboard') || pathname.startsWith('/properties') || 
+			pathname.startsWith('/services') || pathname.startsWith('/work-orders') || 
+			pathname.startsWith('/invoices') || pathname.startsWith('/admin')) {
 			if (!isAuthenticated) {
-				window.history.replaceState(null, '', '/login')
-				setCurrentRoute('/login')
+				router.replace('/login')
 			}
 		}
 
 		// Redirect authenticated users away from login
-		if (currentRoute === '/login' && isAuthenticated) {
-			window.history.replaceState(null, '', '/dashboard')
-			setCurrentRoute('/dashboard')
+		if (pathname === '/login' && isAuthenticated) {
+			router.replace('/dashboard')
 		}
-	}, [currentRoute, isAuthenticated])
+	}, [pathname, isAuthenticated, router])
 
 	// Render appropriate component based on route
 	const renderPage = () => {
 		// For static generation, show login page for root route
-		if (currentRoute === '/' && !isAuthenticated) {
+		if (pathname === '/' && !isAuthenticated) {
 			return <LoginPage />
 		}
 		
-		switch (currentRoute) {
+		switch (pathname) {
 			case '/login':
 				return <LoginPage />
 			case '/dashboard':
@@ -100,14 +66,14 @@ export function SPARouter() {
 				return <PropertiesPage />
 			default:
 				// Handle unknown routes
-				if (currentRoute.startsWith('/dashboard')) {
+				if (pathname.startsWith('/dashboard')) {
 					return <DashboardPage />
 				}
-				if (currentRoute.startsWith('/properties')) {
+				if (pathname.startsWith('/properties')) {
 					return <PropertiesPage />
 				}
 				// For root route, show login page instead of 404
-				if (currentRoute === '/') {
+				if (pathname === '/') {
 					return <LoginPage />
 				}
 				return <div className="p-6">Page not found</div>
@@ -115,7 +81,7 @@ export function SPARouter() {
 	}
 
 	// Determine if we need dashboard layout
-	const needsDashboardLayout = currentRoute !== '/login' && currentRoute !== '/'
+	const needsDashboardLayout = pathname !== '/login' && pathname !== '/'
 
 	if (needsDashboardLayout && isAuthenticated) {
 		return (

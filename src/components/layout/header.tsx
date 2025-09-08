@@ -33,6 +33,7 @@ import {
 import { useAuth, useProperties, useUI } from '@/lib/stores/app-store'
 import { logoutAction } from '@/lib/actions/client-auth-actions'
 import { Property } from '@/types'
+import { PropertySelectorCompact } from '@/components/properties/property-selector'
 
 interface PropertySelectorProps {
 	properties: Property[]
@@ -249,11 +250,7 @@ export function Header() {
 					</Button>
 
 					{/* Property Selector */}
-					<PropertySelector
-						properties={properties}
-						currentProperty={currentProperty}
-						onPropertyChange={switchProperty}
-					/>
+					<PropertySelectorCompact />
 				</div>
 
 				{/* Center - Search */}

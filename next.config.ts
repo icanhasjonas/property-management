@@ -1,17 +1,35 @@
 import type { NextConfig } from "next";
 
+const isDev = process.env.NODE_ENV === 'development'
+const isStaticBuild = process.env.STATIC_BUILD === 'true'
+
 const nextConfig: NextConfig = {
-	// True SPA configuration - single index.html
-	output: 'export',
+	// Static export only for production build
+	...(isStaticBuild && { output: 'export' }),
 	distDir: 'dist',
 	trailingSlash: false,
 	skipTrailingSlashRedirect: false,
 	eslint: {
 		ignoreDuringBuilds: true,
 	},
-	// Note: rewrites don't work with static export, 
-	// SPA routing will be handled by CloudFlare Worker
-	// Turbopack is enabled by default in Next.js 15 dev mode
+	
+	// SPA development mode configuration - route all paths to root
+	async rewrites() {
+		// Only apply rewrites in development - rewrites don't work with static export
+		if (isDev) {
+			return {
+				fallback: [
+					// Route all unknown paths to the SPA root for client-side routing
+					{
+						source: '/((?!api|_next|_static|favicon.ico).*)',
+						destination: '/'
+					}
+				]
+			}
+		}
+		return []
+	},
+	
 	images: {
 		unoptimized: true, // Required for static export
 		remotePatterns: [

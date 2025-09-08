@@ -37,34 +37,34 @@ const navigation: NavigationItem[] = [
 	},
 	{
 		name: 'Properties',
-		href: '/dashboard/properties',
+		href: '/properties',
 		icon: Building,
 	},
 	{
 		name: 'Services',
-		href: '/dashboard/services',
+		href: '/services',
 		icon: Wrench,
 	},
 	{
 		name: 'Work Orders',
-		href: '/dashboard/work-orders',
+		href: '/work-orders',
 		icon: ClipboardList,
 		badge: 2, // Mock active work orders count
 	},
 	{
 		name: 'Invoices',
-		href: '/dashboard/invoices',
+		href: '/invoices',
 		icon: FileText,
 	},
 	{
 		name: 'Contracts',
-		href: '/dashboard/contracts',
+		href: '/contracts',
 		icon: ScrollText,
 		badge: 'New',
 	},
 	{
 		name: 'Admin',
-		href: '/dashboard/admin',
+		href: '/admin',
 		icon: Settings,
 		adminOnly: true,
 	},

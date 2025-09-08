@@ -120,3 +120,59 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Page transition animations */
+.page-transition-enter {
+  opacity: 0;
+  transform: translateX(20px);
+}
+
+.page-transition-enter-active {
+  opacity: 1;
+  transform: translateX(0);
+  transition: opacity 300ms ease-out, transform 300ms ease-out;
+}
+
+.page-transition-exit {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.page-transition-exit-active {
+  opacity: 0;
+  transform: translateX(-20px);
+  transition: opacity 200ms ease-in, transform 200ms ease-in;
+}
+
+/* Loading transitions */
+.loading-transition {
+  transition: opacity 200ms ease-in-out;
+}
+
+.loading-transition.loading {
+  opacity: 0.7;
+}
+
+/* Smooth focus transitions */
+.focus-visible {
+  transition: box-shadow 150ms ease-in-out;
+}
+
+/* Navigation link hover transitions */
+.nav-link {
+  transition: all 200ms ease-in-out;
+}
+
+.nav-link:hover {
+  transform: translateX(2px);
+}
+
+/* Card hover transitions */
+.card-hover {
+  transition: transform 200ms ease-out, box-shadow 200ms ease-out;
+}
+
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+}

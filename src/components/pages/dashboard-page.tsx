@@ -13,6 +13,9 @@ import {
 	AlertTriangle,
 	CheckCircle 
 } from 'lucide-react'
+import { useMainNavigation } from '@/lib/navigation'
+import { NavigationButton } from '@/components/navigation/smooth-link'
+import { PageWrapper, PageHeader } from '@/components/layout/page-wrapper'
 
 function MetricCard({ 
 	title, 
@@ -199,6 +202,8 @@ function RecentActivity() {
 }
 
 function QuickActions() {
+	const { goToWorkOrders, goToInvoices, goToServices, goToProperties } = useMainNavigation()
+
 	return (
 		<Card>
 			<CardContent className="p-6">
@@ -206,26 +211,38 @@ function QuickActions() {
 				<p className="text-sm text-muted-foreground mb-4">Common tasks and shortcuts</p>
 				
 				<div className="space-y-3">
-					<Button variant="outline" className="w-full justify-start">
-						<ClipboardList className="w-4 h-4 mr-2" />
-						Submit Work Order
-					</Button>
-					<Button variant="outline" className="w-full justify-start">
-						<FileText className="w-4 h-4 mr-2" />
-						View Latest Invoice
-					</Button>
-					<Button variant="outline" className="w-full justify-start">
-						<Wrench className="w-4 h-4 mr-2" />
-						Manage Services
-					</Button>
-					<Button 
+					<NavigationButton 
+						href="/work-orders" 
 						variant="outline" 
 						className="w-full justify-start"
-						onClick={() => window.history.pushState(null, '', '/properties')}
+					>
+						<ClipboardList className="w-4 h-4 mr-2" />
+						Submit Work Order
+					</NavigationButton>
+					<NavigationButton 
+						href="/invoices" 
+						variant="outline" 
+						className="w-full justify-start"
+					>
+						<FileText className="w-4 h-4 mr-2" />
+						View Latest Invoice
+					</NavigationButton>
+					<NavigationButton 
+						href="/services" 
+						variant="outline" 
+						className="w-full justify-start"
+					>
+						<Wrench className="w-4 h-4 mr-2" />
+						Manage Services
+					</NavigationButton>
+					<NavigationButton 
+						href="/properties" 
+						variant="outline" 
+						className="w-full justify-start"
 					>
 						<Building className="w-4 h-4 mr-2" />
 						Property Details
-					</Button>
+					</NavigationButton>
 				</div>
 			</CardContent>
 		</Card>
@@ -234,13 +251,11 @@ function QuickActions() {
 
 export default function DashboardPage() {
 	return (
-		<div className="p-6">
-			<div className="mb-6">
-				<h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-				<p className="text-muted-foreground">
-					Welcome back! Here&apos;s what&apos;s happening with your properties.
-				</p>
-			</div>
+		<PageWrapper title="Dashboard" className="p-6">
+			<PageHeader
+				title="Dashboard"
+				description="Welcome back! Here's what's happening with your properties."
+			/>
 
 			{/* Metrics */}
 			<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-6">
@@ -281,6 +296,6 @@ export default function DashboardPage() {
 					<QuickActions />
 				</div>
 			</div>
-		</div>
+		</PageWrapper>
 	)
 }
