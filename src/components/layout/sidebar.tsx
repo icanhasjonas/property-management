@@ -104,7 +104,7 @@ export function Sidebar() {
 
 			{/* Sidebar */}
 			<div className={cn(
-				'fixed left-0 top-0 z-50 h-full bg-white border-r border-gray-200 transition-all duration-300 ease-in-out md:relative md:z-0',
+				'fixed left-0 top-0 z-50 h-screen bg-white border-r border-gray-200 transition-all duration-300 ease-in-out md:relative md:z-0',
 				sidebarCollapsed ? 'w-16' : 'w-64',
 				// Mobile positioning
 				isMobile && sidebarCollapsed && '-translate-x-full',
@@ -139,7 +139,7 @@ export function Sidebar() {
 				</div>
 
 				{/* Navigation */}
-				<nav className="p-2 space-y-1">
+				<nav className="p-2 space-y-1 overflow-y-auto" style={{height: 'calc(100vh - 140px)'}}>
 					{navigation.map((item) => {
 						const isActive = pathname === item.href || pathname?.startsWith(item.href + '/')
 						const Icon = item.icon
