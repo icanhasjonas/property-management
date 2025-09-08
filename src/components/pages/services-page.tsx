@@ -348,7 +348,7 @@ export default function ServicesPage() {
 	const loadPropertyServices = async () => {
 		try {
 			setIsLoading(true)
-			const services = await ServicesAPI.getPropertyServices(selectedProperty)
+			const services = await ServicesAPI.getPropertyServices(property)
 			setPropertyServices(services)
 		} catch (error) {
 			console.error('Failed to load property services:', error)

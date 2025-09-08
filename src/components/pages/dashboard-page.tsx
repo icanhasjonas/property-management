@@ -63,8 +63,8 @@ function PropertySummary() {
 					{/* Villa E9 */}
 					<div className="flex items-center justify-between p-4 border rounded-lg">
 						<div className="flex items-center space-x-3">
-							<div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-								<Building className="w-5 h-5 text-blue-600" />
+							<div className="w-10 h-10 bg-blue-500/10 rounded-lg flex items-center justify-center">
+								<Building className="w-5 h-5 text-blue-600 dark:text-blue-400" />
 							</div>
 							<div>
 								<p className="font-medium">Villa E9</p>
@@ -83,8 +83,8 @@ function PropertySummary() {
 					{/* Apartment A12 */}
 					<div className="flex items-center justify-between p-4 border rounded-lg">
 						<div className="flex items-center space-x-3">
-							<div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-								<Building className="w-5 h-5 text-green-600" />
+							<div className="w-10 h-10 bg-green-500/10 rounded-lg flex items-center justify-center">
+								<Building className="w-5 h-5 text-green-600 dark:text-green-400" />
 							</div>
 							<div>
 								<p className="font-medium">Apartment A12</p>
@@ -103,8 +103,8 @@ function PropertySummary() {
 					{/* Row House R5 */}
 					<div className="flex items-center justify-between p-4 border rounded-lg">
 						<div className="flex items-center space-x-3">
-							<div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
-								<Building className="w-5 h-5 text-purple-600" />
+							<div className="w-10 h-10 bg-purple-500/10 rounded-lg flex items-center justify-center">
+								<Building className="w-5 h-5 text-purple-600 dark:text-purple-400" />
 							</div>
 							<div>
 								<p className="font-medium">Row House R5</p>
@@ -176,16 +176,16 @@ function RecentActivity() {
 						return (
 							<div key={activity.id} className="flex items-center space-x-3">
 								<div className={`w-8 h-8 rounded-full flex items-center justify-center ${
-									activity.type === 'completed' ? 'bg-green-100' :
-									activity.type === 'urgent' ? 'bg-red-100' :
-									activity.type === 'invoice' ? 'bg-blue-100' :
-									'bg-gray-100'
+									activity.type === 'completed' ? 'bg-green-500/10' :
+									activity.type === 'urgent' ? 'bg-red-500/10' :
+									activity.type === 'invoice' ? 'bg-blue-500/10' :
+									'bg-gray-500/10'
 								}`}>
 									<Icon className={`w-4 h-4 ${
-										activity.type === 'completed' ? 'text-green-600' :
-										activity.type === 'urgent' ? 'text-red-600' :
-										activity.type === 'invoice' ? 'text-blue-600' :
-										'text-gray-600'
+										activity.type === 'completed' ? 'text-green-600 dark:text-green-400' :
+										activity.type === 'urgent' ? 'text-red-600 dark:text-red-400' :
+										activity.type === 'invoice' ? 'text-blue-600 dark:text-blue-400' :
+										'text-gray-600 dark:text-gray-400'
 									}`} />
 								</div>
 								<div className="flex-1">
@@ -203,15 +203,19 @@ function RecentActivity() {
 }
 
 function QuickActions() {
-	const { goToInvoices, goToServices } = useMainNavigation()
+	const { goToInvoices, goToServices, goToWorkOrders } = useMainNavigation()
 	const { currentProperty } = useProperties()
 	const { navigate } = useNavigation()
 
 	const handleSubmitWorkOrder = () => {
-		// Trigger the work order modal by dispatching custom event
-		window.dispatchEvent(new CustomEvent('open-work-order-modal', { 
-			detail: { propertyId: currentProperty?.id } 
-		}))
+		// Navigate to work orders page first
+		goToWorkOrders()
+		// Then trigger the work order modal by dispatching custom event with a delay
+		setTimeout(() => {
+			window.dispatchEvent(new CustomEvent('open-work-order-modal', { 
+				detail: { propertyId: currentProperty?.id } 
+			}))
+		}, 100)
 	}
 
 	const handleViewLatestInvoice = () => {

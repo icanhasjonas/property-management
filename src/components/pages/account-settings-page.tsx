@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -76,32 +76,32 @@ const authMethodConfig = {
 		label: 'Passkey',
 		icon: Shield,
 		description: 'Secure biometric authentication',
-		color: 'bg-green-100 text-green-800',
+		color: 'bg-green-500/10 text-green-700 dark:text-green-300',
 	},
 	google: {
 		label: 'Google',
 		icon: Globe,
 		description: 'Sign in with Google account',
-		color: 'bg-blue-100 text-blue-800',
+		color: 'bg-blue-500/10 text-blue-700 dark:text-blue-300',
 	},
 	microsoft: {
 		label: 'Microsoft',
 		icon: Globe,
 		description: 'Sign in with Microsoft account',
-		color: 'bg-orange-100 text-orange-800',
+		color: 'bg-orange-500/10 text-orange-700 dark:text-orange-300',
 	},
 	password: {
 		label: 'Password',
 		icon: Key,
 		description: 'Username and password',
-		color: 'bg-gray-100 text-gray-800',
+		color: 'bg-gray-500/10 text-gray-700 dark:text-gray-300',
 	},
 }
 
 export default function AccountSettingsPage() {
 	const { user } = useAuth()
 	const { authMethods, setAuthMethods } = useAppStore()
-	const { toast } = useToast()
+	const toast = useToast()
 	
 	const [isLoading, setIsLoading] = useState(false)
 	const [showAddDialog, setShowAddDialog] = useState(false)
@@ -168,19 +168,18 @@ export default function AccountSettingsPage() {
 			setShowAddDialog(false)
 			setNewMethodType(null)
 			
-			toast({
-				title: "Authentication method added",
-				description: method === 'passkey' 
+			toast.success(
+				method === 'passkey' 
 					? 'Passkey has been successfully registered and stored securely on your device.'
 					: `${authMethodConfig[method].label} has been successfully added to your account.`,
-			})
+				"Authentication method added"
+			)
 		} catch (error) {
 			console.error('Auth method addition failed:', error)
-			toast({
-				title: "Error",
-				description: error instanceof Error ? error.message : "Failed to add authentication method. Please try again.",
-				variant: "destructive",
-			})
+			toast.error(
+				error instanceof Error ? error.message : "Failed to add authentication method. Please try again.",
+				"Error"
+			)
 		} finally {
 			setIsLoading(false)
 		}
@@ -191,11 +190,10 @@ export default function AccountSettingsPage() {
 		
 		// Prevent removing the last authentication method
 		if (authMethods.length <= 1) {
-			toast({
-				title: "Cannot remove method",
-				description: "You must have at least one authentication method.",
-				variant: "destructive",
-			})
+			toast.warning(
+				"You must have at least one authentication method.",
+				"Cannot remove method"
+			)
 			return
 		}
 		
@@ -371,9 +369,9 @@ export default function AccountSettingsPage() {
 						<CardContent className="space-y-4">
 							{/* Passkey Recommendation Banner */}
 							{passkeySupported && !hasPasskeys && (
-								<Alert className="border-blue-200 bg-blue-50">
-									<Shield className="h-4 w-4 text-blue-600" />
-									<AlertDescription className="text-blue-800">
+								<Alert className="border-blue-500/20 bg-blue-500/10">
+									<Shield className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+									<AlertDescription className="text-blue-800 dark:text-blue-200">
 										<div className="flex items-center justify-between">
 											<div>
 												<p className="font-medium">Set up Passkeys for enhanced security</p>
@@ -381,7 +379,7 @@ export default function AccountSettingsPage() {
 											</div>
 											<Button
 												size="sm"
-												className="ml-4 bg-blue-600 hover:bg-blue-700"
+												className="ml-4 bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500"
 												onClick={() => {
 													setNewMethodType('passkey')
 													setShowAddDialog(true)
@@ -479,7 +477,8 @@ export default function AccountSettingsPage() {
 							{Object.entries(authMethodConfig).map(([key, config]) => {
 								const method = key as keyof typeof authMethodConfig
 								const Icon = config.icon
-								const isAlreadyAdded = authMethods.some(m => m.method === method)
+								// For passkeys, allow multiple registrations. For other methods, check if already added
+								const isAlreadyAdded = method !== 'passkey' && authMethods.some(m => m.method === method)
 								
 								return (
 									<Button
@@ -499,6 +498,11 @@ export default function AccountSettingsPage() {
 													{isAlreadyAdded && (
 														<Badge variant="secondary" className="text-xs">
 															Already added
+														</Badge>
+													)}
+													{method === 'passkey' && authMethods.some(m => m.method === 'passkey') && (
+														<Badge variant="outline" className="text-xs">
+															Add another device
 														</Badge>
 													)}
 												</div>

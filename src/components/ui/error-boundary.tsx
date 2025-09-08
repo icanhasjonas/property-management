@@ -77,21 +77,21 @@ export class ErrorBoundary extends Component<Props, State> {
 
 			// Component-level error (smaller inline error)
 			return (
-				<div className="p-4 border border-red-200 bg-red-50 rounded-lg">
-					<div className="text-red-800 text-sm">
+				<div className="p-4 border border-red-500/20 bg-red-500/10 rounded-lg">
+					<div className="text-red-800 dark:text-red-200 text-sm">
 						<strong>Component Error:</strong> {this.state.error?.message || 'Something went wrong with this component.'}
 					</div>
 					{showDetails && this.state.error?.stack && (
 						<details className="mt-2">
-							<summary className="text-xs text-red-600 cursor-pointer">Stack trace</summary>
-							<pre className="text-xs mt-1 text-red-600 overflow-auto max-h-32">
+							<summary className="text-xs text-red-600 dark:text-red-400 cursor-pointer">Stack trace</summary>
+							<pre className="text-xs mt-1 text-red-600 dark:text-red-400 overflow-auto max-h-32">
 								{this.state.error.stack}
 							</pre>
 						</details>
 					)}
 					<button 
 						onClick={this.resetError}
-						className="mt-2 text-xs text-red-600 hover:text-red-800 underline"
+						className="mt-2 text-xs text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 underline"
 					>
 						Try again
 					</button>

@@ -56,18 +56,18 @@ export default function ErrorPage({
 	}
 
 	return (
-		<div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
+		<div className="min-h-screen bg-background flex items-center justify-center p-6">
 			<div className="max-w-md w-full space-y-6">
 				{/* Main Error Card */}
 				<Card className="text-center">
 					<CardHeader className="pb-4">
-						<div className="mx-auto w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mb-4">
-							<AlertTriangle className="w-8 h-8 text-red-600" />
+						<div className="mx-auto w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mb-4">
+							<AlertTriangle className="w-8 h-8 text-red-600 dark:text-red-400" />
 						</div>
-						<CardTitle className="text-xl text-gray-900">
+						<CardTitle className="text-xl">
 							{title}
 						</CardTitle>
-						<CardDescription className="text-gray-600">
+						<CardDescription>
 							{error?.message || "An unexpected error occurred while loading this page."}
 						</CardDescription>
 					</CardHeader>
@@ -126,15 +126,15 @@ export default function ErrorPage({
 											<div>
 												<strong>Stack:</strong>
 												{showFullDetails ? (
-													<pre className="mt-1 text-xs bg-gray-100 p-2 rounded overflow-auto max-h-64 whitespace-pre-wrap break-all">
+													<pre className="mt-1 text-xs bg-muted/50 p-2 rounded overflow-auto max-h-64 whitespace-pre-wrap break-all">
 														{error.stack}
 													</pre>
 												) : (
 													<div>
-														<div className="mt-1 text-xs bg-gray-100 p-2 rounded break-words">
+														<div className="mt-1 text-xs bg-muted/50 p-2 rounded break-words">
 															{error.stack.split('\n')[0]}
 															{error.stack.split('\n').length > 1 && (
-																<span className="text-gray-500 ml-2">
+																<span className="text-muted-foreground ml-2">
 																	(+{error.stack.split('\n').length - 1} more lines - click arrow to expand)
 																</span>
 															)}
@@ -159,7 +159,7 @@ export default function ErrorPage({
 				)}
 
 				{/* Help Text */}
-				<div className="text-center text-sm text-gray-500">
+				<div className="text-center text-sm text-muted-foreground">
 					<p>If this problem continues, please contact support.</p>
 					<p className="mt-1">
 						<strong>Malee Beach Community Portal</strong> v1.0.0

@@ -1,4 +1,5 @@
 import { UserAuthentication } from '@/types'
+import { client, utils } from '@passwordless-id/webauthn'
 import debug from 'debug'
 
 const logger = debug('app:lib:auth:demo-passkey')
@@ -28,14 +29,7 @@ interface DemoPasskeySession {
  * Check if WebAuthn/Passkeys are supported in the current browser
  */
 export function isPasskeySupported(): boolean {
-	if (typeof window === 'undefined') return false
-	
-	return !!(
-		window?.PublicKeyCredential &&
-		typeof window.PublicKeyCredential === 'function' &&
-		typeof navigator?.credentials?.create === 'function' &&
-		typeof navigator?.credentials?.get === 'function'
-	)
+	return client.isAvailable()
 }
 
 /**
@@ -47,8 +41,7 @@ export async function isPlatformAuthenticatorAvailable(): Promise<boolean> {
 	}
 
 	try {
-		const available = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()
-		return available
+		return await client.isLocalAuthenticator()
 	} catch (error) {
 		logger('Platform authenticator check failed:', error)
 		return true // Assume available for demo
@@ -58,7 +51,7 @@ export async function isPlatformAuthenticatorAvailable(): Promise<boolean> {
 /**
  * Get a user-friendly device name based on user agent
  */
-function getDeviceName(): string {
+export function getAuthenticatorName(): string {
 	if (typeof navigator === 'undefined') return 'Unknown Device'
 	
 	const userAgent = navigator.userAgent
@@ -82,6 +75,13 @@ function getDeviceName(): string {
 	}
 	
 	return 'Device Authenticator'
+}
+
+/**
+ * Get a user-friendly device name based on user agent
+ */
+function getDeviceName(): string {
+	return getAuthenticatorName()
 }
 
 /**
@@ -157,14 +157,14 @@ function cleanExpiredSessions(): void {
 }
 
 /**
- * Register a new demo passkey
+ * Register a new demo passkey using localStorage storage
  */
 export async function registerDemoPasskey(
 	userId: string,
 	userName: string,
 	userDisplayName: string
 ): Promise<{ success: boolean; credentialId?: string; error?: string }> {
-	logger('Registering demo passkey for user:', userId, userName)
+	logger('Registering localStorage-based demo passkey for user:', userId, userName)
 	
 	if (!isPasskeySupported()) {
 		return { success: false, error: 'Passkeys not supported in this browser' }
@@ -177,57 +177,38 @@ export async function registerDemoPasskey(
 			logger('Platform authenticator not available, continuing with demo')
 		}
 
-		// Create WebAuthn credential creation options
-		const challenge = crypto.getRandomValues(new Uint8Array(32))
-		const userId_bytes = new TextEncoder().encode(userId)
+		logger('Creating WebAuthn credential for localStorage demo...')
 		
-		const createOptions: PublicKeyCredentialCreationOptions = {
+		// Generate a unique challenge using Web Crypto API
+		const challengeBuffer = crypto.getRandomValues(new Uint8Array(32))
+		const challenge = utils.toBase64url(challengeBuffer)
+		
+		logger('Challenge generated:', challenge.substring(0, 20) + '...')
+		
+		// Register with WebAuthn - this will create a real credential but we'll store our own metadata
+		const registration = await client.register({
 			challenge,
-			rp: {
-				name: "Malee Beach Community Portal",
-				id: window.location.hostname,
-			},
-			user: {
-				id: userId_bytes,
-				name: userName,
-				displayName: userDisplayName,
-			},
-			pubKeyCredParams: [
-				{ alg: -7, type: "public-key" }, // ES256
-				{ alg: -257, type: "public-key" }, // RS256
-			],
+			user: userName,
+			authenticatorType: 'auto', // Allow both platform and cross-platform
+			userVerification: 'preferred',
 			timeout: 60000,
-			attestation: "none",
-			authenticatorSelection: {
-				authenticatorAttachment: "platform",
-				userVerification: "preferred",
-				residentKey: "preferred",
-			},
-			excludeCredentials: [], // Could exclude existing credentials
-		}
-
-		logger('Creating WebAuthn credential...')
+			userHandle: userId
+		})
 		
-		// Try to create a real WebAuthn credential
-		const credential = await navigator.credentials.create({
-			publicKey: createOptions
-		}) as PublicKeyCredential | null
-
-		if (!credential) {
-			throw new Error('Failed to create credential')
-		}
-
-		const credentialId = btoa(String.fromCharCode(...new Uint8Array(credential.rawId)))
+		logger('WebAuthn registration successful, storing in localStorage')
+		
+		// Create our own credential ID for localStorage storage
+		const credentialId = `demo_${Date.now()}_${Math.random().toString(36).slice(2)}`
 		const deviceName = getDeviceName()
 		
-		// Store the demo passkey
+		// Store our demo passkey data in localStorage
 		const passkeys = getStoredPasskeys()
 		const newPasskey: DemoPasskey = {
 			id: `passkey_${Date.now()}`,
 			userId,
 			credentialId,
 			deviceName,
-			publicKey: generateMockPublicKey(), // In real implementation, extract from credential
+			publicKey: 'localStorage_demo_key', // Demo marker for localStorage storage
 			createdAt: new Date().toISOString(),
 			lastUsedAt: new Date().toISOString(),
 		}
@@ -235,148 +216,123 @@ export async function registerDemoPasskey(
 		passkeys.push(newPasskey)
 		storePasskeys(passkeys)
 		
-		logger('Successfully registered demo passkey:', credentialId)
+		logger('Successfully registered localStorage demo passkey:', credentialId)
 		
 		return { success: true, credentialId }
 		
 	} catch (error) {
-		logger('Demo passkey registration failed:', error)
+		logger('WebAuthn registration failed:', error)
 		
-		// For demo purposes, if WebAuthn fails, create a mock credential
-		if (error instanceof Error && error.message.includes('cancelled')) {
+		if (error instanceof Error && (error.message.includes('cancelled') || error.message.includes('NotAllowedError'))) {
 			return { success: false, error: 'Registration was cancelled by user' }
 		}
 		
-		// Fallback to mock credential for demo
-		const credentialId = `demo_${userId}_${Date.now()}`
-		const deviceName = getDeviceName()
-		
-		const passkeys = getStoredPasskeys()
-		const newPasskey: DemoPasskey = {
-			id: `passkey_${Date.now()}`,
-			userId,
-			credentialId,
-			deviceName: `${deviceName} (Demo)`,
-			publicKey: generateMockPublicKey(),
-			createdAt: new Date().toISOString(),
-			lastUsedAt: new Date().toISOString(),
+		if (error instanceof Error && error.message.includes('atob')) {
+			logger('Base64 decoding error detected - clearing corrupted localStorage data:', error.message)
+			clearAllDemoPasskeys()
+			return { success: false, error: 'Corrupted passkey data detected and cleared. Please try registering again.' }
 		}
 		
-		passkeys.push(newPasskey)
-		storePasskeys(passkeys)
-		
-		logger('Created fallback demo passkey:', credentialId)
-		return { success: true, credentialId }
+		return { 
+			success: false, 
+			error: error instanceof Error ? error.message : 'WebAuthn registration failed'
+		}
 	}
 }
 
 /**
- * Authenticate with a demo passkey
+ * Authenticate with a demo passkey using localStorage storage
  */
 export async function authenticateWithDemoPasskey(
 	userName?: string
 ): Promise<{ success: boolean; userId?: string; credentialId?: string; error?: string }> {
-	logger('Authenticating with demo passkey for user:', userName)
+	logger('Authenticating with localStorage-based demo passkey for user:', userName)
 	
 	if (!isPasskeySupported()) {
 		return { success: false, error: 'Passkeys not supported in this browser' }
+	}
+
+	// Early check - if no passkeys exist, return immediately
+	const storedPasskeys = getStoredPasskeys()
+	if (storedPasskeys.length === 0) {
+		logger('No passkeys found in storage, returning early')
+		return { success: false, error: 'No passkeys registered for demo. Please go to Account Settings to register a new passkey.' }
 	}
 
 	try {
 		// Clean expired sessions first
 		cleanExpiredSessions()
 		
-		// Get stored passkeys
-		const passkeys = getStoredPasskeys()
-		if (passkeys.length === 0) {
-			return { success: false, error: 'No passkeys registered for demo' }
-		}
-
-		// Create WebAuthn authentication options
-		const challenge = crypto.getRandomValues(new Uint8Array(32))
+		logger('Found stored passkeys:', storedPasskeys.length)
 		
-		const allowCredentials = passkeys.map(passkey => ({
-			id: Uint8Array.from(atob(passkey.credentialId), c => c.charCodeAt(0)),
-			type: "public-key" as const,
-			transports: ["internal"] as const,
-		}))
-
-		const getOptions: PublicKeyCredentialRequestOptions = {
+		// For localStorage demo, we create a simple WebAuthn authentication challenge
+		// but use our stored credential data for verification
+		logger('Starting WebAuthn authentication challenge...')
+		
+		// Generate a unique challenge for security
+		const challengeBuffer = crypto.getRandomValues(new Uint8Array(32))
+		const challenge = utils.toBase64url(challengeBuffer)
+		
+		logger('Authentication challenge generated:', challenge.substring(0, 20) + '...')
+		
+		// Use WebAuthn to verify user presence/biometric without specific credentials
+		// This will prompt for biometric verification
+		const authentication = await client.authenticate({
 			challenge,
-			timeout: 60000,
-			rpId: window.location.hostname,
-			allowCredentials,
-			userVerification: "preferred",
-		}
-
-		logger('Getting WebAuthn credential...')
+			allowCredentials: [], // Empty array - allow any available authenticator
+			authenticatorType: 'auto',
+			userVerification: 'preferred',
+			timeout: 60000
+		})
 		
-		// Try to get a real WebAuthn credential
-		const credential = await navigator.credentials.get({
-			publicKey: getOptions
-		}) as PublicKeyCredential | null
-
-		if (!credential) {
-			throw new Error('Failed to get credential')
-		}
-
-		const credentialId = btoa(String.fromCharCode(...new Uint8Array(credential.rawId)))
+		logger('WebAuthn biometric verification successful:', authentication.id)
 		
-		// Find the matching passkey
-		const matchingPasskey = passkeys.find(p => p.credentialId === credentialId)
-		if (!matchingPasskey) {
-			throw new Error('Credential not found in demo storage')
-		}
-
+		// Since we're using localStorage storage, pick the first available passkey
+		// In a real implementation, you might match by user or device
+		const selectedPasskey = storedPasskeys[0]
+		
+		logger('Selected passkey for demo:', selectedPasskey.id)
+		
 		// Update last used time
-		matchingPasskey.lastUsedAt = new Date().toISOString()
-		storePasskeys(passkeys)
+		selectedPasskey.lastUsedAt = new Date().toISOString()
+		storePasskeys(storedPasskeys)
 		
 		// Create session
 		const sessions = getStoredSessions()
 		const newSession: DemoPasskeySession = {
-			credentialId,
-			userId: matchingPasskey.userId,
+			credentialId: selectedPasskey.credentialId,
+			userId: selectedPasskey.userId,
 			createdAt: new Date().toISOString(),
 			expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(), // 30 days
 		}
 		sessions.push(newSession)
 		storeSessions(sessions)
 		
-		logger('Successfully authenticated with demo passkey:', credentialId)
+		logger('Successfully authenticated with localStorage demo passkey:', selectedPasskey.credentialId)
 		
 		return { 
 			success: true, 
-			userId: matchingPasskey.userId, 
-			credentialId 
+			userId: selectedPasskey.userId, 
+			credentialId: selectedPasskey.credentialId
 		}
 		
 	} catch (error) {
-		logger('Demo passkey authentication failed:', error)
+		logger('WebAuthn biometric authentication failed:', error)
 		
-		if (error instanceof Error && error.message.includes('cancelled')) {
+		if (error instanceof Error && (error.message.includes('cancelled') || error.message.includes('NotAllowedError'))) {
 			return { success: false, error: 'Authentication was cancelled by user' }
 		}
 		
-		// For demo purposes, if no real WebAuthn works, simulate success
-		const passkeys = getStoredPasskeys()
-		if (passkeys.length > 0) {
-			const firstPasskey = passkeys[0]
-			
-			// Update last used time
-			firstPasskey.lastUsedAt = new Date().toISOString()
-			storePasskeys(passkeys)
-			
-			logger('Simulated demo passkey authentication for:', firstPasskey.userId)
-			
-			return { 
-				success: true, 
-				userId: firstPasskey.userId, 
-				credentialId: firstPasskey.credentialId 
-			}
+		if (error instanceof Error && error.message.includes('atob')) {
+			logger('Base64 decoding error detected - clearing corrupted localStorage data:', error.message)
+			clearAllDemoPasskeys()
+			return { success: false, error: 'Corrupted passkey data detected and cleared. Please register a new passkey.' }
 		}
 		
-		return { success: false, error: 'No passkeys available for demo authentication' }
+		return { 
+			success: false, 
+			error: error instanceof Error ? error.message : 'WebAuthn authentication failed'
+		}
 	}
 }
 
@@ -429,6 +385,30 @@ export function clearAllDemoPasskeys(): void {
 		logger('Cleared all demo passkeys and sessions')
 	} catch (error) {
 		logger('Error clearing demo passkeys:', error)
+	}
+}
+
+/**
+ * Debug function to check localStorage data format
+ */
+export function debugPasskeyStorage(): void {
+	try {
+		const passkeys = localStorage.getItem(DEMO_PASSKEYS_KEY)
+		const sessions = localStorage.getItem(DEMO_PASSKEY_SESSIONS_KEY)
+		
+		logger('Raw passkeys data:', passkeys)
+		logger('Raw sessions data:', sessions)
+		
+		if (passkeys) {
+			try {
+				const parsed = JSON.parse(passkeys)
+				logger('Parsed passkeys:', parsed)
+			} catch (e) {
+				logger('Failed to parse passkeys JSON:', e)
+			}
+		}
+	} catch (error) {
+		logger('Error debugging storage:', error)
 	}
 }
 

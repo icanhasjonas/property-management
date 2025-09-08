@@ -124,19 +124,19 @@ const mockWorkOrders: WorkOrder[] = [
 ]
 
 const priorityConfig = {
-	LOW: { label: 'Low', color: 'bg-gray-100 text-gray-700', icon: ArrowDown },
-	NORMAL: { label: 'Normal', color: 'bg-blue-100 text-blue-700', icon: Clock },
-	URGENT: { label: 'Urgent', color: 'bg-orange-100 text-orange-700', icon: Zap },
-	CRITICAL: { label: 'Critical', color: 'bg-red-100 text-red-700', icon: AlertTriangle }
+	LOW: { label: 'Low', color: 'bg-gray-500/10 text-gray-700 dark:text-gray-300', icon: ArrowDown },
+	NORMAL: { label: 'Normal', color: 'bg-blue-500/10 text-blue-700 dark:text-blue-300', icon: Clock },
+	URGENT: { label: 'Urgent', color: 'bg-orange-500/10 text-orange-700 dark:text-orange-300', icon: Zap },
+	CRITICAL: { label: 'Critical', color: 'bg-red-500/10 text-red-700 dark:text-red-300', icon: AlertTriangle }
 }
 
 const statusConfig = {
-	draft: { label: 'Draft', color: 'bg-gray-100 text-gray-700' },
-	submitted: { label: 'Submitted', color: 'bg-blue-100 text-blue-700' },
-	acknowledged: { label: 'Acknowledged', color: 'bg-yellow-100 text-yellow-700' },
-	in_progress: { label: 'In Progress', color: 'bg-orange-100 text-orange-700' },
-	completed: { label: 'Completed', color: 'bg-green-100 text-green-700' },
-	cancelled: { label: 'Cancelled', color: 'bg-red-100 text-red-700' }
+	draft: { label: 'Draft', color: 'bg-gray-500/10 text-gray-700 dark:text-gray-300' },
+	submitted: { label: 'Submitted', color: 'bg-blue-500/10 text-blue-700 dark:text-blue-300' },
+	acknowledged: { label: 'Acknowledged', color: 'bg-yellow-500/10 text-yellow-700 dark:text-yellow-300' },
+	in_progress: { label: 'In Progress', color: 'bg-orange-500/10 text-orange-700 dark:text-orange-300' },
+	completed: { label: 'Completed', color: 'bg-green-500/10 text-green-700 dark:text-green-300' },
+	cancelled: { label: 'Cancelled', color: 'bg-red-500/10 text-red-700 dark:text-red-300' }
 }
 
 export default function WorkOrdersPage() {

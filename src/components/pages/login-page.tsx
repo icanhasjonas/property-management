@@ -23,7 +23,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '@/lib/stores/app-store'
 import { useNavigation } from '@/lib/navigation'
-import { mockPasskeyAuth } from '@/lib/auth/passkey'
+import { authenticateWithDemoPasskey, isPasskeySupported } from '@/lib/auth/demo-passkey'
 import { mockOAuth, type OAuthProvider, getProviderInfo } from '@/lib/auth/oauth'
 import { mockMagicLink, isValidEmail, checkMagicLinkRateLimit, getMagicLinkToken } from '@/lib/auth/magic-link'
 import { cn } from '@/lib/utils'
@@ -83,47 +83,62 @@ export default function LoginPage() {
 		setAuthState({ isLoading: true, error: null, success: null, method: 'passkey' })
 		
 		try {
-			const result = await mockPasskeyAuth.authenticate(email || undefined)
-			
-			const user = {
-				id: result.user.id,
-				name: result.user.name,
-				email: result.user.email,
-				preferredLanguage: 'en' as const,
-				createdAt: new Date(),
-				updatedAt: new Date(),
-				lastLoginAt: new Date(),
-				status: 'active' as const
+			if (!isPasskeySupported()) {
+				throw new Error('Passkeys are not supported in this browser')
 			}
-			const authMethods = [{
-				id: `auth_${Date.now()}`,
-				userId: result.user.id,
-				method: 'passkey' as const,
-				deviceName: result.deviceName,
-				lastUsedAt: new Date(),
-				createdAt: new Date()
-			}]
-			login(user, authMethods)
+
+			const result = await authenticateWithDemoPasskey(email || undefined)
 			
-			// Also store in localStorage for AuthGuard
-			const token = `passkey-token-${Date.now()}-${result.user.id}`
-			localStorage.setItem('auth-token', token)
-			localStorage.setItem('user-info', JSON.stringify({
-				id: result.user.id,
-				email: result.user.email,
-				name: result.user.name,
-			}))
-			logger('Passkey user stored in localStorage for AuthGuard')
+			if (result.success && result.userId) {
+				const user = {
+					id: result.userId,
+					name: 'Demo User',
+					email: email || 'demo@maleebeach.com',
+					preferredLanguage: 'en' as const,
+					createdAt: new Date(),
+					updatedAt: new Date(),
+					lastLoginAt: new Date(),
+					status: 'active' as const
+				}
+				const authMethods = [{
+					id: `auth_${Date.now()}`,
+					userId: result.userId,
+					method: 'passkey' as const,
+					credentialId: result.credentialId,
+					deviceName: 'Device Authenticator',
+					lastUsedAt: new Date(),
+					createdAt: new Date()
+				}]
+				login(user, authMethods)
+				
+				// Also store in localStorage for AuthGuard
+				const token = `passkey-token-${Date.now()}-${result.userId}`
+				localStorage.setItem('auth-token', token)
+				localStorage.setItem('user-info', JSON.stringify({
+					id: result.userId,
+					email: email || 'demo@maleebeach.com',
+					name: 'Demo User',
+				}))
+				logger('Passkey user stored in localStorage for AuthGuard')
 			
-			setAuthState({ 
-				isLoading: false, 
-				error: null, 
-				success: 'Authentication successful!', 
-				method: 'passkey' 
-			})
-			
-			setTimeout(() => navigate('/dashboard'), 1000)
+				setAuthState({ 
+					isLoading: false, 
+					error: null, 
+					success: 'Authentication successful!', 
+					method: 'passkey' 
+				})
+				
+				setTimeout(() => navigate('/dashboard'), 1000)
+			} else {
+				// If no passkeys found, guide user to create one
+				throw new Error(
+					result.error?.includes('No passkeys registered') || result.error?.includes('No passkeys available')
+						? 'No passkeys found. Please login with another method and create a passkey in Account Settings.'
+						: result.error || 'Passkey authentication failed'
+				)
+			}
 		} catch (error) {
+			logger('Passkey authentication failed:', error)
 			setAuthState({ 
 				isLoading: false, 
 				error: error instanceof Error ? error.message : 'Passkey authentication failed', 
