@@ -13,6 +13,7 @@ import {
 	FileText,
 	ScrollText,
 	Settings,
+	Users,
 	Menu,
 	X,
 	ChevronLeft,
@@ -65,6 +66,12 @@ const navigation: NavigationItem[] = [
 		href: '/contracts',
 		icon: ScrollText,
 		badge: 'New',
+	},
+	{
+		name: 'User Invitations',
+		href: '/invitations',
+		icon: Users,
+		adminOnly: true,
 	},
 	{
 		name: 'Account Settings',

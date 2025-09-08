@@ -13,6 +13,8 @@ const WorkOrdersPage = lazy(() => import('./components/pages/work-orders-page'))
 const InvoicesPage = lazy(() => import('./components/pages/invoices-page'))
 const ContractsPage = lazy(() => import('./components/pages/contracts-page'))
 const AccountSettingsPage = lazy(() => import('./components/pages/account-settings-page'))
+const UserInvitationsPage = lazy(() => import('./components/pages/user-invitations-page'))
+const InvitationAcceptPage = lazy(() => import('./components/pages/invitation-accept-page'))
 
 // OAuth callback pages (need to be sync for proper redirect handling)
 import GoogleCallbackPage from './components/pages/auth/google-callback-page'
@@ -62,6 +64,15 @@ export const router = createBrowserRouter([
 	{
 		path: '/auth/magic-link/verify',
 		element: <MagicLinkVerifyPage />,
+	},
+	// Invitation acceptance (public route)
+	{
+		path: '/invitation/accept/:token',
+		element: (
+			<LazyPage>
+				<InvitationAcceptPage />
+			</LazyPage>
+		),
 	},
 	// Protected routes with layout
 	{
@@ -141,6 +152,14 @@ export const router = createBrowserRouter([
 				element: (
 					<LazyPage>
 						<AccountSettingsPage />
+					</LazyPage>
+				),
+			},
+			{
+				path: 'invitations',
+				element: (
+					<LazyPage>
+						<UserInvitationsPage />
 					</LazyPage>
 				),
 			},

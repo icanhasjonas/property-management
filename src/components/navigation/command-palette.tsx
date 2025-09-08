@@ -8,6 +8,7 @@ import {
 	FileText,
 	ScrollText,
 	Settings,
+	Users,
 	LucideIcon,
 } from 'lucide-react'
 import {
@@ -109,6 +110,15 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 			action: () => navigate('/contracts'),
 			icon: ScrollText,
 			keywords: ['contracts', 'agreements', 'legal'],
+		},
+		{
+			id: 'nav-invitations',
+			label: 'User Invitations',
+			description: 'Manage user invitations',
+			group: 'admin',
+			action: () => navigate('/invitations'),
+			icon: Users,
+			keywords: ['invitations', 'users', 'invite', 'admin', 'management'],
 		},
 		{
 			id: 'nav-settings',

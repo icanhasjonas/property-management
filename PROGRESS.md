@@ -25,11 +25,11 @@ This file tracks the implementation status of all user stories from the Product 
 - [x] Limited to 3 magic link requests per hour
 
 ### US-1.4: User Invitation Flow
-- [ ] Admin creates invitation with email, role, and property associations
-- [ ] Invitation email sent with setup link
-- [ ] Link valid for 7 days
-- [ ] User completes profile and sets up authentication
-- [ ] Invitation status tracked (sent/accepted/expired)
+- [x] Admin creates invitation with email, role, and property associations
+- [x] Invitation email sent with setup link
+- [x] Link valid for 7 days
+- [x] User completes profile and sets up authentication
+- [x] Invitation status tracked (sent/accepted/expired)
 
 ### US-1.5: Account Recovery
 - [ ] Recovery initiated via email verification
@@ -307,6 +307,25 @@ This file tracks the implementation status of all user stories from the Product 
 - Complete scheduling data model with ServiceSchedule, ServiceEvent, and ServiceAlert types
 - Service Scheduling page with tabbed interface and property context switching
 - Integration with existing navigation and routing system
+
+### ✅ Completed: User Invitation Flow (US-1.4)
+**Complete invitation system with user onboarding:**
+- Admin invitation interface with role and property assignment
+- Email-based invitation links with 7-day expiration
+- User onboarding flow with profile setup and authentication
+- Invitation status tracking (sent/accepted/expired/cancelled)
+- Integration with existing authentication system including passkeys
+- Invitation management with resend and cancel capabilities
+
+**Key Features Implemented:**
+- `UserInvitationsPage` component with full admin interface
+- `InvitationAcceptPage` component with user onboarding flow
+- `InvitationsAPI` class with complete invitation lifecycle management
+- Integration with demo passkey system for seamless authentication
+- Role-based property access assignment
+- Invitation link generation and validation
+- Status tracking and management dashboard
+- Command palette and sidebar navigation integration
 
 ### ✅ Completed: Service Subscription Management (US-3.2)
 **Full subscription workflow with approval system:**

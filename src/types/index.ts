@@ -546,3 +546,36 @@ export interface PaginatedResponse<T> {
 	hasNextPage: boolean
 	hasPreviousPage: boolean
 }
+
+// User Invitation System
+export type InvitationStatus = 'sent' | 'accepted' | 'expired' | 'cancelled'
+export type InvitationRole = 'owner' | 'agent' | 'family' | 'guest'
+
+export interface UserInvitation {
+	id: string
+	email: string
+	role: InvitationRole
+	propertyIds: string[]
+	invitedBy: string // User ID of the admin who sent the invitation
+	message?: string // Optional personal message
+	status: InvitationStatus
+	token: string // Unique token for the invitation link
+	expiresAt: Date // 7 days from creation
+	sentAt: Date
+	acceptedAt?: Date
+	createdAt: Date
+	updatedAt: Date
+}
+
+export interface InvitationAcceptance {
+	token: string
+	userData: {
+		name: string
+		phone?: string
+		preferredLanguage: 'en' | 'th'
+	}
+	authMethod: {
+		type: 'passkey' | 'google' | 'microsoft' | 'password'
+		credential?: any // For passkey or password setup
+	}
+}
