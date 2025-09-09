@@ -1,4 +1,3 @@
-import { unstable_cache } from 'next/cache'
 import { Service, PropertyService } from '@/types'
 import { mockServices, mockPropertyServices } from './mock-data'
 
@@ -6,46 +5,25 @@ import { mockServices, mockPropertyServices } from './mock-data'
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 
 // Get all available services
-export const getServices = unstable_cache(
-	async (): Promise<Service[]> => {
-		await delay(200)
-		return mockServices
-	},
-	['services'],
-	{
-		revalidate: 3600, // 1 hour
-		tags: ['services']
-	}
-)
+export async function getServices(): Promise<Service[]> {
+	await delay(200)
+	return mockServices
+}
 
 // Get services by property type
-export const getServicesByPropertyType = unstable_cache(
-	async (propertyType: string): Promise<Service[]> => {
-		await delay(150)
-		return mockServices.filter(service => 
-			service.availableForTypes.includes(propertyType as any)
-		)
-	},
-	['services-by-type'],
-	{
-		revalidate: 3600, // 1 hour
-		tags: ['services']
-	}
-)
+export async function getServicesByPropertyType(propertyType: string): Promise<Service[]> {
+	await delay(150)
+	return mockServices.filter(service => 
+		service.availableForTypes.includes(propertyType as any)
+	)
+}
 
 // Get service by ID
-export const getService = unstable_cache(
-	async (id: string): Promise<Service | null> => {
-		await delay(100)
-		const service = mockServices.find(s => s.id === id)
-		return service || null
-	},
-	['service'],
-	{
-		revalidate: 3600, // 1 hour
-		tags: ['services']
-	}
-)
+export async function getService(id: string): Promise<Service | null> {
+	await delay(100)
+	const service = mockServices.find(s => s.id === id)
+	return service || null
+}
 
 // Calculate service cost for a property
 export async function calculateServiceCost(
@@ -184,8 +162,7 @@ export async function unsubscribeFromService(
 }
 
 // Get service adoption metrics (for admin)
-export const getServiceAdoptionMetrics = unstable_cache(
-	async () => {
+export async function getServiceAdoptionMetrics() {
 		await delay(300)
 		
 		const metrics = mockServices.map(service => {
@@ -206,11 +183,5 @@ export const getServiceAdoptionMetrics = unstable_cache(
 			}
 		})
 		
-		return metrics
-	},
-	['service-adoption'],
-	{
-		revalidate: 1800, // 30 minutes
-		tags: ['services', 'analytics']
-	}
-)
+	return metrics
+}

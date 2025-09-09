@@ -34,7 +34,7 @@ import {
 import { cn } from '@/lib/utils'
 import { useAuth, useAppStore } from '@/lib/stores/app-store'
 import { UserAuthentication } from '@/types'
-import { useToast } from '@/hooks/use-toast'
+import { toast } from 'sonner'
 import { 
 	registerDemoPasskey, 
 	removeDemoPasskey, 
@@ -101,7 +101,6 @@ const authMethodConfig = {
 export default function AccountSettingsPage() {
 	const { user } = useAuth()
 	const { authMethods, setAuthMethods } = useAppStore()
-	const toast = useToast()
 	
 	const [isLoading, setIsLoading] = useState(false)
 	const [showAddDialog, setShowAddDialog] = useState(false)
@@ -171,14 +170,12 @@ export default function AccountSettingsPage() {
 			toast.success(
 				method === 'passkey' 
 					? 'Passkey has been successfully registered and stored securely on your device.'
-					: `${authMethodConfig[method].label} has been successfully added to your account.`,
-				"Authentication method added"
+					: `${authMethodConfig[method].label} has been successfully added to your account.`
 			)
 		} catch (error) {
 			console.error('Auth method addition failed:', error)
 			toast.error(
-				error instanceof Error ? error.message : "Failed to add authentication method. Please try again.",
-				"Error"
+				error instanceof Error ? error.message : "Failed to add authentication method. Please try again."
 			)
 		} finally {
 			setIsLoading(false)
@@ -191,8 +188,7 @@ export default function AccountSettingsPage() {
 		// Prevent removing the last authentication method
 		if (authMethods.length <= 1) {
 			toast.warning(
-				"You must have at least one authentication method.",
-				"Cannot remove method"
+				"You must have at least one authentication method."
 			)
 			return
 		}
@@ -215,19 +211,14 @@ export default function AccountSettingsPage() {
 			setShowRemoveDialog(false)
 			setSelectedMethod(null)
 			
-			toast({
-				title: "Authentication method removed",
-				description: selectedMethod.method === 'passkey'
+			toast.success(
+				selectedMethod.method === 'passkey'
 					? 'Passkey has been removed from your device and account.'
-					: `${authMethodConfig[selectedMethod.method].label} has been removed from your account.`,
-			})
+					: `${authMethodConfig[selectedMethod.method].label} has been removed from your account.`
+			)
 		} catch (error) {
 			console.error('Auth method removal failed:', error)
-			toast({
-				title: "Error",
-				description: "Failed to remove authentication method. Please try again.",
-				variant: "destructive",
-			})
+			toast.error('Failed to remove authentication method. Please try again.')
 		} finally {
 			setIsLoading(false)
 		}
@@ -257,7 +248,7 @@ export default function AccountSettingsPage() {
 		const diffInWeeks = Math.floor(diffInDays / 7)
 		if (diffInWeeks < 4) return `${diffInWeeks} weeks ago`
 		
-		return date.toLocaleDateString()
+		return dateObj.toLocaleDateString()
 	}
 
 	if (!user) {

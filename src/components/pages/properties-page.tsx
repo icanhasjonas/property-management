@@ -257,7 +257,7 @@ function PropertiesContent() {
 	
 	// If property ID is in URL, show property details instead of list
 	if (id) {
-		return <PropertyDetailsPage propertyId={id} />
+		return <PropertyDetailsPage />
 	}
 
 	return (

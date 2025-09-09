@@ -97,6 +97,14 @@ const chartConfig = {
 		label: 'Pool Electricity',
 		color: '#ea580c', // Orange for pool electricity
 	},
+	gas: {
+		label: 'Gas',
+		color: '#ef4444', // Red for gas
+	},
+	solar: {
+		label: 'Solar',
+		color: '#eab308', // Yellow for solar
+	},
 } satisfies ChartConfig
 
 export default function UsageTrackingPage() {
@@ -151,11 +159,7 @@ export default function UsageTrackingPage() {
 			})
 			setStatistics(statsRecord)
 		} catch (error) {
-			toast({
-				title: 'Error loading usage data',
-				description: 'Please try again later.',
-				variant: 'destructive',
-			})
+			toast.error('Error loading usage data. Please try again later.')
 		} finally {
 			setLoading(false)
 		}
@@ -180,11 +184,7 @@ export default function UsageTrackingPage() {
 		if (!currentProperty) return
 		
 		if (formData.reading <= 0) {
-			toast({
-				title: 'Invalid reading',
-				description: 'Please enter a positive meter reading.',
-				variant: 'destructive',
-			})
+			toast.error('Please enter a positive meter reading.')
 			return
 		}
 
@@ -200,10 +200,7 @@ export default function UsageTrackingPage() {
 				formData.photoUrl
 			)
 
-			toast({
-				title: 'Reading added successfully',
-				description: 'The meter reading has been recorded.',
-			})
+			toast.success('The meter reading has been recorded.')
 
 			setShowAddReadingDialog(false)
 			setFormData({
@@ -216,11 +213,7 @@ export default function UsageTrackingPage() {
 			loadUsageData()
 			loadChartData()
 		} catch (error) {
-			toast({
-				title: 'Error adding reading',
-				description: 'Please try again later.',
-				variant: 'destructive',
-			})
+			toast.error('Error adding reading. Please try again later.')
 		} finally {
 			setIsSubmitting(false)
 		}
@@ -237,19 +230,12 @@ export default function UsageTrackingPage() {
 				new Date()
 			)
 			
-			toast({
-				title: 'Export ready',
-				description: 'Your usage data export is being prepared.',
-			})
+			toast.success('Your usage data export is being prepared.')
 			
 			// In a real implementation, would trigger download or email
 			console.log('Export URL:', exportUrl)
 		} catch (error) {
-			toast({
-				title: 'Export failed',
-				description: 'Please try again later.',
-				variant: 'destructive',
-			})
+			toast.error('Export failed. Please try again later.')
 		}
 	}
 

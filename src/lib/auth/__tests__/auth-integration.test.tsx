@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import LoginPage from '@/components/pages/login-page'
+import LoginPage from '@/components/pages/login-page-enhanced'
 import { mockPasskeyAuth } from '../passkey'
 import { mockOAuth } from '../oauth'
 import { mockMagicLink } from '../magic-link'
@@ -321,7 +321,7 @@ describe('Authentication Integration', () => {
 			expect(passkeyButton).toBeDisabled()
 			
 			// Now resolve the authentication to complete the test
-			resolveAuth({
+			resolveAuth!({
 				success: true,
 				user: {
 					id: 'user_1',
@@ -343,7 +343,7 @@ describe('Authentication Integration', () => {
 			})
 			
 			// Mock OAuth auth to use our controlled promise
-			vi.spyOn(mockOAuth, 'authenticate').mockImplementation(() => authPromise)
+			vi.spyOn(mockOAuth, 'authenticate').mockImplementation(() => authPromise as Promise<any>)
 			
 			await act(async () => {
 				render(<LoginPage />)
@@ -367,7 +367,7 @@ describe('Authentication Integration', () => {
 			expect(googleButton).toBeDisabled()
 			
 			// Now resolve the authentication to complete the test
-			resolveAuth({
+			resolveAuth!({
 				id: 'google_user_123',
 				email: 'demo@google.com',
 				name: 'Demo Google User',

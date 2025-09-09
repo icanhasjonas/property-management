@@ -11,6 +11,10 @@ import {
 	Users,
 	Plus,
 	LucideIcon,
+	BookOpen,
+	Bell,
+	Activity,
+	Shield,
 } from 'lucide-react'
 import {
 	CommandDialog,
@@ -31,7 +35,7 @@ interface Command {
 	id: string
 	label: string
 	description?: string
-	group: 'navigation' | 'properties' | 'admin'
+	group: 'navigation' | 'properties' | 'admin' | 'property-actions'
 	action?: () => void
 	icon: LucideIcon
 	keywords: string[]
@@ -48,7 +52,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 	const [search, setSearch] = useState('')
 	const [pages, setPages] = useState<string[]>([])
 	const { navigate } = useNavigation()
-	const { properties, switchProperty } = useProperties()
+	const { properties, switchProperty, currentProperty } = useProperties()
 	
 	const page = pages[pages.length - 1]
 
@@ -133,6 +137,46 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 			action: () => navigate('/settings'),
 			icon: Settings,
 			keywords: ['settings', 'config', 'preferences', 'admin'],
+		},
+		{
+			id: 'nav-community-resources',
+			label: 'Community Resources',
+			description: 'View community information and contacts',
+			group: 'navigation',
+			action: () => navigate('/community/resources'),
+			icon: BookOpen,
+			keywords: ['community', 'resources', 'contacts', 'emergency', 'local'],
+		},
+		{
+			id: 'nav-announcements',
+			label: 'Announcements',
+			description: 'Community announcements and updates',
+			group: 'navigation',
+			action: () => navigate('/community/announcements'),
+			icon: Bell,
+			keywords: ['announcements', 'news', 'updates', 'community'],
+		},
+		{
+			id: 'nav-usage-tracking',
+			label: 'Usage Tracking',
+			description: 'View utility usage and meter readings',
+			group: 'navigation',
+			action: () => {
+				if (currentProperty) {
+					navigate(`/properties/${currentProperty.id}/usage`)
+				}
+			},
+			icon: Activity,
+			keywords: ['usage', 'tracking', 'meters', 'water', 'electricity', 'utilities'],
+		},
+		{
+			id: 'nav-delegations',
+			label: 'Delegation Management',
+			description: 'Manage property access and permissions',
+			group: 'admin',
+			action: () => navigate('/management/delegations'),
+			icon: Shield,
+			keywords: ['delegation', 'permissions', 'access', 'family', 'agent'],
 		},
 	]
 
@@ -262,6 +306,18 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 					keywords: ['invoices', 'bills', 'payments'],
 				},
 				{
+					id: `${currentPage}-usage`,
+					label: 'Usage Tracking',
+					description: `Usage tracking for ${displayName}`,
+					group: 'property-actions',
+					action: () => {
+						switchProperty(property.id)
+						navigate(`/properties/${property.id}/usage`)
+					},
+					icon: Activity,
+					keywords: ['usage', 'tracking', 'meters', 'water', 'electricity'],
+				},
+				{
 					id: `${currentPage}-create-work-order`,
 					label: 'Create Work Order...',
 					description: `Submit a work order for ${displayName}`,
@@ -377,7 +433,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 	}
 
 	return (
-		<CommandDialog open={open} onOpenChange={onOpenChange} onKeyDown={handleKeyDown}>
+		<CommandDialog open={open} onOpenChange={onOpenChange}>
 			<CommandInput
 				placeholder={page ? "Type a command or search..." : "Type a command or search..."}
 				value={search}

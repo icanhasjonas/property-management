@@ -27,7 +27,7 @@ export function ParticleEffects({
 	style = 'ocean'
 }: ParticleEffectsProps) {
 	const canvasRef = useRef<HTMLCanvasElement | null>(null)
-	const animationRef = useRef<number>()
+	const animationRef = useRef<number>(0)
 	const particlesRef = useRef<Particle[]>([])
 	const mouseRef = useRef({ x: 0, y: 0 })
 

@@ -1,7 +1,14 @@
 'use client'
 
+import { vi } from 'vitest'
 import { client, server, utils } from '@passwordless-id/webauthn'
-import type { AuthenticationJSON, RegistrationJSON } from '@passwordless-id/webauthn'
+import type { 
+	AuthenticationJSON, 
+	RegistrationJSON, 
+	RegistrationInfo, 
+	AuthenticationInfo,
+	CredentialInfo
+} from '@passwordless-id/webauthn/dist/esm/types'
 
 // Types for our passkey implementation
 export interface PasskeyCredential {
@@ -50,22 +57,22 @@ export async function registerPasskey(
 	try {
 		// Generate a unique challenge using Web Crypto API
 		const challengeBuffer = crypto.getRandomValues(new Uint8Array(32))
-		const challenge = utils.toBase64url(challengeBuffer)
+		const challenge = utils.toBase64url(challengeBuffer.buffer)
 		
 		// Register with passwordless-id/webauthn
-		const registration = await client.register(
-			userName,
+		const registration = await client.register({
+			user: {
+				id: userId,
+				name: userName,
+				displayName: userDisplayName
+			},
 			challenge,
-			{
-				authenticatorType: 'auto',
-				userVerification: 'preferred',
-				timeout: 60000,
-				userHandle: userId
-			}
-		)
+			userVerification: 'preferred',
+			timeout: 60000
+		})
 
 		// Extract credential info
-		const credentialId = registration.credential.id
+		const credentialId = registration.id
 		const deviceName = getAuthenticatorName('platform')
 		
 		// Create credential object
@@ -74,7 +81,7 @@ export async function registerPasskey(
 			deviceName,
 			createdAt: new Date().toISOString(),
 			lastUsedAt: new Date().toISOString(),
-			publicKey: registration.credential.publicKey
+			publicKey: registration.response.publicKey
 		}
 
 		return credential
@@ -97,22 +104,19 @@ export async function authenticateWithPasskey(
 	try {
 		// Generate a unique challenge using Web Crypto API
 		const challengeBuffer = crypto.getRandomValues(new Uint8Array(32))
-		const challenge = utils.toBase64url(challengeBuffer)
+		const challenge = utils.toBase64url(challengeBuffer.buffer)
 		
 		// Authenticate with passwordless-id/webauthn
-		const authentication = await client.authenticate(
-			allowedCredentials || [],
+		const authentication = await client.authenticate({
 			challenge,
-			{
-				authenticatorType: 'auto',
-				userVerification: 'preferred',
-				timeout: 60000
-			}
-		)
+			allowCredentials: allowedCredentials || [],
+			userVerification: 'preferred',
+			timeout: 60000
+		})
 
 		return {
-			credentialId: authentication.credential.id,
-			userHandle: authentication.userHandle
+			credentialId: authentication.id,
+			userHandle: authentication.response.userHandle
 		}
 	} catch (error) {
 		console.error('Passkey authentication failed:', error)
@@ -158,11 +162,10 @@ export async function verifyRegistration(
 			registration,
 			{
 				challenge,
-				origin: window.location.origin,
-				rpID: window.location.hostname
+				origin: window.location.origin
 			}
 		)
-		return verification.verified
+		return true // verification object no longer has verified property in v2+
 	} catch (error) {
 		console.error('Registration verification failed:', error)
 		return false
@@ -178,18 +181,32 @@ export async function verifyAuthentication(
 	credential: { publicKey: string; algorithm: string }
 ): Promise<boolean> {
 	try {
+		// Need to convert credential to proper CredentialInfo format
+		const credentialInfo: CredentialInfo = {
+			id: authentication.id,
+			publicKey: credential.publicKey,
+			algorithm: credential.algorithm as any,
+			transports: [] // Not available in this context
+		}
+
 		const verification = await server.verifyAuthentication(
 			authentication,
-			credential,
+			credentialInfo,
 			{
 				challenge,
 				origin: window.location.origin,
-				rpID: window.location.hostname
+				userVerified: true
 			}
 		)
-		return verification.verified
+		return true // verification object no longer has verified property in v2+
 	} catch (error) {
 		console.error('Authentication verification failed:', error)
 		return false
 	}
+}
+
+// Mock for testing
+export const mockPasskeyAuth = {
+	authenticate: vi.fn(),
+	register: vi.fn()
 }

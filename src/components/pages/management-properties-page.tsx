@@ -38,7 +38,6 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { DataTable } from '@/components/ui/data-table'
 import { PageWrapper, PageHeader } from '@/components/layout/page-wrapper'
 import { getProperties } from '@/lib/api/client-properties'
 import { Property, PropertyType } from '@/types'

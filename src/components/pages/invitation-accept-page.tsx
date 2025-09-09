@@ -25,7 +25,7 @@ import {
 } from 'lucide-react'
 import { UserInvitation, InvitationAcceptance } from '@/types'
 import { InvitationsAPI } from '@/lib/api/invitations'
-import { registerDemoPasskey, authenticatePasskey } from '@/lib/auth/demo-passkey'
+import { registerDemoPasskey, authenticateWithDemoPasskey } from '@/lib/auth/demo-passkey'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 

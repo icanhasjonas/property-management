@@ -1,8 +1,9 @@
+
+import { useTheme } from '../../hooks/useTheme'
 import { Toaster as Sonner, ToasterProps } from "sonner"
 
 const Toaster = ({ ...props }: ToasterProps) => {
-  // For now, use system theme detection
-  const theme = "system"
+  const { theme = "system" } = useTheme()
 
   return (
     <Sonner

@@ -21,6 +21,10 @@ import {
 	Info,
 	List,
 	MapPin,
+	BookOpen,
+	Bell,
+	Activity,
+	Shield,
 } from 'lucide-react'
 import { useUI, useProperties } from '@/lib/stores/app-store'
 
@@ -82,6 +86,27 @@ const mainNavigation: NavigationItem[] = [
 		badge: 'New',
 		section: 'main',
 	},
+	{
+		name: 'Usage Tracking',
+		href: () => {
+			// This will be resolved dynamically in the component
+			return '/usage' // fallback
+		},
+		icon: Activity,
+		section: 'main',
+	},
+	{
+		name: 'Community Resources',
+		href: '/community/resources',
+		icon: BookOpen,
+		section: 'main',
+	},
+	{
+		name: 'Announcements',
+		href: '/community/announcements',
+		icon: Bell,
+		section: 'main',
+	},
 ]
 
 // Account section items
@@ -116,6 +141,12 @@ const managementNavigation: NavigationItem[] = [
 		adminOnly: true,
 		section: 'management',
 	},
+	{
+		name: 'Delegation Management',
+		href: '/management/delegations',
+		icon: Shield,
+		section: 'management',
+	},
 ]
 
 export function Sidebar() {
@@ -131,6 +162,10 @@ export function Sidebar() {
 			// Special case for Property Info - link to current property
 			if (item.name === 'Property Info' && currentProperty) {
 				return `/properties/${currentProperty.id}`
+			}
+			// Special case for Usage Tracking - link to current property's usage
+			if (item.name === 'Usage Tracking' && currentProperty) {
+				return `/properties/${currentProperty.id}/usage`
 			}
 			return item.href()
 		}

@@ -10,14 +10,39 @@ const compat = new FlatCompat({
 });
 
 const eslintConfig = [
-  ...compat.extends("next/core-web-vitals", "next/typescript"),
+  ...compat.extends("@eslint/js/recommended", "@typescript-eslint/recommended", "plugin:react/recommended", "plugin:react-hooks/recommended"),
   {
+    languageOptions: {
+      globals: {
+        ...globalThis,
+        React: "readonly",
+        JSX: "readonly",
+      },
+      parserOptions: {
+        ecmaFeatures: {
+          jsx: true,
+        },
+      },
+    },
+    settings: {
+      react: {
+        version: "detect",
+      },
+    },
+    rules: {
+      "react/react-in-jsx-scope": "off",
+      "react/prop-types": "off",
+      "@typescript-eslint/no-unused-vars": ["error", { "argsIgnorePattern": "^_" }],
+    },
     ignores: [
       "node_modules/**",
-      ".next/**",
-      "out/**",
+      "dist/**",
       "build/**",
-      "next-env.d.ts",
+      "coverage/**",
+      "*.config.js",
+      "*.config.mjs",
+      "*.config.ts",
+      "vite-env.d.ts",
     ],
   },
 ];

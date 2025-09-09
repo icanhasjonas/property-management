@@ -30,8 +30,7 @@ import {
 import { mockServices } from '@/data/mock-services'
 import { ServicesAPI, ServiceSubscriptionRequest } from '@/lib/api/services-api'
 import { ServiceSubscriptionDialog } from '@/components/services/service-subscription-dialog'
-import { useToast } from '@/hooks/use-toast'
-import { ToastContainer } from '@/components/ui/toast'
+import { toast } from 'sonner'
 import { useProperties } from '@/lib/stores/app-store'
 // Mock property data for service calculations
 const mockProperties = [
@@ -333,7 +332,6 @@ export default function ServicesPage() {
 	const [selectedCategory, setSelectedCategory] = useState<string>('all')
 	const [propertyServices, setPropertyServices] = useState<PropertyService[]>([])
 	const [isLoading, setIsLoading] = useState(true)
-	const { toasts, success, error, warning, removeToast } = useToast()
 	const { currentProperty, properties } = useProperties()
 	
 	// Use global property context, fallback to mock data
@@ -348,7 +346,7 @@ export default function ServicesPage() {
 	const loadPropertyServices = async () => {
 		try {
 			setIsLoading(true)
-			const services = await ServicesAPI.getPropertyServices(property)
+			const services = await ServicesAPI.getPropertyServices(property.id)
 			setPropertyServices(services)
 		} catch (error) {
 			console.error('Failed to load property services:', error)
@@ -407,12 +405,12 @@ export default function ServicesPage() {
 				customConfiguration: options?.customConfiguration
 			}
 			
-			const response = await ServicesAPI.subscribeToService(selectedProperty, request)
+			const response = await ServicesAPI.subscribeToService(property.id, request)
 			
 			if (response.approvalRequired) {
-				warning(response.message, 'Approval Required')
+				toast.warning(response.message)
 			} else {
-				success(response.message, 'Subscription Successful')
+				toast.success(response.message)
 			}
 			
 			// Reload services to reflect changes
@@ -420,32 +418,32 @@ export default function ServicesPage() {
 			
 		} catch (err: any) {
 			console.error('Subscription failed:', err)
-			error(err?.message || 'Failed to subscribe to service', 'Subscription Failed')
+			toast.error(err?.message || 'Failed to subscribe to service')
 		}
 	}
 
 	const handleUnsubscribe = async (serviceId: string) => {
 		try {
-			const response = await ServicesAPI.unsubscribeFromService(selectedProperty, serviceId)
-			success(response.message, 'Unsubscription Scheduled')
+			const response = await ServicesAPI.unsubscribeFromService(property.id, serviceId)
+			toast.success(response.message)
 			
 			// Reload services to reflect changes
 			await loadPropertyServices()
 			
 		} catch (err: any) {
 			console.error('Unsubscription failed:', err)
-			error(err?.message || 'Failed to unsubscribe from service', 'Unsubscription Failed')
+			toast.error(err?.message || 'Failed to unsubscribe from service')
 		}
 	}
 
 	const handleChangeTier = async (serviceId: string, newTierId: string) => {
 		try {
-			const response = await ServicesAPI.changeServiceTier(selectedProperty, serviceId, newTierId)
+			const response = await ServicesAPI.changeServiceTier(property.id, serviceId, newTierId)
 			
 			if (response.approvalRequired) {
-				warning(response.message, 'Approval Required')
+				toast.warning(response.message)
 			} else {
-				success(response.message, 'Tier Change Successful')
+				toast.success(response.message)
 			}
 			
 			// Reload services to reflect changes
@@ -453,7 +451,7 @@ export default function ServicesPage() {
 			
 		} catch (err: any) {
 			console.error('Tier change failed:', err)
-			error(err?.message || 'Failed to change service tier', 'Tier Change Failed')
+			toast.error(err?.message || 'Failed to change service tier')
 		}
 	}
 
@@ -473,7 +471,6 @@ export default function ServicesPage() {
 
 	return (
 		<div className="space-y-6">
-			<ToastContainer toasts={toasts} onRemove={removeToast} />
 			{/* Header */}
 			<div className="flex items-start justify-between">
 				<div>

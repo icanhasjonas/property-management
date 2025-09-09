@@ -181,18 +181,20 @@ export async function registerDemoPasskey(
 		
 		// Generate a unique challenge using Web Crypto API
 		const challengeBuffer = crypto.getRandomValues(new Uint8Array(32))
-		const challenge = utils.toBase64url(challengeBuffer)
+		const challenge = utils.toBase64url(challengeBuffer.buffer)
 		
 		logger('Challenge generated:', challenge.substring(0, 20) + '...')
 		
 		// Register with WebAuthn - this will create a real credential but we'll store our own metadata
 		const registration = await client.register({
 			challenge,
-			user: userName,
-			authenticatorType: 'auto', // Allow both platform and cross-platform
+			user: {
+				id: userId,
+				name: userName,
+				displayName: userDisplayName
+			},
 			userVerification: 'preferred',
-			timeout: 60000,
-			userHandle: userId
+			timeout: 60000
 		})
 		
 		logger('WebAuthn registration successful, storing in localStorage')
@@ -271,7 +273,7 @@ export async function authenticateWithDemoPasskey(
 		
 		// Generate a unique challenge for security
 		const challengeBuffer = crypto.getRandomValues(new Uint8Array(32))
-		const challenge = utils.toBase64url(challengeBuffer)
+		const challenge = utils.toBase64url(challengeBuffer.buffer)
 		
 		logger('Authentication challenge generated:', challenge.substring(0, 20) + '...')
 		
@@ -280,7 +282,6 @@ export async function authenticateWithDemoPasskey(
 		const authentication = await client.authenticate({
 			challenge,
 			allowCredentials: [], // Empty array - allow any available authenticator
-			authenticatorType: 'auto',
 			userVerification: 'preferred',
 			timeout: 60000
 		})

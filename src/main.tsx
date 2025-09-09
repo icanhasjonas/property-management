@@ -15,7 +15,7 @@ import '@fontsource/geist-mono/400.css'
 import '@fontsource/geist-mono/500.css'
 
 // Global styles
-import './app/globals.css'
+import './globals.css'
 
 // Setup debug enabler for development
 if (typeof window !== 'undefined') {
