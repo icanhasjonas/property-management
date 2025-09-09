@@ -19,6 +19,11 @@ const AccountPropertiesPage = lazy(() => import('./components/pages/account-prop
 const ManagementPropertiesPage = lazy(() => import('./components/pages/management-properties-page'))
 const UserInvitationsPage = lazy(() => import('./components/pages/user-invitations-page'))
 const InvitationAcceptPage = lazy(() => import('./components/pages/invitation-accept-page'))
+const CommunityResourcesPage = lazy(() => import('./components/pages/community-resources-page'))
+const AnnouncementsPage = lazy(() => import('./components/pages/announcements-page'))
+const UsageTrackingPage = lazy(() => import('./components/pages/usage-tracking-page'))
+const DelegationManagementPage = lazy(() => import('./components/pages/delegation-management-page'))
+const DebugChartsPage = lazy(() => import('./components/pages/debug-charts-page'))
 
 // OAuth callback pages (need to be sync for proper redirect handling)
 import GoogleCallbackPage from './components/pages/auth/google-callback-page'
@@ -174,6 +179,46 @@ export const router = createBrowserRouter([
 				element: (
 					<LazyPage>
 						<UserInvitationsPage />
+					</LazyPage>
+				),
+			},
+			{
+				path: 'community/resources',
+				element: (
+					<LazyPage>
+						<CommunityResourcesPage />
+					</LazyPage>
+				),
+			},
+			{
+				path: 'community/announcements',
+				element: (
+					<LazyPage>
+						<AnnouncementsPage />
+					</LazyPage>
+				),
+			},
+			{
+				path: 'properties/:id/usage',
+				element: (
+					<LazyPage>
+						<UsageTrackingPage />
+					</LazyPage>
+				),
+			},
+			{
+				path: 'management/delegations',
+				element: (
+					<LazyPage>
+						<DelegationManagementPage />
+					</LazyPage>
+				),
+			},
+			{
+				path: 'debug/charts',
+				element: (
+					<LazyPage>
+						<DebugChartsPage />
 					</LazyPage>
 				),
 			},
