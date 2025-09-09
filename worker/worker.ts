@@ -1,137 +1,230 @@
-import { WorkerEntrypoint } from 'cloudflare:workers';
+import { Hono } from 'hono'
+import { cors } from 'hono/cors'
+import { createYoga } from 'graphql-yoga'
+import { makeExecutableSchema } from '@graphql-tools/schema'
+import { typeDefs } from './schema'
+import { resolvers } from './resolvers'
+import { extractBearerToken, verifyJWT, extractTenantFromHost, createMockTenant, jwtPayloadToUser, createDemoJWT } from './auth'
+import type { Env, GraphQLContext, User } from './types'
 
-export default class extends WorkerEntrypoint<Env> {
-	async fetch(request: Request): Promise<Response> {
-		const url = new URL(request.url)
-		
-		// Handle API routes - all /api/* requests go to your API handlers
-		if (url.pathname.startsWith('/api/')) {
-			return this.handleApiRequest(request, url)
-		}
-		
-		// Let CloudFlare Workers handle static assets automatically
-		// This will serve your SPA files from the /dist directory
-		return new Response('Static assets handled by CloudFlare Workers', { status: 404 })
-	}
+const app = new Hono<{ Bindings: Env }>()
 
-	private async handleApiRequest(request: Request, url: URL): Promise<Response> {
-		const path = url.pathname.replace('/api', '')
+// Add CORS middleware
+app.use('*', cors({
+	origin: ['http://localhost:3001', 'http://localhost:5173', 'https://malee.com', 'https://*.malee.com'],
+	credentials: true,
+	allowHeaders: ['Content-Type', 'Authorization'],
+	allowMethods: ['GET', 'POST', 'OPTIONS']
+}))
+
+// Multi-tenant + Auth middleware
+app.use('*', async (c, next) => {
+	// Extract tenant from domain
+	const host = c.req.header('host') || 'main.malee.com'
+	const tenantId = extractTenantFromHost(host)
+	const tenant = createMockTenant(tenantId)
+	
+	// Store tenant in context
+	c.set('tenant', tenant)
+	
+	// Extract and verify JWT token
+	const token = extractBearerToken(c.req.raw)
+	if (token) {
+		const jwtSecret = c.env.JWT_SECRET || 'demo-secret'
+		const payload = await verifyJWT(token, jwtSecret)
 		
-		// Add CORS headers for API requests
-		const corsHeaders = {
-			'Access-Control-Allow-Origin': '*',
-			'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-			'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-		}
-		
-		// Handle preflight OPTIONS requests
-		if (request.method === 'OPTIONS') {
-			return new Response(null, {
-				headers: corsHeaders,
-			})
-		}
-		
-		// Route API requests based on path
-		try {
-			let response: Response
-			
-			switch (true) {
-				case path.startsWith('/services'):
-					response = await this.handleServicesAPI(request, path)
-					break
-				case path.startsWith('/properties'):
-					response = await this.handlePropertiesAPI(request, path)
-					break
-				case path.startsWith('/auth'):
-					response = await this.handleAuthAPI(request, path)
-					break
-				default:
-					response = new Response('API endpoint not found', { status: 404 })
-			}
-			
-			// Add CORS headers to the response
-			Object.entries(corsHeaders).forEach(([key, value]) => {
-				response.headers.set(key, value)
-			})
-			
-			return response
-			
-		} catch (error) {
-			console.error('API Error:', error)
-			return new Response('Internal Server Error', { 
-				status: 500,
-				headers: corsHeaders
-			})
+		if (payload && payload.tenantId === tenantId) {
+			const user = jwtPayloadToUser(payload)
+			c.set('user', user)
 		}
 	}
+	
+	await next()
+})
 
-	private async handleServicesAPI(request: Request, path: string): Promise<Response> {
-		// Access environment variables through this.env
-		// Access execution context through this.ctx
-		// Example: const environment = this.env.ENVIRONMENT
-		
-		// Import your existing API logic here
-		// For now, return mock data similar to your client-side API
-		const mockServices = [
-			{
-				id: '1',
-				name: 'Property Management',
-				description: 'Full-service property management',
-				category: 'management',
-				basePrice: 150,
-				availableForTypes: ['residential', 'commercial'],
-				environment: this.env.ENVIRONMENT // Example of using env
-			}
-		]
-		
-		if (request.method === 'GET') {
-			if (path === '/services') {
-				return Response.json(mockServices)
-			}
-			
-			// Handle individual service requests
-			const serviceId = path.split('/')[2]
-			if (serviceId) {
-				const service = mockServices.find(s => s.id === serviceId)
-				if (service) {
-					return Response.json(service)
-				}
-			}
-		}
-		
-		return new Response('Service not found', { status: 404 })
-	}
+// Create executable GraphQL schema
+const schema = makeExecutableSchema({
+	typeDefs,
+	resolvers
+})
 
-	private async handlePropertiesAPI(request: Request, path: string): Promise<Response> {
-		// Implement properties API logic here
-		const mockProperties = [
-			{
-				id: '1',
-				name: 'Sample Property',
-				type: 'residential',
-				address: '123 Main St',
-				status: 'active'
-			}
-		]
-		
-		if (request.method === 'GET') {
-			return Response.json(mockProperties)
-		}
-		
-		return new Response('Method not allowed', { status: 405 })
-	}
+// Create GraphQL Yoga instance
+const yoga = createYoga({
+	schema,
+	context: (context) => {
+		// Context will be populated by the Hono handler
+		return context
+	},
+	graphiQL: {
+		title: 'Malee Beach Community Portal - GraphQL API',
+		defaultQuery: `# 🎮 Welcome to Malee Beach Community Portal GraphQL API!
+# 
+# 🌐 GraphQL Playground: http://localhost:8787/graphql
+# 📝 Try these queries:
 
-	private async handleAuthAPI(request: Request, path: string): Promise<Response> {
-		// Implement auth API logic here
-		if (request.method === 'POST' && path === '/auth/login') {
-			// Mock login response
-			return Response.json({ 
-				token: 'mock-jwt-token',
-				user: { id: '1', name: 'Test User', email: 'test@example.com' }
-			})
+# 1. Get current user info (requires authentication)
+query GetMe {
+  me {
+    id
+    name
+    email
+    role
+  }
+}
+
+# 2. Get property dashboard (requires authentication)  
+query GetPropertyDashboard {
+  propertyDashboard(propertyId: "E9") {
+    property {
+      id
+      displayName
+      type
+    }
+    stats {
+      totalWorkOrders
+      pendingWorkOrders
+      completedWorkOrders
+    }
+  }
+}
+
+# 3. Get all properties (requires authentication)
+query GetProperties {
+  properties {
+    id
+    displayName
+    type
+    status
+    specifications {
+      bedrooms
+      bathrooms
+      maxOccupancy
+    }
+  }
+}
+
+# 🔐 AUTHENTICATION STEPS:
+# 1. Get a demo token first:
+#    curl -X POST http://localhost:8787/auth/login \\
+#      -H "Content-Type: application/json" \\
+#      -d '{"email": "test@example.com", "password": "test"}'
+#
+# 2. Copy the token from the response
+# 3. Add this header in the "Headers" tab below:
+#    {
+#      "Authorization": "Bearer YOUR_JWT_TOKEN_HERE"
+#    }
+# 4. Run your queries!
+
+# 🚀 Quick test without auth:
+query IntrospectionTest {
+  __schema {
+    queryType {
+      name
+    }
+  }
+}`,
+		headers: {
+			'Authorization': 'Bearer demo-token-here'
 		}
-		
-		return new Response('Auth endpoint not found', { status: 404 })
+	},
+	multipart: false, // Disable file uploads for now
+})
+
+// GraphQL endpoint - handle both GET and POST
+app.all('/graphql', async (c) => {
+	// Pass Hono context to Yoga
+	const tenant = c.get('tenant')
+	const user = c.get('user')
+	
+	// Get tenant-specific database binding
+	let db: D1Database | undefined
+	if (tenant?.id && tenant.id !== 'main') {
+		const dbKey = `D1_${tenant.id.toUpperCase()}`
+		db = c.env[dbKey as keyof Env] as D1Database
+	} else {
+		db = c.env.D1_MAIN
 	}
+	
+	const response = await yoga.fetch(c.req.raw, {
+		tenant,
+		user,
+		db
+	})
+	
+	return response
+})
+
+// Demo auth endpoints for testing
+app.post('/auth/login', async (c) => {
+	const body = await c.req.json()
+	const { email, password } = body
+	
+	// Mock authentication - replace with real auth logic
+	const tenant = c.get('tenant')
+	if (!tenant) {
+		return c.json({ error: 'Tenant not found' }, 400)
+	}
+	
+	// Mock user lookup
+	const mockUser: User = {
+		id: '1',
+		email,
+		name: 'Demo User',
+		role: 'OWNER',
+		tenantId: tenant.id,
+		createdAt: new Date(),
+		updatedAt: new Date()
+	}
+	
+	const token = createDemoJWT(mockUser)
+	
+	return c.json({
+		token,
+		user: mockUser,
+		tenant
+	})
+})
+
+// Health check endpoint
+app.get('/health', (c) => {
+	return c.json({ 
+		status: 'ok', 
+		timestamp: new Date().toISOString(),
+		tenant: c.get('tenant')?.id || 'unknown'
+	})
+})
+
+// Legacy REST API endpoints (keep for backward compatibility)
+app.get('/api/properties', (c) => {
+	const user = c.get('user')
+	if (!user) {
+		return c.json({ error: 'Not authenticated' }, 401)
+	}
+	
+	return c.json([
+		{
+			id: 'E9',
+			displayName: 'Villa E9',
+			type: 'HOUSE',
+			status: 'ACTIVE'
+		}
+	])
+})
+
+// Serve static assets (React app) for all other routes
+app.get('*', async (c) => {
+	const assets = c.env.ASSETS
+	if (assets) {
+		const url = new URL(c.req.url)
+		const assetResponse = await assets.fetch(c.req.raw)
+		return assetResponse
+	}
+	
+	return c.text('Not found', 404)
+})
+
+export default {
+	fetch: app.fetch
 }
 

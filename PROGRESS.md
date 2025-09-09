@@ -96,6 +96,35 @@ This file tracks the implementation status of all user stories from the Product 
 - [ ] Audit logging for all mandate operations
 - [ ] Agent interface to view active mandates
 
+## Epic 2B: GraphQL Backend API
+
+### US-2B.1: GraphQL Server Foundation
+- [ ] GraphQL Yoga server setup with Hono framework
+- [ ] Multi-tenant domain routing middleware (tenant.malee.com → tenant_id)
+- [ ] Cloudflare D1 database integration with tenant isolation
+- [ ] Basic GraphQL schema for User, Property, and Tenant types
+- [ ] GraphQL playground and introspection enabled
+
+### US-2B.2: Property Management Schema & Resolvers
+- [ ] Complete property management GraphQL schema (WorkOrder, Service, Invoice types)
+- [ ] Property query resolvers with relationship loading
+- [ ] Work order submission mutations with validation
+- [ ] Service subscription management mutations
+- [ ] Multi-tenant database access in all resolvers
+
+### US-2B.3: Real-time Subscriptions
+- [ ] Server-Sent Events (SSE) subscriptions configuration
+- [ ] Property update subscriptions (work orders, invoices, services)
+- [ ] Real-time notification system for property changes
+- [ ] Subscription authentication and tenant isolation
+
+### US-2B.4: URQL Client Integration
+- [ ] URQL GraphQL client setup in React application
+- [ ] Replace existing REST API calls with GraphQL queries
+- [ ] Implement caching strategies for property management data
+- [ ] Error handling and loading states for GraphQL operations
+- [ ] Optimistic updates for work order and service mutations
+
 ## Epic 3: Service & Product Management
 
 ### US-3.1: Service Catalog Browsing

@@ -1,0 +1,83 @@
+// GraphQL Context types
+export interface GraphQLContext {
+	request: Request
+	tenant?: Tenant
+	user?: User
+	db?: D1Database
+}
+
+// Database and domain types
+export interface Tenant {
+	id: string
+	domain: string
+	name: string
+	createdAt: Date
+}
+
+export interface User {
+	id: string
+	email: string
+	name: string
+	role: 'OWNER' | 'AGENT' | 'ADMIN' | 'FAMILY'
+	tenantId: string
+	createdAt: Date
+	updatedAt: Date
+}
+
+export interface Property {
+	id: string
+	displayName: string
+	type: 'HOUSE' | 'APARTMENT' | 'ROW_HOUSE'
+	status: 'ACTIVE' | 'INACTIVE' | 'MAINTENANCE'
+	specifications: PropertySpecifications
+	description?: string
+	tenantId: string
+	ownerId?: string
+	createdAt: Date
+	updatedAt: Date
+}
+
+export interface PropertySpecifications {
+	bedrooms: number
+	bathrooms: number
+	maxOccupancy: number
+	internalSqm: number
+	plotSizeSqm: number
+}
+
+export interface WorkOrder {
+	id: string
+	referenceNumber: string
+	propertyId: string
+	title: string
+	description: string
+	priority: 'LOW' | 'NORMAL' | 'URGENT' | 'DANGEROUS'
+	status: 'DRAFT' | 'SUBMITTED' | 'ACKNOWLEDGED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED'
+	submittedById: string
+	createdAt: Date
+	updatedAt: Date
+}
+
+// JWT Token payload
+export interface JWTPayload {
+	sub: string // user id
+	email: string
+	name: string
+	role: string
+	tenantId: string
+	iat: number
+	exp: number
+}
+
+// Environment variables
+export interface Env {
+	// Database bindings
+	D1_MAIN: D1Database
+	D1_MALEEBEACH: D1Database // Example tenant database
+	
+	// JWT Secret for token verification
+	JWT_SECRET: string
+	
+	// Environment
+	ENVIRONMENT: string
+}
