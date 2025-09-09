@@ -32,7 +32,7 @@ if (typeof window !== 'undefined') {
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
 	<React.StrictMode>
-		<ThemeProvider defaultTheme="system" storageKey="malee-ui-theme">
+		<ThemeProvider defaultTheme="light" storageKey="malee-ui-theme">
 			<AppErrorBoundary>
 				<RouterProvider router={router} />
 			</AppErrorBoundary>

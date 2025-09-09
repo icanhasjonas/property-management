@@ -28,6 +28,13 @@ This is a property management system for a vacation rental community in Ko Lanta
 - **OAuth callbacks**: Proper callback pages handle external OAuth provider returns
 - **External redirects only**: Use `window.location.href` only for OAuth external redirects to providers
 
+## Component Architecture Reference
+- **📋 COMPONENTS.md**: Complete architectural map of all 112 components, features, and systems
+  - **IMPORTANT**: Keep this file updated when adding/modifying components or features
+  - Provides quick reference for locating any functionality in the codebase
+  - Documents component relationships, props interfaces, and usage patterns
+  - Essential reading for understanding the application architecture
+
 ## Project Structure
 - `src/` - Frontend React components and pages
   - `components/navigation/` - Navigation system (SmoothLink, navigation utils)

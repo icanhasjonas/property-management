@@ -136,20 +136,34 @@ function NotificationsDropdown() {
 	const notifications = [
 		{
 			id: 1,
+			title: 'Water Shut Off',
+			description: 'Water will be shut off Sunday 11am to 2pm for maintenance',
+			time: '1 hour ago',
+			unread: true,
+		},
+		{
+			id: 2,
+			title: 'Planned Electricity Outage',
+			description: 'Electricity outage scheduled 5 days from now, 9am to 5pm',
+			time: '3 hours ago',
+			unread: true,
+		},
+		{
+			id: 3,
 			title: 'Work Order Completed',
 			description: 'Pool maintenance for Villa E9 has been completed',
 			time: '5 min ago',
 			unread: true,
 		},
 		{
-			id: 2,
+			id: 4,
 			title: 'Invoice Due Soon',
 			description: 'Invoice INV-2024-09-E9 is due in 3 days',
 			time: '2 hours ago',
 			unread: true,
 		},
 		{
-			id: 3,
+			id: 5,
 			title: 'Service Approved',
 			description: 'Garden maintenance subscription has been approved',
 			time: '1 day ago',
