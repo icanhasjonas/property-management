@@ -13,6 +13,9 @@ export default defineConfig({
 			jpg: { quality: 75 },
 			webp: { quality: 80, lossless: false },
 			avif: { quality: 70 },
+			svg: {
+				plugins: [{ name: 'removeViewBox' }, { name: 'sortAttrs' }],
+			},
 		}),
 	],
 	build: {
