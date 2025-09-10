@@ -28,6 +28,7 @@
     "@fontsource/geist": "^5.2.6",
     "@fontsource/geist-mono": "^5.2.6",
     "@graphql-tools/schema": "^10.0.25",
+    "@hookform/resolvers": "^5.2.1",
     "@passwordless-id/webauthn": "^2.3.1",
     "@radix-ui/react-avatar": "^1.1.10",
     "@radix-ui/react-checkbox": "^1.3.3",
