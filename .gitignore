@@ -4,3 +4,7 @@ dist/
 out/
 node_modules/
 .DS_Store
+
+# MCP configuration files (keep hidden)
+.*.mcp.json
+*.mcp.json
