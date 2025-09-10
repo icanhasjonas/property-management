@@ -5,7 +5,7 @@ import { PermissionType } from '@/types'
 import { usePermissions } from '@/lib/hooks/use-permissions'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Shield, Lock, AlertTriangle } from 'lucide-react'
+import { Shield, Lock } from 'lucide-react'
 
 interface PermissionGateProps {
 	permission: PermissionType
@@ -22,7 +22,7 @@ export function PermissionGate({
 	fallback,
 	showFallback = true
 }: PermissionGateProps) {
-	const { hasPermission: checkPermission, getPermissionDetails } = usePermissions()
+	const { hasPermission: checkPermission } = usePermissions()
 	const hasAccess = checkPermission(permission, propertyId)
 
 	if (hasAccess) {
@@ -47,7 +47,7 @@ export function PermissionGate({
 						Permission Required
 					</p>
 					<p className="text-xs text-gray-500 mb-3">
-						You need "{permission.replace('_', ' ')}" permission to view this content
+						You need &quot;{permission.replace('_', ' ')}&quot; permission to view this content
 					</p>
 					<Badge variant="outline" className="text-xs">
 						Contact administrator

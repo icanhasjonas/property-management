@@ -15,29 +15,12 @@ import {
 	Building, 
 	MapPin, 
 	Users, 
-	Bed,
-	Bath,
-	Car,
-	Waves,
-	TreePine,
-	Wifi,
-	Shield,
-	MoreVertical,
 	Edit,
 	Eye,
 	Search,
-	Filter,
 	Grid,
 	List
 } from 'lucide-react'
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuLabel,
-	DropdownMenuSeparator,
-	DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 import { PageWrapper, PageHeader } from '@/components/layout/page-wrapper'
 import { getProperties } from '@/lib/api/client-properties'
 import { Property, PropertyType } from '@/types'

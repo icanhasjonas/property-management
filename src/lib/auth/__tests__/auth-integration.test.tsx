@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import LoginPage from '@/components/pages/login-page-enhanced'
+import LoginPage from '@/components/pages/login-page'
 import { mockPasskeyAuth } from '../passkey'
 import { mockOAuth } from '../oauth'
 import { mockMagicLink } from '../magic-link'
@@ -300,7 +300,12 @@ describe('Authentication Integration', () => {
 			const user = userEvent.setup()
 			
 			// Create a promise we can control to pause the authentication
-			let resolveAuth: (value: any) => void
+			let resolveAuth: (value: {
+				success: boolean
+				user: { id: string; name: string; email: string }
+				credentialId: string
+				deviceName: string
+			}) => void
 			const authPromise = new Promise((resolve) => {
 				resolveAuth = resolve
 			})
@@ -337,13 +342,19 @@ describe('Authentication Integration', () => {
 			const user = userEvent.setup()
 			
 			// Create a promise we can control to pause the authentication
-			let resolveAuth: (value: any) => void
+			let resolveAuth: (value: {
+				id: string
+				email: string
+				name: string
+				picture: string
+				provider: string
+			}) => void
 			const authPromise = new Promise((resolve) => {
 				resolveAuth = resolve
 			})
 			
 			// Mock OAuth auth to use our controlled promise
-			vi.spyOn(mockOAuth, 'authenticate').mockImplementation(() => authPromise as Promise<any>)
+			vi.spyOn(mockOAuth, 'authenticate').mockImplementation(() => authPromise)
 			
 			await act(async () => {
 				render(<LoginPage />)

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect } from 'react'
 import { cn } from '@/lib/utils'
 
 // Import gallery images - these will be optimized by vite-plugin-image-optimizer
@@ -67,7 +67,7 @@ export function BackgroundCarousel({
 	const [nextImageIndex, setNextImageIndex] = useState(1)
 	const [isTransitioning, setIsTransitioning] = useState(false)
 	const [isLoaded, setIsLoaded] = useState(false)
-	const [loadedImages, setLoadedImages] = useState<Set<number>>(new Set())
+	const [, setLoadedImages] = useState<Set<number>>(new Set())
 
 	// Preload images
 	useEffect(() => {

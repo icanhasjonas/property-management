@@ -1,31 +1,46 @@
 
 
-import { useState } from 'react'
+import React, { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { 
-	AlertCircle,
 	CheckCircle,
 	Clock,
-	Calculator,
-	Users,
-	Calendar,
-	DollarSign
+	Calculator
 } from 'lucide-react'
-import { Service, ServiceTier, PropertyService } from '@/types'
+import { Service, PropertyService } from '@/types'
 import { cn } from '@/lib/utils'
+
+interface PropertyInfo {
+	displayName: string
+	specifications: {
+		bedrooms: number
+		maxOccupancy: number
+		internalSqm: number
+		plotSizeSqm?: number
+	}
+	pool?: {
+		tileMaterial: string
+		size: number
+	}
+}
+
+interface SubscriptionOptions {
+	startDate: Date
+	notes?: string
+	customConfiguration?: Record<string, unknown>
+}
 
 interface ServiceSubscriptionDialogProps {
 	service: Service
-	property: any
+	property: PropertyInfo
 	currentSubscription?: PropertyService
-	onSubscribe: (serviceId: string, tierId?: string, options?: any) => void
+	onSubscribe: (serviceId: string, tierId?: string, options?: SubscriptionOptions) => void
 	onUnsubscribe: (serviceId: string) => void
 	onChangeTier: (serviceId: string, newTierId: string) => void
 	children: React.ReactNode
@@ -35,7 +50,7 @@ interface SubscriptionData {
 	tierId?: string
 	startDate: string
 	notes?: string
-	customConfiguration?: Record<string, any>
+	customConfiguration?: Record<string, unknown>
 }
 
 export function ServiceSubscriptionDialog({ 
@@ -390,7 +405,7 @@ export function ServiceSubscriptionDialog({
 									<div>
 										<p className="font-medium text-orange-900">Approval Required</p>
 										<p className="text-sm text-orange-700">
-											This service requires administrative approval. You'll receive a notification once your request is reviewed.
+											This service requires administrative approval. You&apos;ll receive a notification once your request is reviewed.
 										</p>
 									</div>
 								</div>

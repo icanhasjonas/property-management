@@ -4,8 +4,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { CalendarDays, Clock, MapPin, User, Download } from 'lucide-react'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { CalendarDays, Clock, User, Download } from 'lucide-react'
 import { ServiceEvent } from '@/types'
 import { mockServiceEvents } from '@/data/mock-service-schedules'
 import { format } from 'date-fns'
@@ -105,7 +105,7 @@ export function ServiceCalendar({ propertyId, className }: ServiceCalendarProps)
 						<Download className="h-4 w-4 mr-2" />
 						Export
 					</Button>
-					<Tabs value={viewMode} onValueChange={(value) => setViewMode(value as any)}>
+					<Tabs value={viewMode} onValueChange={(value) => setViewMode(value as 'calendar' | 'list')}>
 						<TabsList>
 							<TabsTrigger value="calendar">Calendar</TabsTrigger>
 							<TabsTrigger value="list">List</TabsTrigger>

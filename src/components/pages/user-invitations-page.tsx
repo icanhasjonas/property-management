@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -43,9 +43,7 @@ import {
 	CheckCircle,
 	XCircle,
 	Clock,
-	AlertTriangle,
 	Users,
-	Calendar,
 	Copy,
 	Trash2,
 } from 'lucide-react'
@@ -320,7 +318,7 @@ export function UserInvitationsPage() {
 	const [loading, setLoading] = useState(true)
 	const { properties } = useProperties()
 
-	const loadInvitations = async () => {
+	const loadInvitations = useCallback(async () => {
 		try {
 			const data = await InvitationsAPI.getAllInvitations()
 			setInvitations(data)
@@ -330,11 +328,11 @@ export function UserInvitationsPage() {
 		} finally {
 			setLoading(false)
 		}
-	}
+	}, [])
 
 	useEffect(() => {
 		loadInvitations()
-	}, [])
+	}, [loadInvitations])
 
 	const handleResend = async (invitationId: string) => {
 		try {
@@ -345,7 +343,7 @@ export function UserInvitationsPage() {
 			} else {
 				toast.error('Failed to resend invitation')
 			}
-		} catch (error) {
+		} catch {
 			toast.error('Failed to resend invitation')
 		}
 	}
@@ -359,7 +357,7 @@ export function UserInvitationsPage() {
 			} else {
 				toast.error('Failed to cancel invitation')
 			}
-		} catch (error) {
+		} catch {
 			toast.error('Failed to cancel invitation')
 		}
 	}

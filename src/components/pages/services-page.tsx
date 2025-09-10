@@ -1,6 +1,6 @@
 
 
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect, useCallback } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
@@ -75,7 +75,7 @@ const mockProperties = [
 		}
 	}
 ]
-import { Service, PropertyService, Property, ServiceConfiguration } from '@/types'
+import { Service, PropertyService, ServiceConfiguration } from '@/types'
 import { cn } from '@/lib/utils'
 
 // Service category icons
@@ -105,7 +105,7 @@ const serviceIcons = {
 interface ServiceCardProps {
 	service: Service
 	propertyService?: PropertyService
-	property: { id: string; displayName: string; type: string; specifications?: Record<string, any>; [key: string]: any }
+	property: { id: string; displayName: string; type: string; specifications?: Record<string, number>; [key: string]: unknown }
 	onSubscribe: (serviceId: string, tierId?: string, options?: ServiceConfiguration & { startDate?: Date; notes?: string; customConfiguration?: ServiceConfiguration }) => void
 	onUnsubscribe: (serviceId: string) => void
 	onChangeTier: (serviceId: string, newTierId: string) => void
@@ -331,29 +331,25 @@ export default function ServicesPage() {
 	const [searchTerm, setSearchTerm] = useState('')
 	const [selectedCategory, setSelectedCategory] = useState<string>('all')
 	const [propertyServices, setPropertyServices] = useState<PropertyService[]>([])
-	const [isLoading, setIsLoading] = useState(true)
 	const { currentProperty, properties } = useProperties()
 	
 	// Use global property context, fallback to mock data
 	const availableProperties = properties.length > 0 ? properties : mockProperties
 	const property = currentProperty || availableProperties[0]
 	
-	// Load property services on mount and when property changes
-	useEffect(() => {
-		loadPropertyServices()
-	}, [currentProperty?.id, property?.id])
-
-	const loadPropertyServices = async () => {
+	const loadPropertyServices = useCallback(async () => {
 		try {
-			setIsLoading(true)
 			const services = await ServicesAPI.getPropertyServices(property.id)
 			setPropertyServices(services)
 		} catch (error) {
 			console.error('Failed to load property services:', error)
-		} finally {
-			setIsLoading(false)
 		}
-	}
+	}, [property.id])
+
+	// Load property services on mount and when property changes
+	useEffect(() => {
+		loadPropertyServices()
+	}, [loadPropertyServices])
 	
 	// Filter services based on property type and visibility
 	const availableServices = useMemo(() => {

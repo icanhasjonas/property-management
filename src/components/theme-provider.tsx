@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { ThemeProviderContext, type Theme } from '../hooks/useTheme'
 
 type ThemeProviderProps = {

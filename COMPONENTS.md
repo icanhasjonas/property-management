@@ -92,7 +92,7 @@ This document provides a comprehensive map of the component architecture for the
 - **Permissions Management**: `permissions-management-page.tsx` - Administrative user permissions and roles
 
 #### Authentication & Utility Pages
-- **Login Page Enhanced**: `login-page-enhanced.tsx` - Cinematic authentication with particle effects and glassmorphism UI
+- **Login Page**: `login-page.tsx` - Cinematic authentication with particle effects and glassmorphism UI
 - **Error Page**: `error-page.tsx` - Graceful error display with recovery options
 - **Invitation Accept**: `invitation-accept-page.tsx` - New user onboarding
 

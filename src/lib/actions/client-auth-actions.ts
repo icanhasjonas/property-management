@@ -7,9 +7,7 @@ const logger = debug('app:lib:client-auth')
 import { 
 	authenticateUser, 
 	requestMagicLink, 
-	verifyMagicLink,
-	addAuthMethod,
-	removeAuthMethod 
+	verifyMagicLink
 } from '@/lib/api/auth'
 
 export async function loginAction(formData: FormData) {

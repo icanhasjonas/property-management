@@ -1,3 +1,4 @@
+import React from 'react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { SmoothLink, NavigationButton } from '../smooth-link'
@@ -14,7 +15,7 @@ vi.mock('next/navigation', () => ({
 
 vi.mock('next/link', () => {
 	return {
-		default: ({ children, onClick, ...props }: React.PropsWithChildren<{ onClick?: () => void; [key: string]: any }>) => (
+		default: ({ children, onClick, ...props }: React.PropsWithChildren<{ onClick?: () => void; [key: string]: unknown }>) => (
 			<a onClick={onClick} {...props}>
 				{children}
 			</a>

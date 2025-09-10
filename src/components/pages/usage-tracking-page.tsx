@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react'
-import { Plus, Download, Camera, TrendingUp, TrendingDown, Activity, Droplets, Zap, AlertTriangle } from 'lucide-react'
-import { CartesianGrid, Line, LineChart, XAxis, YAxis, ResponsiveContainer, Tooltip } from 'recharts'
+import { useState, useEffect, useCallback } from 'react'
+import { Plus, Download, TrendingUp, TrendingDown, Activity, Droplets, Zap, AlertTriangle } from 'lucide-react'
+import { CartesianGrid, Line, LineChart, XAxis } from 'recharts'
 import { PageWrapper } from '../layout/page-wrapper'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '../ui/card'
 import { Button } from '../ui/button'
@@ -16,7 +16,6 @@ import {
 	ChartConfig,
 	ChartContainer,
 	ChartTooltip,
-	ChartTooltipContent,
 } from '../ui/chart'
 import { usageAPI, type MeterType, type UsageStatistics, type UsageChartData, type MeterInfo } from '../../lib/api/usage'
 import { useProperties } from '../../lib/stores/app-store'
@@ -44,14 +43,18 @@ function getMeterUnit(meterType: MeterType): string {
 }
 
 // Custom tooltip component with proper alignment
-function CustomChartTooltip({ active, payload, label }: any) {
+function CustomChartTooltip({ active, payload, label }: { 
+	active?: boolean; 
+	payload?: Array<{ dataKey: MeterType; value: number; color: string }>; 
+	label?: string 
+}) {
 	if (active && payload && payload.length) {
 		return (
 			<div className="bg-popover border border-border rounded-lg shadow-md p-3 min-w-[200px]">
 				<p className="text-sm font-medium text-popover-foreground mb-2">{label}</p>
 				<div className="space-y-1">
-					{payload.map((entry: any, index: number) => {
-						const meterType = entry.dataKey as MeterType
+					{payload.map((entry, index: number) => {
+						const meterType = entry.dataKey
 						const unit = getMeterUnit(meterType)
 						const value = typeof entry.value === 'number' ? entry.value.toLocaleString() : entry.value
 						
@@ -108,7 +111,7 @@ const chartConfig = {
 } satisfies ChartConfig
 
 export default function UsageTrackingPage() {
-	const [meters, setMeters] = useState<MeterInfo[]>([])
+	const [, setMeters] = useState<MeterInfo[]>([])
 	const [statistics, setStatistics] = useState<Record<string, UsageStatistics>>({})
 	const [chartData, setChartData] = useState<UsageChartData[]>([])
 	const [selectedMeterTypes, setSelectedMeterTypes] = useState<MeterType[]>(['water_main', 'electricity_main'])
@@ -129,15 +132,15 @@ export default function UsageTrackingPage() {
 		if (currentProperty) {
 			loadUsageData()
 		}
-	}, [currentProperty])
+	}, [currentProperty, loadUsageData])
 
 	useEffect(() => {
 		if (currentProperty && selectedMeterTypes.length > 0) {
 			loadChartData()
 		}
-	}, [currentProperty, selectedMeterTypes])
+	}, [currentProperty, selectedMeterTypes, loadChartData])
 
-	async function loadUsageData() {
+	const loadUsageData = useCallback(async () => {
 		if (!currentProperty) return
 		
 		try {
@@ -158,14 +161,14 @@ export default function UsageTrackingPage() {
 				statsRecord[stat.meterType] = stat
 			})
 			setStatistics(statsRecord)
-		} catch (error) {
+		} catch {
 			toast.error('Error loading usage data. Please try again later.')
 		} finally {
 			setLoading(false)
 		}
-	}
+	}, [currentProperty])
 
-	async function loadChartData() {
+	const loadChartData = useCallback(async () => {
 		if (!currentProperty) return
 
 		try {
@@ -175,10 +178,10 @@ export default function UsageTrackingPage() {
 				12
 			)
 			setChartData(data)
-		} catch (error) {
-			console.error('Failed to load chart data:', error)
+		} catch (err) {
+			console.error('Failed to load chart data:', err)
 		}
-	}
+	}, [currentProperty, selectedMeterTypes])
 
 	async function handleAddReading() {
 		if (!currentProperty) return
@@ -212,7 +215,7 @@ export default function UsageTrackingPage() {
 			// Reload data
 			loadUsageData()
 			loadChartData()
-		} catch (error) {
+		} catch {
 			toast.error('Error adding reading. Please try again later.')
 		} finally {
 			setIsSubmitting(false)
@@ -234,7 +237,7 @@ export default function UsageTrackingPage() {
 			
 			// In a real implementation, would trigger download or email
 			console.log('Export URL:', exportUrl)
-		} catch (error) {
+		} catch {
 			toast.error('Export failed. Please try again later.')
 		}
 	}
@@ -340,7 +343,7 @@ export default function UsageTrackingPage() {
 			})
 		}
 		return acc
-	}, [] as any[])
+	}, [] as Record<string, unknown>[])
 
 	// Debug logging
 	console.log('Chart data:', chartDataByMonth)
@@ -559,7 +562,7 @@ export default function UsageTrackingPage() {
 								<CardHeader>
 									<CardTitle>Detailed Usage Charts</CardTitle>
 									<CardDescription>
-										Interactive visualization of your property's utility usage
+										Interactive visualization of your property&apos;s utility usage
 									</CardDescription>
 								</CardHeader>
 								<CardContent>

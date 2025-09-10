@@ -26,7 +26,7 @@ interface AlertSettings {
 	pushNotifications: boolean
 }
 
-export function ServiceAlerts({ propertyId, className }: ServiceAlertsProps) {
+export function ServiceAlerts({ propertyId: _propertyId, className }: ServiceAlertsProps) {
 	const [alertSettings, setAlertSettings] = useState<AlertSettings>({
 		upcomingService48h: true,
 		upcomingServiceDayOf: true,

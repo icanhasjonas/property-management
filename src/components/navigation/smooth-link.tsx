@@ -1,5 +1,5 @@
+import React, { ReactNode, forwardRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ReactNode, forwardRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 
 interface SmoothLinkProps {

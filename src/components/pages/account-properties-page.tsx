@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -245,7 +245,7 @@ export default function AccountPropertiesPage() {
 					<Building className="mx-auto h-12 w-12 text-gray-400" />
 					<h3 className="mt-2 text-sm font-semibold text-gray-900">No properties</h3>
 					<p className="mt-1 text-sm text-gray-500">
-						You don't have any properties associated with your account yet.
+						You don&rsquo;t have any properties associated with your account yet.
 					</p>
 				</div>
 			)}

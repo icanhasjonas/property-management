@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react'
-import { Plus, Users, Clock, AlertTriangle, Shield, Eye, CheckCircle, XCircle, Calendar } from 'lucide-react'
+import { useState, useEffect, useCallback } from 'react'
+import { Plus, Users, Clock, AlertTriangle, Shield, Eye, CheckCircle, XCircle } from 'lucide-react'
 import { PageWrapper } from '../layout/page-wrapper'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '../ui/card'
 import { Button } from '../ui/button'
@@ -11,7 +11,6 @@ import { Label } from '../ui/label'
 import { Textarea } from '../ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select'
 import { Switch } from '../ui/switch'
-import { Separator } from '../ui/separator'
 import { toast } from 'sonner'
 import { 
 	delegationsAPI, 
@@ -40,7 +39,7 @@ export default function DelegationManagementPage() {
 	const [isSubmitting, setIsSubmitting] = useState(false)
 	const [selectedTab, setSelectedTab] = useState('active')
 
-	const { currentProperty, properties } = useProperties()
+	const { currentProperty } = useProperties()
 
 	// Form state for creating delegations
 	const [formData, setFormData] = useState<CreateDelegationData>({
@@ -50,11 +49,7 @@ export default function DelegationManagementPage() {
 		hasEndDate: false,
 	})
 
-	useEffect(() => {
-		loadData()
-	}, [currentProperty])
-
-	async function loadData() {
+	const loadData = useCallback(async function loadData() {
 		try {
 			setLoading(true)
 			const [delegationsData, templatesData, expiringData] = await Promise.all([
@@ -66,12 +61,16 @@ export default function DelegationManagementPage() {
 			setDelegations(delegationsData)
 			setTemplates(templatesData)
 			setExpiringDelegations(expiringData)
-		} catch (error) {
+		} catch {
 			toast.error('Error loading delegations. Please try again later.')
 		} finally {
 			setLoading(false)
 		}
-	}
+	}, [currentProperty])
+
+	useEffect(() => {
+		loadData()
+	}, [loadData])
 
 	async function handleCreateDelegation() {
 		if (!currentProperty) return
@@ -107,7 +106,7 @@ export default function DelegationManagementPage() {
 
 			// Reload data
 			loadData()
-		} catch (error) {
+		} catch {
 			toast.error('Error creating delegation. Please try again later.')
 		} finally {
 			setIsSubmitting(false)
@@ -122,7 +121,7 @@ export default function DelegationManagementPage() {
 
 			// Reload data
 			loadData()
-		} catch (error) {
+		} catch {
 			toast.error('Error revoking access. Please try again later.')
 		}
 	}
@@ -182,7 +181,6 @@ export default function DelegationManagementPage() {
 
 	function DelegationCard({ delegation }: { delegation: Delegation }) {
 		const isExpiringWarning = isExpiring(delegation)
-		const template = templates.find(t => t.delegationType === delegation.delegationType)
 
 		return (
 			<Card className={isExpiringWarning ? 'border-orange-200 bg-orange-50/30' : ''}>

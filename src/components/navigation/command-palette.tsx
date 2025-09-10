@@ -56,7 +56,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 	
 	const page = pages[pages.length - 1]
 
-	const navigationCommands: Command[] = [
+	const navigationCommands = React.useMemo(() => [
 		{
 			id: 'nav-dashboard',
 			label: 'Dashboard',
@@ -178,10 +178,10 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 			icon: Shield,
 			keywords: ['delegation', 'permissions', 'access', 'family', 'agent'],
 		},
-	]
+	] as Command[], [navigate, currentProperty])
 
 	// For multiple properties, create navigation items, for single property, create direct commands
-	const propertyCommands: Command[] = properties.length > 1 
+	const propertyCommands = React.useMemo(() => properties.length > 1 
 		? properties.map((property) => {
 			const displayName = property.displayName || property.id
 			return {
@@ -246,10 +246,10 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 					keywords: [property.id, displayName.toLowerCase(), 'invoices'],
 				},
 			]
-		})
+		}), [properties, pages, switchProperty, navigate])
 
 	// Function to get nested page commands
-	const getPageCommands = (currentPage: string): Command[] => {
+	const getPageCommands = useCallback((currentPage: string): Command[] => {
 		if (currentPage.startsWith('property-')) {
 			const propertyId = currentPage.replace('property-', '')
 			const property = properties.find(p => p.id === propertyId)
@@ -338,9 +338,11 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 			]
 		}
 		return []
-	}
+	}, [properties, switchProperty, navigate])
 
-	const allCommands = page ? getPageCommands(page) : [...navigationCommands, ...propertyCommands]
+	const allCommands = React.useMemo(() => {
+		return page ? getPageCommands(page) : [...navigationCommands, ...propertyCommands]
+	}, [page, getPageCommands, navigationCommands, propertyCommands])
 
 	const filteredCommands = React.useMemo(() => {
 		if (!search) {
@@ -383,16 +385,6 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 		}
 	}, [open])
 
-	const handleKeyDown = (e: React.KeyboardEvent) => {
-		// Escape or Backspace (when search is empty) goes to previous page
-		if (e.key === 'Escape' || (e.key === 'Backspace' && !search)) {
-			e.preventDefault()
-			if (pages.length > 0) {
-				setPages((pages) => pages.slice(0, -1))
-				setSearch('')
-			}
-		}
-	}
 
 	const groupedCommands = React.useMemo(() => {
 		const groups: Record<string, Command[]> = {}

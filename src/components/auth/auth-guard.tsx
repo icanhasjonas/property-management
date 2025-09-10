@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import React, { useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { getCurrentUser } from '@/lib/actions/client-auth-actions'
 import debug from 'debug'

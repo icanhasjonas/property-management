@@ -39,7 +39,7 @@ export function useNavigation() {
 		window.history.forward()
 	}, [])
 
-	const prefetch = useCallback((path: string) => {
+	const prefetch = useCallback((_path: string) => {
 		// React Router handles prefetching automatically for Link components
 		// This is a no-op for compatibility
 	}, [])

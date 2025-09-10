@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import debug from 'debug'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -21,7 +21,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '@/lib/stores/app-store'
 import { useNavigation } from '@/lib/navigation'
-import { registerDemoPasskey, authenticateWithDemoPasskey, isPasskeySupported, isPlatformAuthenticatorAvailable } from '@/lib/auth/demo-passkey'
+import { authenticateWithDemoPasskey, isPasskeySupported } from '@/lib/auth/demo-passkey'
 import { mockOAuth, type OAuthProvider, getProviderInfo } from '@/lib/auth/oauth'
 import { mockMagicLink, isValidEmail, checkMagicLinkRateLimit, getMagicLinkToken } from '@/lib/auth/magic-link'
 import { cn } from '@/lib/utils'
@@ -68,17 +68,74 @@ export default function LoginPageEnhanced() {
 	}, [])
 
 
+	const handleMagicLinkVerification = useCallback(async (token: string) => {
+		setAuthState({ isLoading: true, error: null, success: null, method: 'magic-link' })
+		
+		try {
+			const result = await mockMagicLink.verify(token)
+			
+			const userData = {
+				id: result.user.id,
+				name: result.user.name,
+				email: result.user.email,
+				preferredLanguage: 'en' as const,
+				createdAt: new Date(),
+				updatedAt: new Date(),
+				lastLoginAt: new Date(),
+				status: 'active' as const
+			}
+			const authMethods = [{
+				id: `auth_${Date.now()}`,
+				userId: result.user.id,
+				method: 'password' as const, // Magic link uses password auth method
+				lastUsedAt: new Date(),
+				createdAt: new Date()
+			}]
+			login(userData, authMethods)
+			
+			// Also store in localStorage for AuthGuard
+			const sessionToken = `magic-token-${Date.now()}-${result.user.id}`
+			localStorage.setItem('auth-token', sessionToken)
+			localStorage.setItem('user-info', JSON.stringify({
+				id: result.user.id,
+				email: result.user.email,
+				name: result.user.name,
+			}))
+			logger('Magic link user stored in localStorage for AuthGuard')
+			
+			setAuthState({ 
+				isLoading: false, 
+				error: null, 
+				success: 'Magic link verified successfully!', 
+				method: 'magic-link' 
+			})
+			
+			// Clear token from URL
+			window.history.replaceState({}, '', '/login')
+			
+			// Trigger cinematic transition
+			triggerCinematicTransition('Login Successful!', () => navigate('/dashboard'))
+		} catch (error) {
+			setAuthState({ 
+				isLoading: false, 
+				error: error instanceof Error ? error.message : 'Magic link verification failed', 
+				success: null, 
+				method: null 
+			})
+		}
+	}, [login, navigate])
+
 	// Check for magic link token on mount
 	useEffect(() => {
 		const token = getMagicLinkToken()
 		if (token) {
 			handleMagicLinkVerification(token)
 		}
-	}, [])
+	}, [handleMagicLinkVerification])
 
 	// Countdown for magic link rate limiting
 	useEffect(() => {
-		let interval: NodeJS.Timeout | null = null
+		let interval: number | null = null
 		if (countdown > 0) {
 			interval = setInterval(() => {
 				setCountdown(prev => prev - 1)
@@ -281,63 +338,6 @@ export default function LoginPageEnhanced() {
 			setAuthState({ 
 				isLoading: false, 
 				error: error instanceof Error ? error.message : 'Failed to send magic link', 
-				success: null, 
-				method: null 
-			})
-		}
-	}
-
-	const handleMagicLinkVerification = async (token: string) => {
-		setAuthState({ isLoading: true, error: null, success: null, method: 'magic-link' })
-		
-		try {
-			const result = await mockMagicLink.verify(token)
-			
-			const userData = {
-				id: result.user.id,
-				name: result.user.name,
-				email: result.user.email,
-				preferredLanguage: 'en' as const,
-				createdAt: new Date(),
-				updatedAt: new Date(),
-				lastLoginAt: new Date(),
-				status: 'active' as const
-			}
-			const authMethods = [{
-				id: `auth_${Date.now()}`,
-				userId: result.user.id,
-				method: 'password' as const, // Magic link uses password auth method
-				lastUsedAt: new Date(),
-				createdAt: new Date()
-			}]
-			login(userData, authMethods)
-			
-			// Also store in localStorage for AuthGuard
-			const sessionToken = `magic-token-${Date.now()}-${result.user.id}`
-			localStorage.setItem('auth-token', sessionToken)
-			localStorage.setItem('user-info', JSON.stringify({
-				id: result.user.id,
-				email: result.user.email,
-				name: result.user.name,
-			}))
-			logger('Magic link user stored in localStorage for AuthGuard')
-			
-			setAuthState({ 
-				isLoading: false, 
-				error: null, 
-				success: 'Magic link verified successfully!', 
-				method: 'magic-link' 
-			})
-			
-			// Clear token from URL
-			window.history.replaceState({}, '', '/login')
-			
-			// Trigger cinematic transition
-			triggerCinematicTransition('Login Successful!', () => navigate('/dashboard'))
-		} catch (error) {
-			setAuthState({ 
-				isLoading: false, 
-				error: error instanceof Error ? error.message : 'Magic link verification failed', 
 				success: null, 
 				method: null 
 			})

@@ -380,9 +380,9 @@ class UsageAPI {
 
 	async exportUsageData(
 		propertyId: string,
-		meterTypes: MeterType[],
-		startDate: Date,
-		endDate: Date
+		_meterTypes: MeterType[],
+		_startDate: Date,
+		_endDate: Date
 	): Promise<string> {
 		await new Promise(resolve => setTimeout(resolve, 800))
 		

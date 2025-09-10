@@ -17,6 +17,17 @@ export interface MagicLinkVerification {
 	email: string
 }
 
+export interface MagicLinkVerifyResult {
+	success: boolean
+	user: {
+		id: string
+		email: string
+		name: string
+	}
+	token: string
+	expiresAt: string
+}
+
 /**
  * Request a magic link to be sent to the user's email
  */
@@ -53,7 +64,7 @@ export async function requestMagicLink(
 /**
  * Verify a magic link token and authenticate the user
  */
-export async function verifyMagicLink(token: string): Promise<any> {
+export async function verifyMagicLink(token: string): Promise<MagicLinkVerifyResult> {
 	try {
 		const response = await fetch('/api/auth/magic-link/verify', {
 			method: 'POST',
@@ -162,7 +173,7 @@ export const mockMagicLink = {
 		}
 	},
 
-	async verify(token: string): Promise<any> {
+	async verify(token: string): Promise<MagicLinkVerifyResult> {
 		// Simulate API delay
 		await new Promise(resolve => setTimeout(resolve, 800))
 		

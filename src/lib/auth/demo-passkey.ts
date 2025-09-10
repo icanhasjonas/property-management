@@ -84,14 +84,6 @@ function getDeviceName(): string {
 	return getAuthenticatorName()
 }
 
-/**
- * Generate a mock base64 public key for demo purposes
- */
-function generateMockPublicKey(): string {
-	const bytes = new Uint8Array(64)
-	crypto.getRandomValues(bytes)
-	return btoa(String.fromCharCode(...bytes))
-}
 
 /**
  * Get stored demo passkeys from localStorage
@@ -186,7 +178,7 @@ export async function registerDemoPasskey(
 		logger('Challenge generated:', challenge.substring(0, 20) + '...')
 		
 		// Register with WebAuthn - this will create a real credential but we'll store our own metadata
-		const registration = await client.register({
+		await client.register({
 			challenge,
 			user: {
 				id: userId,

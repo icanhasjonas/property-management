@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -21,13 +21,11 @@ import {
 	Building,
 	Shield,
 	Loader2,
-	AlertTriangle,
 } from 'lucide-react'
 import { UserInvitation, InvitationAcceptance } from '@/types'
 import { InvitationsAPI } from '@/lib/api/invitations'
-import { registerDemoPasskey, authenticateWithDemoPasskey } from '@/lib/auth/demo-passkey'
+import { registerDemoPasskey } from '@/lib/auth/demo-passkey'
 import { toast } from 'sonner'
-import { cn } from '@/lib/utils'
 
 const roleConfig = {
 	owner: { label: 'Property Owner', color: 'bg-purple-100 text-purple-700', description: 'Full access to manage properties' },
@@ -106,7 +104,7 @@ function AcceptanceSuccess() {
 					<CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
 					<h2 className="text-xl font-semibold mb-2">Welcome!</h2>
 					<p className="text-muted-foreground mb-6">
-						Your account has been created successfully. You'll be redirected to the dashboard shortly.
+						Your account has been created successfully. You&apos;ll be redirected to the dashboard shortly.
 					</p>
 					<Button onClick={() => navigate('/dashboard')}>
 						Go to Dashboard
@@ -119,7 +117,6 @@ function AcceptanceSuccess() {
 
 export function InvitationAcceptPage() {
 	const { token } = useParams<{ token: string }>()
-	const navigate = useNavigate()
 	
 	const [invitation, setInvitation] = useState<UserInvitation | null>(null)
 	const [loading, setLoading] = useState(true)
@@ -136,17 +133,7 @@ export function InvitationAcceptPage() {
 		confirmPassword: '',
 	})
 
-	useEffect(() => {
-		if (!token) {
-			setError('Invalid invitation token')
-			setLoading(false)
-			return
-		}
-
-		loadInvitation()
-	}, [token])
-
-	const loadInvitation = async () => {
+	const loadInvitation = useCallback(async () => {
 		try {
 			const data = await InvitationsAPI.getInvitationByToken(token!)
 			
@@ -157,12 +144,23 @@ export function InvitationAcceptPage() {
 
 			setInvitation(data)
 			setError(null)
-		} catch (error) {
+		} catch {
 			setError('Failed to load invitation')
 		} finally {
 			setLoading(false)
 		}
-	}
+	}, [token])
+
+	useEffect(() => {
+		if (!token) {
+			setError('Invalid invitation token')
+			setLoading(false)
+			return
+		}
+
+		loadInvitation()
+	}, [token, loadInvitation])
+
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault()
@@ -299,7 +297,7 @@ export function InvitationAcceptPage() {
 				<Card>
 					<CardHeader>
 						<CardTitle className="text-lg">Your Invitation</CardTitle>
-						<CardDescription>You've been invited to join as:</CardDescription>
+						<CardDescription>You&apos;ve been invited to join as:</CardDescription>
 					</CardHeader>
 					<CardContent className="space-y-4">
 						<div className="flex items-center space-x-3">
@@ -383,7 +381,7 @@ export function InvitationAcceptPage() {
 								<Label htmlFor="authMethod">Authentication Method</Label>
 								<Select 
 									value={formData.authMethod} 
-									onValueChange={(value) => setFormData(prev => ({ ...prev, authMethod: value as any }))}
+									onValueChange={(value) => setFormData(prev => ({ ...prev, authMethod: value as 'passkey' | 'google' | 'microsoft' | 'password' }))}
 								>
 									<SelectTrigger>
 										<SelectValue />
@@ -397,7 +395,7 @@ export function InvitationAcceptPage() {
 								</Select>
 								{formData.authMethod === 'passkey' && (
 									<p className="text-xs text-muted-foreground">
-										Use your device's biometric authentication (Face ID, Touch ID, or Windows Hello)
+										Use your device&apos;s biometric authentication (Face ID, Touch ID, or Windows Hello)
 									</p>
 								)}
 							</div>

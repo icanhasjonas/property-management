@@ -1,6 +1,6 @@
 
 
-import { useEffect } from 'react'
+import React, { useEffect } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Toaster } from '@/components/ui/sonner'
 import { useAuth, useProperties } from '@/lib/stores/app-store'

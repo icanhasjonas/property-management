@@ -1,6 +1,6 @@
 'use client'
 
-import { Service, PropertyService } from '@/types'
+import { Service, PropertyService, PropertyType } from '@/types'
 import { mockServices, mockPropertyServices } from '@/data/mock-services'
 
 // Simulate API delay
@@ -16,7 +16,7 @@ export interface ServiceSubscriptionRequest {
 	tierId?: string
 	startDate: Date
 	notes?: string
-	customConfiguration?: Record<string, any>
+	customConfiguration?: Record<string, unknown>
 }
 
 export interface ServiceSubscriptionResponse {
@@ -33,7 +33,7 @@ export class ServicesAPI {
 		await delay(300)
 		
 		return mockServices.filter(service => 
-			service.availableForTypes.includes(propertyType as any) &&
+			service.availableForTypes.includes(propertyType as PropertyType) &&
 			service.isVisible && 
 			!service.adminOnly
 		)
@@ -101,7 +101,7 @@ export class ServicesAPI {
 
 		return {
 			id: newSubscription.id,
-			status: newSubscription.status as any,
+			status: newSubscription.status,
 			message: requiresApproval 
 				? 'Subscription request submitted for approval. You will be notified once reviewed.'
 				: 'Successfully subscribed to service!',
@@ -190,7 +190,7 @@ export class ServicesAPI {
 
 		return {
 			id: subscription.id,
-			status: mockServiceSubscriptions[subscriptionIndex].status as any,
+			status: mockServiceSubscriptions[subscriptionIndex].status,
 			message: requiresApproval 
 				? 'Tier change request submitted for approval.'
 				: 'Service tier updated successfully!',
@@ -225,8 +225,8 @@ export class ServicesAPI {
 	// Reject service subscription (admin function)
 	static async rejectSubscription(
 		subscriptionId: string, 
-		adminId: string, 
-		reason: string
+		_adminId: string, 
+		_reason: string
 	): Promise<void> {
 		await delay(500)
 		

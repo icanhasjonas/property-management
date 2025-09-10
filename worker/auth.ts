@@ -157,28 +157,18 @@ export function extractTenantDomain(request: Request): string {
 	const url = new URL(request.url)
 	const hostname = url.hostname
 
-	// Handle different domain patterns:
-	// - maleebeach.com -> maleebeach
-	// - demo.maleebeach.com -> demo
-	// - app.maleebeach.com -> maleebeach (main domain)
-	// - localhost:8787 -> demo (development)
+	// Handle different domain patterns - return full hostname for direct database lookup:
+	// - maleebeach.com -> maleebeach.com
+	// - demo.maleebeach.com -> demo.maleebeach.com  
+	// - app.maleebeach.com -> app.maleebeach.com
+	// - localhost -> localhost (development)
 
 	if (hostname === 'localhost' || hostname.startsWith('127.0.0.1')) {
-		return 'demo' // Development default
+		return 'localhost' // Development default - matches database
 	}
 
-	if (hostname === 'maleebeach.com' || hostname === 'app.maleebeach.com') {
-		return 'maleebeach'
-	}
-
-	// Extract subdomain
-	const parts = hostname.split('.')
-	if (parts.length >= 3) {
-		return parts[0] // First part is subdomain
-	}
-
-	// Fallback to full hostname without TLD
-	return hostname.split('.')[0]
+	// Return the full hostname for direct database lookup
+	return hostname
 }
 
 /**

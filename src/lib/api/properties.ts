@@ -20,7 +20,7 @@ export async function getProperty(id: string): Promise<Property | null> {
 }
 
 // Get properties for a user
-export async function getUserProperties(userId: string): Promise<Property[]> {
+export async function getUserProperties(_userId: string): Promise<Property[]> {
 	await delay(250)
 	// Mock: return all properties for demo
 	return mockProperties

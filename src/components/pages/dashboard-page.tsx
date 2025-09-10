@@ -1,5 +1,5 @@
 
-
+import React from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -14,7 +14,6 @@ import {
 	CheckCircle 
 } from 'lucide-react'
 import { useMainNavigation, useNavigation } from '@/lib/navigation'
-import { NavigationButton } from '@/components/navigation/smooth-link'
 import { PageWrapper, PageHeader } from '@/components/layout/page-wrapper'
 import { useProperties } from '@/lib/stores/app-store'
 
@@ -23,7 +22,7 @@ function MetricCard({
 	value, 
 	description, 
 	icon: Icon, 
-	trend 
+	trend: _trend 
 }: {
 	title: string
 	value: string | number

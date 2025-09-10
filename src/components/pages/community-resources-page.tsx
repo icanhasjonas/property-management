@@ -140,7 +140,6 @@ const mockRules: Rule[] = [
 
 export default function CommunityResourcesPage() {
 	const [searchTerm, setSearchTerm] = useState('')
-	const [selectedCategory, setSelectedCategory] = useState<string>('all')
 
 	const filteredContacts = mockContacts.filter(contact =>
 		contact.name.toLowerCase().includes(searchTerm.toLowerCase()) ||

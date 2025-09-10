@@ -9,8 +9,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
-import { Icons } from '@/components/ui/icons'
-import { loginAction, requestMagicLinkAction, verifyMagicLinkAction } from '@/lib/actions/client-auth-actions'
+import { loginAction, requestMagicLinkAction } from '@/lib/actions/client-auth-actions'
 import { useAuth } from '@/lib/stores/app-store'
 import { authenticateWithDemoPasskey, isPasskeySupported } from '@/lib/auth/demo-passkey'
 

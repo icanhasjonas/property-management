@@ -1,13 +1,12 @@
+import React, { lazy, Suspense } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router-dom'
-import { lazy, Suspense } from 'react'
 import { Layout } from './components/layout/layout'
 import { AuthGuard } from './components/auth/auth-guard'
 import { PageErrorBoundary } from './components/ui/error-boundary'
 
 // Lazy load pages for code splitting
-const LoginPage = lazy(() => import('./components/pages/login-page-enhanced'))
+const LoginPage = lazy(() => import('./components/pages/login-page'))
 const DashboardPage = lazy(() => import('./components/pages/dashboard-page'))
-const PropertiesPage = lazy(() => import('./components/pages/properties-page'))
 const PropertyDetailsPage = lazy(() => import('./components/pages/property-details-page'))
 const ServicesPage = lazy(() => import('./components/pages/services-page'))
 const ServiceSchedulingPage = lazy(() => import('./components/pages/service-scheduling-page-simple'))

@@ -23,7 +23,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { 
 	User,
 	Shield,
-	Smartphone,
 	Globe,
 	Key,
 	Trash2,
@@ -40,7 +39,6 @@ import {
 	removeDemoPasskey, 
 	getDemoPasskeysForUser,
 	isPasskeySupported,
-	isPlatformAuthenticatorAvailable
 } from '@/lib/auth/demo-passkey'
 
 // Mock authentication methods for demo
@@ -366,7 +364,7 @@ export default function AccountSettingsPage() {
 										<div className="flex items-center justify-between">
 											<div>
 												<p className="font-medium">Set up Passkeys for enhanced security</p>
-												<p className="text-sm">Passkeys provide the most secure and convenient way to sign in using your device's built-in authentication.</p>
+												<p className="text-sm">Passkeys provide the most secure and convenient way to sign in using your device&rsquo;s built-in authentication.</p>
 											</div>
 											<Button
 												size="sm"

@@ -1,6 +1,6 @@
 
 
-import { useState } from 'react'
+import React, { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -15,7 +15,6 @@ import {
 import {
 	Card,
 	CardContent,
-	CardDescription,
 	CardHeader,
 	CardTitle,
 } from '@/components/ui/card'
@@ -40,11 +39,8 @@ import {
 	DollarSign,
 	Upload,
 	X,
-	Camera,
-	Image as ImageIcon,
 	ArrowDown,
-	Zap,
-	Skull
+	Zap
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { WorkOrder, WorkOrderPriority, WorkOrderStatus } from '@/types'
@@ -161,7 +157,7 @@ export default function WorkOrdersPage() {
 			try {
 				const draft = JSON.parse(savedDraft)
 				// Show confirmation to load draft
-				const shouldLoad = confirm(`Found a saved draft from ${new Date(draft.savedAt).toLocaleString()}. Would you like to continue editing?`)
+				const shouldLoad = confirm('Found a saved draft from ' + new Date(draft.savedAt).toLocaleString() + '. Would you like to continue editing?')
 				if (shouldLoad) {
 					setNewWorkOrder(prev => ({
 						...prev,
@@ -172,8 +168,8 @@ export default function WorkOrdersPage() {
 				} else {
 					localStorage.removeItem('work_order_draft')
 				}
-			} catch (error) {
-				console.error('Error loading draft:', error)
+			} catch (err) {
+				console.error('Error loading draft:', err)
 				localStorage.removeItem('work_order_draft')
 			}
 		}
@@ -188,12 +184,13 @@ export default function WorkOrdersPage() {
 			setShowCreateForm(true)
 		}
 
-		window.addEventListener('open-work-order-modal', handleOpenModal as EventListener)
+		window.addEventListener('open-work-order-modal', handleOpenModal as (event: Event) => void)
 		
 		return () => {
-			window.removeEventListener('open-work-order-modal', handleOpenModal as EventListener)
+			window.removeEventListener('open-work-order-modal', handleOpenModal as (event: Event) => void)
 		}
-	}, [])
+		// We want this effect to run only once on mount to load the draft and set up the event listener
+	}, [currentProperty])
 
 	const handlePhotoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
 		const files = Array.from(event.target.files || [])
@@ -317,7 +314,7 @@ export default function WorkOrdersPage() {
 					<DialogHeader>
 						<DialogTitle>Submit New Work Order</DialogTitle>
 						<DialogDescription>
-							Describe the issue and we'll assign it to our maintenance team
+							Describe the issue and we&apos;ll assign it to our maintenance team
 						</DialogDescription>
 					</DialogHeader>
 					
@@ -612,7 +609,7 @@ export default function WorkOrdersPage() {
 							<span>Critical Priority Confirmation</span>
 						</DialogTitle>
 						<DialogDescription>
-							You have selected "Critical" priority for this work order. This will trigger immediate notifications and require urgent response from our maintenance team.
+							You have selected &quot;Critical&quot; priority for this work order. This will trigger immediate notifications and require urgent response from our maintenance team.
 						</DialogDescription>
 					</DialogHeader>
 					

@@ -1,8 +1,6 @@
 
 
-import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import {
 	DropdownMenu,
@@ -13,18 +11,10 @@ import {
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/components/ui/select'
 import { 
 	Search,
 	Bell,
 	Menu,
-	Building,
 	User,
 	Settings,
 	LogOut,
@@ -40,65 +30,11 @@ import { ThemeToggle } from '../theme-toggle'
 import debug from 'debug'
 
 const logger = debug('app:component:header')
-import { Property } from '@/types'
 import { PropertySelectorCompact } from '@/components/properties/property-selector'
 
-interface PropertySelectorProps {
-	properties: Property[]
-	currentProperty: Property | null
-	onPropertyChange: (propertyId: string) => void
-}
 
-function PropertySelector({ properties, currentProperty, onPropertyChange }: PropertySelectorProps) {
-	if (properties.length <= 1) return null
-
-	return (
-		<div className="flex items-center space-x-2">
-			<Building className="w-4 h-4 text-gray-500" />
-			<Select 
-				value={currentProperty?.id || ''}
-				onValueChange={onPropertyChange}
-			>
-				<SelectTrigger className="w-48">
-					<SelectValue placeholder="Select property">
-						{currentProperty ? (
-							<div className="flex items-center space-x-2">
-								<span className="font-medium">{currentProperty.displayName}</span>
-								<Badge variant="outline" className="text-xs">
-									{currentProperty.type}
-								</Badge>
-							</div>
-						) : (
-							'Select property'
-						)}
-					</SelectValue>
-				</SelectTrigger>
-				<SelectContent>
-					{properties.map((property) => (
-						<SelectItem key={property.id} value={property.id}>
-							<div className="flex items-center justify-between w-full">
-								<span className="font-medium">{property.displayName}</span>
-								<div className="flex items-center space-x-1 ml-2">
-									<Badge variant="outline" className="text-xs">
-										{property.type}
-									</Badge>
-									{property.rental.enabled && (
-										<Badge variant="secondary" className="text-xs">
-											Rental
-										</Badge>
-									)}
-								</div>
-							</div>
-						</SelectItem>
-					))}
-				</SelectContent>
-			</Select>
-		</div>
-	)
-}
 
 function CommandPaletteTrigger() {
-	const [open, setOpen] = useState(false)
 
 	const handleClick = () => {
 		// Trigger the command palette by dispatching the keyboard event
@@ -343,8 +279,7 @@ function UserMenu() {
 }
 
 export function Header() {
-	const { currentProperty, properties, switchProperty } = useProperties()
-	const { sidebarCollapsed, toggleSidebar } = useUI()
+	const { toggleSidebar } = useUI()
 
 	return (
 		<header className="bg-background border-b border-border px-4 lg:px-6 py-3">

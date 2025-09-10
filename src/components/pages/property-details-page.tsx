@@ -1,6 +1,6 @@
 
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -14,21 +14,15 @@ import {
 	Bath, 
 	Car,
 	Waves,
-	Phone,
-	Mail,
-	User,
 	AlertTriangle,
 	Grid3X3,
 	Camera,
-	ExternalLink,
-	ArrowLeft,
 	Settings
 } from 'lucide-react'
 import { PropertyImageGallery } from '@/components/properties/property-image-gallery'
 import { PropertyMap } from '@/components/properties/property-map'
 import { PropertyOwnerInfo } from '@/components/properties/property-owner-info'
 import { useProperties } from '@/lib/stores/app-store'
-import { cn } from '@/lib/utils'
 
 // Extended mock property data with all required fields from the user story
 const mockPropertiesExtended = [
@@ -330,7 +324,7 @@ export default function PropertyDetailsPage() {
 					<AlertTriangle className="w-12 h-12 text-amber-500 mx-auto mb-4" />
 					<h1 className="text-xl font-semibold mb-2">Property Not Found</h1>
 					<p className="text-muted-foreground mb-4">
-						The property with ID "{propertyId}" could not be found.
+						The property with ID &ldquo;{propertyId}&rdquo; could not be found.
 					</p>
 				</div>
 			</div>

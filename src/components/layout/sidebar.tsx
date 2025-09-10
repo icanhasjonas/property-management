@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useLocation } from 'react-router-dom'
 import { cn } from '@/lib/utils'
@@ -14,8 +14,6 @@ import {
 	ScrollText,
 	Settings,
 	Users,
-	Menu,
-	X,
 	ChevronLeft,
 	ChevronRight,
 	Info,

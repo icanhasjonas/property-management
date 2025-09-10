@@ -5,8 +5,6 @@ import { client, server, utils } from '@passwordless-id/webauthn'
 import type { 
 	AuthenticationJSON, 
 	RegistrationJSON, 
-	RegistrationInfo, 
-	AuthenticationInfo,
 	CredentialInfo,
 	NamedAlgo
 } from '@passwordless-id/webauthn/dist/esm/types'
@@ -159,7 +157,7 @@ export async function verifyRegistration(
 	challenge: string
 ): Promise<boolean> {
 	try {
-		const verification = await server.verifyRegistration(
+		await server.verifyRegistration(
 			registration,
 			{
 				challenge,
@@ -190,7 +188,7 @@ export async function verifyAuthentication(
 			transports: [] // Not available in this context
 		}
 
-		const verification = await server.verifyAuthentication(
+		await server.verifyAuthentication(
 			authentication,
 			credentialInfo,
 			{

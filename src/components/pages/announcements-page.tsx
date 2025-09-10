@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Plus, Search, Filter, Bell, Clock, Users, AlertTriangle } from 'lucide-react'
 import { PageWrapper } from '../layout/page-wrapper'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '../ui/card'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import { Badge } from '../ui/badge'
@@ -10,7 +10,6 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select'
 import { Textarea } from '../ui/textarea'
 import { Label } from '../ui/label'
-import { Switch } from '../ui/switch'
 import { toast } from 'sonner'
 import { communityAPI, type Announcement } from '../../lib/api/community'
 import { useAuth } from '../../lib/stores/app-store'
@@ -45,25 +44,25 @@ export default function AnnouncementsPage() {
 
 	useEffect(() => {
 		loadAnnouncements()
-	}, [])
+	}, [loadAnnouncements])
 
 	useEffect(() => {
 		filterAnnouncements()
-	}, [announcements, searchTerm, filterPriority])
+	}, [announcements, searchTerm, filterPriority, filterAnnouncements])
 
-	async function loadAnnouncements() {
+	const loadAnnouncements = useCallback(async () => {
 		try {
 			setLoading(true)
 			const data = await communityAPI.getAnnouncements(user?.id || 'demo-user')
 			setAnnouncements(data)
-		} catch (error) {
+		} catch {
 			toast.error('Error loading announcements. Please try again later.')
 		} finally {
 			setLoading(false)
 		}
-	}
+	}, [user?.id])
 
-	function filterAnnouncements() {
+	const filterAnnouncements = useCallback(() => {
 		let filtered = announcements
 
 		// Filter by search term
@@ -80,7 +79,7 @@ export default function AnnouncementsPage() {
 		}
 
 		setFilteredAnnouncements(filtered)
-	}
+	}, [announcements, searchTerm, filterPriority])
 
 	async function handleMarkAsRead(announcementId: string) {
 		try {
@@ -100,7 +99,7 @@ export default function AnnouncementsPage() {
 			}))
 
 			toast.success('Announcement marked as read. Thank you for staying informed.')
-		} catch (error) {
+		} catch {
 			toast.error('Failed to mark announcement as read.')
 		}
 	}
@@ -134,7 +133,7 @@ export default function AnnouncementsPage() {
 			})
 
 			toast.success('Your announcement has been published to the community.')
-		} catch (error) {
+		} catch {
 			toast.error('Error creating announcement. Please try again later.')
 		} finally {
 			setIsSubmitting(false)
@@ -165,7 +164,7 @@ export default function AnnouncementsPage() {
 		}
 	}
 
-	function getTargetAudienceIcon(targetAudience: Announcement['targetAudience']) {
+	function getTargetAudienceIcon(_targetAudience: Announcement['targetAudience']) {
 		return <Users className="h-4 w-4" />
 	}
 

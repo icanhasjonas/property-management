@@ -1,4 +1,4 @@
-import { Service, PropertyService } from '@/types'
+import { Service, PropertyService, PropertyType } from '@/types'
 import { mockServices, mockPropertyServices } from './mock-data'
 
 // Simulate API delay
@@ -16,7 +16,7 @@ export async function getServices(): Promise<Service[]> {
 export async function getServicesByPropertyType(propertyType: string): Promise<Service[]> {
 	await delay(150)
 	return mockServices.filter(service => 
-		service.availableForTypes.includes(propertyType as any)
+		service.availableForTypes.includes(propertyType as PropertyType)
 	)
 }
 

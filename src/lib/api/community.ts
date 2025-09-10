@@ -275,7 +275,7 @@ class CommunityAPI {
 	}
 
 	// Announcements API
-	async getAnnouncements(userId: string): Promise<Announcement[]> {
+	async getAnnouncements(_userId: string): Promise<Announcement[]> {
 		await new Promise(resolve => setTimeout(resolve, 300))
 		// Filter announcements based on user permissions and target audience
 		// For now, return all announcements

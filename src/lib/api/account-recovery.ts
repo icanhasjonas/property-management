@@ -75,7 +75,7 @@ function getStoredRecoveryRequests(): AccountRecovery[] {
 		const stored = localStorage.getItem(RECOVERY_REQUESTS_KEY)
 		if (stored) {
 			const parsed = JSON.parse(stored)
-			return parsed.map((req: any) => ({
+			return parsed.map((req: AccountRecovery & { expiresAt: string; createdAt: string; approvedAt?: string; completedAt?: string }) => ({
 				...req,
 				expiresAt: new Date(req.expiresAt),
 				createdAt: new Date(req.createdAt),
@@ -101,7 +101,7 @@ function generateRecoveryToken(): string {
 	return 'recovery-' + Math.random().toString(36).substr(2, 16) + Date.now().toString(36)
 }
 
-function logRecoveryAction(action: string, details: any) {
+function logRecoveryAction(action: string, details: Record<string, unknown>) {
 	try {
 		const audit = JSON.parse(localStorage.getItem(RECOVERY_AUDIT_KEY) || '[]')
 		audit.push({
@@ -420,7 +420,13 @@ export class AccountRecoveryAPI {
 	}
 
 	// Get recovery audit log
-	static async getRecoveryAuditLog(): Promise<any[]> {
+	static async getRecoveryAuditLog(): Promise<Array<{
+		timestamp: string
+		action: string
+		details: Record<string, unknown>
+		ipAddress: string
+		userAgent: string
+	}>> {
 		await new Promise(resolve => setTimeout(resolve, 200))
 		
 		try {

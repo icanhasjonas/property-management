@@ -1,23 +1,17 @@
 
 
-import { useState, useEffect } from 'react'
-import { Button } from '@/components/ui/button'
+import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
-	SelectValue,
 } from '@/components/ui/select'
 import { 
 	Building, 
-	ChevronDown,
-	Search,
-	MapPin,
-	Users
+	ChevronDown
 } from 'lucide-react'
-import { cn } from '@/lib/utils'
 import { usePropertyNavigation } from '@/lib/navigation'
 import { useProperties } from '@/lib/stores/app-store'
 import { useLocation } from 'react-router-dom'
@@ -85,16 +79,9 @@ const mockProperties = [
 
 export function PropertySelector() {
 	const [selectedProperty, setSelectedProperty] = useState(mockProperties[0].id)
-	const [isOpen, setIsOpen] = useState(false)
-	const [searchTerm, setSearchTerm] = useState('')
 	const { goToPropertyDashboard } = usePropertyNavigation()
 
 	const currentProperty = mockProperties.find(p => p.id === selectedProperty) || mockProperties[0]
-	
-	const filteredProperties = mockProperties.filter(property =>
-		property.displayName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-		property.id.toLowerCase().includes(searchTerm.toLowerCase())
-	)
 
 	const handlePropertyChange = (propertyId: string) => {
 		setSelectedProperty(propertyId)
@@ -131,7 +118,7 @@ export function PropertySelector() {
 				</SelectTrigger>
 				
 				<SelectContent className="w-[280px]">
-					{filteredProperties.map((property) => (
+					{mockProperties.map((property) => (
 						<SelectItem key={property.id} value={property.id}>
 							<div className="flex items-center space-x-3 py-2">
 								<div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 bg-muted">

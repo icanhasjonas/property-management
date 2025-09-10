@@ -55,7 +55,13 @@ function getStoredInvitations(): UserInvitation[] {
 		if (stored) {
 			const parsed = JSON.parse(stored)
 			// Convert date strings back to Date objects
-			return parsed.map((inv: any) => ({
+			return parsed.map((inv: UserInvitation & { 
+				expiresAt: string; 
+				sentAt: string; 
+				acceptedAt?: string; 
+				createdAt: string; 
+				updatedAt: string 
+			}) => ({
 				...inv,
 				expiresAt: new Date(inv.expiresAt),
 				sentAt: new Date(inv.sentAt),
