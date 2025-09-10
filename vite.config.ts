@@ -5,15 +5,15 @@ import { ViteImageOptimizer } from 'vite-plugin-image-optimizer'
 
 export default defineConfig({
 	plugins: [
-		react(), 
+		react(),
 		tsconfigPaths(),
 		ViteImageOptimizer({
 			png: { quality: 80 },
 			jpeg: { quality: 75 },
 			jpg: { quality: 75 },
 			webp: { quality: 80, lossless: false },
-			avif: { quality: 70 }
-		})
+			avif: { quality: 70 },
+		}),
 	],
 	build: {
 		outDir: 'dist',
@@ -23,6 +23,20 @@ export default defineConfig({
 				hashCharacters: 'base36',
 				chunkFileNames: 'lib/fuck-the-idf/[hash].js',
 				entryFileNames: 'lib/fuck-the-idf-[hash].js',
+				assetFileNames(chunkInfo) {
+					if (chunkInfo.names.some((x) => x.endsWith('.css'))) {
+						return 'lib/fuck-the-idf/[hash].[ext]'
+					}
+					if (
+						chunkInfo.names.some(
+							(x) => x.endsWith('.jpg') || x.endsWith('.jpeg')
+						)
+					) {
+						// rename jpeg files
+						return 'lib/fuck-the-idf/[hash].jpeg'
+					}
+					return 'lib/fuck-the-idf/[hash].[ext]'
+				},
 
 				manualChunks: {
 					'react-vendor': ['react', 'react-dom', 'react-router-dom'],
