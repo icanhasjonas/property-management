@@ -2,17 +2,28 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react-swc'
 import tsconfigPaths from 'vite-tsconfig-paths'
 import { ViteImageOptimizer } from 'vite-plugin-image-optimizer'
+import { setupPlugins } from '@responsive-image/vite-plugin'
+import { inspect } from 'node:util'
 
 export default defineConfig({
 	plugins: [
 		react(),
 		tsconfigPaths(),
+		setupPlugins({
+			cache: true,
+			lqip: { type: 'thumbhash' },
+			include: /^[^?]+\.(jpg|jpeg|png)\?.*responsive.*$/,
+			w: [320, 640, 768, 1024, 1280, 1920],
+			format: ['original', 'avif', 'webp'],
+		}),
 		ViteImageOptimizer({
+			cache: true,
+			cacheLocation: '.build/image-cache',
 			png: { quality: 80 },
 			jpeg: { quality: 75 },
 			jpg: { quality: 75 },
 			webp: { quality: 80, lossless: false },
-			avif: { quality: 70 },
+			avif: { quality: 70, lossless: false },
 			svg: {
 				plugins: [{ name: 'removeViewBox' }, { name: 'sortAttrs' }],
 			},
@@ -22,6 +33,18 @@ export default defineConfig({
 		outDir: 'dist',
 		sourcemap: true,
 		rollupOptions: {
+			onwarn(warning, warn) {
+				//console.log(inspect(warning, { depth: 5, colors: true }))
+				// Suppress ResponsiveImage sourcemap warnings
+				if (
+					warning.code === 'SOURCEMAP_BROKEN' &&
+					warning.plugin !== undefined &&
+					warning.plugin.startsWith('responsive-image/')
+				) {
+					return
+				}
+				warn(warning)
+			},
 			output: {
 				hashCharacters: 'base36',
 				chunkFileNames: 'lib/fuck-the-idf/[hash].js',

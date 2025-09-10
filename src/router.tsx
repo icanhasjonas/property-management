@@ -23,6 +23,7 @@ const AnnouncementsPage = lazy(() => import('./components/pages/announcements-pa
 const UsageTrackingPage = lazy(() => import('./components/pages/usage-tracking-page'))
 const DelegationManagementPage = lazy(() => import('./components/pages/delegation-management-page'))
 const DebugChartsPage = lazy(() => import('./components/pages/debug-charts-page'))
+const DebugPicturePage = lazy(() => import('./components/pages/debug-picture-page'))
 
 // OAuth callback pages (need to be sync for proper redirect handling)
 import GoogleCallbackPage from './components/pages/auth/google-callback-page'
@@ -218,6 +219,14 @@ export const router = createBrowserRouter([
 				element: (
 					<LazyPage>
 						<DebugChartsPage />
+					</LazyPage>
+				),
+			},
+			{
+				path: 'debug/picture',
+				element: (
+					<LazyPage>
+						<DebugPicturePage />
 					</LazyPage>
 				),
 			},

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AlertTriangle, Home, RefreshCw, ArrowLeft, Bug, ChevronDown, ChevronUp } from 'lucide-react'
+import { AlertTriangle, Home, RefreshCw, ArrowLeft, Bug, ChevronDown, ChevronUp, Copy, Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -20,6 +20,7 @@ export default function ErrorPage({
 }: ErrorPageProps) {
 	const navigate = useNavigate()
 	const [showFullDetails, setShowFullDetails] = useState(false)
+	const [copied, setCopied] = useState(false)
 
 	const handleGoHome = () => {
 		if (resetError) {
@@ -37,6 +38,33 @@ export default function ErrorPage({
 			resetError()
 		} else {
 			window.location.reload()
+		}
+	}
+
+	const handleCopyError = async () => {
+		if (!error) return
+		
+		const errorDetails = `Error Details:
+Message: ${error.message}
+Stack: ${error.stack || 'No stack trace available'}
+Timestamp: ${new Date().toISOString()}
+URL: ${window.location.href}
+User Agent: ${navigator.userAgent}`
+
+		try {
+			await navigator.clipboard.writeText(errorDetails)
+			setCopied(true)
+			setTimeout(() => setCopied(false), 2000)
+		} catch (err) {
+			// Fallback for older browsers
+			const textArea = document.createElement('textarea')
+			textArea.value = errorDetails
+			document.body.appendChild(textArea)
+			textArea.select()
+			document.execCommand('copy')
+			document.body.removeChild(textArea)
+			setCopied(true)
+			setTimeout(() => setCopied(false), 2000)
 		}
 	}
 
@@ -149,14 +177,33 @@ export default function ErrorPage({
 									</div>
 								</AlertDescription>
 							</Alert>
-							<Button 
-								variant="ghost" 
-								size="sm" 
-								onClick={handleReportError}
-								className="w-full mt-2"
-							>
-								Report This Error
-							</Button>
+							<div className="grid grid-cols-2 gap-2 mt-2">
+								<Button 
+									variant="ghost" 
+									size="sm" 
+									onClick={handleCopyError}
+									className="flex items-center"
+								>
+									{copied ? (
+										<>
+											<Check className="w-4 h-4 mr-2" />
+											Copied!
+										</>
+									) : (
+										<>
+											<Copy className="w-4 h-4 mr-2" />
+											Copy Details
+										</>
+									)}
+								</Button>
+								<Button 
+									variant="ghost" 
+									size="sm" 
+									onClick={handleReportError}
+								>
+									Report Error
+								</Button>
+							</div>
 						</CardContent>
 					</Card>
 				)}

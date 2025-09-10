@@ -1,4 +1,5 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react'
+import { Copy, Check } from 'lucide-react'
 import ErrorPage from '@/components/pages/error-page'
 
 interface Props {
@@ -11,6 +12,7 @@ interface Props {
 interface State {
 	hasError: boolean
 	error?: Error
+	copied?: boolean
 }
 
 export class ErrorBoundary extends Component<Props, State> {
@@ -38,7 +40,34 @@ export class ErrorBoundary extends Component<Props, State> {
 	}
 
 	private resetError = () => {
-		this.setState({ hasError: false, error: undefined })
+		this.setState({ hasError: false, error: undefined, copied: false })
+	}
+
+	private copyErrorDetails = async () => {
+		if (!this.state.error) return
+		
+		const errorDetails = `Error Details:
+Message: ${this.state.error.message}
+Stack: ${this.state.error.stack || 'No stack trace available'}
+Timestamp: ${new Date().toISOString()}
+URL: ${window.location.href}
+User Agent: ${navigator.userAgent}`
+
+		try {
+			await navigator.clipboard.writeText(errorDetails)
+			this.setState({ copied: true })
+			setTimeout(() => this.setState({ copied: false }), 2000)
+		} catch (err) {
+			// Fallback for older browsers
+			const textArea = document.createElement('textarea')
+			textArea.value = errorDetails
+			document.body.appendChild(textArea)
+			textArea.select()
+			document.execCommand('copy')
+			document.body.removeChild(textArea)
+			this.setState({ copied: true })
+			setTimeout(() => this.setState({ copied: false }), 2000)
+		}
 	}
 
 	public componentDidUpdate(prevProps: Props) {
@@ -96,12 +125,32 @@ export class ErrorBoundary extends Component<Props, State> {
 							</pre>
 						</details>
 					)}
-					<button 
-						onClick={this.resetError}
-						className="mt-2 text-xs text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 underline"
-					>
-						Try again
-					</button>
+					<div className="mt-2 flex gap-2">
+						<button 
+							onClick={this.resetError}
+							className="text-xs text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 underline"
+						>
+							Try again
+						</button>
+						{showDetails && (
+							<button 
+								onClick={this.copyErrorDetails}
+								className="text-xs text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 underline flex items-center gap-1"
+							>
+								{this.state.copied ? (
+									<>
+										<Check className="w-3 h-3" />
+										Copied!
+									</>
+								) : (
+									<>
+										<Copy className="w-3 h-3" />
+										Copy details
+									</>
+								)}
+							</button>
+						)}
+					</div>
 				</div>
 			)
 		}
