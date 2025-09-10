@@ -42,14 +42,6 @@ export default function AnnouncementsPage() {
 		targetAudience: 'all',
 	})
 
-	useEffect(() => {
-		loadAnnouncements()
-	}, [loadAnnouncements])
-
-	useEffect(() => {
-		filterAnnouncements()
-	}, [announcements, searchTerm, filterPriority, filterAnnouncements])
-
 	const loadAnnouncements = useCallback(async () => {
 		try {
 			setLoading(true)
@@ -80,6 +72,14 @@ export default function AnnouncementsPage() {
 
 		setFilteredAnnouncements(filtered)
 	}, [announcements, searchTerm, filterPriority])
+
+	useEffect(() => {
+		loadAnnouncements()
+	}, [loadAnnouncements])
+
+	useEffect(() => {
+		filterAnnouncements()
+	}, [announcements, searchTerm, filterPriority, filterAnnouncements])
 
 	async function handleMarkAsRead(announcementId: string) {
 		try {

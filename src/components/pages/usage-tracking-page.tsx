@@ -128,18 +128,6 @@ export default function UsageTrackingPage() {
 		readingDate: new Date(),
 	})
 
-	useEffect(() => {
-		if (currentProperty) {
-			loadUsageData()
-		}
-	}, [currentProperty, loadUsageData])
-
-	useEffect(() => {
-		if (currentProperty && selectedMeterTypes.length > 0) {
-			loadChartData()
-		}
-	}, [currentProperty, selectedMeterTypes, loadChartData])
-
 	const loadUsageData = useCallback(async () => {
 		if (!currentProperty) return
 		
@@ -182,6 +170,18 @@ export default function UsageTrackingPage() {
 			console.error('Failed to load chart data:', err)
 		}
 	}, [currentProperty, selectedMeterTypes])
+
+	useEffect(() => {
+		if (currentProperty) {
+			loadUsageData()
+		}
+	}, [currentProperty, loadUsageData])
+
+	useEffect(() => {
+		if (currentProperty && selectedMeterTypes.length > 0) {
+			loadChartData()
+		}
+	}, [currentProperty, selectedMeterTypes, loadChartData])
 
 	async function handleAddReading() {
 		if (!currentProperty) return

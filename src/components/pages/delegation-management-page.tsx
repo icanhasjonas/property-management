@@ -332,7 +332,17 @@ export default function DelegationManagementPage() {
 										onValueChange={(value) => setFormData(prev => ({ ...prev, templateId: value }))}
 									>
 										<SelectTrigger>
-											<SelectValue placeholder="Select access level" />
+											<SelectValue placeholder="Select access level">
+												{formData.templateId && (() => {
+													const selectedTemplate = templates.find(t => t.id === formData.templateId)
+													return selectedTemplate && (
+														<div className="flex items-center gap-2">
+															{getDelegationTypeIcon(selectedTemplate.delegationType)}
+															<span className="font-medium">{selectedTemplate.name}</span>
+														</div>
+													)
+												})()}
+											</SelectValue>
 										</SelectTrigger>
 										<SelectContent>
 											{templates.map((template) => (

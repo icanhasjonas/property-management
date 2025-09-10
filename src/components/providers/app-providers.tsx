@@ -1,20 +1,7 @@
-
-
 import React, { useEffect } from 'react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Toaster } from '@/components/ui/sonner'
 import { useAuth, useProperties } from '@/lib/stores/app-store'
 import { getUserProperties } from '@/lib/api/client-properties'
-
-// Create a client
-const queryClient = new QueryClient({
-	defaultOptions: {
-		queries: {
-			staleTime: 60 * 1000, // 1 minute
-			retry: 1,
-		},
-	},
-})
 
 function AppInitializer({ children }: { children: React.ReactNode }) {
 	const { user, isAuthenticated, login } = useAuth()
@@ -27,7 +14,7 @@ function AppInitializer({ children }: { children: React.ReactNode }) {
 				// Get user from cookie (set by server action)
 				const userInfo = document.cookie
 					.split('; ')
-					.find(row => row.startsWith('user-info='))
+					.find((row) => row.startsWith('user-info='))
 					?.split('=')[1]
 
 				if (userInfo && !isAuthenticated) {
@@ -39,7 +26,7 @@ function AppInitializer({ children }: { children: React.ReactNode }) {
 				if (isAuthenticated && user) {
 					const properties = await getUserProperties(user.id)
 					setProperties(properties)
-					
+
 					// Initialize property context with validation
 					initializePropertyContext()
 				}
@@ -56,11 +43,9 @@ function AppInitializer({ children }: { children: React.ReactNode }) {
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
 	return (
-		<QueryClientProvider client={queryClient}>
-			<AppInitializer>
-				{children}
-				<Toaster position="top-right" />
-			</AppInitializer>
-		</QueryClientProvider>
+		<AppInitializer>
+			{children}
+			<Toaster position="top-right" />
+		</AppInitializer>
 	)
 }

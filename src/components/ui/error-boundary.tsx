@@ -41,6 +41,13 @@ export class ErrorBoundary extends Component<Props, State> {
 		this.setState({ hasError: false, error: undefined })
 	}
 
+	public componentDidUpdate(prevProps: Props) {
+		// Reset error state when children change (e.g., due to navigation)
+		if (prevProps.children !== this.props.children && this.state.hasError) {
+			this.setState({ hasError: false, error: undefined })
+		}
+	}
+
 	public render() {
 		if (this.state.hasError) {
 			// Use custom fallback if provided

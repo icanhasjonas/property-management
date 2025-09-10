@@ -22,6 +22,9 @@ export default function ErrorPage({
 	const [showFullDetails, setShowFullDetails] = useState(false)
 
 	const handleGoHome = () => {
+		if (resetError) {
+			resetError()
+		}
 		navigate('/dashboard')
 	}
 
