@@ -1,7 +1,7 @@
 
 
 import { createContext, useContext, ReactNode } from 'react'
-import { PermissionType } from '@/types'
+import { PermissionType, Contract } from '@/types'
 import { hasPermission, getUserPermissions, canViewOwnerInfo, isAdmin, getPermissionDetails } from '@/lib/permissions'
 
 interface PermissionsContextType {
@@ -12,7 +12,7 @@ interface PermissionsContextType {
 	getPermissionDetails: (permission: PermissionType, propertyId?: string) => {
 		hasPermission: boolean
 		source: 'direct' | 'contract' | 'none'
-		contract?: any
+		contract?: Contract
 		expiresAt?: Date
 		notes?: string
 	}

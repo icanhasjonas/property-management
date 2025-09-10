@@ -75,7 +75,7 @@ const mockProperties = [
 		}
 	}
 ]
-import { Service, PropertyService } from '@/types'
+import { Service, PropertyService, Property, ServiceConfiguration } from '@/types'
 import { cn } from '@/lib/utils'
 
 // Service category icons
@@ -105,8 +105,8 @@ const serviceIcons = {
 interface ServiceCardProps {
 	service: Service
 	propertyService?: PropertyService
-	property: any
-	onSubscribe: (serviceId: string, tierId?: string, options?: any) => void
+	property: { id: string; displayName: string; type: string; specifications?: Record<string, any>; [key: string]: any }
+	onSubscribe: (serviceId: string, tierId?: string, options?: ServiceConfiguration & { startDate?: Date; notes?: string; customConfiguration?: ServiceConfiguration }) => void
 	onUnsubscribe: (serviceId: string) => void
 	onChangeTier: (serviceId: string, newTierId: string) => void
 	onViewDetails: (service: Service) => void
@@ -128,11 +128,11 @@ function ServiceCard({ service, propertyService, property, onSubscribe, onUnsubs
 			
 			switch (method) {
 				case 'per_bedroom':
-					return baseAmount * property.specifications.bedrooms
+					return baseAmount * property.specifications?.bedrooms
 				case 'per_occupant':
-					return baseAmount * property.specifications.maxOccupancy
+					return baseAmount * property.specifications?.maxOccupancy
 				case 'per_sqm':
-					return baseAmount * property.specifications.internalSqm
+					return baseAmount * property.specifications?.internalSqm
 				case 'pool_size_and_material':
 					// Example calculation for pool
 					if (property.pool) {
@@ -143,7 +143,7 @@ function ServiceCard({ service, propertyService, property, onSubscribe, onUnsubs
 					}
 					return service.tiers?.[0]?.price || 0
 				case 'plot_size':
-					return Math.round((property.specifications.plotSizeSqm || 0) * 2)
+					return Math.round((property.specifications?.plotSizeSqm || 0) * 2)
 				default:
 					return baseAmount
 			}
@@ -395,7 +395,7 @@ export default function ServicesPage() {
 		{ id: 'pool', name: 'Pool', icon: Waves }
 	]
 
-	const handleSubscribe = async (serviceId: string, tierId?: string, options?: any) => {
+	const handleSubscribe = async (serviceId: string, tierId?: string, options?: ServiceConfiguration & { startDate?: Date; notes?: string; customConfiguration?: ServiceConfiguration }) => {
 		try {
 			const request: ServiceSubscriptionRequest = {
 				serviceId,
@@ -416,9 +416,10 @@ export default function ServicesPage() {
 			// Reload services to reflect changes
 			await loadPropertyServices()
 			
-		} catch (err: any) {
+		} catch (err: unknown) {
 			console.error('Subscription failed:', err)
-			toast.error(err?.message || 'Failed to subscribe to service')
+			const errorMessage = err instanceof Error ? err.message : 'Failed to subscribe to service'
+			toast.error(errorMessage)
 		}
 	}
 
@@ -430,9 +431,10 @@ export default function ServicesPage() {
 			// Reload services to reflect changes
 			await loadPropertyServices()
 			
-		} catch (err: any) {
+		} catch (err: unknown) {
 			console.error('Unsubscription failed:', err)
-			toast.error(err?.message || 'Failed to unsubscribe from service')
+			const errorMessage = err instanceof Error ? err.message : 'Failed to unsubscribe from service'
+			toast.error(errorMessage)
 		}
 	}
 
@@ -449,9 +451,10 @@ export default function ServicesPage() {
 			// Reload services to reflect changes
 			await loadPropertyServices()
 			
-		} catch (err: any) {
+		} catch (err: unknown) {
 			console.error('Tier change failed:', err)
-			toast.error(err?.message || 'Failed to change service tier')
+			const errorMessage = err instanceof Error ? err.message : 'Failed to change service tier'
+			toast.error(errorMessage)
 		}
 	}
 

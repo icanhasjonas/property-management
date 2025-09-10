@@ -2,7 +2,9 @@ import { Service, PropertyService } from '@/types'
 import { mockServices, mockPropertyServices } from './mock-data'
 
 // Simulate API delay
-const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
+function delay(ms: number): Promise<void> {
+	return new Promise(resolve => setTimeout(resolve, ms))
+}
 
 // Get all available services
 export async function getServices(): Promise<Service[]> {

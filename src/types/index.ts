@@ -39,6 +39,153 @@ export interface UserSession {
 	createdAt: Date
 }
 
+// Authentication Credentials
+export interface PasskeyCredential {
+	type: 'passkey'
+	id: string
+	publicKey: string
+	challenge?: string
+	transports?: string[]
+}
+
+export interface PasswordCredential {
+	type: 'password'
+	hashedPassword: string
+	salt: string
+}
+
+export interface OAuthCredential {
+	type: 'oauth'
+	providerId: 'google' | 'microsoft'
+	accessToken: string
+	refreshToken?: string
+	expiresAt: Date
+	userInfo: {
+		email: string
+		name: string
+		picture?: string
+	}
+}
+
+export type AuthCredential = PasskeyCredential | PasswordCredential | OAuthCredential
+
+// Service Configurations
+export interface PoolConfiguration {
+	poolSize?: number
+	chemicalType?: 'chlorine' | 'saltwater' | 'mineral'
+	cleaningFrequency?: 'daily' | 'weekly' | 'bi-weekly'
+	equipment?: string[]
+	heatingSystem?: string
+	coverType?: string
+}
+
+export interface SecurityConfiguration {
+	cameraCount?: number
+	systemType?: 'basic' | 'advanced' | 'premium'
+	monitoringHours?: '24/7' | 'daytime' | 'nighttime'
+	accessControlType?: string
+	emergencyResponse?: boolean
+}
+
+export interface MaintenanceConfiguration {
+	frequency?: 'weekly' | 'bi-weekly' | 'monthly' | 'quarterly'
+	scope?: 'basic' | 'full' | 'premium'
+	includedServices?: string[]
+	materialPreferences?: string[]
+	accessInstructions?: string
+}
+
+export interface UtilityConfiguration {
+	connectionType?: string
+	capacity?: number
+	provider?: string
+	backupRequired?: boolean
+}
+
+export interface LandscapingConfiguration {
+	gardenType?: 'tropical' | 'minimalist' | 'traditional'
+	maintenanceLevel?: 'basic' | 'standard' | 'premium'
+	irrigation?: boolean
+	plantTypes?: string[]
+}
+
+export type ServiceConfiguration = 
+	| PoolConfiguration
+	| SecurityConfiguration 
+	| MaintenanceConfiguration
+	| UtilityConfiguration
+	| LandscapingConfiguration
+	| { [key: string]: string | number | boolean | Date }
+
+// Technical Specifications
+export interface PoolEquipmentSpecs {
+	pumpType?: string
+	filterType?: string
+	heaterCapacity?: number
+	chemicalSystemType?: string
+	maxFlowRate?: number
+	poolVolume?: number
+}
+
+export interface InternetSpecs {
+	downloadSpeed?: number
+	uploadSpeed?: number
+	provider?: string
+	routerModel?: string
+	wifiStandard?: string
+	coverageArea?: number
+}
+
+export interface SecuritySpecs {
+	cameraResolution?: string
+	storageCapacity?: number
+	nightVision?: boolean
+	motionDetection?: boolean
+	audioRecording?: boolean
+	remoteAccess?: boolean
+}
+
+export interface UtilitySpecs {
+	voltage?: string
+	amperage?: number
+	phases?: number
+	capacity?: string
+	efficiency?: string
+}
+
+export type TechnicalSpecifications = 
+	| PoolEquipmentSpecs
+	| InternetSpecs
+	| SecuritySpecs
+	| UtilitySpecs
+	| { [key: string]: string | number | boolean }
+
+// Property Metrics
+export interface PropertyMetrics {
+	internalSqm?: number
+	plotSizeSqm?: number
+	bedrooms?: number
+	bathrooms?: number
+	poolSize?: number
+	occupancyRate?: number
+	lastServiceDate?: Date
+	averageElectricityCost?: number
+	waterUsage?: number
+	securityIncidents?: number
+}
+
+// Audit Change Tracking
+export interface AuditChange {
+	field: string
+	oldValue: string | number | boolean | null
+	newValue: string | number | boolean | null
+	timestamp: Date
+}
+
+export interface AuditChanges {
+	[fieldName: string]: AuditChange
+}
+
 // Property Management
 export type PropertyType = 'HOUSE' | 'APARTMENT' | 'ROW_HOUSE' | 'VILLA'
 
@@ -153,7 +300,7 @@ export interface PropertyService {
 	serviceId: string
 	tierId?: string
 	status: 'active' | 'pending_approval' | 'pending_cancellation' | 'cancelled'
-	customConfiguration?: Record<string, any> // For pool size, materials, etc.
+	customConfiguration?: ServiceConfiguration
 	
 	// Dates
 	startDate: Date
@@ -250,7 +397,7 @@ export interface TechnicalAsset {
 	// Technical specifications
 	model?: string
 	serialNumber?: string
-	specifications: Record<string, any> // Flexible specs (e.g., pool chemical type, wifi speed)
+	specifications: TechnicalSpecifications
 	
 	// Maintenance information
 	lastServiceDate?: Date
@@ -368,7 +515,7 @@ export interface InvoiceLineItem {
 	unitPrice: number
 	amount: number
 	calculationDetails?: string // Explanation of how amount was calculated
-	propertyMetricsUsed?: Record<string, any>
+	propertyMetricsUsed?: PropertyMetrics
 }
 
 // Contracts
@@ -504,7 +651,7 @@ export interface AuditLog {
 	action: string
 	entityType: string
 	entityId: string
-	changes?: Record<string, any>
+	changes?: AuditChanges
 	ipAddress: string
 	userAgent: string
 	timestamp: Date
@@ -576,7 +723,7 @@ export interface InvitationAcceptance {
 	}
 	authMethod: {
 		type: 'passkey' | 'google' | 'microsoft' | 'password'
-		credential?: any // For passkey or password setup
+		credential?: AuthCredential
 	}
 }
 
@@ -624,7 +771,7 @@ export interface RecoveryCompletion {
 	token: string
 	newAuthMethod: {
 		type: 'passkey' | 'google' | 'microsoft' | 'password'
-		credential?: any
+		credential?: AuthCredential
 	}
 }
 

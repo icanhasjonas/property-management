@@ -9,8 +9,8 @@ This is a property management system for a vacation rental community in Ko Lanta
 - **UI Components**: React + TypeScript with shadcn/ui
 - **Navigation**: React Router navigation with smooth transitions
 - **Fonts**: @fontsource packages (Geist + Geist Mono)
-- **Backend**: Cloudflare Workers with Hono framework (see worker/worker.ts)
-- **Database**: Cloudflare D1 (SQLite)  
+- **Backend**: Multi-tenant architecture with Cloudflare Workers + Durable Objects (see ARCHITECTURE.md)
+- **Database**: D1 for global tenant registry + Durable Objects for per-tenant data
 - **File Storage**: Cloudflare R2
 - **Styling**: Tailwind CSS with custom transition animations
 - **Testing**: Vitest with Testing Library, JSdom environment
@@ -28,12 +28,18 @@ This is a property management system for a vacation rental community in Ko Lanta
 - **OAuth callbacks**: Proper callback pages handle external OAuth provider returns
 - **External redirects only**: Use `window.location.href` only for OAuth external redirects to providers
 
-## Component Architecture Reference
+## Architecture References
+- **🏗️ ARCHITECTURE.md**: Complete multi-tenant system architecture with Durable Objects
+  - **CRITICAL**: This is the definitive architectural design for the backend system
+  - Documents the three-layer design: Worker (routing) + D1 (tenant registry) + Durable Objects (per-tenant logic)
+  - Essential reading for understanding scalability, security, and multi-tenant isolation
+  - Includes request flows, data patterns, and deployment strategies
+  
 - **📋 COMPONENTS.md**: Complete architectural map of all 112 components, features, and systems
   - **IMPORTANT**: Keep this file updated when adding/modifying components or features
   - Provides quick reference for locating any functionality in the codebase
   - Documents component relationships, props interfaces, and usage patterns
-  - Essential reading for understanding the application architecture
+  - Essential reading for understanding the frontend application architecture
 
 ## Project Structure
 - `src/` - Frontend React components and pages

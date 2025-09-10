@@ -2,7 +2,9 @@ import { User, UserAuthentication } from '@/types'
 import { mockUsers, mockAuthMethods } from './mock-data'
 
 // Simulate API delay
-const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
+function delay(ms: number): Promise<void> {
+	return new Promise(resolve => setTimeout(resolve, ms))
+}
 
 // Mock authentication
 export async function authenticateUser(

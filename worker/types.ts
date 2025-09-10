@@ -4,6 +4,8 @@ export interface GraphQLContext {
 	tenant?: Tenant
 	user?: User
 	db?: D1Database
+	organizationId?: string
+	storage?: DurableObjectStorage
 }
 
 // Database and domain types
@@ -73,7 +75,9 @@ export interface JWTPayload {
 export interface Env {
 	// Database bindings
 	D1_MAIN: D1Database
-	D1_MALEEBEACH: D1Database // Example tenant database
+	
+	// Durable Object bindings
+	ORGANIZATION: DurableObjectNamespace
 	
 	// JWT Secret for token verification
 	JWT_SECRET: string

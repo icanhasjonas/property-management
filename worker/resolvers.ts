@@ -1,6 +1,33 @@
 // Basic resolver map type - no external dependency needed
 import type { GraphQLContext } from './types'
 
+// Extended types that include properties from mock data not defined in GraphQL schema  
+interface PropertyWithOwner {
+	id: string
+	displayName: string
+	type: string
+	status: string
+	specifications: any
+	description: string
+	tenantId: string
+	ownerId: string // Additional property for resolvers
+	createdAt: Date
+	updatedAt: Date
+}
+
+interface WorkOrderWithSubmitter {
+	id: string
+	referenceNumber: string
+	propertyId: string
+	title: string
+	description: string
+	priority: string
+	status: string
+	submittedById: string // Additional property for resolvers
+	createdAt: Date
+	updatedAt: Date
+}
+
 // Mock data - replace with D1 database calls
 const mockUsers = [
 	{
@@ -234,8 +261,8 @@ export const resolvers = {
 
 	// Field resolvers for complex types
 	Property: {
-		owner: (property) => {
-			return mockUsers.find(u => u.id === (property as any).ownerId)
+		owner: (property: PropertyWithOwner) => {
+			return mockUsers.find(u => u.id === property.ownerId)
 		},
 		
 		agents: (property) => {
@@ -257,8 +284,8 @@ export const resolvers = {
 	},
 
 	WorkOrder: {
-		submittedBy: (workOrder) => {
-			return mockUsers.find(u => u.id === (workOrder as any).submittedById)
+		submittedBy: (workOrder: WorkOrderWithSubmitter) => {
+			return mockUsers.find(u => u.id === workOrder.submittedById)
 		},
 
 		property: (workOrder) => {
@@ -269,7 +296,7 @@ export const resolvers = {
 	User: {
 		properties: (user, _, context) => {
 			if (user.role === 'OWNER') {
-				return mockProperties.filter(p => (p as any).ownerId === user.id)
+				return mockProperties.filter(p => (p as PropertyWithOwner).ownerId === user.id)
 			} else if (user.role === 'AGENT') {
 				// For agents, return properties they manage
 				// In real implementation, query property_agents table

@@ -208,9 +208,18 @@ export function InvitationAcceptPage() {
 					return
 				}
 
-				credential = { credentialId: passkeyResult.credentialId }
+				credential = { 
+					type: 'passkey' as const,
+					id: passkeyResult.credentialId || '',
+					publicKey: '', // Would be set from passkeyResult
+					transports: []
+				}
 			} else if (formData.authMethod === 'password') {
-				credential = { password: formData.password }
+				credential = { 
+					type: 'password' as const,
+					hashedPassword: formData.password, // Would be hashed in real implementation
+					salt: ''
+				}
 			}
 			// OAuth methods would redirect to provider here
 

@@ -4,7 +4,9 @@ import { Service, PropertyService } from '@/types'
 import { mockServices, mockPropertyServices } from '@/data/mock-services'
 
 // Simulate API delay
-const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
+function delay(ms: number): Promise<void> {
+	return new Promise(resolve => setTimeout(resolve, ms))
+}
 
 // Mock service subscription state - in real app this would be managed by backend
 let mockServiceSubscriptions = [...mockPropertyServices]

@@ -52,7 +52,7 @@ export interface DelegationAuditEntry {
 	action: 'created' | 'modified' | 'accessed' | 'revoked'
 	performedBy: string
 	performedAt: Date
-	details: Record<string, any>
+	details: { [key: string]: string | number | boolean | Date | string[] | object }
 	ipAddress?: string
 }
 

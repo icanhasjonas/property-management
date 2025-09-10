@@ -4,7 +4,9 @@ import { Property, PropertyService, PropertyImage } from '@/types'
 import { mockProperties, mockPropertyServices } from './mock-data'
 
 // Simulate API delay
-const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
+function delay(ms: number): Promise<void> {
+	return new Promise(resolve => setTimeout(resolve, ms))
+}
 
 // Client-side API functions (no caching, suitable for client components)
 export async function getProperties(): Promise<Property[]> {

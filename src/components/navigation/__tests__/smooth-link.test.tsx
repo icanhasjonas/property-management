@@ -14,7 +14,7 @@ vi.mock('next/navigation', () => ({
 
 vi.mock('next/link', () => {
 	return {
-		default: ({ children, onClick, ...props }: any) => (
+		default: ({ children, onClick, ...props }: React.PropsWithChildren<{ onClick?: () => void; [key: string]: any }>) => (
 			<a onClick={onClick} {...props}>
 				{children}
 			</a>

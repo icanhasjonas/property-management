@@ -7,7 +7,8 @@ import type {
 	RegistrationJSON, 
 	RegistrationInfo, 
 	AuthenticationInfo,
-	CredentialInfo
+	CredentialInfo,
+	NamedAlgo
 } from '@passwordless-id/webauthn/dist/esm/types'
 
 // Types for our passkey implementation
@@ -185,7 +186,7 @@ export async function verifyAuthentication(
 		const credentialInfo: CredentialInfo = {
 			id: authentication.id,
 			publicKey: credential.publicKey,
-			algorithm: credential.algorithm as any,
+			algorithm: credential.algorithm as unknown as NamedAlgo, // Type assertion for WebAuthn algorithm
 			transports: [] // Not available in this context
 		}
 

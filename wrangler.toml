@@ -18,6 +18,20 @@ binding = "ASSETS"
 not_found_handling = "single-page-application"
 run_worker_first = ["/graphql", "/graphql/*", "/api/*", "/auth/*", "/health"]
 
+# D1 Database Configuration
+[[d1_databases]]
+binding = "D1_MAIN"
+database_name = "malee-dashboard-db"
+database_id = "3d3fd768-dbf3-49d8-b5c3-7b24bb696413"
+migrations_dir = "worker/migrations"
+
+# Durable Objects Configuration  
+[[durable_objects.bindings]]
+name = "ORGANIZATION"
+class_name = "Organization"
+script_name = "malee-dashboard"
+
 [vars]
 ENVIRONMENT = "production"
+JWT_SECRET = "your-super-secret-jwt-key-here"
 
