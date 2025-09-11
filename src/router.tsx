@@ -2,8 +2,10 @@ import React, { lazy, Suspense } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { Layout } from './components/layout/layout'
 import { PropertyLayout } from './components/layout/property-layout'
+import { DebugLayout } from './components/layout/debug-layout'
 import { AuthGuard } from './components/auth/auth-guard'
 import { PageErrorBoundary } from './components/ui/error-boundary'
+import { generateDebugRoutes, isDebugModeEnabled } from './lib/navigation/debug-router'
 
 // Lazy load pages for code splitting
 const LoginPage = lazy(() => import('./components/pages/login-page'))
@@ -23,8 +25,6 @@ const CommunityResourcesPage = lazy(() => import('./components/pages/community-r
 const AnnouncementsPage = lazy(() => import('./components/pages/announcements-page'))
 const UsageTrackingPage = lazy(() => import('./components/pages/usage-tracking-page'))
 const DelegationManagementPage = lazy(() => import('./components/pages/delegation-management-page'))
-const DebugChartsPage = lazy(() => import('./components/pages/debug-charts-page'))
-const DebugPicturePage = lazy(() => import('./components/pages/debug-picture-page'))
 
 // OAuth callback pages (need to be sync for proper redirect handling)
 import GoogleCallbackPage from './components/pages/auth/google-callback-page'
@@ -222,22 +222,15 @@ export const router = createBrowserRouter([
 					</LazyPage>
 				),
 			},
-			{
-				path: 'debug/charts',
-				element: (
-					<LazyPage>
-						<DebugChartsPage />
-					</LazyPage>
-				),
-			},
-			{
-				path: 'debug/picture',
-				element: (
-					<LazyPage>
-						<DebugPicturePage />
-					</LazyPage>
-				),
-			},
+			// Dynamic debug routes (development only)
+			...(isDebugModeEnabled() ? [
+				// Debug index route
+				{
+					path: 'debug',
+					element: <DebugLayout />,
+					children: generateDebugRoutes()
+				}
+			] : []),
 		],
 	},
 	// Catch all route - redirect to dashboard

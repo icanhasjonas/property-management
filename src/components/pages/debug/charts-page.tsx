@@ -1,13 +1,14 @@
 import React from 'react'
 import { CartesianGrid, Line, LineChart, XAxis } from 'recharts'
-import { PageWrapper } from '../layout/page-wrapper'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card'
+import { PageWrapper } from '../../layout/page-wrapper'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../ui/card'
 import {
 	ChartConfig,
 	ChartContainer,
 	ChartTooltip,
 	ChartTooltipContent,
-} from '../ui/chart'
+} from '../../ui/chart'
+import { BarChart3 } from 'lucide-react'
 
 // Simple test data
 const testData1 = [
@@ -45,11 +46,15 @@ const meterConfig = {
 	},
 } satisfies ChartConfig
 
+export const displayName = 'Debug Charts Page'
+export const description = 'A page to test and debug various chart components and configurations'
+export const icon = BarChart3
+
 export default function DebugChartsPage() {
 	return (
 		<PageWrapper title="Debug Charts">
 			<div className="space-y-8">
-				
+
 				{/* Test 1: Basic shadcn example */}
 				<Card>
 					<CardHeader>
@@ -158,10 +163,10 @@ export default function DebugChartsPage() {
 							>
 								<CartesianGrid strokeDasharray="3 3" />
 								<XAxis dataKey="month" />
-								<Line 
-									type="monotone" 
-									dataKey="desktop" 
-									stroke="#8884d8" 
+								<Line
+									type="monotone"
+									dataKey="desktop"
+									stroke="#8884d8"
 									strokeWidth={2}
 									dot={{ fill: '#8884d8', r: 4 }}
 								/>

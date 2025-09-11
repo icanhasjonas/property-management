@@ -1,4 +1,5 @@
 import { Picture } from '@/components/ui/Picture'
+import { Image } from 'lucide-react'
 
 // Import gallery images with responsive processing
 import poolSalaOcean from '/src/assets/images/gallery/pool-sala-ocean.jpeg?&w=320;640;768;1024;1280&format=avif;webp;original&responsive'
@@ -20,6 +21,10 @@ const galleryImages = [
 	{ src: sunsetFishing, alt: 'Fishing boat at sunset' },
 	{ src: villaA4View, alt: 'Villa A4 ocean view' }
 ]
+
+export const displayName = 'Debug Picture Page'
+export const description = 'Testing the Picture component powered by @responsive-image/react with gallery images from Ko Lanta villas.'
+export const icon = Image
 
 export default function DebugPicturePage() {
 	return (
@@ -183,7 +188,7 @@ import poolSalaOcean from '/src/assets/images/gallery/pool-sala-ocean.jpeg?&w=32
 })`}
 							</pre>
 						</div>
-						
+
 						<div>
 							<h4 className="font-semibold mb-2">Automatic Features</h4>
 							<ul className="text-sm space-y-1 list-disc list-inside">
