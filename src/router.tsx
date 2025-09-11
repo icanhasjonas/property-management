@@ -1,6 +1,7 @@
 import React, { lazy, Suspense } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { Layout } from './components/layout/layout'
+import { PropertyLayout } from './components/layout/property-layout'
 import { AuthGuard } from './components/auth/auth-guard'
 import { PageErrorBoundary } from './components/ui/error-boundary'
 
@@ -102,13 +103,60 @@ export const router = createBrowserRouter([
 					</LazyPage>
 				),
 			},
+			// Property routes with nested structure
 			{
 				path: 'properties/:id',
-				element: (
-					<LazyPage>
-						<PropertyDetailsPage />
-					</LazyPage>
-				),
+				element: <PropertyLayout />,
+				children: [
+					{
+						index: true,
+						element: (
+							<LazyPage>
+								<PropertyDetailsPage />
+							</LazyPage>
+						),
+					},
+					{
+						path: 'services',
+						element: (
+							<LazyPage>
+								<ServicesPage />
+							</LazyPage>
+						),
+					},
+					{
+						path: 'work-orders',
+						element: (
+							<LazyPage>
+								<WorkOrdersPage />
+							</LazyPage>
+						),
+					},
+					{
+						path: 'invoices',
+						element: (
+							<LazyPage>
+								<InvoicesPage />
+							</LazyPage>
+						),
+					},
+					{
+						path: 'contracts',
+						element: (
+							<LazyPage>
+								<ContractsPage />
+							</LazyPage>
+						),
+					},
+					{
+						path: 'usage',
+						element: (
+							<LazyPage>
+								<UsageTrackingPage />
+							</LazyPage>
+						),
+					},
+				],
 			},
 			{
 				path: 'account/properties',
@@ -127,42 +175,10 @@ export const router = createBrowserRouter([
 				),
 			},
 			{
-				path: 'services',
-				element: (
-					<LazyPage>
-						<ServicesPage />
-					</LazyPage>
-				),
-			},
-			{
 				path: 'scheduling',
 				element: (
 					<LazyPage>
 						<ServiceSchedulingPage />
-					</LazyPage>
-				),
-			},
-			{
-				path: 'work-orders',
-				element: (
-					<LazyPage>
-						<WorkOrdersPage />
-					</LazyPage>
-				),
-			},
-			{
-				path: 'invoices',
-				element: (
-					<LazyPage>
-						<InvoicesPage />
-					</LazyPage>
-				),
-			},
-			{
-				path: 'contracts',
-				element: (
-					<LazyPage>
-						<ContractsPage />
 					</LazyPage>
 				),
 			},
@@ -195,14 +211,6 @@ export const router = createBrowserRouter([
 				element: (
 					<LazyPage>
 						<AnnouncementsPage />
-					</LazyPage>
-				),
-			},
-			{
-				path: 'properties/:id/usage',
-				element: (
-					<LazyPage>
-						<UsageTrackingPage />
 					</LazyPage>
 				),
 			},

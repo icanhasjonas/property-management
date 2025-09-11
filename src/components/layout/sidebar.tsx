@@ -54,7 +54,10 @@ const mainNavigation: NavigationItem[] = [
 	},
 	{
 		name: 'Services',
-		href: '/services',
+		href: () => {
+			// This will be resolved dynamically in the component
+			return '/services' // fallback
+		},
 		icon: Wrench,
 		section: 'main',
 	},
@@ -66,20 +69,29 @@ const mainNavigation: NavigationItem[] = [
 	},
 	{
 		name: 'Work Orders',
-		href: '/work-orders',
+		href: () => {
+			// This will be resolved dynamically in the component
+			return '/work-orders' // fallback
+		},
 		icon: ClipboardList,
 		badge: 2,
 		section: 'main',
 	},
 	{
 		name: 'Invoices',
-		href: '/invoices',
+		href: () => {
+			// This will be resolved dynamically in the component
+			return '/invoices' // fallback
+		},
 		icon: FileText,
 		section: 'main',
 	},
 	{
 		name: 'Contracts',
-		href: '/contracts',
+		href: () => {
+			// This will be resolved dynamically in the component
+			return '/contracts' // fallback
+		},
 		icon: ScrollText,
 		badge: 'New',
 		section: 'main',
@@ -164,6 +176,22 @@ export function Sidebar() {
 			// Special case for Usage Tracking - link to current property's usage
 			if (item.name === 'Usage Tracking' && currentProperty) {
 				return `/properties/${currentProperty.id}/usage`
+			}
+			// Special case for Services - link to current property's services
+			if (item.name === 'Services' && currentProperty) {
+				return `/properties/${currentProperty.id}/services`
+			}
+			// Special case for Work Orders - link to current property's work orders
+			if (item.name === 'Work Orders' && currentProperty) {
+				return `/properties/${currentProperty.id}/work-orders`
+			}
+			// Special case for Invoices - link to current property's invoices
+			if (item.name === 'Invoices' && currentProperty) {
+				return `/properties/${currentProperty.id}/invoices`
+			}
+			// Special case for Contracts - link to current property's contracts
+			if (item.name === 'Contracts' && currentProperty) {
+				return `/properties/${currentProperty.id}/contracts`
 			}
 			return item.href()
 		}
