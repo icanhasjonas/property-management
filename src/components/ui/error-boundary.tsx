@@ -57,7 +57,7 @@ User Agent: ${navigator.userAgent}`
 			await navigator.clipboard.writeText(errorDetails)
 			this.setState({ copied: true })
 			setTimeout(() => this.setState({ copied: false }), 2000)
-		} catch (err) {
+		} catch {
 			// Fallback for older browsers
 			const textArea = document.createElement('textarea')
 			textArea.value = errorDetails

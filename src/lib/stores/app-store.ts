@@ -19,6 +19,10 @@ interface AppState {
 	sidebarCollapsed: boolean
 	theme: 'light' | 'dark' | 'system'
 	
+	// Work Order Dialog
+	workOrderDialogOpen: boolean
+	workOrderDialogPropertyId: string | null
+	
 	// Loading & Error States
 	isLoading: boolean
 	error: string | null
@@ -33,6 +37,10 @@ interface AppState {
 	setTheme: (theme: 'light' | 'dark' | 'system') => void
 	setLoading: (loading: boolean) => void
 	setError: (error: string | null) => void
+	
+	// Work Order Dialog Actions
+	openWorkOrderDialog: (propertyId?: string) => void
+	closeWorkOrderDialog: () => void
 	
 	// Auth actions
 	login: (user: User, authMethods: UserAuthentication[]) => void
@@ -55,6 +63,8 @@ const initialState = {
 	properties: [],
 	sidebarCollapsed: false,
 	theme: 'system' as const,
+	workOrderDialogOpen: false,
+	workOrderDialogPropertyId: null,
 	isLoading: false,
 	error: null,
 }
@@ -74,6 +84,19 @@ export const useAppStore = create<AppState>()(
 			setTheme: (theme) => set({ theme }),
 			setLoading: (isLoading) => set({ isLoading }),
 			setError: (error) => set({ error }),
+			
+			// Work Order Dialog actions
+			openWorkOrderDialog: (propertyId) => {
+				const { currentProperty } = get()
+				set({ 
+					workOrderDialogOpen: true,
+					workOrderDialogPropertyId: propertyId || currentProperty?.id || null
+				})
+			},
+			closeWorkOrderDialog: () => set({ 
+				workOrderDialogOpen: false,
+				workOrderDialogPropertyId: null
+			}),
 			
 			// Auth actions
 			login: (user, authMethods) => {
@@ -223,5 +246,50 @@ export const useUI = () => {
 		setTheme, 
 		setLoading, 
 		setError 
+	}
+}
+
+export const useWorkOrderDialog = () => {
+	const { 
+		workOrderDialogOpen, 
+		workOrderDialogPropertyId, 
+		openWorkOrderDialog, 
+		closeWorkOrderDialog,
+		isAuthenticated,
+		currentProperty,
+		properties
+	} = useAppStore()
+	
+	// Enhanced open function with authentication and property validation
+	const openDialog = (propertyId?: string) => {
+		// Check authentication
+		if (!isAuthenticated) {
+			console.warn('Cannot open work order dialog: User not authenticated')
+			return false
+		}
+		
+		// Determine target property
+		const targetPropertyId = propertyId || currentProperty?.id
+		if (!targetPropertyId) {
+			console.warn('Cannot open work order dialog: No property specified or selected')
+			return false
+		}
+		
+		// Validate property access
+		const hasPropertyAccess = properties.some(p => p.id === targetPropertyId)
+		if (!hasPropertyAccess) {
+			console.warn(`Cannot open work order dialog: No access to property ${targetPropertyId}`)
+			return false
+		}
+		
+		openWorkOrderDialog(targetPropertyId)
+		return true
+	}
+	
+	return { 
+		workOrderDialogOpen, 
+		workOrderDialogPropertyId, 
+		openDialog, 
+		closeDialog: closeWorkOrderDialog
 	}
 }

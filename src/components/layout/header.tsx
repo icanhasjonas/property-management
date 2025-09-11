@@ -23,7 +23,7 @@ import {
 	FileText,
 	CreditCard,
 } from 'lucide-react'
-import { useAuth, useProperties, useUI } from '@/lib/stores/app-store'
+import { useAuth, useUI, useWorkOrderDialog } from '@/lib/stores/app-store'
 import { logoutAction } from '@/lib/actions/client-auth-actions'
 import { useNavigation } from '@/lib/navigation'
 import { ThemeToggle } from '../theme-toggle'
@@ -160,21 +160,19 @@ function NotificationsDropdown() {
 
 function QuickAddMenu() {
 	const { navigate } = useNavigation()
-	const { currentProperty } = useProperties()
+	const { openDialog } = useWorkOrderDialog()
 
 	const quickAddOptions = [
 		{
 			label: 'Work Order',
 			icon: Wrench,
 			action: () => {
-				// Navigate to work orders page and trigger the modal
-				navigate('/work-orders')
-				// Dispatch a custom event to open the modal with current property
-				setTimeout(() => {
-					window.dispatchEvent(new CustomEvent('open-work-order-modal', {
-						detail: { propertyId: currentProperty?.id }
-					}))
-				}, 100)
+				// Open global work order dialog with validation
+				const success = openDialog()
+				if (!success) {
+					// If dialog couldn't open (auth/property issues), navigate to work orders page
+					navigate('/work-orders')
+				}
 			},
 			description: 'Submit a maintenance request'
 		},

@@ -26,7 +26,7 @@ import {
 	CommandShortcut,
 } from '@/components/ui/command'
 import { useNavigation } from '@/lib/navigation'
-import { useProperties } from '@/lib/stores/app-store'
+import { useProperties, useWorkOrderDialog } from '@/lib/stores/app-store'
 import debug from 'debug'
 
 const logger = debug('app:component:command-palette')
@@ -53,6 +53,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 	const [pages, setPages] = useState<string[]>([])
 	const { navigate } = useNavigation()
 	const { properties, switchProperty, currentProperty } = useProperties()
+	const { openDialog } = useWorkOrderDialog()
 	
 	const page = pages[pages.length - 1]
 
@@ -101,6 +102,23 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 			action: () => navigate('/work-orders'),
 			icon: ClipboardList,
 			keywords: ['work', 'orders', 'requests', 'maintenance', 'repairs'],
+		},
+		{
+			id: 'nav-create-work-order',
+			label: 'Create Work Order...',
+			description: currentProperty ? `Submit a work order for ${currentProperty.displayName || currentProperty.id}` : 'Submit a work order',
+			group: 'navigation',
+			action: () => {
+				onOpenChange(false)
+				const success = openDialog()
+				if (!success) {
+					// Fallback: navigate to work orders page
+					navigate('/work-orders')
+				}
+			},
+			icon: Plus,
+			keywords: ['create', 'new', 'work', 'order', 'request', 'maintenance', 'submit'],
+			shortcut: 'O',
 		},
 		{
 			id: 'nav-invoices',
@@ -178,7 +196,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 			icon: Shield,
 			keywords: ['delegation', 'permissions', 'access', 'family', 'agent'],
 		},
-	] as Command[], [navigate, currentProperty])
+	] as Command[], [navigate, currentProperty, onOpenChange, openDialog])
 
 	// For multiple properties, create navigation items, for single property, create direct commands
 	const propertyCommands = React.useMemo(() => properties.length > 1 
@@ -188,7 +206,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 				id: `property-${property.id}`,
 				label: displayName,
 				description: `Navigate to ${displayName}`,
-				group: 'properties',
+				group: 'properties' as const,
 				onSelect: () => setPages([...pages, `property-${property.id}`]),
 				icon: Building,
 				keywords: [property.id, displayName.toLowerCase(), 'property'],
@@ -201,7 +219,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 					id: `property-${property.id}`,
 					label: displayName,
 					description: `Go to ${displayName}`,
-					group: 'properties',
+					group: 'properties' as const,
 					action: () => {
 						switchProperty(property.id)
 						navigate(`/properties/${property.id}`)
@@ -213,7 +231,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 					id: `property-${property.id}-services`,
 					label: `${displayName} Services`,
 					description: `Services for ${displayName}`,
-					group: 'properties',
+					group: 'properties' as const,
 					action: () => {
 						switchProperty(property.id)
 						navigate(`/services`)
@@ -225,7 +243,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 					id: `property-${property.id}-work-orders`,
 					label: `${displayName} Work Orders`,
 					description: `Work orders for ${displayName}`,
-					group: 'properties',
+					group: 'properties' as const,
 					action: () => {
 						switchProperty(property.id)
 						navigate(`/work-orders`)
@@ -237,7 +255,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 					id: `property-${property.id}-invoices`,
 					label: `${displayName} Invoices`,
 					description: `Invoices for ${displayName}`,
-					group: 'properties',
+					group: 'properties' as const,
 					action: () => {
 						switchProperty(property.id)
 						navigate(`/invoices`)
@@ -261,7 +279,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 					id: `${currentPage}-overview`,
 					label: 'Property Overview',
 					description: `View ${displayName} details`,
-					group: 'property-actions',
+					group: 'property-actions' as const,
 					action: () => {
 						switchProperty(property.id)
 						navigate(`/properties/${property.id}`)
@@ -273,7 +291,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 					id: `${currentPage}-services`,
 					label: 'Services',
 					description: `Services for ${displayName}`,
-					group: 'property-actions',
+					group: 'property-actions' as const,
 					action: () => {
 						switchProperty(property.id)
 						navigate(`/services`)
@@ -285,7 +303,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 					id: `${currentPage}-work-orders`,
 					label: 'Work Orders',
 					description: `Work orders for ${displayName}`,
-					group: 'property-actions',
+					group: 'property-actions' as const,
 					action: () => {
 						switchProperty(property.id)
 						navigate(`/work-orders`)
@@ -297,7 +315,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 					id: `${currentPage}-invoices`,
 					label: 'Invoices',
 					description: `Invoices for ${displayName}`,
-					group: 'property-actions',
+					group: 'property-actions' as const,
 					action: () => {
 						switchProperty(property.id)
 						navigate(`/invoices`)
@@ -309,7 +327,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 					id: `${currentPage}-usage`,
 					label: 'Usage Tracking',
 					description: `Usage tracking for ${displayName}`,
-					group: 'property-actions',
+					group: 'property-actions' as const,
 					action: () => {
 						switchProperty(property.id)
 						navigate(`/properties/${property.id}/usage`)
@@ -321,24 +339,25 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 					id: `${currentPage}-create-work-order`,
 					label: 'Create Work Order...',
 					description: `Submit a work order for ${displayName}`,
-					group: 'property-actions',
+					group: 'property-actions' as const,
 					action: () => {
-						switchProperty(property.id)
-						navigate(`/work-orders`)
-						// Dispatch event to open the modal after navigation with property ID
-						setTimeout(() => {
-							window.dispatchEvent(new CustomEvent('open-work-order-modal', {
-								detail: { propertyId: property.id }
-							}))
-						}, 100)
+						// Close command palette and open work order dialog
+						onOpenChange(false)
+						const success = openDialog(property.id)
+						if (!success) {
+							// Fallback: switch property and navigate to work orders page
+							switchProperty(property.id)
+							navigate('/work-orders')
+						}
 					},
 					icon: Plus,
 					keywords: ['create', 'new', 'work', 'order', 'request', 'maintenance'],
+					shortcut: 'O',
 				},
 			]
 		}
 		return []
-	}, [properties, switchProperty, navigate])
+	}, [properties, switchProperty, navigate, onOpenChange, openDialog])
 
 	const allCommands = React.useMemo(() => {
 		return page ? getPageCommands(page) : [...navigationCommands, ...propertyCommands]
@@ -374,8 +393,8 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 		}
 	}, [onOpenChange])
 
-	const runCommand = useCallback((command: Command) => {
-		handleSelect(command)
+	const runCommand = useCallback((command: Command | ReturnType<typeof getPageCommands>[0]) => {
+		handleSelect(command as Command)
 	}, [handleSelect])
 
 	useEffect(() => {
@@ -384,10 +403,42 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 			setPages([])
 		}
 	}, [open])
+	
+	// Handle keyboard shortcuts within command palette
+	useEffect(() => {
+		if (!open) return
+		
+		const handleKeyDown = (e: KeyboardEvent) => {
+			// Only handle shortcuts if no text is being typed (search is empty)
+			if (search === '' && e.key.toLowerCase() === 'o' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) {
+				e.preventDefault()
+				// Find the create work order command and execute it
+				// Prioritize the top-level navigation command first
+				const createWorkOrderCommand = filteredCommands.find(cmd => 
+					cmd.id === 'nav-create-work-order'
+				) || filteredCommands.find(cmd => 
+					cmd.id.includes('create-work-order') || 
+					(cmd.keywords.includes('create') && cmd.keywords.includes('work'))
+				)
+				
+				if (createWorkOrderCommand) {
+					logger('Work order command executed via O shortcut')
+					if ('action' in createWorkOrderCommand && createWorkOrderCommand.action) {
+						createWorkOrderCommand.action()
+					} else if ('onSelect' in createWorkOrderCommand && createWorkOrderCommand.onSelect) {
+						createWorkOrderCommand.onSelect()
+					}
+				}
+			}
+		}
+		
+		document.addEventListener('keydown', handleKeyDown)
+		return () => document.removeEventListener('keydown', handleKeyDown)
+	}, [open, search, filteredCommands])
 
 
 	const groupedCommands = React.useMemo(() => {
-		const groups: Record<string, Command[]> = {}
+		const groups: Record<string, (Command | ReturnType<typeof getPageCommands>[0])[]> = {}
 		
 		filteredCommands.forEach((command) => {
 			if (!groups[command.group]) {
@@ -472,7 +523,9 @@ interface CommandPaletteProviderProps {
 
 export function CommandPaletteProvider({ children }: CommandPaletteProviderProps) {
 	const [open, setOpen] = useState(false)
+	const { openDialog } = useWorkOrderDialog()
 
+	// Command palette toggle (Cmd/Ctrl+K)
 	useEffect(() => {
 		const down = (e: KeyboardEvent) => {
 			if (e.key === 'k' && (e.metaKey || e.ctrlKey)) {
@@ -485,6 +538,20 @@ export function CommandPaletteProvider({ children }: CommandPaletteProviderProps
 		document.addEventListener('keydown', down)
 		return () => document.removeEventListener('keydown', down)
 	}, [])
+	
+	// Global work order creation (Cmd/Ctrl+O)
+	useEffect(() => {
+		const down = (e: KeyboardEvent) => {
+			if (e.key === 'o' && (e.metaKey || e.ctrlKey)) {
+				e.preventDefault()
+				const success = openDialog()
+				logger(`Work order dialog opened via keyboard shortcut: ${success}`)
+			}
+		}
+		
+		document.addEventListener('keydown', down)
+		return () => document.removeEventListener('keydown', down)
+	}, [openDialog])
 
 	return (
 		<>

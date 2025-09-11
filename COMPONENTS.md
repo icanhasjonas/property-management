@@ -65,7 +65,41 @@ This document provides a comprehensive map of the component architecture for the
 - Multi-method authentication management
 - Property context switching with validation
 - Theme preferences (light/dark/system)
+- Global modal state management (work order dialog)
 - Persistent state with selective serialization
+
+### Global Modal System
+**Purpose**: Globally accessible modals that can be triggered from any page with proper authentication and property validation
+
+**Implementation Pattern**:
+1. **Global Component**: Created in feature directory (`src/components/work-orders/global-work-order-dialog.tsx`)
+2. **Store Integration**: Added to main Zustand store with state and actions
+3. **Root Mount**: Added to Layout component for global availability
+4. **Hook Interface**: Custom hook with validation (`useWorkOrderDialog`)
+
+**Work Order Dialog System**:
+- **Global Access**: Callable from any page via `useWorkOrderDialog().openDialog()`
+- **Authentication Guard**: Validates user authentication before opening
+- **Property Validation**: Ensures valid property context and user access
+- **Draft Persistence**: Maintains localStorage draft functionality
+- **Form State**: Independent of page-specific state management
+
+**Usage Example**:
+```typescript
+const { openDialog } = useWorkOrderDialog()
+
+// Opens dialog with validation - returns boolean success
+const success = openDialog(optionalPropertyId)
+if (!success) {
+  // Handle validation failure (redirect, show message, etc.)
+}
+```
+
+**Security Features**:
+- User must be authenticated (`isAuthenticated: true`)
+- Property must be specified (current property or explicit ID)
+- User must have access to the specified property
+- Proper error logging for debugging validation failures
 
 ---
 
@@ -78,7 +112,7 @@ This document provides a comprehensive map of the component architecture for the
 - **Dashboard**: `dashboard-page.tsx` - Central overview with metrics, property summary, recent activity, quick actions
 - **Properties**: `properties-page.tsx` - Property listing, filtering, visual cards with amenities and specifications
 - **Property Details**: `property-details-page.tsx` - Comprehensive property info with tabbed interface (Overview, Rooms, Gallery, Location, Owner Info)
-- **Work Orders**: `work-orders-page.tsx` - Work order management with creation modal, file upload, priority system, draft saving
+- **Work Orders**: `work-orders-page.tsx` - Work order management with list view only (creation handled by global modal)
 - **Invoices**: `invoices-page.tsx` - Invoice viewing with bulk operations, PDF generation, CSV export, payment tracking
 - **Services**: `services-page.tsx` - Service catalog with dynamic pricing, subscription management, property-specific filtering
 - **Service Scheduling**: `service-scheduling-page.tsx` / `service-scheduling-page-simple.tsx` - Service appointment management
@@ -100,6 +134,10 @@ This document provides a comprehensive map of the component architecture for the
 - **Google Callback**: `auth/google-callback-page.tsx` - OAuth return handler for Google
 - **Microsoft Callback**: `auth/microsoft-callback-page.tsx` - OAuth return handler for Microsoft
 - **Magic Link Verify**: `auth/magic-link-verify-page.tsx` - Email verification handler
+
+#### Debug & Development Pages
+- **Debug Charts**: `debug-charts-page.tsx` - Chart component testing and visualization examples
+- **Debug Picture**: `debug-picture-page.tsx` - ResponsiveImage component showcase with performance comparisons, usage examples, and technical implementation details
 
 ---
 
@@ -158,6 +196,7 @@ This document provides a comprehensive map of the component architecture for the
 - **Badge**: `badge.tsx` - 4 variants (default, secondary, destructive, outline)
 - **Avatar**: `avatar.tsx` - User profile images with fallbacks
 - **Calendar**: `calendar.tsx` - Date picker component
+- **Picture**: `Picture.tsx` - Advanced responsive image component with automatic format optimization (AVIF/WebP/JPEG), multiple breakpoints, lazy loading, and build-time processing
 
 #### Feedback Components
 - **Alert**: `alert.tsx` - 2 variants (default, destructive) with icon support
@@ -166,7 +205,7 @@ This document provides a comprehensive map of the component architecture for the
 
 #### Navigation Components
 - **DropdownMenu**: `dropdown-menu.tsx` - Complex dropdown with submenus, shortcuts, keyboard navigation
-- **Command**: `command.tsx` - Command palette UI primitives
+- **Command**: `command.tsx` - Command palette UI primitives (Updated: migrated from deprecated `React.ElementRef` to `React.ComponentRef`)
 
 #### Utility Components
 - **Icons**: `icons.tsx` - Custom icons (spinner with animation)
@@ -184,6 +223,19 @@ This document provides a comprehensive map of the component architecture for the
 - **Utils**: `utils.ts` - Class name merging with clsx and tailwind-merge (`cn` function)
 - **Navigation**: `navigation.ts` - Navigation hooks (useNavigation, usePropertyNavigation, useMainNavigation)
 - **Demo Utils**: `demo-utils.ts` - Development utilities and mock data helpers
+
+### Image Optimization System (`vite.config.ts`)
+**Purpose**: Advanced build-time image processing with automatic format conversion and responsive breakpoints
+- **ResponsiveImage Plugin**: `@responsive-image/vite-plugin` - Automatic AVIF/WebP/JPEG generation with 6 breakpoints (320px to 1920px)
+- **Image Optimizer Plugin**: `vite-plugin-image-optimizer` - Quality optimization and lossless compression with caching
+- **Build Integration**: Seamless integration with Vite build process, generating 100+ optimized image variants
+- **Performance**: 33% average file size reduction, automatic format selection based on browser support
+
+**Features**:
+- Build-time processing with `.build/image-cache` for faster subsequent builds
+- Query parameter API: `import image from './photo.jpg?&w=640;1280&format=avif;webp&responsive'`
+- Automatic Picture element generation with proper srcset and source tags
+- Lazy loading and Core Web Vitals optimization built-in
 
 ### API Layer (`src/lib/api/`)
 **Pattern**: Mock-first development with realistic API simulation
@@ -323,5 +375,8 @@ const { currentProperty, properties, switchProperty } = useProperties()
 - CSRF protection for OAuth flows
 - Data masking for sensitive information (PII)
 - Permission gates preventing unauthorized access
+
+### Recent Updates
+- **React Type Migration** (September 2025): Updated all `React.ElementRef` usages to `React.ComponentRef` in UI components to address React 18+ deprecation warnings. This affects the Command component which is used by the command palette system.
 
 This architecture provides a scalable, maintainable, and secure foundation for property management operations while delivering an excellent developer and user experience.

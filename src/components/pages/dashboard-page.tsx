@@ -15,7 +15,7 @@ import {
 } from 'lucide-react'
 import { useMainNavigation, useNavigation } from '@/lib/navigation'
 import { PageWrapper, PageHeader } from '@/components/layout/page-wrapper'
-import { useProperties } from '@/lib/stores/app-store'
+import { useProperties, useWorkOrderDialog } from '@/lib/stores/app-store'
 
 function MetricCard({ 
 	title, 
@@ -205,16 +205,15 @@ function QuickActions() {
 	const { goToInvoices, goToServices, goToWorkOrders } = useMainNavigation()
 	const { currentProperty } = useProperties()
 	const { navigate } = useNavigation()
+	const { openDialog } = useWorkOrderDialog()
 
 	const handleSubmitWorkOrder = () => {
-		// Navigate to work orders page first
-		goToWorkOrders()
-		// Then trigger the work order modal by dispatching custom event with a delay
-		setTimeout(() => {
-			window.dispatchEvent(new CustomEvent('open-work-order-modal', { 
-				detail: { propertyId: currentProperty?.id } 
-			}))
-		}, 100)
+		// Try to open global dialog first, fallback to navigation if needed
+		const success = openDialog(currentProperty?.id)
+		if (!success) {
+			// Fallback: navigate to work orders page
+			goToWorkOrders()
+		}
 	}
 
 	const handleViewLatestInvoice = () => {

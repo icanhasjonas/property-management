@@ -184,7 +184,15 @@ export function Sidebar() {
 				<div className="space-y-1">
 					{items.map((item) => {
 						const href = resolveHref(item)
-						const isActive = pathname === href || pathname?.startsWith(href + '/')
+						// Precise active state logic for nested property routes
+						const isActive = pathname === href || (
+							// Allow sub-routes but not when a more specific route exists
+							pathname?.startsWith(href + '/') && 
+							!items.some(otherItem => {
+								const otherHref = resolveHref(otherItem)
+								return otherItem !== item && pathname === otherHref
+							})
+						)
 						const Icon = item.icon
 
 						return (
