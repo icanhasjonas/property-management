@@ -38,6 +38,7 @@ import IncidentReportCard from '../../ui/area-chart-1'
 import DetailedStackedIncidentChart from '../../ui/area-chart-2'
 import IncidentBarReportCard from '../../ui/incident-bar-chart'
 import IncreaseSizePieChart from '../../ui/sized-pie-chart'
+import UsageChart from '../../ui/usage-chart'
 
 // Simple test data
 const testData1 = [
@@ -444,6 +445,20 @@ export default function DebugChartsPage() {
 					</CardHeader>
 					<CardContent className="p-0">
 						<PortfolioChart />
+					</CardContent>
+				</Card>
+
+				{/* 12b. Advanced Usage Chart */}
+				<Card>
+					<CardHeader>
+						<CardTitle className="flex items-center gap-2">
+							<Zap className="h-5 w-5" />
+							Advanced Usage Chart (Utility Tracking)
+						</CardTitle>
+						<CardDescription>Professional utility usage tracking with SVG filters, shadows, and usage metrics</CardDescription>
+					</CardHeader>
+					<CardContent className="p-0">
+						<UsageChart />
 					</CardContent>
 				</Card>
 

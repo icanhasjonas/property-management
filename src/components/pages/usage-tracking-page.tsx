@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Plus, Download, TrendingUp, TrendingDown, Activity, Droplets, Zap, AlertTriangle } from 'lucide-react'
+import { Plus, Download, TrendingUp, TrendingDown, Activity, Droplets, Zap, AlertTriangle, Sun } from 'lucide-react'
 import { CartesianGrid, Line, LineChart, XAxis } from 'recharts'
 import { PageWrapper } from '../layout/page-wrapper'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '../ui/card'
@@ -19,6 +19,8 @@ import {
 } from '../ui/chart'
 import { usageAPI, type MeterType, type UsageStatistics, type UsageChartData, type MeterInfo } from '../../lib/api/usage'
 import { useProperties } from '../../lib/stores/app-store'
+import AdvancedUsageChart from '../ui/advanced-usage-chart'
+import MultiCardUsageChart from '../ui/multi-card-usage-chart'
 
 interface AddReadingData {
 	meterType: MeterType
@@ -114,7 +116,7 @@ export default function UsageTrackingPage() {
 	const [, setMeters] = useState<MeterInfo[]>([])
 	const [statistics, setStatistics] = useState<Record<string, UsageStatistics>>({})
 	const [chartData, setChartData] = useState<UsageChartData[]>([])
-	const [selectedMeterTypes, setSelectedMeterTypes] = useState<MeterType[]>(['water_main', 'electricity_main'])
+	const [selectedMeterTypes, setSelectedMeterTypes] = useState<MeterType[]>(['water_main', 'water_pool', 'electricity_main', 'electricity_pool', 'solar'])
 	const [loading, setLoading] = useState(true)
 	const [showAddReadingDialog, setShowAddReadingDialog] = useState(false)
 	const [isSubmitting, setIsSubmitting] = useState(false)
@@ -250,6 +252,8 @@ export default function UsageTrackingPage() {
 			case 'electricity_main':
 			case 'electricity_pool':
 				return <Zap className="h-4 w-4" />
+			case 'solar':
+				return <Sun className="h-4 w-4" />
 			default:
 				return <Activity className="h-4 w-4" />
 		}
@@ -262,6 +266,7 @@ export default function UsageTrackingPage() {
 				return 'm³'
 			case 'electricity_main':
 			case 'electricity_pool':
+			case 'solar':
 				return 'kWh'
 			default:
 				return 'units'
@@ -278,6 +283,8 @@ export default function UsageTrackingPage() {
 				return 'text-yellow-600'
 			case 'electricity_pool':
 				return 'text-orange-600'
+			case 'solar':
+				return 'text-yellow-500'
 			default:
 				return 'text-gray-600'
 		}
@@ -367,7 +374,7 @@ export default function UsageTrackingPage() {
 				{/* Header with actions */}
 				<div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
 					<div className="flex flex-wrap gap-2">
-						{(['water_main', 'water_pool', 'electricity_main', 'electricity_pool'] as MeterType[]).map((meterType) => {
+						{(['water_main', 'water_pool', 'electricity_main', 'electricity_pool', 'solar'] as MeterType[]).map((meterType) => {
 							const isSelected = selectedMeterTypes.includes(meterType)
 							return (
 								<Badge
@@ -426,6 +433,7 @@ export default function UsageTrackingPage() {
 												<SelectItem value="water_pool">Pool Water</SelectItem>
 												<SelectItem value="electricity_main">Main Electricity</SelectItem>
 												<SelectItem value="electricity_pool">Pool Electricity</SelectItem>
+												<SelectItem value="solar">Solar Electricity Generated</SelectItem>
 											</SelectContent>
 										</Select>
 									</div>
@@ -509,103 +517,34 @@ export default function UsageTrackingPage() {
 								))}
 							</div>
 
-							{/* Quick Chart Preview */}
+							{/* Multi-Card Usage Trends */}
 							{chartDataByMonth.length > 0 && (
-								<Card>
-									<CardHeader>
-										<CardTitle>Usage Trends (Last 12 Months)</CardTitle>
-										<CardDescription>
-											Monthly consumption patterns for selected meters
-										</CardDescription>
-									</CardHeader>
-									<CardContent>
-										<ChartContainer config={chartConfig}>
-											<LineChart
-												accessibilityLayer
-												data={chartDataByMonth}
-												margin={{ left: 12, right: 12 }}
-												height={300}
-											>
-												<CartesianGrid vertical={false} />
-												<XAxis
-													dataKey="date"
-													tickLine={false}
-													axisLine={false}
-													tickMargin={8}
-													tickFormatter={(value) => value.slice(0, 3)}
-												/>
-												<ChartTooltip cursor={false} content={<CustomChartTooltip />} />
-												{selectedMeterTypes.map((meterType) => (
-													<Line
-														key={meterType}
-														dataKey={meterType}
-														type="monotone"
-														stroke={chartConfig[meterType]?.color}
-														strokeWidth={2}
-														dot={{
-															fill: chartConfig[meterType]?.color,
-														}}
-														activeDot={{
-															r: 6,
-														}}
-													/>
-												))}
-											</LineChart>
-										</ChartContainer>
-									</CardContent>
-								</Card>
+								<MultiCardUsageChart
+									data={chartDataByMonth}
+									config={chartConfig}
+									selectedMeterTypes={selectedMeterTypes}
+									title="Usage Trends (Last 12 Months)"
+									description="Monthly consumption patterns for each utility meter"
+								/>
 							)}
 						</TabsContent>
 
 						<TabsContent value="charts" className="space-y-6">
-							<Card>
-								<CardHeader>
-									<CardTitle>Detailed Usage Charts</CardTitle>
-									<CardDescription>
-										Interactive visualization of your property&apos;s utility usage
-									</CardDescription>
-								</CardHeader>
-								<CardContent>
-									{chartDataByMonth.length > 0 ? (
-										<ChartContainer config={chartConfig} className="min-h-[400px]">
-											<LineChart
-												accessibilityLayer
-												data={chartDataByMonth}
-												margin={{ left: 12, right: 12 }}
-											>
-												<CartesianGrid vertical={false} />
-												<XAxis
-													dataKey="date"
-													tickLine={false}
-													axisLine={false}
-													tickMargin={8}
-													tickFormatter={(value) => value.slice(0, 3)}
-												/>
-												<ChartTooltip cursor={false} content={<CustomChartTooltip />} />
-												{selectedMeterTypes.map((meterType) => (
-													<Line
-														key={meterType}
-														dataKey={meterType}
-														type="monotone"
-														stroke={chartConfig[meterType]?.color}
-														strokeWidth={2}
-														dot={{
-															fill: chartConfig[meterType]?.color,
-														}}
-														activeDot={{
-															r: 6,
-														}}
-													/>
-												))}
-											</LineChart>
-										</ChartContainer>
-									) : (
-										<div className="text-center py-8 text-muted-foreground">
-											No chart data available. Select meter types above to view usage trends.
-										</div>
-									)}
-								</CardContent>
-							</Card>
+							{chartDataByMonth.length > 0 ? (
+								<MultiCardUsageChart
+									data={chartDataByMonth}
+									config={chartConfig}
+									selectedMeterTypes={selectedMeterTypes}
+									title="Detailed Usage Analysis"
+									description="Comprehensive utility usage tracking with individual meter breakdowns"
+								/>
+							) : (
+								<Card>
+									<CardContent className="text-center py-8">
+										<p className="text-muted-foreground">No chart data available. Select meter types above to view usage trends.</p>
+									</CardContent>
+								</Card>
+							)}
 						</TabsContent>
 
 						<TabsContent value="history" className="space-y-6">
