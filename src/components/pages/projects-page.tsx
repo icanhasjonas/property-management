@@ -253,16 +253,24 @@ export default function ProjectsPage() {
 
 					{/* Quotations tab */}
 					<TabsContent value="quotations" className="mt-6 space-y-6">
-						{/* Filters section - placeholder for now */}
-						<div className="flex items-center gap-2">
-							<Button variant="outline" size="sm">
-								All Projects
-							</Button>
-							<Button variant="outline" size="sm">
-								All Statuses
-							</Button>
-							<Button variant="outline" size="sm">
-								All Providers
+						{/* Toolbar */}
+						<div className="flex items-center justify-between gap-4">
+							<div className="flex items-center gap-2">
+								{/* Filters section - placeholder for now */}
+								<Button variant="outline" size="sm">
+									All Projects
+								</Button>
+								<Button variant="outline" size="sm">
+									All Statuses
+								</Button>
+								<Button variant="outline" size="sm">
+									All Providers
+								</Button>
+							</div>
+
+							<Button onClick={handleNewQuotation}>
+								<Plus className="mr-2 h-4 w-4" />
+								New Quotation
 							</Button>
 						</div>
 
