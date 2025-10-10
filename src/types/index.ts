@@ -483,6 +483,7 @@ export interface ProjectTask {
 	projectId: string
 	title: string
 	description?: string
+	body?: string  // Markdown content for detailed task description
 	status: ProjectStatus  // Uses same statuses as project
 	assignedTo?: string[]  // Participant IDs
 	priority: 'low' | 'medium' | 'high' | 'urgent'
@@ -491,7 +492,7 @@ export interface ProjectTask {
 	dueDate?: Date
 	completedDate?: Date
 	tags: string[]
-	attachments?: string[]
+	attachments?: string[]  // R2 URLs or file paths
 	dependencies?: string[]  // IDs of other tasks this depends on
 	quotationIds?: string[]  // Quotations attached to this task
 	order: number  // For maintaining order within a status column

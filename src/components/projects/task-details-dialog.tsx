@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { ProjectTask, ProjectStatus } from '@/types'
 import {
 	Dialog,
@@ -8,6 +9,7 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Textarea } from '@/components/ui/textarea'
 import {
 	Calendar,
 	Clock,
@@ -16,8 +18,14 @@ import {
 	FileText,
 	Pencil,
 	CheckCircle2,
+	Paperclip,
+	Download,
+	Eye,
+	Edit3,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 
 interface TaskDetailsDialogProps {
 	task: ProjectTask | null
@@ -41,11 +49,26 @@ const priorityConfig = {
 }
 
 export function TaskDetailsDialog({ task, open, onClose, onUpdate }: TaskDetailsDialogProps) {
+	const [isEditingBody, setIsEditingBody] = useState(false)
+	const [bodyContent, setBodyContent] = useState(task?.body || '')
+
 	if (!task) return null
 
 	const hasDeadline = task.dueDate || task.completedDate
 	const isOverdue = task.dueDate && new Date(task.dueDate) < new Date() && !task.completedDate
 	const isCompleted = task.status === 'completed'
+
+	function handleSaveBody() {
+		if (onUpdate && bodyContent !== task.body) {
+			onUpdate({ ...task, body: bodyContent, updatedAt: new Date() })
+		}
+		setIsEditingBody(false)
+	}
+
+	function handleCancelEdit() {
+		setBodyContent(task.body || '')
+		setIsEditingBody(false)
+	}
 
 	return (
 		<Dialog open={open} onOpenChange={onClose}>
@@ -92,12 +115,40 @@ export function TaskDetailsDialog({ task, open, onClose, onUpdate }: TaskDetails
 							<FileText className="h-4 w-4" />
 							Details
 						</TabsTrigger>
+						<TabsTrigger value="description" className="flex items-center gap-2">
+							<Edit3 className="h-4 w-4" />
+							Description
+						</TabsTrigger>
+						{task.attachments && task.attachments.length > 0 && (
+							<TabsTrigger value="attachments" className="flex items-center gap-2">
+								<Paperclip className="h-4 w-4" />
+								Attachments ({task.attachments.length})
+							</TabsTrigger>
+						)}
 					</TabsList>
 
 					<div className="flex-1 overflow-auto mt-4">
 						<TabsContent value="details" className="mt-0">
 							<TaskDetailsTab task={task} />
 						</TabsContent>
+
+						<TabsContent value="description" className="mt-0">
+							<TaskDescriptionTab
+								task={task}
+								isEditing={isEditingBody}
+								bodyContent={bodyContent}
+								onBodyChange={setBodyContent}
+								onEdit={() => setIsEditingBody(true)}
+								onSave={handleSaveBody}
+								onCancel={handleCancelEdit}
+							/>
+						</TabsContent>
+
+						{task.attachments && task.attachments.length > 0 && (
+							<TabsContent value="attachments" className="mt-0">
+								<TaskAttachmentsTab task={task} />
+							</TabsContent>
+						)}
 					</div>
 				</Tabs>
 			</DialogContent>
@@ -252,6 +303,160 @@ function TaskDetailsTab({ task }: TaskDetailsTabProps) {
 			<div className="space-y-2 pt-4 border-t text-xs text-muted-foreground">
 				<div>Created: {new Date(task.createdAt).toLocaleString()}</div>
 				<div>Last updated: {new Date(task.updatedAt).toLocaleString()}</div>
+			</div>
+		</div>
+	)
+}
+
+interface TaskDescriptionTabProps {
+	task: ProjectTask
+	isEditing: boolean
+	bodyContent: string
+	onBodyChange: (content: string) => void
+	onEdit: () => void
+	onSave: () => void
+	onCancel: () => void
+}
+
+function TaskDescriptionTab({
+	task,
+	isEditing,
+	bodyContent,
+	onBodyChange,
+	onEdit,
+	onSave,
+	onCancel,
+}: TaskDescriptionTabProps) {
+	const hasBody = task.body && task.body.trim().length > 0
+
+	if (isEditing) {
+		return (
+			<div className="space-y-4">
+				<div className="flex items-center justify-between">
+					<h4 className="text-sm font-semibold">Edit Description (Markdown)</h4>
+					<div className="flex items-center gap-2">
+						<Button variant="outline" size="sm" onClick={onCancel}>
+							Cancel
+						</Button>
+						<Button size="sm" onClick={onSave}>
+							Save
+						</Button>
+					</div>
+				</div>
+				<Textarea
+					value={bodyContent}
+					onChange={(e) => onBodyChange(e.target.value)}
+					placeholder="Write task description using markdown...
+
+**Bold text**
+*Italic text*
+- Bullet points
+1. Numbered lists
+[Links](https://example.com)
+```code blocks```"
+					className="min-h-[400px] font-mono text-sm"
+				/>
+				<p className="text-xs text-muted-foreground">
+					Supports GitHub Flavored Markdown (GFM) including tables, task lists, and strikethrough
+				</p>
+			</div>
+		)
+	}
+
+	if (!hasBody) {
+		return (
+			<div className="space-y-4">
+				<div className="flex items-center justify-between">
+					<h4 className="text-sm font-semibold">Task Description</h4>
+					<Button variant="outline" size="sm" onClick={onEdit}>
+						<Pencil className="h-4 w-4 mr-2" />
+						Add Description
+					</Button>
+				</div>
+				<div className="text-center py-12 text-muted-foreground">
+					<Edit3 className="h-12 w-12 mx-auto mb-4 opacity-50" />
+					<p>No detailed description yet</p>
+					<p className="text-sm mt-2">Click "Add Description" to write markdown content</p>
+				</div>
+			</div>
+		)
+	}
+
+	return (
+		<div className="space-y-4">
+			<div className="flex items-center justify-between">
+				<h4 className="text-sm font-semibold">Task Description</h4>
+				<Button variant="outline" size="sm" onClick={onEdit}>
+					<Pencil className="h-4 w-4 mr-2" />
+					Edit
+				</Button>
+			</div>
+			<div className="prose prose-sm max-w-none dark:prose-invert">
+				<ReactMarkdown remarkPlugins={[remarkGfm]}>{task.body}</ReactMarkdown>
+			</div>
+		</div>
+	)
+}
+
+interface TaskAttachmentsTabProps {
+	task: ProjectTask
+}
+
+function TaskAttachmentsTab({ task }: TaskAttachmentsTabProps) {
+	if (!task.attachments || task.attachments.length === 0) {
+		return (
+			<div className="text-center py-12 text-muted-foreground">
+				<Paperclip className="h-12 w-12 mx-auto mb-4 opacity-50" />
+				<p>No attachments</p>
+			</div>
+		)
+	}
+
+	function getFileName(url: string) {
+		return url.split('/').pop() || url
+	}
+
+	function getFileExtension(url: string) {
+		const fileName = getFileName(url)
+		const parts = fileName.split('.')
+		return parts.length > 1 ? parts.pop()?.toUpperCase() : 'FILE'
+	}
+
+	return (
+		<div className="space-y-4">
+			<div className="flex items-center justify-between">
+				<h4 className="text-sm font-semibold">File Attachments</h4>
+				<Button variant="outline" size="sm">
+					<Paperclip className="h-4 w-4 mr-2" />
+					Add Files
+				</Button>
+			</div>
+
+			<div className="grid gap-3">
+				{task.attachments.map((attachment, index) => (
+					<div
+						key={index}
+						className="flex items-center justify-between p-3 border rounded-lg hover:bg-accent transition-colors"
+					>
+						<div className="flex items-center gap-3">
+							<div className="flex items-center justify-center h-10 w-10 rounded bg-muted">
+								<FileText className="h-5 w-5 text-muted-foreground" />
+							</div>
+							<div className="flex flex-col">
+								<p className="text-sm font-medium">{getFileName(attachment)}</p>
+								<p className="text-xs text-muted-foreground">{getFileExtension(attachment)}</p>
+							</div>
+						</div>
+						<div className="flex items-center gap-2">
+							<Button variant="ghost" size="icon" onClick={() => window.open(attachment, '_blank')}>
+								<Eye className="h-4 w-4" />
+							</Button>
+							<Button variant="ghost" size="icon">
+								<Download className="h-4 w-4" />
+							</Button>
+						</div>
+					</div>
+				))}
 			</div>
 		</div>
 	)
