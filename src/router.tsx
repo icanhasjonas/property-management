@@ -25,6 +25,9 @@ const CommunityResourcesPage = lazy(() => import('./components/pages/community-r
 const AnnouncementsPage = lazy(() => import('./components/pages/announcements-page'))
 const UsageTrackingPage = lazy(() => import('./components/pages/usage-tracking-page'))
 const DelegationManagementPage = lazy(() => import('./components/pages/delegation-management-page'))
+const ProjectsPage = lazy(() => import('./components/pages/projects-page'))
+const ProjectDetailsPage = lazy(() => import('./components/pages/project-details-page'))
+const QuotationDetailsPage = lazy(() => import('./components/pages/quotation-details-page'))
 
 // OAuth callback pages (need to be sync for proper redirect handling)
 import GoogleCallbackPage from './components/pages/auth/google-callback-page'
@@ -219,6 +222,44 @@ export const router = createBrowserRouter([
 				element: (
 					<LazyPage>
 						<DelegationManagementPage />
+					</LazyPage>
+				),
+			},
+			{
+				path: 'projects',
+				element: (
+					<LazyPage>
+						<ProjectsPage />
+					</LazyPage>
+				),
+			},
+			{
+				path: 'projects/:projectId',
+				element: (
+					<LazyPage>
+						<ProjectDetailsPage />
+					</LazyPage>
+				),
+				children: [
+					{
+						index: true,
+						element: null, // Default to overview
+					},
+					{
+						path: 'tasks',
+						element: null, // Handled by parent
+					},
+					{
+						path: 'quotations',
+						element: null, // Handled by parent
+					},
+				],
+			},
+			{
+				path: 'quotations/:quotationId',
+				element: (
+					<LazyPage>
+						<QuotationDetailsPage />
 					</LazyPage>
 				),
 			},

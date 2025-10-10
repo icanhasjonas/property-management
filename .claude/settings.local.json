@@ -7,7 +7,9 @@
       "Read(//Users/jonas/projects/malee/maleemeach.com/src/assets/gallery/**)",
       "mcp__shadcn__search_items_in_registries",
       "mcp__shadcn__get_item_examples_from_registries",
-      "mcp__magic__21st_magic_component_inspiration"
+      "mcp__magic__21st_magic_component_inspiration",
+      "WebFetch(domain:shadcn-kanban-board.com)",
+      "WebFetch(domain:www.shadcn.io)"
     ],
     "deny": [],
     "ask": []

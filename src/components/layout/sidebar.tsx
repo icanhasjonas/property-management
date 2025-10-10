@@ -4,7 +4,7 @@ import { useLocation } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { 
+import {
 	Home,
 	Building,
 	Wrench,
@@ -23,6 +23,7 @@ import {
 	Bell,
 	Activity,
 	Shield,
+	Briefcase,
 } from 'lucide-react'
 import { useUI, useProperties } from '@/lib/stores/app-store'
 
@@ -94,6 +95,12 @@ const mainNavigation: NavigationItem[] = [
 		},
 		icon: ScrollText,
 		badge: 'New',
+		section: 'main',
+	},
+	{
+		name: 'Projects',
+		href: '/projects',
+		icon: Briefcase,
 		section: 'main',
 	},
 	{

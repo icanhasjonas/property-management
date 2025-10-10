@@ -466,6 +466,169 @@ export interface StatusChange {
 	notes?: string
 }
 
+// Projects & Quotations
+export type ProjectStatus = 'todo' | 'in_progress' | 'checking' | 'completed'
+export type ProjectViewMode = 'kanban' | 'gantt' | 'table' | 'list'
+
+export interface ProjectStatusConfig {
+	id: ProjectStatus
+	label: string           // User-friendly display name
+	color: string          // Tailwind color class
+	order: number          // Column order in Kanban
+}
+
+// Task/Work Item within a project (for project's Kanban board)
+export interface ProjectTask {
+	id: string
+	projectId: string
+	title: string
+	description?: string
+	status: ProjectStatus  // Uses same statuses as project
+	assignedTo?: string[]  // Participant IDs
+	priority: 'low' | 'medium' | 'high' | 'urgent'
+	estimatedHours?: number
+	actualHours?: number
+	dueDate?: Date
+	completedDate?: Date
+	tags: string[]
+	attachments?: string[]
+	dependencies?: string[]  // IDs of other tasks this depends on
+	quotationIds?: string[]  // Quotations attached to this task
+	order: number  // For maintaining order within a status column
+	createdAt: Date
+	updatedAt: Date
+}
+
+export interface Project {
+	id: string
+	title: string
+	description: string
+	status: ProjectStatus
+
+	// Property association (optional - can be standalone)
+	propertyId?: string
+
+	// People & Roles
+	participants: ProjectParticipant[]
+	createdBy: string
+
+	// Timeline (for Gantt view)
+	startDate?: Date
+	targetDate?: Date        // Due date
+	completedDate?: Date
+
+	// Cost tracking
+	estimatedCost?: number
+	actualCost?: number
+	currency: 'THB' | 'USD' | 'EUR'
+
+	// Associated data
+	quotationIds: string[]
+	workOrderIds?: string[]  // Can link to existing work orders
+	tasks: ProjectTask[]     // Work items/tasks within this project
+
+	// Metadata
+	priority: 'low' | 'medium' | 'high' | 'urgent'
+	tags: string[]
+	attachments?: string[]   // R2 URLs
+
+	createdAt: Date
+	updatedAt: Date
+}
+
+export interface ProjectParticipant {
+	id: string
+	type: 'me' | 'contractor' | 'management' | 'vendor' | 'other'
+	userId?: string          // If system user
+	externalName?: string    // If external contractor
+	role: string            // e.g., "Plumber", "Project Manager", "Owner"
+	contactInfo?: {
+		email?: string
+		phone?: string
+		company?: string
+	}
+	addedAt: Date
+}
+
+export interface ProjectQuotation {
+	id: string
+	projectId: string
+	quotationNumber: string  // "Q-2025-001"
+
+	// Provider
+	providerId: string
+	providerType: 'contractor' | 'vendor' | 'internal'
+	providerName: string
+	contactInfo: {
+		email?: string
+		phone?: string
+		company?: string
+	}
+
+	// People & Roles - can be shared with multiple users/roles
+	participants: ProjectParticipant[]
+
+	// Quote details
+	title: string
+	description: string
+	lineItems: QuotationLineItem[]
+	subtotal: number
+	taxAmount?: number
+	totalAmount: number
+	currency: 'THB' | 'USD' | 'EUR'
+
+	// Status
+	status: 'draft' | 'submitted' | 'under_review' | 'accepted' | 'rejected' | 'expired'
+
+	// Dates
+	submittedAt?: Date
+	validUntil?: Date
+	acceptedAt?: Date
+	rejectedAt?: Date
+
+	// History & Communication
+	historyEntries: QuotationHistoryEntry[]
+
+	// Files
+	attachments?: string[]   // R2 URLs
+
+	createdAt: Date
+	updatedAt: Date
+}
+
+export interface QuotationLineItem {
+	id: string
+	description: string
+	quantity: number
+	unitPrice: number
+	amount: number
+	notes?: string
+}
+
+export interface QuotationHistoryEntry {
+	id: string
+	type: 'price_change' | 'status_change' | 'message' | 'file_added' | 'comment'
+	userId?: string
+	userName: string
+
+	// Price changes
+	oldValue?: number
+	newValue?: number
+	field?: string           // e.g., "totalAmount", "lineItem.unitPrice"
+
+	// Status changes
+	oldStatus?: string
+	newStatus?: string
+
+	// Messages/comments
+	message?: string
+
+	// Files
+	attachmentUrl?: string
+
+	timestamp: Date
+}
+
 // Financial
 export interface Invoice {
 	id: string

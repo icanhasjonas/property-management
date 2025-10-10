@@ -1,0 +1,222 @@
+import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Plus, LayoutGrid, Calendar, Table as TableIcon, List as ListIcon, FileText } from 'lucide-react'
+import { PageWrapper } from '@/components/layout/page-wrapper'
+import { Button } from '@/components/ui/button'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Project, ProjectViewMode, ProjectStatus, ProjectQuotation } from '@/types'
+import { mockProjects, mockQuotations } from '@/lib/api/mock-data'
+import { ProjectKanbanView } from '@/components/projects/project-kanban-view'
+import { ProjectGanttView } from '@/components/projects/project-gantt-view'
+import { ProjectTableView } from '@/components/projects/project-table-view'
+import { ProjectListView } from '@/components/projects/project-list-view'
+import { QuotationsListView } from '@/components/projects/quotations-list-view'
+import { cn } from '@/lib/utils'
+
+export default function ProjectsPage() {
+	const navigate = useNavigate()
+	const [activeTab, setActiveTab] = useState('projects')
+	const [viewMode, setViewMode] = useState<ProjectViewMode>('list')
+	const [projects, setProjects] = useState<Project[]>([])
+	const [quotations, setQuotations] = useState<ProjectQuotation[]>([])
+	const [isLoading, setIsLoading] = useState(true)
+
+	// Load projects and quotations on mount
+	useEffect(function loadData() {
+		setIsLoading(true)
+		// Simulate API call
+		setTimeout(() => {
+			setProjects(mockProjects)
+			setQuotations(mockQuotations)
+			setIsLoading(false)
+		}, 300)
+	}, [])
+
+	function handleProjectMove(projectId: string, newStatus: ProjectStatus) {
+		setProjects((prev) =>
+			prev.map((p) => (p.id === projectId ? { ...p, status: newStatus } : p))
+		)
+		console.log(`Project ${projectId} moved to ${newStatus}`)
+	}
+
+	function handleProjectClick(project: Project) {
+		navigate(`/projects/${project.id}`)
+	}
+
+	function handleQuotationClick(quotation: ProjectQuotation) {
+		navigate(`/quotations/${quotation.id}`)
+	}
+
+	return (
+		<PageWrapper title="Projects">
+			<div className="flex flex-col gap-6">
+				{/* Header */}
+				<div>
+					<h1 className="text-3xl font-bold tracking-tight">Projects</h1>
+					<p className="text-muted-foreground mt-1">
+						Manage projects, quotations, and track progress across all properties
+					</p>
+				</div>
+
+				{/* Main tabs */}
+				<Tabs value={activeTab} onValueChange={setActiveTab}>
+					<div className="flex items-center justify-between">
+						<TabsList>
+							<TabsTrigger value="projects" className="flex items-center gap-2">
+								<LayoutGrid className="h-4 w-4" />
+								Projects ({projects.length})
+							</TabsTrigger>
+							<TabsTrigger value="quotations" className="flex items-center gap-2">
+								<FileText className="h-4 w-4" />
+								Quotations ({quotations.length})
+							</TabsTrigger>
+						</TabsList>
+
+						<div className="flex items-center gap-3">
+							{/* View mode toggle - only visible on projects tab */}
+							{activeTab === 'projects' && (
+								<ViewModeToggle value={viewMode} onChange={setViewMode} />
+							)}
+
+							{/* Action button */}
+							<Button>
+								<Plus className="mr-2 h-4 w-4" />
+								{activeTab === 'projects' ? 'New Project' : 'New Quotation'}
+							</Button>
+						</div>
+					</div>
+
+					{/* Projects tab */}
+					<TabsContent value="projects" className="mt-6 space-y-6">
+						{/* Filters section - placeholder for now */}
+						<div className="flex items-center gap-2">
+							<Button variant="outline" size="sm">
+								All Properties
+							</Button>
+							<Button variant="outline" size="sm">
+								All Statuses
+							</Button>
+							<Button variant="outline" size="sm">
+								All Priorities
+							</Button>
+						</div>
+
+						{/* View content */}
+						{isLoading ? (
+							<div className="flex items-center justify-center h-64">
+								<div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+							</div>
+						) : (
+							<div className="flex-1">
+								{viewMode === 'kanban' && (
+									<ProjectKanbanView
+										projects={projects}
+										onProjectMove={handleProjectMove}
+										onProjectClick={handleProjectClick}
+									/>
+								)}
+								{viewMode === 'gantt' && (
+									<ProjectGanttView
+										projects={projects}
+										onProjectClick={handleProjectClick}
+									/>
+								)}
+								{viewMode === 'table' && (
+									<ProjectTableView
+										projects={projects}
+										onProjectClick={handleProjectClick}
+									/>
+								)}
+								{viewMode === 'list' && (
+									<ProjectListView
+										projects={projects}
+										onProjectClick={handleProjectClick}
+										groupByStatus={true}
+									/>
+								)}
+							</div>
+						)}
+
+						{/* Projects count */}
+						<div className="text-sm text-muted-foreground">
+							{projects.length} {projects.length === 1 ? 'project' : 'projects'}
+						</div>
+					</TabsContent>
+
+					{/* Quotations tab */}
+					<TabsContent value="quotations" className="mt-6 space-y-6">
+						{/* Filters section - placeholder for now */}
+						<div className="flex items-center gap-2">
+							<Button variant="outline" size="sm">
+								All Projects
+							</Button>
+							<Button variant="outline" size="sm">
+								All Statuses
+							</Button>
+							<Button variant="outline" size="sm">
+								All Providers
+							</Button>
+						</div>
+
+						{/* Quotations list */}
+						{isLoading ? (
+							<div className="flex items-center justify-center h-64">
+								<div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+							</div>
+						) : (
+							<QuotationsListView
+								quotations={quotations}
+								onQuotationClick={handleQuotationClick}
+							/>
+						)}
+
+						{/* Quotations count */}
+						<div className="text-sm text-muted-foreground">
+							{quotations.length} {quotations.length === 1 ? 'quotation' : 'quotations'}
+						</div>
+					</TabsContent>
+				</Tabs>
+			</div>
+		</PageWrapper>
+	)
+}
+
+interface ViewModeToggleProps {
+	value: ProjectViewMode
+	onChange: (mode: ProjectViewMode) => void
+}
+
+function ViewModeToggle({ value, onChange }: ViewModeToggleProps) {
+	const views: Array<{ mode: ProjectViewMode; icon: typeof LayoutGrid; label: string }> = [
+		{ mode: 'kanban', icon: LayoutGrid, label: 'Kanban' },
+		{ mode: 'gantt', icon: Calendar, label: 'Gantt' },
+		{ mode: 'table', icon: TableIcon, label: 'Table' },
+		{ mode: 'list', icon: ListIcon, label: 'List' },
+	]
+
+	return (
+		<div className="inline-flex items-center rounded-md border">
+			{views.map((view) => {
+				const Icon = view.icon
+				const isActive = value === view.mode
+
+				return (
+					<button
+						key={view.mode}
+						onClick={() => onChange(view.mode)}
+						className={cn(
+							'inline-flex items-center gap-2 px-3 py-2 text-sm font-medium transition-colors',
+							'hover:bg-accent hover:text-accent-foreground',
+							'first:rounded-l-md last:rounded-r-md',
+							isActive && 'bg-accent text-accent-foreground'
+						)}
+						title={view.label}
+					>
+						<Icon className="h-4 w-4" />
+						<span className="hidden sm:inline">{view.label}</span>
+					</button>
+				)
+			})}
+		</div>
+	)
+}
