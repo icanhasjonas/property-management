@@ -1,10 +1,9 @@
 import { useState, useEffect, createContext, useContext } from 'react'
-import { useParams, useNavigate, Outlet, useMatch } from 'react-router-dom'
+import { useParams, useNavigate, Outlet, NavLink } from 'react-router-dom'
 import { Project, ProjectTask, ProjectStatus } from '@/types'
 import { mockProjects } from '@/lib/api/mock-data'
 import { PageWrapper } from '@/components/layout/page-wrapper'
 import { TaskDetailsDialog } from '@/components/projects/task-details-dialog'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -55,12 +54,6 @@ export default function ProjectDetailsPage() {
 	const [isLoading, setIsLoading] = useState(true)
 	const [selectedTask, setSelectedTask] = useState<ProjectTask | null>(null)
 	const [isTaskDialogOpen, setIsTaskDialogOpen] = useState(false)
-
-	// Use React Router's useMatch hook to determine active tab
-	const matchTasks = useMatch('/projects/:projectId/tasks')
-	const matchQuotations = useMatch('/projects/:projectId/quotations')
-
-	const activeTab = matchTasks ? 'tasks' : matchQuotations ? 'quotations' : 'overview'
 
 	useEffect(
 		function loadProject() {
@@ -198,38 +191,53 @@ export default function ProjectDetailsPage() {
 						)}
 					</div>
 
-					{/* Tabs with proper navigation */}
-					<Tabs
-						value={activeTab}
-						onValueChange={(value) => {
-							if (value === 'overview') {
-								navigate(`/projects/${projectId}`)
-							} else {
-								navigate(`/projects/${projectId}/${value}`)
-							}
-						}}
-						className="flex flex-col"
-					>
-						<TabsList className="w-full justify-start">
-							<TabsTrigger value="overview" className="flex items-center gap-2">
-								<FileText className="h-4 w-4" />
+					{/* Navigation tabs using NavLink (React Router convention) */}
+					<div className="flex flex-col">
+						<div className="inline-flex h-9 items-center justify-start rounded-lg bg-muted p-1 text-muted-foreground w-fit">
+							<NavLink
+								to={`/projects/${projectId}`}
+								end
+								className={({ isActive }) =>
+									cn(
+										'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
+										isActive && 'bg-background text-foreground shadow'
+									)
+								}
+							>
+								<FileText className="h-4 w-4 mr-2" />
 								Overview
-							</TabsTrigger>
-							<TabsTrigger value="tasks" className="flex items-center gap-2">
-								<LayoutGrid className="h-4 w-4" />
+							</NavLink>
+							<NavLink
+								to={`/projects/${projectId}/tasks`}
+								className={({ isActive }) =>
+									cn(
+										'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
+										isActive && 'bg-background text-foreground shadow'
+									)
+								}
+							>
+								<LayoutGrid className="h-4 w-4 mr-2" />
 								Tasks ({project.tasks.length})
-							</TabsTrigger>
-							<TabsTrigger value="quotations" className="flex items-center gap-2">
-								<DollarSign className="h-4 w-4" />
+							</NavLink>
+							<NavLink
+								to={`/projects/${projectId}/quotations`}
+								className={({ isActive }) =>
+									cn(
+										'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
+										isActive && 'bg-background text-foreground shadow'
+									)
+								}
+							>
+								<DollarSign className="h-4 w-4 mr-2" />
 								Quotations ({project.quotationIds.length})
-							</TabsTrigger>
-						</TabsList>
+							</NavLink>
+						</div>
 
 						<div className="mt-6">
 							{/* Render child routes via Outlet */}
 							<Outlet />
 						</div>
-					</Tabs>
+					</div>
 
 					{/* Task Details Dialog */}
 					<TaskDetailsDialog
