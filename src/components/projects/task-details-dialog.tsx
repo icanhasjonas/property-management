@@ -449,7 +449,7 @@ function TaskDetailsTab({
 					)}
 				</h4>
 
-				<DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+				<DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
 					<div className="space-y-2">
 						{task.checklist && task.checklist.length > 0 ? (
 							<SortableContext
