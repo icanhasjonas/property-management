@@ -1,5 +1,5 @@
 import { useState, useEffect, createContext, useContext } from 'react'
-import { useParams, useNavigate, Outlet, NavLink } from 'react-router-dom'
+import { useParams, useNavigate, Outlet, NavLink, useLocation } from 'react-router-dom'
 import { Project, ProjectTask, ProjectStatus } from '@/types'
 import { mockProjects } from '@/lib/api/mock-data'
 import { PageWrapper } from '@/components/layout/page-wrapper'
@@ -50,6 +50,7 @@ export function useProjectDetails() {
 export default function ProjectDetailsPage() {
 	const { projectId } = useParams<{ projectId: string }>()
 	const navigate = useNavigate()
+	const location = useLocation()
 	const [project, setProject] = useState<Project | null>(null)
 	const [isLoading, setIsLoading] = useState(true)
 	const [selectedTask, setSelectedTask] = useState<ProjectTask | null>(null)
@@ -234,8 +235,10 @@ export default function ProjectDetailsPage() {
 						</div>
 
 						<div className="mt-6">
-							{/* Render child routes via Outlet */}
-							<Outlet />
+							{/* Render child routes via Outlet with transition - key forces re-mount on route change */}
+							<div key={location.pathname} className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+								<Outlet />
+							</div>
 						</div>
 					</div>
 
