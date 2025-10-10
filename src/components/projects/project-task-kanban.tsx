@@ -9,13 +9,15 @@ import {
 	type KanbanColumn,
 } from '@/components/ui/shadcn-io/kanban'
 import { Badge } from '@/components/ui/badge'
-import { Clock, Users, AlertCircle, ListTodo } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Clock, Users, AlertCircle, ListTodo, Plus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 interface ProjectTaskKanbanProps {
 	project: Project
 	onTaskMove?: (taskId: string, newStatus: ProjectStatus) => void
 	onTaskClick?: (task: ProjectTask) => void
+	onCreateTask?: () => void
 }
 
 const statusConfig: Array<{ id: ProjectStatus; label: string; color: string }> = [
@@ -32,7 +34,7 @@ const priorityConfig = {
 	urgent: { label: 'Urgent', color: 'bg-red-500', dot: 'bg-red-500' },
 }
 
-export function ProjectTaskKanban({ project, onTaskMove, onTaskClick }: ProjectTaskKanbanProps) {
+export function ProjectTaskKanban({ project, onTaskMove, onTaskClick, onCreateTask }: ProjectTaskKanbanProps) {
 	// Transform tasks to Kanban items
 	const kanbanItems: KanbanItem[] = project.tasks
 		.sort((a, b) => a.order - b.order)
@@ -69,12 +71,22 @@ export function ProjectTaskKanban({ project, onTaskMove, onTaskClick }: ProjectT
 				return (
 					<KanbanBoard id={column.id}>
 						<KanbanHeader>
-							<div className="flex items-center gap-2">
+							<div className="flex items-center gap-2 w-full">
 								<div className={cn('h-2 w-2 rounded-full', config.color)} />
 								<span className="font-semibold">{column.name}</span>
 								<Badge variant="secondary" className="ml-auto">
 									{tasksInColumn.length}
 								</Badge>
+								{column.id === 'todo' && onCreateTask && (
+									<Button
+										variant="ghost"
+										size="icon"
+										className="h-6 w-6 ml-1"
+										onClick={onCreateTask}
+									>
+										<Plus className="h-4 w-4" />
+									</Button>
+								)}
 							</div>
 						</KanbanHeader>
 						<KanbanCards id={column.id}>
