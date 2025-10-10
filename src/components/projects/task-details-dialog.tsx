@@ -80,6 +80,14 @@ export function TaskDetailsDialog({ task, open, onClose, onUpdate }: TaskDetails
 	const [editingChecklistItemId, setEditingChecklistItemId] = useState<string | null>(null)
 	const [editingChecklistItemText, setEditingChecklistItemText] = useState('')
 
+	// Initialize sensors before any early returns (React Rules of Hooks)
+	const sensors = useSensors(
+		useSensor(PointerSensor),
+		useSensor(KeyboardSensor, {
+			coordinateGetter: sortableKeyboardCoordinates,
+		})
+	)
+
 	if (!task) return null
 
 	const hasDeadline = task.dueDate || task.completedDate
@@ -153,13 +161,6 @@ export function TaskDetailsDialog({ task, open, onClose, onUpdate }: TaskDetails
 		setEditingChecklistItemId(null)
 		setEditingChecklistItemText('')
 	}
-
-	const sensors = useSensors(
-		useSensor(PointerSensor),
-		useSensor(KeyboardSensor, {
-			coordinateGetter: sortableKeyboardCoordinates,
-		})
-	)
 
 	function handleDragEnd(event: DragEndEvent) {
 		const { active, over } = event
