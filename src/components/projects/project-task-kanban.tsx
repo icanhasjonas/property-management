@@ -9,7 +9,7 @@ import {
 	type KanbanColumn,
 } from '@/components/ui/shadcn-io/kanban'
 import { Badge } from '@/components/ui/badge'
-import { Clock, Users, AlertCircle } from 'lucide-react'
+import { Clock, Users, AlertCircle, ListTodo } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 interface ProjectTaskKanbanProps {
@@ -158,6 +158,16 @@ function TaskKanbanCard({ task }: TaskKanbanCardProps) {
 								: task.dueDate
 								? new Date(task.dueDate).toLocaleDateString()
 								: ''}
+						</span>
+					</div>
+				)}
+
+				{/* Checklist progress */}
+				{task.checklist && task.checklist.length > 0 && (
+					<div className="flex items-center gap-1">
+						<ListTodo className="h-3 w-3" />
+						<span>
+							{task.checklist.filter(item => item.completed).length}/{task.checklist.length}
 						</span>
 					</div>
 				)}
