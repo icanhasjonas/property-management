@@ -12,6 +12,7 @@ import { ProjectTableView } from '@/components/projects/project-table-view'
 import { ProjectListView } from '@/components/projects/project-list-view'
 import { QuotationsListView } from '@/components/projects/quotations-list-view'
 import { ProjectFormDialog, ProjectFormData } from '@/components/projects/project-form-dialog'
+import { QuotationFormDialog, QuotationFormData } from '@/components/projects/quotation-form-dialog'
 import { cn } from '@/lib/utils'
 
 export default function ProjectsPage() {
@@ -23,6 +24,8 @@ export default function ProjectsPage() {
 	const [isLoading, setIsLoading] = useState(true)
 	const [isProjectDialogOpen, setIsProjectDialogOpen] = useState(false)
 	const [editingProject, setEditingProject] = useState<Project | null>(null)
+	const [isQuotationDialogOpen, setIsQuotationDialogOpen] = useState(false)
+	const [editingQuotation, setEditingQuotation] = useState<ProjectQuotation | null>(null)
 
 	// Load projects and quotations on mount
 	useEffect(function loadData() {
@@ -98,6 +101,64 @@ export default function ProjectsPage() {
 		navigate(`/quotations/${quotation.id}`)
 	}
 
+	function handleNewQuotation() {
+		setEditingQuotation(null)
+		setIsQuotationDialogOpen(true)
+	}
+
+	function handleEditQuotation(quotation: ProjectQuotation) {
+		setEditingQuotation(quotation)
+		setIsQuotationDialogOpen(true)
+	}
+
+	function handleSaveQuotation(data: QuotationFormData) {
+		if (editingQuotation) {
+			// Update existing quotation
+			setQuotations((prev) =>
+				prev.map((q) =>
+					q.id === editingQuotation.id
+						? {
+								...q,
+								...data,
+								contactInfo: {
+									email: data.contactEmail,
+									phone: data.contactPhone,
+									company: data.contactCompany,
+								},
+								submittedAt: data.submittedAt ? new Date(data.submittedAt) : undefined,
+								validUntil: data.validUntil ? new Date(data.validUntil) : undefined,
+								updatedAt: new Date(),
+						  }
+						: q
+				)
+			)
+			console.log('Quotation updated:', data)
+		} else {
+			// Create new quotation
+			const newQuotation: ProjectQuotation = {
+				id: `quot-${Date.now()}`,
+				quotationNumber: `Q-2025-${String(quotations.length + 1).padStart(3, '0')}`,
+				...data,
+				providerId: `provider-${Date.now()}`,
+				contactInfo: {
+					email: data.contactEmail,
+					phone: data.contactPhone,
+					company: data.contactCompany,
+				},
+				participants: [],
+				lineItems: [],
+				historyEntries: [],
+				submittedAt: data.submittedAt ? new Date(data.submittedAt) : undefined,
+				validUntil: data.validUntil ? new Date(data.validUntil) : undefined,
+				createdAt: new Date(),
+				updatedAt: new Date(),
+			}
+			setQuotations((prev) => [newQuotation, ...prev])
+			console.log('Quotation created:', newQuotation)
+		}
+		// TODO: Save to API
+	}
+
 	return (
 		<PageWrapper title="Projects">
 			<div className="flex flex-col gap-6">
@@ -130,7 +191,7 @@ export default function ProjectsPage() {
 							)}
 
 							{/* Action button */}
-							<Button onClick={activeTab === 'projects' ? handleNewProject : undefined}>
+							<Button onClick={activeTab === 'projects' ? handleNewProject : handleNewQuotation}>
 								<Plus className="mr-2 h-4 w-4" />
 								{activeTab === 'projects' ? 'New Project' : 'New Quotation'}
 							</Button>
@@ -235,6 +296,14 @@ export default function ProjectsPage() {
 				open={isProjectDialogOpen}
 				onClose={() => setIsProjectDialogOpen(false)}
 				onSave={handleSaveProject}
+			/>
+
+			{/* Quotation Form Dialog */}
+			<QuotationFormDialog
+				quotation={editingQuotation}
+				open={isQuotationDialogOpen}
+				onClose={() => setIsQuotationDialogOpen(false)}
+				onSave={handleSaveQuotation}
 			/>
 		</PageWrapper>
 	)
