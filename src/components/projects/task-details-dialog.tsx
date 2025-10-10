@@ -26,6 +26,9 @@ import {
 	Edit3,
 	ListTodo,
 	Plus,
+	Trash2,
+	X,
+	Check,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import ReactMarkdown from 'react-markdown'
@@ -56,6 +59,8 @@ export function TaskDetailsDialog({ task, open, onClose, onUpdate }: TaskDetails
 	const [isEditingBody, setIsEditingBody] = useState(false)
 	const [bodyContent, setBodyContent] = useState(task?.body || '')
 	const [newChecklistItem, setNewChecklistItem] = useState('')
+	const [editingChecklistItemId, setEditingChecklistItemId] = useState<string | null>(null)
+	const [editingChecklistItemText, setEditingChecklistItemText] = useState('')
 
 	if (!task) return null
 
@@ -105,6 +110,30 @@ export function TaskDetailsDialog({ task, open, onClose, onUpdate }: TaskDetails
 
 		const updatedChecklist = task.checklist.filter(item => item.id !== itemId)
 		onUpdate({ ...task, checklist: updatedChecklist, updatedAt: new Date() })
+	}
+
+	function handleEditChecklistItem(itemId: string, currentText: string) {
+		setEditingChecklistItemId(itemId)
+		setEditingChecklistItemText(currentText)
+	}
+
+	function handleSaveChecklistItem() {
+		if (!onUpdate || !task.checklist || !editingChecklistItemId) return
+
+		const updatedChecklist = task.checklist.map(item =>
+			item.id === editingChecklistItemId
+				? { ...item, text: editingChecklistItemText.trim() }
+				: item
+		)
+
+		onUpdate({ ...task, checklist: updatedChecklist, updatedAt: new Date() })
+		setEditingChecklistItemId(null)
+		setEditingChecklistItemText('')
+	}
+
+	function handleCancelEditChecklistItem() {
+		setEditingChecklistItemId(null)
+		setEditingChecklistItemText('')
 	}
 
 	return (
@@ -175,6 +204,12 @@ export function TaskDetailsDialog({ task, open, onClose, onUpdate }: TaskDetails
 								onToggleChecklistItem={handleToggleChecklistItem}
 								onAddChecklistItem={handleAddChecklistItem}
 								onDeleteChecklistItem={handleDeleteChecklistItem}
+								editingChecklistItemId={editingChecklistItemId}
+								editingChecklistItemText={editingChecklistItemText}
+								onEditChecklistItem={handleEditChecklistItem}
+								onSaveChecklistItem={handleSaveChecklistItem}
+								onCancelEditChecklistItem={handleCancelEditChecklistItem}
+								onEditingChecklistItemTextChange={setEditingChecklistItemText}
 							/>
 						</TabsContent>
 
@@ -203,6 +238,12 @@ interface TaskDetailsTabProps {
 	onToggleChecklistItem: (itemId: string) => void
 	onAddChecklistItem: () => void
 	onDeleteChecklistItem: (itemId: string) => void
+	editingChecklistItemId: string | null
+	editingChecklistItemText: string
+	onEditChecklistItem: (itemId: string, currentText: string) => void
+	onSaveChecklistItem: () => void
+	onCancelEditChecklistItem: () => void
+	onEditingChecklistItemTextChange: (value: string) => void
 }
 
 function TaskDetailsTab({
@@ -218,6 +259,12 @@ function TaskDetailsTab({
 	onToggleChecklistItem,
 	onAddChecklistItem,
 	onDeleteChecklistItem,
+	editingChecklistItemId,
+	editingChecklistItemText,
+	onEditChecklistItem,
+	onSaveChecklistItem,
+	onCancelEditChecklistItem,
+	onEditingChecklistItemTextChange,
 }: TaskDetailsTabProps) {
 	return (
 		<div className="space-y-6">
@@ -357,34 +404,89 @@ function TaskDetailsTab({
 				<div className="space-y-2">
 					{task.checklist && task.checklist.length > 0 ? (
 						<>
-							{task.checklist.map((item) => (
-								<div
-									key={item.id}
-									className="flex items-start gap-3 p-3 rounded-lg border bg-card hover:bg-accent/50 transition-colors group"
-								>
-									<Checkbox
-										checked={item.completed}
-										onCheckedChange={() => onToggleChecklistItem(item.id)}
-										className="mt-0.5"
-									/>
-									<div className="flex-1 min-w-0">
-										<p className={cn(
-											"text-sm break-words",
-											item.completed && "line-through text-muted-foreground"
-										)}>
-											{item.text}
-										</p>
-									</div>
-									<Button
-										variant="ghost"
-										size="icon"
-										className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
-										onClick={() => onDeleteChecklistItem(item.id)}
+							{task.checklist.map((item) => {
+								const isEditing = editingChecklistItemId === item.id
+
+								if (isEditing) {
+									return (
+										<div
+											key={item.id}
+											className="flex items-center gap-2 p-3 rounded-lg border bg-accent/20"
+										>
+											<Input
+												value={editingChecklistItemText}
+												onChange={(e) => onEditingChecklistItemTextChange(e.target.value)}
+												className="flex-1"
+												autoFocus
+												onKeyDown={(e) => {
+													if (e.key === 'Enter') {
+														e.preventDefault()
+														onSaveChecklistItem()
+													} else if (e.key === 'Escape') {
+														onCancelEditChecklistItem()
+													}
+												}}
+											/>
+											<Button
+												size="icon"
+												variant="ghost"
+												className="h-8 w-8"
+												onClick={onSaveChecklistItem}
+												disabled={!editingChecklistItemText.trim()}
+											>
+												<Check className="h-4 w-4 text-green-600" />
+											</Button>
+											<Button
+												size="icon"
+												variant="ghost"
+												className="h-8 w-8"
+												onClick={onCancelEditChecklistItem}
+											>
+												<X className="h-4 w-4 text-red-600" />
+											</Button>
+										</div>
+									)
+								}
+
+								return (
+									<div
+										key={item.id}
+										className="flex items-start gap-3 p-3 rounded-lg border bg-card hover:bg-accent/50 transition-colors group"
 									>
-										<AlertCircle className="h-3 w-3" />
-									</Button>
-								</div>
-							))}
+										<Checkbox
+											checked={item.completed}
+											onCheckedChange={() => onToggleChecklistItem(item.id)}
+											className="mt-0.5"
+										/>
+										<div className="flex-1 min-w-0">
+											<p className={cn(
+												"text-sm break-words",
+												item.completed && "line-through text-muted-foreground"
+											)}>
+												{item.text}
+											</p>
+										</div>
+										<div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+											<Button
+												variant="ghost"
+												size="icon"
+												className="h-6 w-6"
+												onClick={() => onEditChecklistItem(item.id, item.text)}
+											>
+												<Pencil className="h-3 w-3" />
+											</Button>
+											<Button
+												variant="ghost"
+												size="icon"
+												className="h-6 w-6"
+												onClick={() => onDeleteChecklistItem(item.id)}
+											>
+												<Trash2 className="h-3 w-3 text-destructive" />
+											</Button>
+										</div>
+									</div>
+								)
+							})}
 						</>
 					) : (
 						<div className="text-center py-6 text-muted-foreground bg-muted/20 rounded-lg border-2 border-dashed">
