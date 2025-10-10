@@ -115,10 +115,6 @@ export function TaskDetailsDialog({ task, open, onClose, onUpdate }: TaskDetails
 							<FileText className="h-4 w-4" />
 							Details
 						</TabsTrigger>
-						<TabsTrigger value="description" className="flex items-center gap-2">
-							<Edit3 className="h-4 w-4" />
-							Description
-						</TabsTrigger>
 						{task.attachments && task.attachments.length > 0 && (
 							<TabsTrigger value="attachments" className="flex items-center gap-2">
 								<Paperclip className="h-4 w-4" />
@@ -129,18 +125,14 @@ export function TaskDetailsDialog({ task, open, onClose, onUpdate }: TaskDetails
 
 					<div className="flex-1 overflow-auto mt-4">
 						<TabsContent value="details" className="mt-0">
-							<TaskDetailsTab task={task} />
-						</TabsContent>
-
-						<TabsContent value="description" className="mt-0">
-							<TaskDescriptionTab
+							<TaskDetailsTab
 								task={task}
-								isEditing={isEditingBody}
+								isEditingBody={isEditingBody}
 								bodyContent={bodyContent}
 								onBodyChange={setBodyContent}
-								onEdit={() => setIsEditingBody(true)}
-								onSave={handleSaveBody}
-								onCancel={handleCancelEdit}
+								onEditBody={() => setIsEditingBody(true)}
+								onSaveBody={handleSaveBody}
+								onCancelEdit={handleCancelEdit}
 							/>
 						</TabsContent>
 
@@ -158,9 +150,23 @@ export function TaskDetailsDialog({ task, open, onClose, onUpdate }: TaskDetails
 
 interface TaskDetailsTabProps {
 	task: ProjectTask
+	isEditingBody: boolean
+	bodyContent: string
+	onBodyChange: (content: string) => void
+	onEditBody: () => void
+	onSaveBody: () => void
+	onCancelEdit: () => void
 }
 
-function TaskDetailsTab({ task }: TaskDetailsTabProps) {
+function TaskDetailsTab({
+	task,
+	isEditingBody,
+	bodyContent,
+	onBodyChange,
+	onEditBody,
+	onSaveBody,
+	onCancelEdit,
+}: TaskDetailsTabProps) {
 	return (
 		<div className="space-y-6">
 			{/* Timeline */}
@@ -228,6 +234,61 @@ function TaskDetailsTab({ task }: TaskDetailsTabProps) {
 					</div>
 				</div>
 			)}
+
+			{/* Description */}
+			<div className="space-y-3">
+				<div className="flex items-center justify-between">
+					<h4 className="text-sm font-semibold flex items-center gap-2">
+						<Edit3 className="h-4 w-4" />
+						Description
+					</h4>
+					{isEditingBody ? (
+						<div className="flex items-center gap-2">
+							<Button variant="outline" size="sm" onClick={onCancelEdit}>
+								Cancel
+							</Button>
+							<Button size="sm" onClick={onSaveBody}>
+								Save
+							</Button>
+						</div>
+					) : (
+						<Button variant="outline" size="sm" onClick={onEditBody}>
+							<Pencil className="h-4 w-4 mr-2" />
+							{task.body && task.body.trim().length > 0 ? 'Edit' : 'Add'}
+						</Button>
+					)}
+				</div>
+
+				{isEditingBody ? (
+					<div className="space-y-2">
+						<Textarea
+							value={bodyContent}
+							onChange={(e) => onBodyChange(e.target.value)}
+							placeholder="Write task description using markdown...
+
+**Bold text**
+*Italic text*
+- Bullet points
+1. Numbered lists
+[Links](https://example.com)
+```code blocks```"
+							className="min-h-[300px] font-mono text-sm"
+						/>
+						<p className="text-xs text-muted-foreground">
+							Supports GitHub Flavored Markdown (GFM) including tables, task lists, and strikethrough
+						</p>
+					</div>
+				) : task.body && task.body.trim().length > 0 ? (
+					<div className="p-4 bg-muted/30 rounded-lg prose prose-sm max-w-none dark:prose-invert">
+						<ReactMarkdown remarkPlugins={[remarkGfm]}>{task.body}</ReactMarkdown>
+					</div>
+				) : (
+					<div className="p-8 text-center text-muted-foreground bg-muted/20 rounded-lg border-2 border-dashed">
+						<Edit3 className="h-8 w-8 mx-auto mb-2 opacity-50" />
+						<p className="text-sm">No detailed description yet</p>
+					</div>
+				)}
+			</div>
 
 			{/* Assigned to */}
 			{task.assignedTo && task.assignedTo.length > 0 && (
@@ -303,96 +364,6 @@ function TaskDetailsTab({ task }: TaskDetailsTabProps) {
 			<div className="space-y-2 pt-4 border-t text-xs text-muted-foreground">
 				<div>Created: {new Date(task.createdAt).toLocaleString()}</div>
 				<div>Last updated: {new Date(task.updatedAt).toLocaleString()}</div>
-			</div>
-		</div>
-	)
-}
-
-interface TaskDescriptionTabProps {
-	task: ProjectTask
-	isEditing: boolean
-	bodyContent: string
-	onBodyChange: (content: string) => void
-	onEdit: () => void
-	onSave: () => void
-	onCancel: () => void
-}
-
-function TaskDescriptionTab({
-	task,
-	isEditing,
-	bodyContent,
-	onBodyChange,
-	onEdit,
-	onSave,
-	onCancel,
-}: TaskDescriptionTabProps) {
-	const hasBody = task.body && task.body.trim().length > 0
-
-	if (isEditing) {
-		return (
-			<div className="space-y-4">
-				<div className="flex items-center justify-between">
-					<h4 className="text-sm font-semibold">Edit Description (Markdown)</h4>
-					<div className="flex items-center gap-2">
-						<Button variant="outline" size="sm" onClick={onCancel}>
-							Cancel
-						</Button>
-						<Button size="sm" onClick={onSave}>
-							Save
-						</Button>
-					</div>
-				</div>
-				<Textarea
-					value={bodyContent}
-					onChange={(e) => onBodyChange(e.target.value)}
-					placeholder="Write task description using markdown...
-
-**Bold text**
-*Italic text*
-- Bullet points
-1. Numbered lists
-[Links](https://example.com)
-```code blocks```"
-					className="min-h-[400px] font-mono text-sm"
-				/>
-				<p className="text-xs text-muted-foreground">
-					Supports GitHub Flavored Markdown (GFM) including tables, task lists, and strikethrough
-				</p>
-			</div>
-		)
-	}
-
-	if (!hasBody) {
-		return (
-			<div className="space-y-4">
-				<div className="flex items-center justify-between">
-					<h4 className="text-sm font-semibold">Task Description</h4>
-					<Button variant="outline" size="sm" onClick={onEdit}>
-						<Pencil className="h-4 w-4 mr-2" />
-						Add Description
-					</Button>
-				</div>
-				<div className="text-center py-12 text-muted-foreground">
-					<Edit3 className="h-12 w-12 mx-auto mb-4 opacity-50" />
-					<p>No detailed description yet</p>
-					<p className="text-sm mt-2">Click "Add Description" to write markdown content</p>
-				</div>
-			</div>
-		)
-	}
-
-	return (
-		<div className="space-y-4">
-			<div className="flex items-center justify-between">
-				<h4 className="text-sm font-semibold">Task Description</h4>
-				<Button variant="outline" size="sm" onClick={onEdit}>
-					<Pencil className="h-4 w-4 mr-2" />
-					Edit
-				</Button>
-			</div>
-			<div className="prose prose-sm max-w-none dark:prose-invert">
-				<ReactMarkdown remarkPlugins={[remarkGfm]}>{task.body}</ReactMarkdown>
 			</div>
 		</div>
 	)
