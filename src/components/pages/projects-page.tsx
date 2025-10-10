@@ -172,45 +172,41 @@ export default function ProjectsPage() {
 
 				{/* Main tabs */}
 				<Tabs value={activeTab} onValueChange={setActiveTab}>
-					<div className="flex items-center justify-between">
-						<TabsList>
-							<TabsTrigger value="projects" className="flex items-center gap-2">
-								<LayoutGrid className="h-4 w-4" />
-								Projects ({projects.length})
-							</TabsTrigger>
-							<TabsTrigger value="quotations" className="flex items-center gap-2">
-								<FileText className="h-4 w-4" />
-								Quotations ({quotations.length})
-							</TabsTrigger>
-						</TabsList>
-
-						<div className="flex items-center gap-3">
-							{/* View mode toggle - only visible on projects tab */}
-							{activeTab === 'projects' && (
-								<ViewModeToggle value={viewMode} onChange={setViewMode} />
-							)}
-
-							{/* Action button */}
-							<Button onClick={activeTab === 'projects' ? handleNewProject : handleNewQuotation}>
-								<Plus className="mr-2 h-4 w-4" />
-								{activeTab === 'projects' ? 'New Project' : 'New Quotation'}
-							</Button>
-						</div>
-					</div>
+					<TabsList>
+						<TabsTrigger value="projects" className="flex items-center gap-2">
+							<LayoutGrid className="h-4 w-4" />
+							Projects ({projects.length})
+						</TabsTrigger>
+						<TabsTrigger value="quotations" className="flex items-center gap-2">
+							<FileText className="h-4 w-4" />
+							Quotations ({quotations.length})
+						</TabsTrigger>
+					</TabsList>
 
 					{/* Projects tab */}
 					<TabsContent value="projects" className="mt-6 space-y-6">
-						{/* Filters section - placeholder for now */}
-						<div className="flex items-center gap-2">
-							<Button variant="outline" size="sm">
-								All Properties
-							</Button>
-							<Button variant="outline" size="sm">
-								All Statuses
-							</Button>
-							<Button variant="outline" size="sm">
-								All Priorities
-							</Button>
+						{/* Toolbar */}
+						<div className="flex items-center justify-between gap-4">
+							<div className="flex items-center gap-2">
+								{/* Filters section - placeholder for now */}
+								<Button variant="outline" size="sm">
+									All Properties
+								</Button>
+								<Button variant="outline" size="sm">
+									All Statuses
+								</Button>
+								<Button variant="outline" size="sm">
+									All Priorities
+								</Button>
+							</div>
+
+							<div className="flex items-center gap-3">
+								<ViewModeToggle value={viewMode} onChange={setViewMode} />
+								<Button onClick={handleNewProject}>
+									<Plus className="mr-2 h-4 w-4" />
+									New Project
+								</Button>
+							</div>
 						</div>
 
 						{/* View content */}
