@@ -252,6 +252,8 @@ export function TaskDetailsDialog({ task, open, onClose, onUpdate }: TaskDetails
 								onSaveChecklistItem={handleSaveChecklistItem}
 								onCancelEditChecklistItem={handleCancelEditChecklistItem}
 								onEditingChecklistItemTextChange={setEditingChecklistItemText}
+								sensors={sensors}
+								onDragEnd={handleDragEnd}
 							/>
 						</TabsContent>
 
@@ -286,6 +288,8 @@ interface TaskDetailsTabProps {
 	onSaveChecklistItem: () => void
 	onCancelEditChecklistItem: () => void
 	onEditingChecklistItemTextChange: (value: string) => void
+	sensors: ReturnType<typeof useSensors>
+	onDragEnd: (event: DragEndEvent) => void
 }
 
 function TaskDetailsTab({
@@ -307,6 +311,8 @@ function TaskDetailsTab({
 	onSaveChecklistItem,
 	onCancelEditChecklistItem,
 	onEditingChecklistItemTextChange,
+	sensors,
+	onDragEnd,
 }: TaskDetailsTabProps) {
 	return (
 		<div className="space-y-6">
