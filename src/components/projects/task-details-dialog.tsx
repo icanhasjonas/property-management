@@ -29,10 +29,28 @@ import {
 	Trash2,
 	X,
 	Check,
+	GripVertical,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import {
+	DndContext,
+	closestCenter,
+	KeyboardSensor,
+	PointerSensor,
+	useSensor,
+	useSensors,
+	DragEndEvent,
+} from '@dnd-kit/core'
+import {
+	arrayMove,
+	SortableContext,
+	sortableKeyboardCoordinates,
+	useSortable,
+	verticalListSortingStrategy,
+} from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 
 interface TaskDetailsDialogProps {
 	task: ProjectTask | null
@@ -136,9 +154,30 @@ export function TaskDetailsDialog({ task, open, onClose, onUpdate }: TaskDetails
 		setEditingChecklistItemText('')
 	}
 
+	const sensors = useSensors(
+		useSensor(PointerSensor),
+		useSensor(KeyboardSensor, {
+			coordinateGetter: sortableKeyboardCoordinates,
+		})
+	)
+
+	function handleDragEnd(event: DragEndEvent) {
+		const { active, over } = event
+
+		if (!over || !task.checklist || !onUpdate) return
+
+		if (active.id !== over.id) {
+			const oldIndex = task.checklist.findIndex(item => item.id === active.id)
+			const newIndex = task.checklist.findIndex(item => item.id === over.id)
+
+			const reorderedChecklist = arrayMove(task.checklist, oldIndex, newIndex)
+			onUpdate({ ...task, checklist: reorderedChecklist, updatedAt: new Date() })
+		}
+	}
+
 	return (
 		<Dialog open={open} onOpenChange={onClose}>
-			<DialogContent className="max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
+			<DialogContent className="max-w-7xl max-h-[90vh] overflow-hidden flex flex-col">
 				<DialogHeader className="space-y-3">
 					<div className="flex items-start justify-between gap-4">
 						<div className="flex-1">
@@ -403,99 +442,36 @@ function TaskDetailsTab({
 					)}
 				</h4>
 
-				<div className="space-y-2">
-					{task.checklist && task.checklist.length > 0 ? (
-						<>
-							{task.checklist.map((item) => {
-								const isEditing = editingChecklistItemId === item.id
-
-								if (isEditing) {
-									return (
-										<div
-											key={item.id}
-											className="flex items-center gap-2 p-3 rounded-lg border bg-accent/20"
-										>
-											<Input
-												value={editingChecklistItemText}
-												onChange={(e) => onEditingChecklistItemTextChange(e.target.value)}
-												className="flex-1"
-												autoFocus
-												onKeyDown={(e) => {
-													if (e.key === 'Enter') {
-														e.preventDefault()
-														onSaveChecklistItem()
-													} else if (e.key === 'Escape') {
-														onCancelEditChecklistItem()
-													}
-												}}
-											/>
-											<Button
-												size="icon"
-												variant="ghost"
-												className="h-8 w-8"
-												onClick={onSaveChecklistItem}
-												disabled={!editingChecklistItemText.trim()}
-											>
-												<Check className="h-4 w-4 text-green-600" />
-											</Button>
-											<Button
-												size="icon"
-												variant="ghost"
-												className="h-8 w-8"
-												onClick={onCancelEditChecklistItem}
-											>
-												<X className="h-4 w-4 text-red-600" />
-											</Button>
-										</div>
-									)
-								}
-
-								return (
-									<div
+				<DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+					<div className="space-y-2">
+						{task.checklist && task.checklist.length > 0 ? (
+							<SortableContext
+								items={task.checklist.map(item => item.id)}
+								strategy={verticalListSortingStrategy}
+							>
+								{task.checklist.map((item) => (
+									<SortableChecklistItem
 										key={item.id}
-										className="flex items-start gap-3 p-3 rounded-lg border bg-card hover:bg-accent/50 transition-colors group"
-									>
-										<Checkbox
-											checked={item.completed}
-											onCheckedChange={() => onToggleChecklistItem(item.id)}
-											className="mt-0.5"
-										/>
-										<div className="flex-1 min-w-0">
-											<p className={cn(
-												"text-sm break-words",
-												item.completed && "line-through text-muted-foreground"
-											)}>
-												{item.text}
-											</p>
-										</div>
-										<div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-											<Button
-												variant="ghost"
-												size="icon"
-												className="h-6 w-6"
-												onClick={() => onEditChecklistItem(item.id, item.text)}
-											>
-												<Pencil className="h-3 w-3" />
-											</Button>
-											<Button
-												variant="ghost"
-												size="icon"
-												className="h-6 w-6"
-												onClick={() => onDeleteChecklistItem(item.id)}
-											>
-												<Trash2 className="h-3 w-3 text-destructive" />
-											</Button>
-										</div>
-									</div>
-								)
-							})}
-						</>
-					) : (
-						<div className="text-center py-6 text-muted-foreground bg-muted/20 rounded-lg border-2 border-dashed">
-							<ListTodo className="h-6 w-6 mx-auto mb-2 opacity-50" />
-							<p className="text-sm">No checklist items yet</p>
-						</div>
-					)}
+										item={item}
+										isEditing={editingChecklistItemId === item.id}
+										editingText={editingChecklistItemText}
+										onToggle={() => onToggleChecklistItem(item.id)}
+										onEdit={() => onEditChecklistItem(item.id, item.text)}
+										onSave={onSaveChecklistItem}
+										onCancel={onCancelEditChecklistItem}
+										onDelete={() => onDeleteChecklistItem(item.id)}
+										onTextChange={onEditingChecklistItemTextChange}
+									/>
+								))}
+							</SortableContext>
+						) : (
+							<div className="text-center py-6 text-muted-foreground bg-muted/20 rounded-lg border-2 border-dashed">
+								<ListTodo className="h-6 w-6 mx-auto mb-2 opacity-50" />
+								<p className="text-sm">No checklist items yet</p>
+							</div>
+						)}
+					</div>
+				</DndContext>
 
 					{/* Add new checklist item */}
 					<div className="flex gap-2 pt-2">
@@ -660,6 +636,117 @@ function TaskAttachmentsTab({ task }: TaskAttachmentsTabProps) {
 						</div>
 					</div>
 				))}
+			</div>
+		</div>
+	)
+}
+
+interface SortableChecklistItemProps {
+	item: ChecklistItem
+	isEditing: boolean
+	editingText: string
+	onToggle: () => void
+	onEdit: () => void
+	onSave: () => void
+	onCancel: () => void
+	onDelete: () => void
+	onTextChange: (value: string) => void
+}
+
+function SortableChecklistItem({
+	item,
+	isEditing,
+	editingText,
+	onToggle,
+	onEdit,
+	onSave,
+	onCancel,
+	onDelete,
+	onTextChange,
+}: SortableChecklistItemProps) {
+	const {
+		attributes,
+		listeners,
+		setNodeRef,
+		transform,
+		transition,
+		isDragging,
+	} = useSortable({ id: item.id })
+
+	const style = {
+		transform: CSS.Transform.toString(transform),
+		transition,
+		opacity: isDragging ? 0.5 : 1,
+	}
+
+	if (isEditing) {
+		return (
+			<div
+				ref={setNodeRef}
+				style={style}
+				className="flex items-center gap-2 p-3 rounded-lg border bg-accent/20"
+			>
+				<Input
+					value={editingText}
+					onChange={(e) => onTextChange(e.target.value)}
+					className="flex-1"
+					autoFocus
+					onKeyDown={(e) => {
+						if (e.key === 'Enter') {
+							e.preventDefault()
+							onSave()
+						} else if (e.key === 'Escape') {
+							onCancel()
+						}
+					}}
+				/>
+				<Button
+					size="icon"
+					variant="ghost"
+					className="h-8 w-8"
+					onClick={onSave}
+					disabled={!editingText.trim()}
+				>
+					<Check className="h-4 w-4 text-green-600" />
+				</Button>
+				<Button size="icon" variant="ghost" className="h-8 w-8" onClick={onCancel}>
+					<X className="h-4 w-4 text-red-600" />
+				</Button>
+			</div>
+		)
+	}
+
+	return (
+		<div
+			ref={setNodeRef}
+			style={style}
+			className="flex items-start gap-3 p-3 rounded-lg border bg-card hover:bg-accent/50 transition-colors group"
+		>
+			<div
+				{...attributes}
+				{...listeners}
+				className="opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing mt-0.5"
+			>
+				<GripVertical className="h-4 w-4 text-muted-foreground" />
+			</div>
+			<Checkbox checked={item.completed} onCheckedChange={onToggle} className="mt-0.5" />
+			<div className="flex-1 min-w-0">
+				<p
+					className={cn(
+						'text-sm break-words',
+						item.completed && 'line-through text-muted-foreground'
+					)}
+				>
+					{item.text}
+				</p>
+			</div>
+			<div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+				<Button variant="ghost" size="icon" className="h-6 w-6" onClick={onEdit}>
+					<Pencil className="h-3 w-3" />
+				</Button>
+				<Button variant="ghost" size="icon" className="h-6 w-6" onClick={onDelete}>
+					<Trash2 className="h-3 w-3 text-destructive" />
+				</Button>
 			</div>
 		</div>
 	)
