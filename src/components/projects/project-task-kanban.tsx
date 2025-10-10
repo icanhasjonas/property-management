@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Clock, Users, AlertCircle, ListTodo, Plus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 
 interface ProjectTaskKanbanProps {
 	project: Project
@@ -136,8 +137,8 @@ function TaskKanbanCard({ task }: TaskKanbanCardProps) {
 
 			{/* Description */}
 			{task.description && (
-				<div className="text-xs text-muted-foreground line-clamp-2 prose prose-sm max-w-none">
-					<ReactMarkdown>{task.description}</ReactMarkdown>
+				<div className="text-xs text-muted-foreground line-clamp-2 prose prose-sm max-w-none prose-headings:text-foreground prose-strong:text-foreground">
+					<ReactMarkdown remarkPlugins={[remarkGfm]}>{task.description}</ReactMarkdown>
 				</div>
 			)}
 

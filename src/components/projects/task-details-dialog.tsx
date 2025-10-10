@@ -144,8 +144,8 @@ export function TaskDetailsDialog({ task, open, onClose, onUpdate }: TaskDetails
 						<div className="flex-1">
 							<DialogTitle className="text-2xl">{task.title}</DialogTitle>
 							{task.description && (
-								<div className="text-sm text-muted-foreground mt-2 prose prose-sm max-w-none">
-									<ReactMarkdown>{task.description}</ReactMarkdown>
+								<div className="text-sm text-muted-foreground mt-2 prose prose-sm max-w-none prose-headings:text-foreground prose-strong:text-foreground">
+									<ReactMarkdown remarkPlugins={[remarkGfm]}>{task.description}</ReactMarkdown>
 								</div>
 							)}
 						</div>
