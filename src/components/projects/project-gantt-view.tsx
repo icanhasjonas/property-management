@@ -118,7 +118,7 @@ export function ProjectGanttView({ projects, onProjectClick }: ProjectGanttViewP
 			</div>
 
 			{/* Gantt Chart */}
-			<div className="h-[calc(100vh-20rem)] w-full rounded-md border">
+			<div className="h-[calc(100vh-20rem)] w-full rounded-md border overflow-x-auto">
 				<GanttProvider range={range} zoom={zoom}>
 					<GanttSidebar>
 						<GanttSidebarHeader />

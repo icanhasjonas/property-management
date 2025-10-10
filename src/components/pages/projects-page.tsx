@@ -107,7 +107,7 @@ export default function ProjectsPage() {
 								<div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
 							</div>
 						) : (
-							<div className="flex-1">
+							<div className="flex-1 overflow-x-auto">
 								{viewMode === 'kanban' && (
 									<ProjectKanbanView
 										projects={projects}
