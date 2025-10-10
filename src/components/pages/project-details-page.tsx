@@ -1,5 +1,5 @@
 import { useState, useEffect, createContext, useContext } from 'react'
-import { useParams, useNavigate, Outlet, useLocation, matchPath } from 'react-router-dom'
+import { useParams, useNavigate, Outlet, useMatch } from 'react-router-dom'
 import { Project, ProjectTask, ProjectStatus } from '@/types'
 import { mockProjects } from '@/lib/api/mock-data'
 import { PageWrapper } from '@/components/layout/page-wrapper'
@@ -51,18 +51,16 @@ export function useProjectDetails() {
 export default function ProjectDetailsPage() {
 	const { projectId } = useParams<{ projectId: string }>()
 	const navigate = useNavigate()
-	const location = useLocation()
 	const [project, setProject] = useState<Project | null>(null)
 	const [isLoading, setIsLoading] = useState(true)
 	const [selectedTask, setSelectedTask] = useState<ProjectTask | null>(null)
 	const [isTaskDialogOpen, setIsTaskDialogOpen] = useState(false)
 
-	// Determine active tab from URL using matchPath
-	const activeTab = matchPath('/projects/:projectId/tasks', location.pathname)
-		? 'tasks'
-		: matchPath('/projects/:projectId/quotations', location.pathname)
-		? 'quotations'
-		: 'overview'
+	// Use React Router's useMatch hook to determine active tab
+	const matchTasks = useMatch('/projects/:projectId/tasks')
+	const matchQuotations = useMatch('/projects/:projectId/quotations')
+
+	const activeTab = matchTasks ? 'tasks' : matchQuotations ? 'quotations' : 'overview'
 
 	useEffect(
 		function loadProject() {
