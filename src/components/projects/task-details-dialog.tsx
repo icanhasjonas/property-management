@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ProjectTask, ProjectStatus } from '@/types'
+import { ProjectTask, ProjectStatus, ChecklistItem } from '@/types'
 import {
 	Dialog,
 	DialogContent,
@@ -10,6 +10,8 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Input } from '@/components/ui/input'
 import {
 	Calendar,
 	Clock,
@@ -22,6 +24,8 @@ import {
 	Download,
 	Eye,
 	Edit3,
+	ListTodo,
+	Plus,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import ReactMarkdown from 'react-markdown'
@@ -51,6 +55,7 @@ const priorityConfig = {
 export function TaskDetailsDialog({ task, open, onClose, onUpdate }: TaskDetailsDialogProps) {
 	const [isEditingBody, setIsEditingBody] = useState(false)
 	const [bodyContent, setBodyContent] = useState(task?.body || '')
+	const [newChecklistItem, setNewChecklistItem] = useState('')
 
 	if (!task) return null
 
@@ -68,6 +73,38 @@ export function TaskDetailsDialog({ task, open, onClose, onUpdate }: TaskDetails
 	function handleCancelEdit() {
 		setBodyContent(task.body || '')
 		setIsEditingBody(false)
+	}
+
+	function handleToggleChecklistItem(itemId: string) {
+		if (!onUpdate || !task.checklist) return
+
+		const updatedChecklist = task.checklist.map(item =>
+			item.id === itemId ? { ...item, completed: !item.completed } : item
+		)
+
+		onUpdate({ ...task, checklist: updatedChecklist, updatedAt: new Date() })
+	}
+
+	function handleAddChecklistItem() {
+		if (!onUpdate || !newChecklistItem.trim()) return
+
+		const newItem: ChecklistItem = {
+			id: `checklist-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+			text: newChecklistItem.trim(),
+			completed: false,
+			createdAt: new Date(),
+		}
+
+		const updatedChecklist = [...(task.checklist || []), newItem]
+		onUpdate({ ...task, checklist: updatedChecklist, updatedAt: new Date() })
+		setNewChecklistItem('')
+	}
+
+	function handleDeleteChecklistItem(itemId: string) {
+		if (!onUpdate || !task.checklist) return
+
+		const updatedChecklist = task.checklist.filter(item => item.id !== itemId)
+		onUpdate({ ...task, checklist: updatedChecklist, updatedAt: new Date() })
 	}
 
 	return (
@@ -133,6 +170,11 @@ export function TaskDetailsDialog({ task, open, onClose, onUpdate }: TaskDetails
 								onEditBody={() => setIsEditingBody(true)}
 								onSaveBody={handleSaveBody}
 								onCancelEdit={handleCancelEdit}
+								newChecklistItem={newChecklistItem}
+								onNewChecklistItemChange={setNewChecklistItem}
+								onToggleChecklistItem={handleToggleChecklistItem}
+								onAddChecklistItem={handleAddChecklistItem}
+								onDeleteChecklistItem={handleDeleteChecklistItem}
 							/>
 						</TabsContent>
 
@@ -156,6 +198,11 @@ interface TaskDetailsTabProps {
 	onEditBody: () => void
 	onSaveBody: () => void
 	onCancelEdit: () => void
+	newChecklistItem: string
+	onNewChecklistItemChange: (value: string) => void
+	onToggleChecklistItem: (itemId: string) => void
+	onAddChecklistItem: () => void
+	onDeleteChecklistItem: (itemId: string) => void
 }
 
 function TaskDetailsTab({
@@ -166,6 +213,11 @@ function TaskDetailsTab({
 	onEditBody,
 	onSaveBody,
 	onCancelEdit,
+	newChecklistItem,
+	onNewChecklistItemChange,
+	onToggleChecklistItem,
+	onAddChecklistItem,
+	onDeleteChecklistItem,
 }: TaskDetailsTabProps) {
 	return (
 		<div className="space-y-6">
@@ -288,6 +340,82 @@ function TaskDetailsTab({
 						<p className="text-sm">No detailed description yet</p>
 					</div>
 				)}
+			</div>
+
+			{/* Checklist */}
+			<div className="space-y-3">
+				<h4 className="text-sm font-semibold flex items-center gap-2">
+					<ListTodo className="h-4 w-4" />
+					Checklist
+					{task.checklist && task.checklist.length > 0 && (
+						<Badge variant="secondary" className="ml-1">
+							{task.checklist.filter(item => item.completed).length} / {task.checklist.length}
+						</Badge>
+					)}
+				</h4>
+
+				<div className="space-y-2">
+					{task.checklist && task.checklist.length > 0 ? (
+						<>
+							{task.checklist.map((item) => (
+								<div
+									key={item.id}
+									className="flex items-start gap-3 p-3 rounded-lg border bg-card hover:bg-accent/50 transition-colors group"
+								>
+									<Checkbox
+										checked={item.completed}
+										onCheckedChange={() => onToggleChecklistItem(item.id)}
+										className="mt-0.5"
+									/>
+									<div className="flex-1 min-w-0">
+										<p className={cn(
+											"text-sm break-words",
+											item.completed && "line-through text-muted-foreground"
+										)}>
+											{item.text}
+										</p>
+									</div>
+									<Button
+										variant="ghost"
+										size="icon"
+										className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+										onClick={() => onDeleteChecklistItem(item.id)}
+									>
+										<AlertCircle className="h-3 w-3" />
+									</Button>
+								</div>
+							))}
+						</>
+					) : (
+						<div className="text-center py-6 text-muted-foreground bg-muted/20 rounded-lg border-2 border-dashed">
+							<ListTodo className="h-6 w-6 mx-auto mb-2 opacity-50" />
+							<p className="text-sm">No checklist items yet</p>
+						</div>
+					)}
+
+					{/* Add new checklist item */}
+					<div className="flex gap-2 pt-2">
+						<Input
+							value={newChecklistItem}
+							onChange={(e) => onNewChecklistItemChange(e.target.value)}
+							placeholder="Add new checklist item..."
+							className="flex-1"
+							onKeyDown={(e) => {
+								if (e.key === 'Enter' && !e.shiftKey) {
+									e.preventDefault()
+									onAddChecklistItem()
+								}
+							}}
+						/>
+						<Button
+							size="icon"
+							onClick={onAddChecklistItem}
+							disabled={!newChecklistItem.trim()}
+						>
+							<Plus className="h-4 w-4" />
+						</Button>
+					</div>
+				</div>
 			</div>
 
 			{/* Assigned to */}

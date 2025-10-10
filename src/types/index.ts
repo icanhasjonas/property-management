@@ -478,6 +478,13 @@ export interface ProjectStatusConfig {
 }
 
 // Task/Work Item within a project (for project's Kanban board)
+export interface ChecklistItem {
+	id: string
+	text: string
+	completed: boolean
+	createdAt: Date
+}
+
 export interface ProjectTask {
 	id: string
 	projectId: string
@@ -495,6 +502,7 @@ export interface ProjectTask {
 	attachments?: string[]  // R2 URLs or file paths
 	dependencies?: string[]  // IDs of other tasks this depends on
 	quotationIds?: string[]  // Quotations attached to this task
+	checklist?: ChecklistItem[]  // Task checklist items
 	order: number  // For maintaining order within a status column
 	createdAt: Date
 	updatedAt: Date
