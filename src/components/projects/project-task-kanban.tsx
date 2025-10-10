@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Clock, Users, AlertCircle, ListTodo, Plus } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import ReactMarkdown from 'react-markdown'
 
 interface ProjectTaskKanbanProps {
 	project: Project
@@ -135,7 +136,9 @@ function TaskKanbanCard({ task }: TaskKanbanCardProps) {
 
 			{/* Description */}
 			{task.description && (
-				<p className="text-xs text-muted-foreground line-clamp-2">{task.description}</p>
+				<div className="text-xs text-muted-foreground line-clamp-2 prose prose-sm max-w-none">
+					<ReactMarkdown>{task.description}</ReactMarkdown>
+				</div>
 			)}
 
 			{/* Metadata */}

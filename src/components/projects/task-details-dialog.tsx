@@ -144,7 +144,9 @@ export function TaskDetailsDialog({ task, open, onClose, onUpdate }: TaskDetails
 						<div className="flex-1">
 							<DialogTitle className="text-2xl">{task.title}</DialogTitle>
 							{task.description && (
-								<p className="text-sm text-muted-foreground mt-2">{task.description}</p>
+								<div className="text-sm text-muted-foreground mt-2 prose prose-sm max-w-none">
+									<ReactMarkdown>{task.description}</ReactMarkdown>
+								</div>
 							)}
 						</div>
 						<Button variant="outline" size="icon">
