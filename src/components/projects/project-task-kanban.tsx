@@ -74,19 +74,22 @@ export function ProjectTaskKanban({ project, onTaskMove, onTaskClick, onCreateTa
 							<div className="flex items-center gap-2 w-full">
 								<div className={cn('h-2 w-2 rounded-full', config.color)} />
 								<span className="font-semibold">{column.name}</span>
-								<Badge variant="secondary" className="ml-auto">
-									{tasksInColumn.length}
-								</Badge>
-								{column.id === 'todo' && onCreateTask && (
-									<Button
-										variant="ghost"
-										size="icon"
-										className="h-6 w-6 ml-1"
-										onClick={onCreateTask}
-									>
-										<Plus className="h-4 w-4" />
-									</Button>
-								)}
+								<div className="ml-auto flex items-center gap-1">
+									{column.id === 'todo' && onCreateTask && (
+										<Button
+											variant="ghost"
+											size="icon"
+											className="h-6 w-6 hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer"
+											onClick={onCreateTask}
+											title="Add new task"
+										>
+											<Plus className="h-4 w-4" />
+										</Button>
+									)}
+									<Badge variant="secondary">
+										{tasksInColumn.length}
+									</Badge>
+								</div>
 							</div>
 						</KanbanHeader>
 						<KanbanCards id={column.id}>

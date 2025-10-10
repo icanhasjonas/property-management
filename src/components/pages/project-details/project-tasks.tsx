@@ -1,13 +1,22 @@
+import { useState } from 'react'
 import { LayoutGrid } from 'lucide-react'
 import { ProjectTaskKanban } from '@/components/projects/project-task-kanban'
+import { AddTaskDialog } from '@/components/projects/add-task-dialog'
 import { useProjectDetails } from '../project-details-page'
+import { ProjectTask } from '@/types'
 
 export default function ProjectTasks() {
 	const { project, onTaskMove, onTaskClick } = useProjectDetails()
+	const [isAddTaskDialogOpen, setIsAddTaskDialogOpen] = useState(false)
 
 	function handleCreateTask() {
-		// TODO: Implement task creation
-		console.log('Create new task')
+		setIsAddTaskDialogOpen(true)
+	}
+
+	function handleAddTask(task: Partial<ProjectTask>) {
+		// TODO: Implement actual task creation logic
+		console.log('Creating task:', task)
+		// For now, just close the dialog
 	}
 
 	if (project.tasks.length === 0) {
@@ -31,6 +40,12 @@ export default function ProjectTasks() {
 				onTaskMove={onTaskMove}
 				onTaskClick={onTaskClick}
 				onCreateTask={handleCreateTask}
+			/>
+			<AddTaskDialog
+				open={isAddTaskDialogOpen}
+				onClose={() => setIsAddTaskDialogOpen(false)}
+				projectId={project.id}
+				onAddTask={handleAddTask}
 			/>
 		</div>
 	)
