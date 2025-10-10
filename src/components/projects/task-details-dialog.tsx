@@ -178,7 +178,7 @@ export function TaskDetailsDialog({ task, open, onClose, onUpdate }: TaskDetails
 
 	return (
 		<Dialog open={open} onOpenChange={onClose}>
-			<DialogContent className="max-w-7xl max-h-[90vh] overflow-hidden flex flex-col">
+			<DialogContent className="!max-w-7xl max-h-[90vh] overflow-hidden flex flex-col sm:!max-w-7xl">
 				<DialogHeader className="space-y-3">
 					<div className="flex items-start justify-between gap-4">
 						<div className="flex-1">
