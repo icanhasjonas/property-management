@@ -15,7 +15,6 @@ import {
 	AlertCircle,
 	FileText,
 	Pencil,
-	X,
 	CheckCircle2,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -59,14 +58,9 @@ export function TaskDetailsDialog({ task, open, onClose, onUpdate }: TaskDetails
 								<p className="text-sm text-muted-foreground mt-2">{task.description}</p>
 							)}
 						</div>
-						<div className="flex items-center gap-2">
-							<Button variant="outline" size="icon">
-								<Pencil className="h-4 w-4" />
-							</Button>
-							<Button variant="ghost" size="icon" onClick={onClose}>
-								<X className="h-4 w-4" />
-							</Button>
-						</div>
+						<Button variant="outline" size="icon">
+							<Pencil className="h-4 w-4" />
+						</Button>
 					</div>
 
 					{/* Status and Priority Badges */}

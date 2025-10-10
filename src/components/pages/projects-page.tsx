@@ -11,6 +11,7 @@ import { ProjectGanttView } from '@/components/projects/project-gantt-view'
 import { ProjectTableView } from '@/components/projects/project-table-view'
 import { ProjectListView } from '@/components/projects/project-list-view'
 import { QuotationsListView } from '@/components/projects/quotations-list-view'
+import { ProjectFormDialog, ProjectFormData } from '@/components/projects/project-form-dialog'
 import { cn } from '@/lib/utils'
 
 export default function ProjectsPage() {
@@ -20,6 +21,8 @@ export default function ProjectsPage() {
 	const [projects, setProjects] = useState<Project[]>([])
 	const [quotations, setQuotations] = useState<ProjectQuotation[]>([])
 	const [isLoading, setIsLoading] = useState(true)
+	const [isProjectDialogOpen, setIsProjectDialogOpen] = useState(false)
+	const [editingProject, setEditingProject] = useState<Project | null>(null)
 
 	// Load projects and quotations on mount
 	useEffect(function loadData() {
@@ -41,6 +44,54 @@ export default function ProjectsPage() {
 
 	function handleProjectClick(project: Project) {
 		navigate(`/projects/${project.id}`)
+	}
+
+	function handleNewProject() {
+		setEditingProject(null)
+		setIsProjectDialogOpen(true)
+	}
+
+	function handleEditProject(project: Project) {
+		setEditingProject(project)
+		setIsProjectDialogOpen(true)
+	}
+
+	function handleSaveProject(data: ProjectFormData) {
+		if (editingProject) {
+			// Update existing project
+			setProjects((prev) =>
+				prev.map((p) =>
+					p.id === editingProject.id
+						? {
+								...p,
+								...data,
+								startDate: data.startDate ? new Date(data.startDate) : undefined,
+								targetDate: data.targetDate ? new Date(data.targetDate) : undefined,
+								updatedAt: new Date(),
+						  }
+						: p
+				)
+			)
+			console.log('Project updated:', data)
+		} else {
+			// Create new project
+			const newProject: Project = {
+				id: `proj-${Date.now()}`,
+				...data,
+				participants: [],
+				createdBy: 'current-user',
+				quotationIds: [],
+				workOrderIds: [],
+				tasks: [],
+				startDate: data.startDate ? new Date(data.startDate) : undefined,
+				targetDate: data.targetDate ? new Date(data.targetDate) : undefined,
+				createdAt: new Date(),
+				updatedAt: new Date(),
+			}
+			setProjects((prev) => [newProject, ...prev])
+			console.log('Project created:', newProject)
+		}
+		// TODO: Save to API
 	}
 
 	function handleQuotationClick(quotation: ProjectQuotation) {
@@ -79,7 +130,7 @@ export default function ProjectsPage() {
 							)}
 
 							{/* Action button */}
-							<Button>
+							<Button onClick={activeTab === 'projects' ? handleNewProject : undefined}>
 								<Plus className="mr-2 h-4 w-4" />
 								{activeTab === 'projects' ? 'New Project' : 'New Quotation'}
 							</Button>
@@ -177,6 +228,14 @@ export default function ProjectsPage() {
 					</TabsContent>
 				</Tabs>
 			</div>
+
+			{/* Project Form Dialog */}
+			<ProjectFormDialog
+				project={editingProject}
+				open={isProjectDialogOpen}
+				onClose={() => setIsProjectDialogOpen(false)}
+				onSave={handleSaveProject}
+			/>
 		</PageWrapper>
 	)
 }
