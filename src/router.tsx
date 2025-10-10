@@ -27,6 +27,9 @@ const UsageTrackingPage = lazy(() => import('./components/pages/usage-tracking-p
 const DelegationManagementPage = lazy(() => import('./components/pages/delegation-management-page'))
 const ProjectsPage = lazy(() => import('./components/pages/projects-page'))
 const ProjectDetailsPage = lazy(() => import('./components/pages/project-details-page'))
+const ProjectOverview = lazy(() => import('./components/pages/project-details/project-overview'))
+const ProjectTasks = lazy(() => import('./components/pages/project-details/project-tasks'))
+const ProjectQuotations = lazy(() => import('./components/pages/project-details/project-quotations'))
 const QuotationDetailsPage = lazy(() => import('./components/pages/quotation-details-page'))
 
 // OAuth callback pages (need to be sync for proper redirect handling)
@@ -243,15 +246,27 @@ export const router = createBrowserRouter([
 				children: [
 					{
 						index: true,
-						element: null, // Default to overview
+						element: (
+							<LazyPage>
+								<ProjectOverview />
+							</LazyPage>
+						),
 					},
 					{
 						path: 'tasks',
-						element: null, // Handled by parent
+						element: (
+							<LazyPage>
+								<ProjectTasks />
+							</LazyPage>
+						),
 					},
 					{
 						path: 'quotations',
-						element: null, // Handled by parent
+						element: (
+							<LazyPage>
+								<ProjectQuotations />
+							</LazyPage>
+						),
 					},
 				],
 			},
