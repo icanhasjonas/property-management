@@ -109,6 +109,9 @@ export default function ProjectDetailsPage() {
 			tasks: updatedTasks,
 		})
 
+		// Also update the selected task so the dialog shows the updated data
+		setSelectedTask(updatedTask)
+
 		console.log('Task updated:', updatedTask)
 		// TODO: Save to API
 	}
