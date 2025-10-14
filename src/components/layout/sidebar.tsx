@@ -121,6 +121,12 @@ const mainNavigation: NavigationItem[] = [
 		section: 'main',
 	},
 	{
+		name: 'Calendar',
+		href: '/calendar',
+		icon: Calendar,
+		section: 'main',
+	},
+	{
 		name: 'Usage Tracking',
 		href: () => {
 			// This will be resolved dynamically in the component

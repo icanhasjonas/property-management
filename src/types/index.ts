@@ -1547,3 +1547,59 @@ export interface RentalConversionRequest {
 	approvedAt?: Date
 	completedAt?: Date
 }
+
+// Calendar & Scheduling
+export type CalendarEventCategory =
+	| 'task_due'           // Task due dates
+	| 'task_alert'         // Task alert reminders
+	| 'warranty_expiry'    // Warranty expiration dates
+	| 'service_renewal'    // Service agreement renewals
+	| 'asset_maintenance'  // Asset scheduled maintenance
+	| 'contract_renewal'   // Contract renewal dates
+	| 'contract_expiry'    // Contract expiration dates
+	| 'community_event'    // Community scheduled events
+	| 'inspection'         // Property inspections
+	| 'payment_due'        // Payment due dates
+
+export interface CalendarEvent {
+	id: string
+	category: CalendarEventCategory
+	title: string
+	description?: string
+	date: Date
+	endDate?: Date  // For multi-day events
+	allDay?: boolean
+
+	// Urgency
+	priority?: 'low' | 'medium' | 'high' | 'urgent'
+	daysUntil?: number  // Computed field
+
+	// Related entities
+	propertyId?: string
+	relatedId: string  // ID of task, warranty, asset, contract, etc.
+	relatedType: 'task' | 'warranty' | 'asset' | 'contract' | 'service' | 'community'
+
+	// Status
+	status?: 'upcoming' | 'today' | 'overdue' | 'completed' | 'cancelled'
+
+	// Actions
+	actionUrl?: string  // Navigate to related item
+	actionLabel?: string  // "View Task", "Renew Contract", etc.
+
+	// Metadata
+	createdAt: Date
+	updatedAt: Date
+}
+
+export interface CalendarFilters {
+	propertyId?: string | 'all'
+	categories?: CalendarEventCategory[]
+	dateRange?: {
+		start: Date
+		end: Date
+	}
+	status?: CalendarEvent['status'][]
+	priority?: CalendarEvent['priority'][]
+}
+
+export type CalendarViewMode = 'month' | 'week' | 'day' | 'agenda'

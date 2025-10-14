@@ -18,6 +18,7 @@ const InvoicesPage = lazy(() => import('./components/pages/invoices-page'))
 const ContractsPage = lazy(() => import('./components/pages/contracts-page'))
 const AssetsPage = lazy(() => import('./components/pages/assets-page'))
 const VendorsPage = lazy(() => import('./components/pages/vendors-page'))
+const CalendarPage = lazy(() => import('./components/pages/calendar-page'))
 const AccountSettingsPage = lazy(() => import('./components/pages/account-settings-page'))
 const AccountPropertiesPage = lazy(() => import('./components/pages/account-properties-page'))
 const ManagementPropertiesPage = lazy(() => import('./components/pages/management-properties-page'))
@@ -251,6 +252,14 @@ export const router = createBrowserRouter([
 				element: (
 					<LazyPage>
 						<VendorsPage />
+					</LazyPage>
+				),
+			},
+			{
+				path: 'calendar',
+				element: (
+					<LazyPage>
+						<CalendarPage />
 					</LazyPage>
 				),
 			},
