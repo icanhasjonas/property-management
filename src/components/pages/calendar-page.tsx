@@ -21,9 +21,9 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { CalendarEvent, CalendarEventCategory, CalendarViewMode } from '@/types'
-import { useAppStore } from '@/lib/store'
 import { mockProjects, mockWarranties, mockAssets, mockContracts } from '@/lib/api/mock-data'
 import { aggregateCalendarEvents } from '@/lib/calendar-utils'
+import { useProperties } from '@/lib/stores/app-store'
 
 // Category configuration with colors and icons
 const categoryConfig: Record<CalendarEventCategory, { label: string; icon: any; color: string; bgColor: string }> = {
@@ -90,7 +90,7 @@ const categoryConfig: Record<CalendarEventCategory, { label: string; icon: any; 
 }
 
 export default function CalendarPage() {
-	const { currentProperty } = useAppStore()
+	const { currentProperty } = useProperties()
 	const [viewMode, setViewMode] = useState<CalendarViewMode>('month')
 	const [selectedDate, setSelectedDate] = useState(new Date())
 	const [selectedCategories, setSelectedCategories] = useState<CalendarEventCategory[]>([])
