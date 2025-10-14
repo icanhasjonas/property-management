@@ -54,8 +54,8 @@ const categoryConfig: Record<CalendarEventCategory, { label: string; icon: any; 
 	asset_maintenance: {
 		label: 'Asset Maintenance',
 		icon: Wrench,
-		color: 'text-orange-700',
-		bgColor: 'bg-orange-50 border-orange-200 hover:bg-orange-100',
+		color: 'text-orange-800 dark:text-orange-200',
+		bgColor: 'bg-orange-100 dark:bg-orange-900 border-orange-300 dark:border-orange-700 hover:bg-orange-200 dark:hover:bg-orange-800',
 	},
 	contract_renewal: {
 		label: 'Contract Renewal',
@@ -91,7 +91,7 @@ const categoryConfig: Record<CalendarEventCategory, { label: string; icon: any; 
 
 export default function CalendarPage() {
 	const { currentProperty } = useProperties()
-	const [viewMode, setViewMode] = useState<CalendarViewMode>('month')
+	const [viewMode, setViewMode] = useState<CalendarViewMode>('agenda')
 	const [selectedDate, setSelectedDate] = useState(new Date())
 	const [selectedCategories, setSelectedCategories] = useState<CalendarEventCategory[]>([])
 	const [showFilters, setShowFilters] = useState(false)
@@ -412,7 +412,7 @@ export default function CalendarPage() {
 																		</p>
 																	)}
 																</div>
-																<Badge variant="outline" className="flex-shrink-0">
+																<Badge variant="secondary" className="flex-shrink-0 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-600 font-medium">
 																	{config.label}
 																</Badge>
 															</div>
