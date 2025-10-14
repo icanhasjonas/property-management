@@ -46,9 +46,20 @@ This is a property management system for a vacation rental community in Ko Lanta
   - `components/navigation/` - Navigation system (SmoothLink, navigation utils)
   - `components/layout/` - Layout components (Header, Sidebar, PageWrapper)
   - `components/pages/` - Page components with lazy loading
+    - `assets-page.tsx` - Asset management and tracking
+    - `contracts-page.tsx` - Contracts and warranties management
+    - `vendors-page.tsx` - Vendor directory and management
+    - `projects-page.tsx` - Project and task management with Kanban
   - `components/properties/` - Property management components
+  - `components/projects/` - Project and task management components
+    - `task-details-dialog.tsx` - Task details with alerts
+    - `project-task-kanban.tsx` - Kanban board with drag-and-drop
+  - `components/vendors/` - Vendor management components
+    - `rfq-dialog.tsx` - Request for Quote form
   - `hooks/` - Custom React hooks (usePageTransition, navigation hooks)
   - `lib/navigation.ts` - Navigation utilities and hooks
+  - `lib/api/mock-data.ts` - Comprehensive mock data for all features
+  - `types/index.ts` - TypeScript type definitions
   - `router.tsx` - React Router configuration with lazy routes
   - `main.tsx` - Application entry point
   - `__tests__/` - Component and utility tests
@@ -202,13 +213,138 @@ When implementing features:
 - **Completion tracking**: 53 points completed, 13 in progress, 83 remaining
 - **Epic breakdown**: Points tracked per epic for milestone planning
 
-## Feature Implementation Status
-Current implementation progress (updated September 8, 2025):
+## Management Systems
+Comprehensive property and asset management features:
 
-- **✅ Completed**: Multi-method auth, property management, work orders, invoices, dashboard
+### Warranty Management System
+Track warranties for property items and community equipment:
+
+- **Warranty Types**: Manufacturer, extended, insurance, service contracts
+- **Coverage Tracking**: Full, parts-only, labor-only, limited coverage
+- **Claim History**: Track warranty claims with status and resolution
+- **Document Management**: Store warranty documents, receipts, manuals
+- **Status Indicators**: Active, expired, claimed, cancelled badges
+- **Property & Community**: Warranties can be property-specific or community-wide
+- **Integration**: Connected to asset management and contracts
+- **Location**: `/properties/:id/contracts` (Warranties tab)
+- **Types**: `src/types/index.ts` lines 748-831
+- **Mock Data**: `src/lib/api/mock-data.ts` lines 589-898
+
+### Asset Management System
+Comprehensive tracking for property assets (appliances, HVAC, pool equipment, etc.):
+
+- **Asset Categories**: HVAC, appliances, plumbing, electrical, pool, security, furniture, electronics, structural, landscaping
+- **Warranty Integration**: Direct links to warranty records with status display
+- **Service Agreements**: Track active service contracts and providers
+- **Service History**: Complete maintenance log with costs, parts, warranty work flags
+- **Cost of Ownership**: Track total costs (purchase, installation, service, parts)
+- **Operational Status**: Operational, maintenance, out of service, decommissioned
+- **Vendor Details**: Linked vendor information with contact details
+- **Common Issues Knowledge Base**: Document known issues, symptoms, causes, solutions, preventive measures
+- **Manufacturer Links**: Direct links to manufacturer websites and support
+- **Service Alerts**: Automatic alerts for overdue service and maintenance schedules
+- **Location**: `/properties/:id/assets`
+- **Types**: `src/types/index.ts` lines 833-988
+- **Mock Data**: `src/lib/api/mock-data.ts` lines 900-1482
+- **Page**: `src/components/pages/assets-page.tsx`
+
+### Vendor Management System
+Directory of service providers with dual registration types:
+
+- **Registration Types**:
+  - **Registered (Global)**: Verified vendors visible across the entire platform
+  - **Unregistered (Scoped)**: Management company-specific vendors with basic contact info
+- **Vendor Categories**: 19 categories including HVAC, plumbing, electrical, pool maintenance, landscaping, pest control, etc.
+- **Credential Tracking**: Certifications, licenses, insurance policies with expiry dates
+- **Rating System**: 5-star ratings with breakdown (quality, timeliness, communication, value)
+- **RFQ Support**: Flag vendors that accept Request for Quote submissions
+- **Review System**: Track vendor performance with detailed reviews
+- **Search & Filters**: Advanced filtering by category, registration status, rating, service areas
+- **View Modes**: Grid and list view options
+- **Contact Management**: Complete contact information with emergency availability
+- **Location**: `/vendors`
+- **Types**: `src/types/index.ts` lines 990-1289
+- **Mock Data**: `src/lib/api/mock-data.ts` lines 1484-1941
+- **Page**: `src/components/pages/vendors-page.tsx`
+
+### RFQ (Request for Quote) System
+Simple quote request workflow for vendor services:
+
+- **Project Details**: Title, description, category, service type (one-time, recurring, project, contract)
+- **Timing**: Preferred start date, urgency level (low, medium, high, emergency)
+- **Budget**: Optional budget range specification
+- **Site Visit**: Flag if site visit required
+- **Contact Info**: Automatic population of property owner contact details
+- **Auto-generated RFQ Numbers**: Unique identifiers for tracking
+- **Confirmation Page**: Success message with RFQ details and expected response time
+- **Vendor Integration**: Linked to vendor's RFQ acceptance and response time
+- **Component**: `src/components/vendors/rfq-dialog.tsx`
+- **Types**: `src/types/index.ts` (RFQ, RFQResponse interfaces)
+
+### Project Task Management System
+Advanced task tracking for project management:
+
+- **Task Organization**: Kanban board with drag-and-drop (todo, in progress, checking, completed)
+- **Multiple Alerts**: Each task can have multiple alert/reminder entries with dates and notes
+- **Alert Status Indicators**:
+  - 🟡 Yellow: Urgent alerts (within 7 days)
+  - 🔵 Blue: Upcoming alerts
+  - ⚪ Gray: Past alerts
+- **Due Dates**: Optional deadline tracking with overdue indicators
+- **Priority Levels**: Low, medium, high, urgent with color-coded dots
+- **Checklists**: Subtask tracking with drag-and-drop reordering
+- **Assignees**: Multi-user assignment support
+- **Time Tracking**: Estimated hours vs actual hours
+- **Dependencies**: Link tasks that depend on other tasks
+- **Tags**: Flexible tagging system for organization
+- **Attachments**: File attachments support (R2 URLs)
+- **Markdown Body**: Rich text descriptions with markdown support
+- **Quotation Links**: Connect tasks to specific quotations
+- **Alert Display**: Kanban cards show alert count badges with urgency colors
+- **Location**: `/projects/:id` (Project detail page)
+- **Types**: `src/types/index.ts` lines 488-509 (TaskAlert interface lines 488-493)
+- **Components**:
+  - `src/components/projects/task-details-dialog.tsx`
+  - `src/components/projects/project-task-kanban.tsx`
+
+### Contracts Management System
+Track property contracts, agreements, and warranties:
+
+- **Contract Types**: Management agreements, service contracts, vendor contracts
+- **Multi-tab Interface**: Active Contracts, Archived Contracts, Warranties, Agreements
+- **Document Management**: Store and access contract PDFs and documents
+- **Status Tracking**: Active, pending, expired, terminated
+- **Renewal Tracking**: Automatic renewal date monitoring
+- **Party Management**: Track all parties involved in contracts
+- **Financial Terms**: Payment schedules, amounts, penalties
+- **Location**: `/properties/:id/contracts`
+- **Page**: `src/components/pages/contracts-page.tsx`
+
+## Feature Implementation Status
+Current implementation progress (updated October 14, 2025):
+
+- **✅ Completed**: Multi-method auth, property management, work orders, invoices, dashboard, assets, warranties, vendors, contracts, task alerts
 - **✅ Migration Complete**: Successfully migrated from Next.js to Vite + React Router v7
 - **🚀 Performance**: 10-100x faster dev server, optimized bundle (279KB), instant HMR
-- **⏳ Remaining**: Service subscriptions, analytics, user invitations, contracts, announcements
+- **⏳ Remaining**: Service subscriptions, analytics, user invitations, global calendar view, announcements
+
+## Upcoming Features
+
+### Global Calendar View (Planned)
+Unified calendar dashboard showing all time-sensitive items across the platform:
+
+- **Task Due Dates & Alerts**: Project task deadlines and alert reminders
+- **Warranty Expirations**: Track warranty expiry dates across all properties
+- **Service Renewals**: Service agreement renewal dates
+- **Asset Maintenance Schedules**: Scheduled service dates for all assets
+- **Contract Renewals**: Contract and agreement expiry/renewal dates
+- **Community Schedules**: Community events and maintenance schedules
+- **Color Coding**: Visual distinction by category type
+- **Icon System**: Clear iconography for each event type
+- **Multi-property View**: Aggregate view across all user properties
+- **Filter Options**: Filter by property, category, urgency
+- **Date Range**: Week, month, quarter, year views
+- **Status**: 🔄 Planned - Not yet implemented
 
 ## Performance & Optimization
 Key performance improvements with Vite:
@@ -233,15 +369,30 @@ Security measures implemented:
 - **XSS Prevention**: Input sanitization and output encoding
 
 ## Important Notes
+
+### Navigation & Routing
 - **Use React Router navigation**: Always use `SmoothLink` or `useNavigate()` hook, never `<a href>` or `window.history`
 - **Property context**: All navigation respects the current property selection
+- **Property-specific routes**: Many pages require property ID in URL (e.g., `/properties/:id/assets`, `/properties/:id/contracts`)
+- **Sidebar navigation**: Property-specific links automatically resolve to current property via `resolveHref` function
 - **Route-based splitting**: Pages are automatically lazy loaded for optimal performance
-- **Testing coverage**: All navigation utilities and components have comprehensive tests
 - **Smooth UX**: Page transitions are handled automatically with loading states
-- **Permission checks**: Always use PermissionGate or usePermissions for access control
+
+### Development Best Practices
 - **Mock data first**: Implement with mock data, then connect to real APIs
-- Use feature branches for development and small commits  
+- **Permission checks**: Always use PermissionGate or usePermissions for access control
+- **Testing coverage**: All navigation utilities and components have comprehensive tests
+- Use feature branches for development and small commits
 - Follow the existing code conventions (tabs, camelCase, functional style)
 - Always run tests before committing code changes
-- **✅ SUCCESS**: Successfully escaped Next.js garbage! Now running on blazing fast Vite + React Router stack!
+- Update CLAUDE.md when adding significant features or architectural changes
+- Keep COMPONENTS.md in sync with component additions/modifications
+
+### Type Safety
+- **Full TypeScript coverage**: All data structures have complete type definitions in `src/types/index.ts`
+- **Mock data alignment**: Mock data must match TypeScript interfaces exactly
+- **API contracts**: Maintain consistent API response structures
+
+### Component Discovery
 - Find good react/html components using `shadcn` tool or `magic` tool
+- **✅ SUCCESS**: Successfully escaped Next.js garbage! Now running on blazing fast Vite + React Router stack!
