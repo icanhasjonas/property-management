@@ -217,6 +217,10 @@ export function Sidebar() {
 			if (item.name === 'Contracts' && currentProperty) {
 				return `/properties/${currentProperty.id}/contracts`
 			}
+			// Special case for Assets - link to current property's assets
+			if (item.name === 'Assets' && currentProperty) {
+				return `/properties/${currentProperty.id}/assets`
+			}
 			return item.href()
 		}
 		return item.href
