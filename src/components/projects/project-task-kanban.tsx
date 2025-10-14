@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/shadcn-io/kanban'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Clock, Users, AlertCircle, ListTodo, Plus } from 'lucide-react'
+import { Clock, Users, AlertCircle, ListTodo, Plus, Bell } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -180,6 +180,33 @@ function TaskKanbanCard({ task }: TaskKanbanCardProps) {
 						</span>
 					</div>
 				)}
+
+				{/* Alerts */}
+				{task.alerts && task.alerts.length > 0 && (() => {
+					const now = new Date()
+					const upcomingAlerts = task.alerts.filter(alert => new Date(alert.date) > now)
+					const urgentAlerts = upcomingAlerts.filter(alert => {
+						const daysUntil = Math.ceil((new Date(alert.date).getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
+						return daysUntil <= 7
+					})
+
+					if (upcomingAlerts.length === 0) return null
+
+					return (
+						<div
+							className={cn(
+								'flex items-center gap-1',
+								urgentAlerts.length > 0 ? 'text-yellow-600 font-medium' : 'text-blue-600'
+							)}
+							title={upcomingAlerts.length === 1
+								? `Alert: ${upcomingAlerts[0].note}`
+								: `${upcomingAlerts.length} upcoming alerts`}
+						>
+							<Bell className="h-3 w-3" />
+							<span>{upcomingAlerts.length}</span>
+						</div>
+					)
+				})()}
 
 				{/* Checklist progress */}
 				{task.checklist && task.checklist.length > 0 && (

@@ -30,6 +30,7 @@ import {
 	X,
 	Check,
 	GripVertical,
+	Bell,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import ReactMarkdown from 'react-markdown'
@@ -570,6 +571,69 @@ function TaskDetailsTab({
 								{tag}
 							</Badge>
 						))}
+					</div>
+				</div>
+			)}
+
+			{/* Alerts */}
+			{task.alerts && task.alerts.length > 0 && (
+				<div className="space-y-3">
+					<h4 className="text-sm font-semibold flex items-center gap-2">
+						<Bell className="h-4 w-4" />
+						Alerts
+					</h4>
+					<div className="space-y-2">
+						{task.alerts.map((alert) => {
+							const alertDate = new Date(alert.date)
+							const isUpcoming = alertDate > new Date()
+							const isPast = alertDate <= new Date()
+							const daysUntil = Math.ceil((alertDate.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))
+
+							return (
+								<div
+									key={alert.id}
+									className={cn(
+										"p-3 rounded-lg border text-sm",
+										isUpcoming && daysUntil <= 7 ? "bg-yellow-50 border-yellow-200" :
+										isPast ? "bg-gray-50 border-gray-200 opacity-60" :
+										"bg-blue-50 border-blue-200"
+									)}
+								>
+									<div className="flex items-start gap-2">
+										<Bell className={cn(
+											"h-4 w-4 mt-0.5 flex-shrink-0",
+											isUpcoming && daysUntil <= 7 ? "text-yellow-600" :
+											isPast ? "text-gray-400" :
+											"text-blue-600"
+										)} />
+										<div className="flex-1 space-y-1">
+											<div className={cn(
+												"font-medium",
+												isUpcoming && daysUntil <= 7 ? "text-yellow-900" :
+												isPast ? "text-gray-600" :
+												"text-blue-900"
+											)}>
+												{alertDate.toLocaleDateString()}
+												{isUpcoming && daysUntil <= 7 && (
+													<span className="ml-2 text-xs">({daysUntil} {daysUntil === 1 ? 'day' : 'days'} away)</span>
+												)}
+												{isPast && (
+													<span className="ml-2 text-xs">(Past)</span>
+												)}
+											</div>
+											<p className={cn(
+												"text-xs",
+												isUpcoming && daysUntil <= 7 ? "text-yellow-800" :
+												isPast ? "text-gray-500" :
+												"text-blue-800"
+											)}>
+												{alert.note}
+											</p>
+										</div>
+									</div>
+								</div>
+							)
+						})}
 					</div>
 				</div>
 			)}

@@ -485,6 +485,13 @@ export interface ChecklistItem {
 	createdAt: Date
 }
 
+export interface TaskAlert {
+	id: string
+	date: Date
+	note: string
+	createdAt: Date
+}
+
 export interface ProjectTask {
 	id: string
 	projectId: string
@@ -497,6 +504,7 @@ export interface ProjectTask {
 	estimatedHours?: number
 	actualHours?: number
 	dueDate?: Date
+	alerts?: TaskAlert[]  // List of alerts/reminders for this task
 	completedDate?: Date
 	tags: string[]
 	attachments?: string[]  // R2 URLs or file paths

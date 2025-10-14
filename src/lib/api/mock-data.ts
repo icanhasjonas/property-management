@@ -2042,6 +2042,21 @@ export const mockProjects: Project[] = [
 				priority: 'high',
 				estimatedHours: 8,
 				actualHours: 6,
+				dueDate: new Date('2025-02-05'),
+				alerts: [
+					{
+						id: 'alert-1-2-1',
+						date: new Date('2025-01-28'),
+						note: 'Electrical inspection must be completed before wiring can begin',
+						createdAt: new Date('2025-01-23'),
+					},
+					{
+						id: 'alert-1-2-2',
+						date: new Date('2025-02-02'),
+						note: 'Final deadline reminder - task due in 3 days',
+						createdAt: new Date('2025-01-23'),
+					},
+				],
 				tags: ['equipment', 'pump'],
 				quotationIds: ['quot-1'],
 				checklist: [
@@ -2105,6 +2120,15 @@ export const mockProjects: Project[] = [
 				assignedTo: ['part-2'],
 				priority: 'medium',
 				estimatedHours: 6,
+				dueDate: new Date('2025-02-15'),
+				alerts: [
+					{
+						id: 'alert-1-4-1',
+						date: new Date('2025-02-01'),
+						note: 'Verify chemical supply permits are approved before starting installation',
+						createdAt: new Date('2025-01-15'),
+					},
+				],
 				tags: ['equipment', 'chemicals'],
 				dependencies: ['task-1-2'],
 				order: 4,
