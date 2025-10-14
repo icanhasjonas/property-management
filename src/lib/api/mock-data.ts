@@ -586,6 +586,1360 @@ export const mockContracts: Contract[] = [
 	}
 ]
 
+// Mock Warranties
+export const mockWarranties: Warranty[] = [
+	{
+		id: 'warranty-1',
+		propertyId: 'E9',
+		itemName: 'Daikin Split AC Unit - Living Room',
+		itemCategory: 'hvac',
+		manufacturer: 'Daikin',
+		model: 'FTXS35LVMA',
+		serialNumber: 'DAI2024AC987654',
+		location: 'Living Room',
+		purchaseDate: new Date('2024-03-15'),
+		purchasePrice: 32000,
+		seller: 'Cool Air Thailand',
+		invoiceNumber: 'CAT-2024-0315',
+		warrantyProvider: 'Daikin Thailand',
+		warrantyType: 'manufacturer',
+		coverageType: 'full',
+		coverageDescription: 'Full parts and labor coverage for 3 years including compressor, refrigerant leaks, and installation defects',
+		startDate: new Date('2024-03-15'),
+		endDate: new Date('2027-03-15'),
+		warrantyPeriodMonths: 36,
+		status: 'active',
+		alertBeforeExpiry: [60, 30, 14],
+		documents: [
+			{
+				id: 'doc-w1-1',
+				type: 'warranty_certificate',
+				name: 'Daikin Warranty Certificate.pdf',
+				url: '/documents/warranties/daikin-ac-warranty.pdf',
+				uploadedAt: new Date('2024-03-15'),
+				uploadedBy: 'user-1'
+			},
+			{
+				id: 'doc-w1-2',
+				type: 'purchase_receipt',
+				name: 'Cool Air Invoice.pdf',
+				url: '/documents/warranties/cool-air-invoice.pdf',
+				uploadedAt: new Date('2024-03-15'),
+				uploadedBy: 'user-1'
+			},
+			{
+				id: 'doc-w1-3',
+				type: 'manual',
+				name: 'Daikin User Manual.pdf',
+				url: '/documents/warranties/daikin-manual.pdf',
+				uploadedAt: new Date('2024-03-15'),
+				uploadedBy: 'user-1'
+			}
+		],
+		terms: 'Warranty covers manufacturing defects, parts replacement, and labor. Regular maintenance required every 6 months to maintain warranty validity.',
+		exclusions: 'Does not cover damage from power surges, improper installation by non-authorized technicians, or lack of maintenance.',
+		transferable: true,
+		providerContact: {
+			name: 'Daikin Thailand Service Center',
+			phone: '+66-2-123-4567',
+			email: 'service@daikin.co.th',
+			website: 'https://www.daikin.co.th'
+		},
+		notes: 'Requires service every 6 months. Next service due: September 2025',
+		createdAt: new Date('2024-03-15'),
+		updatedAt: new Date('2024-03-15'),
+		createdBy: 'user-1'
+	},
+	{
+		id: 'warranty-2',
+		propertyId: 'E9',
+		itemName: 'Pentair Pool Pump',
+		itemCategory: 'pool',
+		manufacturer: 'Pentair',
+		model: 'SuperFlo VS',
+		serialNumber: 'PEN2023PP123456',
+		location: 'Pool Equipment Room',
+		purchaseDate: new Date('2023-08-20'),
+		purchasePrice: 45000,
+		seller: 'Lanta Pool Supply',
+		invoiceNumber: 'LPS-2023-0820',
+		warrantyProvider: 'Pentair',
+		warrantyType: 'manufacturer',
+		coverageType: 'limited',
+		coverageDescription: '3-year limited warranty on motor and pump housing. 1-year on electronic components.',
+		startDate: new Date('2023-08-20'),
+		endDate: new Date('2026-08-20'),
+		warrantyPeriodMonths: 36,
+		status: 'active',
+		claimHistory: [
+			{
+				id: 'claim-w2-1',
+				claimDate: new Date('2024-06-15'),
+				issueDescription: 'Motor making unusual noise, possible bearing issue',
+				claimStatus: 'completed',
+				resolution: 'Motor bearings replaced under warranty. No charge.',
+				completedDate: new Date('2024-06-20'),
+				cost: 0,
+				documents: [
+					{
+						id: 'doc-claim-w2-1',
+						type: 'claim',
+						name: 'Warranty Claim Form.pdf',
+						url: '/documents/warranties/pentair-claim-2024-06.pdf',
+						uploadedAt: new Date('2024-06-15'),
+						uploadedBy: 'user-1'
+					}
+				]
+			}
+		],
+		alertBeforeExpiry: [90, 60, 30],
+		documents: [
+			{
+				id: 'doc-w2-1',
+				type: 'warranty_certificate',
+				name: 'Pentair Warranty.pdf',
+				url: '/documents/warranties/pentair-warranty.pdf',
+				uploadedAt: new Date('2023-08-20'),
+				uploadedBy: 'user-1'
+			},
+			{
+				id: 'doc-w2-2',
+				type: 'invoice',
+				name: 'Lanta Pool Supply Invoice.pdf',
+				url: '/documents/warranties/lps-invoice.pdf',
+				uploadedAt: new Date('2023-08-20'),
+				uploadedBy: 'user-1'
+			}
+		],
+		terms: 'Limited warranty covers defects in materials and workmanship. Motor has 3-year coverage, electronics have 1-year coverage.',
+		exclusions: 'Does not cover damage from improper installation, chemical damage, freezing, or lack of maintenance.',
+		transferable: false,
+		providerContact: {
+			name: 'Pentair Pool Thailand',
+			phone: '+66-76-123-456',
+			email: 'support@pentair.co.th',
+			website: 'https://www.pentair.com'
+		},
+		notes: 'Had successful warranty claim in June 2024. Keep up regular maintenance schedule.',
+		createdAt: new Date('2023-08-20'),
+		updatedAt: new Date('2024-06-20'),
+		createdBy: 'user-1'
+	},
+	{
+		id: 'warranty-3',
+		propertyId: 'A12',
+		itemName: 'Samsung Side-by-Side Refrigerator',
+		itemCategory: 'appliance',
+		manufacturer: 'Samsung',
+		model: 'RS62R5001M9',
+		serialNumber: 'SAM2021RF789012',
+		location: 'Kitchen',
+		purchaseDate: new Date('2021-05-10'),
+		purchasePrice: 28000,
+		seller: 'HomePro Krabi',
+		invoiceNumber: 'HP-2021-05100234',
+		warrantyProvider: 'Samsung Thailand',
+		warrantyType: 'manufacturer',
+		coverageType: 'full',
+		coverageDescription: 'Full coverage for 3 years including compressor, sealed system, parts and labor',
+		startDate: new Date('2021-05-10'),
+		endDate: new Date('2024-05-10'),
+		warrantyPeriodMonths: 36,
+		status: 'expired',
+		alertBeforeExpiry: [60, 30, 14],
+		lastAlertSent: new Date('2024-03-27'),
+		documents: [
+			{
+				id: 'doc-w3-1',
+				type: 'warranty_certificate',
+				name: 'Samsung Warranty.pdf',
+				url: '/documents/warranties/samsung-warranty.pdf',
+				uploadedAt: new Date('2021-05-10'),
+				uploadedBy: 'user-2'
+			},
+			{
+				id: 'doc-w3-2',
+				type: 'purchase_receipt',
+				name: 'HomePro Receipt.pdf',
+				url: '/documents/warranties/homepro-receipt.pdf',
+				uploadedAt: new Date('2021-05-10'),
+				uploadedBy: 'user-2'
+			}
+		],
+		terms: 'Full warranty coverage for 3 years from purchase date. Covers all parts, labor, and service calls.',
+		exclusions: 'Does not cover cosmetic damage, door seals, or damage from power surges.',
+		transferable: true,
+		providerContact: {
+			name: 'Samsung Service Center Thailand',
+			phone: '+66-2-689-3232',
+			email: 'service@samsung.co.th',
+			website: 'https://www.samsung.com/th'
+		},
+		notes: 'Warranty expired. Consider purchasing extended warranty or appliance insurance.',
+		createdAt: new Date('2021-05-10'),
+		updatedAt: new Date('2024-05-10'),
+		createdBy: 'user-2'
+	},
+	{
+		id: 'warranty-4',
+		propertyId: 'E9',
+		itemName: 'Rheem Gas Water Heater',
+		itemCategory: 'plumbing',
+		manufacturer: 'Rheem',
+		model: 'RTG-70XP',
+		serialNumber: 'RHM2022WH456789',
+		location: 'Utility Room',
+		purchaseDate: new Date('2022-11-05'),
+		purchasePrice: 18500,
+		seller: 'Lanta Hardware',
+		invoiceNumber: 'LH-2022-1105',
+		warrantyProvider: 'HomeCare Extended Warranty',
+		warrantyType: 'extended',
+		coverageType: 'full',
+		coverageDescription: 'Extended warranty covering manufacturer warranty expiration. Full parts and labor coverage for 5 additional years.',
+		startDate: new Date('2024-11-05'),
+		endDate: new Date('2030-11-05'),
+		warrantyPeriodMonths: 96,
+		status: 'active',
+		alertBeforeExpiry: [90, 60, 30],
+		documents: [
+			{
+				id: 'doc-w4-1',
+				type: 'warranty_certificate',
+				name: 'HomeCare Extended Warranty.pdf',
+				url: '/documents/warranties/homecare-extended.pdf',
+				uploadedAt: new Date('2024-11-05'),
+				uploadedBy: 'user-1'
+			},
+			{
+				id: 'doc-w4-2',
+				type: 'warranty_certificate',
+				name: 'Rheem Original Warranty.pdf',
+				url: '/documents/warranties/rheem-warranty.pdf',
+				uploadedAt: new Date('2022-11-05'),
+				uploadedBy: 'user-1'
+			}
+		],
+		terms: 'Extended warranty activates after manufacturer warranty expires. Covers all mechanical and electrical failures.',
+		exclusions: 'Does not cover cosmetic damage, regular maintenance, or damage from improper installation.',
+		transferable: true,
+		providerContact: {
+			name: 'HomeCare Thailand',
+			phone: '+66-2-555-1234',
+			email: 'claims@homecare.co.th',
+			website: 'https://www.homecare.co.th'
+		},
+		notes: 'Extended warranty purchased to cover the unit after manufacturer warranty expired. Good value for long-term protection.',
+		createdAt: new Date('2022-11-05'),
+		updatedAt: new Date('2024-11-05'),
+		createdBy: 'user-1'
+	},
+	{
+		id: 'warranty-5',
+		itemName: 'Hayward Pool Pump - Community Pool',
+		itemCategory: 'pool',
+		manufacturer: 'Hayward',
+		model: 'Super Pump VS',
+		serialNumber: 'HAY2024CP345678',
+		location: 'Community Pool Equipment Room',
+		purchaseDate: new Date('2024-02-01'),
+		purchasePrice: 52000,
+		seller: 'Professional Pool Systems',
+		invoiceNumber: 'PPS-2024-0201',
+		warrantyProvider: 'Hayward Commercial',
+		warrantyType: 'manufacturer',
+		coverageType: 'full',
+		coverageDescription: 'Full commercial-grade warranty covering parts, labor, and emergency service for 3 years',
+		startDate: new Date('2024-02-01'),
+		endDate: new Date('2027-02-01'),
+		warrantyPeriodMonths: 36,
+		status: 'active',
+		alertBeforeExpiry: [90, 60, 30, 14],
+		documents: [
+			{
+				id: 'doc-w5-1',
+				type: 'warranty_certificate',
+				name: 'Hayward Commercial Warranty.pdf',
+				url: '/documents/warranties/hayward-commercial-warranty.pdf',
+				uploadedAt: new Date('2024-02-01'),
+				uploadedBy: 'admin-1'
+			},
+			{
+				id: 'doc-w5-2',
+				type: 'invoice',
+				name: 'Professional Pool Systems Invoice.pdf',
+				url: '/documents/warranties/pps-invoice.pdf',
+				uploadedAt: new Date('2024-02-01'),
+				uploadedBy: 'admin-1'
+			},
+			{
+				id: 'doc-w5-3',
+				type: 'manual',
+				name: 'Hayward Installation and Maintenance Manual.pdf',
+				url: '/documents/warranties/hayward-manual.pdf',
+				uploadedAt: new Date('2024-02-01'),
+				uploadedBy: 'admin-1'
+			}
+		],
+		terms: 'Commercial warranty with priority service. Covers all parts, labor, and emergency callouts 24/7. Requires quarterly professional maintenance.',
+		exclusions: 'Does not cover damage from chemical imbalance, foreign objects, or deferred maintenance.',
+		transferable: false,
+		providerContact: {
+			name: 'Hayward Commercial Thailand',
+			phone: '+66-76-456-789',
+			email: 'commercial@hayward.co.th',
+			website: 'https://www.hayward.com'
+		},
+		notes: 'Community equipment - critical for pool operations. Quarterly maintenance contract included with warranty. Next service: May 2025',
+		createdAt: new Date('2024-02-01'),
+		updatedAt: new Date('2024-02-01'),
+		createdBy: 'admin-1'
+	}
+]
+
+// Mock Assets
+export const mockAssets: Asset[] = [
+	{
+		id: 'asset-1',
+		propertyId: 'E9',
+		name: 'Living Room Air Conditioner',
+		category: 'hvac',
+		subcategory: 'Split AC Unit',
+		manufacturer: 'Daikin',
+		model: 'FTXS35LVMA',
+		serialNumber: 'DAI2024AC987654',
+		location: 'Living Room',
+		assetTag: 'E9-HVAC-001',
+		installDate: new Date('2024-03-15'),
+		installedBy: 'Cool Air Thailand',
+		installCost: 32000,
+		purchaseDate: new Date('2024-03-15'),
+		purchasePrice: 32000,
+		supplier: 'Cool Air Thailand',
+		vendor: {
+			name: 'Cool Air Thailand',
+			contactPerson: 'Somchai Pattana',
+			phone: '+66-76-234-567',
+			email: 'sales@coolairthailand.com',
+			website: 'https://www.coolairthailand.com',
+			address: '123 AC Road, Krabi Town, Krabi 81000',
+			purchaseOrderNumber: 'PO-2024-0315',
+			invoiceNumber: 'CAT-2024-0315',
+			warrantyContact: {
+				phone: '+66-76-234-568',
+				email: 'warranty@coolairthailand.com'
+			}
+		},
+		costTracking: {
+			initialPurchase: 32000,
+			installation: 32000,
+			totalServiceCosts: 0, // No costs yet - service agreement covers
+			totalPartsCosts: 0,
+			annualMaintenanceCost: 0, // Covered by service agreement
+			estimatedAnnualOperatingCost: 3600, // Estimated electricity ~฿300/month
+			totalCostOfOwnership: 64000, // Purchase + Installation
+			lastUpdated: new Date('2024-09-15')
+		},
+		operationalStatus: 'operational',
+		condition: 'excellent',
+		warrantyId: 'warranty-1',
+		warrantyStatus: 'in_warranty',
+		warrantyExpiryDate: new Date('2027-03-15'),
+		hasServiceAgreement: true,
+		serviceAgreementId: 'contract-1',
+		serviceProvider: 'Cool Air Thailand',
+		serviceStatus: 'active',
+		serviceInterval: 180, // 6 months
+		lastServiceDate: new Date('2024-09-15'),
+		nextServiceDate: new Date('2025-03-15'),
+		serviceHistory: [
+			{
+				id: 'service-1-1',
+				serviceDate: new Date('2024-09-15'),
+				serviceType: 'routine',
+				servicedBy: 'Cool Air Thailand',
+				description: '6-month routine maintenance - cleaned filters, checked refrigerant levels, tested performance',
+				issuesFound: [],
+				laborCost: 0, // Covered by service agreement
+				totalCost: 0,
+				warrantyWork: false,
+				notes: 'Unit performing excellently. No issues detected.',
+				performedBy: 'user-1',
+				createdAt: new Date('2024-09-15')
+			}
+		],
+		expectedLifespanYears: 12,
+		expectedReplacementDate: new Date('2036-03-15'),
+		documents: [
+			{
+				id: 'doc-a1-1',
+				type: 'manual',
+				name: 'Daikin User Manual.pdf',
+				url: '/documents/assets/daikin-manual.pdf',
+				uploadedAt: new Date('2024-03-15'),
+				uploadedBy: 'user-1'
+			},
+			{
+				id: 'doc-a1-2',
+				type: 'invoice',
+				name: 'Installation Invoice.pdf',
+				url: '/documents/assets/daikin-install-invoice.pdf',
+				uploadedAt: new Date('2024-03-15'),
+				uploadedBy: 'user-1'
+			}
+		],
+		photos: [
+			{
+				id: 'photo-a1-1',
+				type: 'photo',
+				name: 'AC Unit Installed.jpg',
+				url: '/documents/assets/photos/ac-installed.jpg',
+				uploadedAt: new Date('2024-03-15'),
+				uploadedBy: 'user-1'
+			}
+		],
+		specifications: {
+			'Cooling Capacity': '12,000 BTU',
+			'Power Consumption': '1.2 kW',
+			'Energy Rating': '5 Star',
+			'Refrigerant Type': 'R32',
+			'Noise Level': '22 dB'
+		},
+		manufacturerLinks: {
+			website: 'https://www.daikin.co.th',
+			supportPage: 'https://www.daikin.co.th/support',
+			manualUrl: 'https://www.daikin.co.th/manuals/FTXS35LVMA',
+			warrantyUrl: 'https://www.daikin.co.th/warranty',
+			partsUrl: 'https://www.daikin.co.th/parts'
+		},
+		productDatasheetUrl: 'https://www.daikin.co.th/datasheets/FTXS35LVMA.pdf',
+		commonIssues: [
+			{
+				id: 'issue-a1-1',
+				title: 'AC not cooling properly',
+				description: 'Unit is running but not cooling the room effectively',
+				symptoms: ['Warm air blowing', 'Room temperature not decreasing', 'Unit running continuously'],
+				possibleCauses: ['Dirty air filter', 'Low refrigerant', 'Dirty condenser coils', 'Thermostat miscalibration'],
+				solutions: [
+					'Clean or replace air filter',
+					'Check refrigerant levels and top up if needed',
+					'Clean condenser coils',
+					'Recalibrate thermostat',
+					'Check for refrigerant leaks'
+				],
+				severity: 'medium',
+				frequency: 'occasional',
+				estimatedCost: { min: 0, max: 3000 },
+				partsNeeded: ['Air filter', 'Refrigerant (if low)'],
+				preventiveMeasures: [
+					'Clean filters monthly',
+					'Schedule bi-annual maintenance',
+					'Keep outdoor unit clear of debris'
+				],
+				addedBy: 'user-1',
+				addedAt: new Date('2024-06-10')
+			},
+			{
+				id: 'issue-a1-2',
+				title: 'Water leaking from indoor unit',
+				description: 'Water dripping from the indoor AC unit',
+				symptoms: ['Water pooling below unit', 'Dripping sounds', 'Water stains on wall'],
+				possibleCauses: ['Clogged drain line', 'Dirty evaporator coil', 'Improper installation', 'Low refrigerant causing ice buildup'],
+				solutions: [
+					'Clear drain line blockage',
+					'Clean evaporator coil',
+					'Check and adjust installation angle',
+					'Inspect refrigerant levels'
+				],
+				severity: 'high',
+				frequency: 'occasional',
+				estimatedCost: { min: 500, max: 2000 },
+				partsNeeded: ['Drain line cleaning solution'],
+				preventiveMeasures: [
+					'Regular drain line flushing',
+					'Annual coil cleaning',
+					'Ensure proper installation angle'
+				],
+				addedBy: 'user-1',
+				addedAt: new Date('2024-06-10')
+			}
+		],
+		notes: 'Main living room AC. Very quiet and efficient. Keep filters cleaned monthly.',
+		createdAt: new Date('2024-03-15'),
+		updatedAt: new Date('2024-09-15'),
+		createdBy: 'user-1'
+	},
+	{
+		id: 'asset-2',
+		propertyId: 'E9',
+		name: 'Pool Filtration Pump',
+		category: 'pool',
+		subcategory: 'Pool Pump',
+		manufacturer: 'Pentair',
+		model: 'SuperFlo VS',
+		serialNumber: 'PEN2023PP123456',
+		location: 'Pool Equipment Room',
+		assetTag: 'E9-POOL-001',
+		installDate: new Date('2023-08-20'),
+		installedBy: 'Lanta Pool Supply',
+		installCost: 45000,
+		purchaseDate: new Date('2023-08-20'),
+		purchasePrice: 45000,
+		supplier: 'Lanta Pool Supply',
+		vendor: {
+			name: 'Lanta Pool Supply',
+			contactPerson: 'Niran Boonsong',
+			phone: '+66-75-555-123',
+			email: 'info@lantapool.com',
+			website: 'https://www.lantapool.com',
+			address: '45 Beach Road, Saladan, Koh Lanta 81150',
+			purchaseOrderNumber: 'PO-2023-0820',
+			invoiceNumber: 'LPS-2023-0820'
+		},
+		costTracking: {
+			initialPurchase: 45000,
+			installation: 45000,
+			totalServiceCosts: 1200, // One paid service
+			totalPartsCosts: 0, // Warranty repair had no cost
+			annualMaintenanceCost: 4800, // ~฿1200 every 3 months
+			estimatedAnnualOperatingCost: 8400, // Electricity ~฿700/month
+			totalCostOfOwnership: 91200, // Purchase + Install + Services
+			lastUpdated: new Date('2024-08-15')
+		},
+		operationalStatus: 'operational',
+		condition: 'good',
+		warrantyId: 'warranty-2',
+		warrantyStatus: 'in_warranty',
+		warrantyExpiryDate: new Date('2026-08-20'),
+		hasServiceAgreement: false,
+		serviceStatus: 'none',
+		serviceInterval: 90, // 3 months
+		lastServiceDate: new Date('2024-08-15'),
+		nextServiceDate: new Date('2024-11-15'),
+		serviceHistory: [
+			{
+				id: 'service-2-1',
+				serviceDate: new Date('2024-06-15'),
+				serviceType: 'repair',
+				servicedBy: 'Pentair Service',
+				description: 'Replaced motor bearings due to unusual noise',
+				issuesFound: ['Motor bearing wear', 'Slight vibration'],
+				partsReplaced: [
+					{
+						part: 'Motor Bearings',
+						partNumber: 'PEN-MB-2024',
+						cost: 0 // Covered by warranty
+					}
+				],
+				laborCost: 0,
+				totalCost: 0,
+				workOrderId: 'wo-123',
+				warrantyWork: true,
+				notes: 'Work completed under warranty. Motor now running smoothly.',
+				performedBy: 'user-1',
+				createdAt: new Date('2024-06-15')
+			},
+			{
+				id: 'service-2-2',
+				serviceDate: new Date('2024-08-15'),
+				serviceType: 'routine',
+				servicedBy: 'Local Pool Service',
+				description: 'Routine maintenance - cleaned impeller, checked seals, tested flow rate',
+				issuesFound: [],
+				laborCost: 1200,
+				totalCost: 1200,
+				warrantyWork: false,
+				notes: 'All systems operating normally after bearing replacement.',
+				performedBy: 'user-1',
+				createdAt: new Date('2024-08-15')
+			}
+		],
+		expectedLifespanYears: 10,
+		expectedReplacementDate: new Date('2033-08-20'),
+		documents: [
+			{
+				id: 'doc-a2-1',
+				type: 'manual',
+				name: 'Pentair Pump Manual.pdf',
+				url: '/documents/assets/pentair-manual.pdf',
+				uploadedAt: new Date('2023-08-20'),
+				uploadedBy: 'user-1'
+			},
+			{
+				id: 'doc-a2-2',
+				type: 'service_report',
+				name: 'Bearing Replacement Report.pdf',
+				url: '/documents/assets/pentair-service-2024-06.pdf',
+				uploadedAt: new Date('2024-06-20'),
+				uploadedBy: 'user-1'
+			}
+		],
+		specifications: {
+			'Flow Rate': '80 GPM',
+			'Motor Power': '2.7 HP',
+			'Voltage': '230V',
+			'Max Head': '75 ft'
+		},
+		notes: 'Variable speed pump. Very efficient. Had warranty repair in June 2024 for bearings.',
+		createdAt: new Date('2023-08-20'),
+		updatedAt: new Date('2024-08-15'),
+		createdBy: 'user-1'
+	},
+	{
+		id: 'asset-3',
+		propertyId: 'A12',
+		name: 'Kitchen Refrigerator',
+		category: 'appliance',
+		subcategory: 'Side-by-Side Refrigerator',
+		manufacturer: 'Samsung',
+		model: 'RS62R5001M9',
+		serialNumber: 'SAM2021RF789012',
+		location: 'Kitchen',
+		assetTag: 'A12-APP-001',
+		installDate: new Date('2021-05-10'),
+		installedBy: 'HomePro Installation Team',
+		installCost: 1000,
+		purchaseDate: new Date('2021-05-10'),
+		purchasePrice: 28000,
+		supplier: 'HomePro Krabi',
+		operationalStatus: 'operational',
+		condition: 'good',
+		warrantyId: 'warranty-3',
+		warrantyStatus: 'expired',
+		warrantyExpiryDate: new Date('2024-05-10'),
+		hasServiceAgreement: false,
+		serviceStatus: 'none',
+		serviceInterval: 180, // 6 months recommended
+		lastServiceDate: new Date('2024-03-10'),
+		nextServiceDate: new Date('2024-09-10'),
+		serviceHistory: [
+			{
+				id: 'service-3-1',
+				serviceDate: new Date('2024-03-10'),
+				serviceType: 'routine',
+				servicedBy: 'Samsung Service Center',
+				description: 'Annual maintenance - cleaned condenser coils, checked door seals, calibrated thermostat',
+				issuesFound: ['Door seal slightly worn on left side'],
+				partsReplaced: [],
+				laborCost: 800,
+				totalCost: 800,
+				warrantyWork: false,
+				notes: 'Recommended replacing door seal within 6 months. Otherwise unit in good condition.',
+				performedBy: 'user-2',
+				createdAt: new Date('2024-03-10')
+			}
+		],
+		expectedLifespanYears: 15,
+		expectedReplacementDate: new Date('2036-05-10'),
+		documents: [
+			{
+				id: 'doc-a3-1',
+				type: 'manual',
+				name: 'Samsung Refrigerator Manual.pdf',
+				url: '/documents/assets/samsung-fridge-manual.pdf',
+				uploadedAt: new Date('2021-05-10'),
+				uploadedBy: 'user-2'
+			}
+		],
+		specifications: {
+			'Capacity': '620 Liters',
+			'Energy Rating': '4 Star',
+			'Cooling Type': 'No Frost',
+			'Dimensions': '178 x 91 x 73 cm'
+		},
+		notes: 'Warranty expired. Consider extended warranty or appliance insurance. Door seal needs replacement soon.',
+		createdAt: new Date('2021-05-10'),
+		updatedAt: new Date('2024-03-10'),
+		createdBy: 'user-2'
+	},
+	{
+		id: 'asset-4',
+		propertyId: 'E9',
+		name: 'Water Heater',
+		category: 'plumbing',
+		subcategory: 'Gas Water Heater',
+		manufacturer: 'Rheem',
+		model: 'RTG-70XP',
+		serialNumber: 'RHM2022WH456789',
+		location: 'Utility Room',
+		assetTag: 'E9-PLU-001',
+		installDate: new Date('2022-11-05'),
+		installedBy: 'Lanta Plumbing Services',
+		installCost: 5000,
+		purchaseDate: new Date('2022-11-05'),
+		purchasePrice: 18500,
+		supplier: 'Lanta Hardware',
+		operationalStatus: 'operational',
+		condition: 'excellent',
+		warrantyId: 'warranty-4',
+		warrantyStatus: 'in_warranty',
+		warrantyExpiryDate: new Date('2030-11-05'), // Extended warranty
+		hasServiceAgreement: true,
+		serviceAgreementId: 'contract-2',
+		serviceProvider: 'HomeCare Thailand',
+		serviceStatus: 'active',
+		serviceInterval: 365, // Annual
+		lastServiceDate: new Date('2024-05-10'),
+		nextServiceDate: new Date('2025-05-10'),
+		serviceHistory: [
+			{
+				id: 'service-4-1',
+				serviceDate: new Date('2024-05-10'),
+				serviceType: 'routine',
+				servicedBy: 'HomeCare Technician',
+				description: 'Annual inspection - checked gas connections, tested safety valve, flushed tank, cleaned burner',
+				issuesFound: [],
+				laborCost: 0, // Covered by service agreement
+				totalCost: 0,
+				warrantyWork: false,
+				notes: 'Unit in excellent condition. No issues found.',
+				performedBy: 'user-1',
+				createdAt: new Date('2024-05-10')
+			}
+		],
+		expectedLifespanYears: 15,
+		expectedReplacementDate: new Date('2037-11-05'),
+		documents: [
+			{
+				id: 'doc-a4-1',
+				type: 'manual',
+				name: 'Rheem Water Heater Manual.pdf',
+				url: '/documents/assets/rheem-manual.pdf',
+				uploadedAt: new Date('2022-11-05'),
+				uploadedBy: 'user-1'
+			}
+		],
+		specifications: {
+			'Capacity': '70 Liters',
+			'Gas Type': 'LPG',
+			'Max Temperature': '75°C',
+			'Recovery Rate': '65 L/hr'
+		},
+		notes: 'Extended warranty active until 2030. Excellent investment for long-term peace of mind.',
+		createdAt: new Date('2022-11-05'),
+		updatedAt: new Date('2024-05-10'),
+		createdBy: 'user-1'
+	},
+	{
+		id: 'asset-5',
+		propertyId: 'E9',
+		name: 'Master Bedroom AC',
+		category: 'hvac',
+		subcategory: 'Split AC Unit',
+		manufacturer: 'Mitsubishi',
+		model: 'MSY-JP35VF',
+		serialNumber: 'MIT2020AC445566',
+		location: 'Master Bedroom',
+		assetTag: 'E9-HVAC-002',
+		installDate: new Date('2020-06-15'),
+		installedBy: 'Cool Air Thailand',
+		installCost: 28000,
+		purchaseDate: new Date('2020-06-15'),
+		purchasePrice: 28000,
+		supplier: 'Cool Air Thailand',
+		operationalStatus: 'operational',
+		condition: 'good',
+		warrantyStatus: 'expired',
+		warrantyExpiryDate: new Date('2023-06-15'),
+		hasServiceAgreement: true,
+		serviceAgreementId: 'contract-1',
+		serviceProvider: 'Cool Air Thailand',
+		serviceStatus: 'active',
+		serviceInterval: 180, // 6 months
+		lastServiceDate: new Date('2024-09-20'),
+		nextServiceDate: new Date('2025-03-20'),
+		serviceHistory: [
+			{
+				id: 'service-5-1',
+				serviceDate: new Date('2024-03-18'),
+				serviceType: 'routine',
+				servicedBy: 'Cool Air Thailand',
+				description: '6-month maintenance - cleaned filters, coils, checked gas pressure',
+				issuesFound: ['Slight refrigerant leak detected'],
+				partsReplaced: [
+					{
+						part: 'Refrigerant Top-up',
+						cost: 800
+					}
+				],
+				laborCost: 0,
+				totalCost: 800,
+				warrantyWork: false,
+				notes: 'Small refrigerant leak repaired. Monitor for future leaks.',
+				performedBy: 'user-1',
+				createdAt: new Date('2024-03-18')
+			},
+			{
+				id: 'service-5-2',
+				serviceDate: new Date('2024-09-20'),
+				serviceType: 'routine',
+				servicedBy: 'Cool Air Thailand',
+				description: '6-month maintenance - cleaned filters, checked all systems',
+				issuesFound: [],
+				laborCost: 0,
+				totalCost: 0,
+				warrantyWork: false,
+				notes: 'No refrigerant leak detected. System running well.',
+				performedBy: 'user-1',
+				createdAt: new Date('2024-09-20')
+			}
+		],
+		expectedLifespanYears: 12,
+		expectedReplacementDate: new Date('2032-06-15'),
+		documents: [
+			{
+				id: 'doc-a5-1',
+				type: 'manual',
+				name: 'Mitsubishi AC Manual.pdf',
+				url: '/documents/assets/mitsubishi-manual.pdf',
+				uploadedAt: new Date('2020-06-15'),
+				uploadedBy: 'user-1'
+			}
+		],
+		specifications: {
+			'Cooling Capacity': '11,900 BTU',
+			'Power Consumption': '1.1 kW',
+			'Energy Rating': '5 Star',
+			'Refrigerant Type': 'R410A'
+		},
+		notes: 'Warranty expired but covered by service agreement. Had small refrigerant leak in March 2024, now resolved.',
+		createdAt: new Date('2020-06-15'),
+		updatedAt: new Date('2024-09-20'),
+		createdBy: 'user-1'
+	},
+	{
+		id: 'asset-6',
+		propertyId: 'E9',
+		name: 'Washing Machine',
+		category: 'appliance',
+		subcategory: 'Front Load Washer',
+		manufacturer: 'LG',
+		model: 'FV1450S3W',
+		serialNumber: 'LG2023WM334455',
+		location: 'Laundry Room',
+		assetTag: 'E9-APP-002',
+		installDate: new Date('2023-02-10'),
+		installedBy: 'HomePro Installation',
+		installCost: 500,
+		purchaseDate: new Date('2023-02-10'),
+		purchasePrice: 19900,
+		supplier: 'HomePro Krabi',
+		operationalStatus: 'maintenance',
+		condition: 'fair',
+		warrantyStatus: 'in_warranty',
+		warrantyExpiryDate: new Date('2025-02-10'),
+		hasServiceAgreement: false,
+		serviceStatus: 'none',
+		lastServiceDate: new Date('2024-09-05'),
+		serviceHistory: [
+			{
+				id: 'service-6-1',
+				serviceDate: new Date('2024-09-05'),
+				serviceType: 'repair',
+				servicedBy: 'LG Service Center',
+				description: 'Drum bearing replacement - machine was making loud noise during spin cycle',
+				issuesFound: ['Worn drum bearings', 'Slight drum wobble'],
+				partsReplaced: [
+					{
+						part: 'Drum Bearing Kit',
+						partNumber: 'LG-BEAR-2024',
+						cost: 0 // Covered by warranty
+					}
+				],
+				laborCost: 0,
+				totalCost: 0,
+				workOrderId: 'wo-145',
+				warrantyWork: true,
+				nextServiceDate: new Date('2025-03-05'),
+				notes: 'Warranty repair completed. Machine tested and running quietly. Follow-up check recommended in 6 months.',
+				performedBy: 'user-1',
+				createdAt: new Date('2024-09-05')
+			}
+		],
+		expectedLifespanYears: 10,
+		expectedReplacementDate: new Date('2033-02-10'),
+		documents: [
+			{
+				id: 'doc-a6-1',
+				type: 'manual',
+				name: 'LG Washer Manual.pdf',
+				url: '/documents/assets/lg-washer-manual.pdf',
+				uploadedAt: new Date('2023-02-10'),
+				uploadedBy: 'user-1'
+			}
+		],
+		specifications: {
+			'Capacity': '14 kg',
+			'Spin Speed': '1400 RPM',
+			'Energy Rating': '5 Star',
+			'Water Consumption': '62 L/cycle'
+		},
+		notes: 'Recently had bearing replacement under warranty. Monitor for any unusual noises. Machine in maintenance status pending follow-up check.',
+		createdAt: new Date('2023-02-10'),
+		updatedAt: new Date('2024-09-05'),
+		createdBy: 'user-1'
+	}
+]
+
+// Mock Vendors
+export const mockVendors: Vendor[] = [
+	// REGISTERED VENDORS (Global)
+	{
+		id: 'vendor-1',
+		registered: true,
+		name: 'Cool Air Thailand',
+		businessName: 'Cool Air Thailand Co., Ltd.',
+		logo: '/vendors/cool-air-logo.png',
+		description: 'Premier HVAC installation and maintenance services across Southern Thailand. Specializing in residential and commercial AC systems with 24/7 emergency service.',
+		vendorType: 'service_provider',
+		categories: ['hvac', 'appliance_repair'],
+		contactInfo: {
+			primaryContact: 'Somchai Pattana',
+			phone: '+66-76-234-567',
+			email: 'sales@coolairthailand.com',
+			website: 'https://www.coolairthailand.com',
+			address: {
+				street: '123 AC Road',
+				city: 'Krabi Town',
+				province: 'Krabi',
+				postalCode: '81000',
+				country: 'Thailand'
+			}
+		},
+		businessDetails: {
+			businessRegistrationNumber: 'TH-HVAC-2015-4567',
+			yearEstablished: 2015,
+			numberOfEmployees: 25,
+			operatingHours: 'Mon-Sat 8:00-18:00',
+			emergencyService: true,
+			emergencyPhone: '+66-76-234-999'
+		},
+		servicesOffered: [
+			'AC Installation',
+			'AC Repair',
+			'AC Maintenance',
+			'Duct Cleaning',
+			'Refrigerant Services',
+			'Emergency HVAC Services'
+		],
+		specializations: ['Daikin Systems', 'Mitsubishi Electric', 'Variable Refrigerant Flow (VRF)'],
+		serviceAreas: ['Krabi', 'Phuket', 'Phang Nga', 'Trang'],
+		certifications: [
+			{
+				name: 'Daikin Authorized Service Center',
+				issuingBody: 'Daikin Thailand',
+				number: 'DAI-2015-TH-567',
+				issueDate: new Date('2015-03-01'),
+				verified: true
+			},
+			{
+				name: 'Thai HVAC Technician Certification',
+				issuingBody: 'Department of Skill Development',
+				number: 'HVAC-TH-2015-123',
+				issueDate: new Date('2015-01-15'),
+				verified: true
+			}
+		],
+		licenses: [
+			{
+				type: 'HVAC Contractor License',
+				number: 'KRB-HVAC-2015-045',
+				issueDate: new Date('2015-02-01'),
+				expiryDate: new Date('2026-02-01'),
+				verified: true
+			}
+		],
+		insurance: [
+			{
+				type: 'liability',
+				provider: 'Bangkok Insurance',
+				policyNumber: 'BKK-LI-2024-8876',
+				coverage: 5000000,
+				expiryDate: new Date('2025-12-31'),
+				verified: true
+			},
+			{
+				type: 'workers_comp',
+				provider: 'Thai Life Insurance',
+				policyNumber: 'TLI-WC-2024-3321',
+				coverage: 2000000,
+				expiryDate: new Date('2025-12-31'),
+				verified: true
+			}
+		],
+		rating: {
+			average: 4.7,
+			totalReviews: 143,
+			breakdown: {
+				quality: 4.8,
+				timeliness: 4.6,
+				communication: 4.7,
+				value: 4.7
+			}
+		},
+		paymentTerms: 'Net 30',
+		preferredPaymentMethods: ['Bank Transfer', 'Cash', 'Credit Card'],
+		currency: 'THB',
+		totalJobsCompleted: 856,
+		totalPropertiesServed: 234,
+		activeContracts: 12,
+		status: 'active',
+		verified: true,
+		featured: true,
+		acceptsRFQ: true,
+		rfqResponseTime: 4,
+		minimumJobValue: 5000,
+		createdAt: new Date('2023-01-15'),
+		updatedAt: new Date('2024-10-10'),
+		createdBy: 'admin-1'
+	},
+	{
+		id: 'vendor-2',
+		registered: true,
+		name: 'Lanta Pool Supply',
+		businessName: 'Lanta Pool Supply and Services Ltd.',
+		logo: '/vendors/lanta-pool-logo.png',
+		description: 'Complete pool solutions for residential and commercial properties. From installation to maintenance, we keep your pool crystal clear year-round.',
+		vendorType: 'service_provider',
+		categories: ['pool_maintenance', 'supplies'],
+		contactInfo: {
+			primaryContact: 'Niran Boonsong',
+			phone: '+66-75-555-123',
+			email: 'info@lantapool.com',
+			website: 'https://www.lantapool.com',
+			address: {
+				street: '45 Beach Road',
+				city: 'Saladan',
+				province: 'Krabi',
+				postalCode: '81150',
+				country: 'Thailand'
+			}
+		},
+		businessDetails: {
+			businessRegistrationNumber: 'TH-POOL-2018-8899',
+			yearEstablished: 2018,
+			numberOfEmployees: 15,
+			operatingHours: 'Mon-Sun 8:00-17:00',
+			emergencyService: true,
+			emergencyPhone: '+66-75-555-999'
+		},
+		servicesOffered: [
+			'Pool Installation',
+			'Pool Repair',
+			'Pool Cleaning',
+			'Chemical Balancing',
+			'Equipment Installation',
+			'Pool Renovation'
+		],
+		specializations: ['Saltwater Systems', 'Pentair Equipment', 'Hayward Systems'],
+		serviceAreas: ['Koh Lanta', 'Krabi', 'Ao Nang'],
+		certifications: [
+			{
+				name: 'Certified Pool Operator',
+				issuingBody: 'Pool & Hot Tub Alliance',
+				number: 'CPO-TH-2018-445',
+				issueDate: new Date('2018-06-01'),
+				expiryDate: new Date('2025-06-01'),
+				verified: true
+			}
+		],
+		licenses: [
+			{
+				type: 'Pool Contractor License',
+				number: 'KRB-POOL-2018-087',
+				issueDate: new Date('2018-05-15'),
+				expiryDate: new Date('2025-05-15'),
+				verified: true
+			}
+		],
+		insurance: [
+			{
+				type: 'liability',
+				provider: 'AXA Thailand',
+				policyNumber: 'AXA-LI-2024-5543',
+				coverage: 3000000,
+				expiryDate: new Date('2025-06-30'),
+				verified: true
+			}
+		],
+		rating: {
+			average: 4.5,
+			totalReviews: 89,
+			breakdown: {
+				quality: 4.6,
+				timeliness: 4.4,
+				communication: 4.5,
+				value: 4.5
+			}
+		},
+		paymentTerms: 'Net 15',
+		preferredPaymentMethods: ['Bank Transfer', 'Cash'],
+		currency: 'THB',
+		totalJobsCompleted: 445,
+		totalPropertiesServed: 128,
+		activeContracts: 8,
+		status: 'active',
+		verified: true,
+		featured: true,
+		acceptsRFQ: true,
+		rfqResponseTime: 6,
+		minimumJobValue: 3000,
+		createdAt: new Date('2023-03-20'),
+		updatedAt: new Date('2024-10-08'),
+		createdBy: 'admin-1'
+	},
+	{
+		id: 'vendor-3',
+		registered: true,
+		name: 'Krabi Electrical Services',
+		businessName: 'Krabi Electrical Services Co., Ltd.',
+		logo: '/vendors/krabi-electrical-logo.png',
+		description: 'Licensed electricians providing safe and reliable electrical services for homes and businesses throughout Krabi province.',
+		vendorType: 'contractor',
+		categories: ['electrical', 'security'],
+		contactInfo: {
+			primaryContact: 'Prasert Wongchai',
+			phone: '+66-75-888-456',
+			email: 'service@krabielectrical.co.th',
+			website: 'https://www.krabielectrical.co.th',
+			address: {
+				street: '78 Industrial Road',
+				city: 'Krabi Town',
+				province: 'Krabi',
+				postalCode: '81000',
+				country: 'Thailand'
+			}
+		},
+		businessDetails: {
+			businessRegistrationNumber: 'TH-ELEC-2012-3344',
+			yearEstablished: 2012,
+			numberOfEmployees: 32,
+			operatingHours: 'Mon-Sat 7:00-19:00',
+			emergencyService: true,
+			emergencyPhone: '+66-75-888-911'
+		},
+		servicesOffered: [
+			'Electrical Installation',
+			'Electrical Repair',
+			'Panel Upgrades',
+			'Lighting Installation',
+			'Security System Wiring',
+			'Generator Installation',
+			'Solar Panel Installation'
+		],
+		specializations: ['Smart Home Systems', 'Solar Energy', 'Emergency Power Systems'],
+		serviceAreas: ['Krabi', 'Ao Nang', 'Koh Lanta', 'Railay'],
+		certifications: [
+			{
+				name: 'Master Electrician Certificate',
+				issuingBody: 'Department of Energy Business',
+				number: 'ME-TH-2012-789',
+				issueDate: new Date('2012-04-10'),
+				verified: true
+			},
+			{
+				name: 'Solar Installation Certification',
+				issuingBody: 'Thailand Solar Association',
+				number: 'SOLAR-TH-2020-334',
+				issueDate: new Date('2020-08-15'),
+				expiryDate: new Date('2025-08-15'),
+				verified: true
+			}
+		],
+		licenses: [
+			{
+				type: 'Electrical Contractor License',
+				number: 'KRB-ELEC-2012-023',
+				issueDate: new Date('2012-03-01'),
+				expiryDate: new Date('2026-03-01'),
+				verified: true
+			}
+		],
+		insurance: [
+			{
+				type: 'liability',
+				provider: 'Muang Thai Insurance',
+				policyNumber: 'MTI-LI-2024-7788',
+				coverage: 10000000,
+				expiryDate: new Date('2025-12-31'),
+				verified: true
+			},
+			{
+				type: 'professional',
+				provider: 'Muang Thai Insurance',
+				policyNumber: 'MTI-PR-2024-7789',
+				coverage: 5000000,
+				expiryDate: new Date('2025-12-31'),
+				verified: true
+			}
+		],
+		rating: {
+			average: 4.8,
+			totalReviews: 201,
+			breakdown: {
+				quality: 4.9,
+				timeliness: 4.7,
+				communication: 4.8,
+				value: 4.8
+			}
+		},
+		paymentTerms: 'Net 30',
+		preferredPaymentMethods: ['Bank Transfer', 'Cash', 'Credit Card'],
+		currency: 'THB',
+		totalJobsCompleted: 1245,
+		totalPropertiesServed: 456,
+		activeContracts: 23,
+		status: 'active',
+		verified: true,
+		featured: true,
+		acceptsRFQ: true,
+		rfqResponseTime: 3,
+		minimumJobValue: 8000,
+		createdAt: new Date('2022-11-10'),
+		updatedAt: new Date('2024-10-12'),
+		createdBy: 'admin-1'
+	},
+	{
+		id: 'vendor-4',
+		registered: true,
+		name: 'Green Thumbs Landscaping',
+		businessName: 'Green Thumbs Landscaping & Garden Design',
+		logo: '/vendors/green-thumbs-logo.png',
+		description: 'Professional landscaping and garden maintenance services creating beautiful outdoor spaces for homes and resorts.',
+		vendorType: 'service_provider',
+		categories: ['landscaping', 'pest_control'],
+		contactInfo: {
+			primaryContact: 'Arunee Siriwan',
+			phone: '+66-75-777-234',
+			email: 'info@greenthumbs.co.th',
+			website: 'https://www.greenthumbs.co.th',
+			address: {
+				street: '22 Garden Lane',
+				city: 'Ao Nang',
+				province: 'Krabi',
+				postalCode: '81180',
+				country: 'Thailand'
+			}
+		},
+		businessDetails: {
+			yearEstablished: 2016,
+			numberOfEmployees: 18,
+			operatingHours: 'Mon-Sat 6:00-16:00'
+		},
+		servicesOffered: [
+			'Garden Design',
+			'Lawn Maintenance',
+			'Tree Care',
+			'Irrigation Systems',
+			'Pest Control',
+			'Landscape Lighting'
+		],
+		specializations: ['Tropical Gardens', 'Resort Landscaping', 'Organic Pest Management'],
+		serviceAreas: ['Ao Nang', 'Krabi', 'Koh Lanta'],
+		rating: {
+			average: 4.6,
+			totalReviews: 67,
+			breakdown: {
+				quality: 4.7,
+				timeliness: 4.5,
+				communication: 4.6,
+				value: 4.6
+			}
+		},
+		paymentTerms: 'Net 15',
+		preferredPaymentMethods: ['Bank Transfer', 'Cash'],
+		currency: 'THB',
+		totalJobsCompleted: 234,
+		totalPropertiesServed: 89,
+		activeContracts: 15,
+		status: 'active',
+		verified: true,
+		acceptsRFQ: true,
+		rfqResponseTime: 12,
+		minimumJobValue: 5000,
+		createdAt: new Date('2023-05-18'),
+		updatedAt: new Date('2024-10-05'),
+		createdBy: 'admin-1'
+	},
+
+	// UNREGISTERED VENDORS (Management Company Scoped)
+	{
+		id: 'vendor-u1',
+		registered: false,
+		managementCompanyId: 'mgmt-malee-beach',
+		name: 'Local Plumber Somkid',
+		vendorType: 'service_provider',
+		categories: ['plumbing'],
+		contactInfo: {
+			primaryContact: 'Somkid',
+			phone: '+66-89-123-4567',
+			address: {
+				city: 'Koh Lanta',
+				country: 'Thailand'
+			}
+		},
+		servicesOffered: ['Plumbing Repairs', 'Pipe Installation', 'Leak Repairs'],
+		status: 'active',
+		verified: true,
+		acceptsRFQ: false,
+		createdAt: new Date('2024-03-15'),
+		updatedAt: new Date('2024-08-20'),
+		createdBy: 'user-1',
+		internalNotes: 'Reliable local plumber. Good for small jobs. Cash only.'
+	},
+	{
+		id: 'vendor-u2',
+		registered: false,
+		managementCompanyId: 'mgmt-malee-beach',
+		name: 'Mai Cleaning Service',
+		vendorType: 'service_provider',
+		categories: ['cleaning'],
+		contactInfo: {
+			primaryContact: 'Mai',
+			phone: '+66-81-555-7788',
+			address: {
+				city: 'Saladan',
+				country: 'Thailand'
+			}
+		},
+		servicesOffered: ['House Cleaning', 'Deep Cleaning', 'Laundry'],
+		status: 'active',
+		verified: true,
+		acceptsRFQ: false,
+		totalJobsCompleted: 45,
+		createdAt: new Date('2023-11-10'),
+		updatedAt: new Date('2024-09-30'),
+		createdBy: 'user-1',
+		internalNotes: 'Excellent cleaning service. Very thorough and reliable. Prefers cash payment.'
+	},
+	{
+		id: 'vendor-u3',
+		registered: false,
+		managementCompanyId: 'mgmt-malee-beach',
+		name: 'Benz Pest Control',
+		vendorType: 'service_provider',
+		categories: ['pest_control'],
+		contactInfo: {
+			primaryContact: 'Benz',
+			phone: '+66-87-999-3344',
+			email: 'benz.pest@gmail.com',
+			address: {
+				city: 'Koh Lanta',
+				country: 'Thailand'
+			}
+		},
+		servicesOffered: ['Termite Treatment', 'Mosquito Control', 'Ant Control', 'General Pest Management'],
+		status: 'active',
+		verified: false,
+		acceptsRFQ: false,
+		totalJobsCompleted: 12,
+		createdAt: new Date('2024-06-22'),
+		updatedAt: new Date('2024-09-15'),
+		createdBy: 'user-1',
+		internalNotes: 'Used twice for termite issues. Decent work but need to verify credentials.'
+	}
+]
+
 // Mock Announcements
 export const mockAnnouncements: Announcement[] = [
 	{

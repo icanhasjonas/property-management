@@ -24,6 +24,8 @@ import {
 	Activity,
 	Shield,
 	Briefcase,
+	Box,
+	Store,
 } from 'lucide-react'
 import { useUI, useProperties } from '@/lib/stores/app-store'
 
@@ -98,9 +100,24 @@ const mainNavigation: NavigationItem[] = [
 		section: 'main',
 	},
 	{
+		name: 'Assets',
+		href: () => {
+			// This will be resolved dynamically in the component
+			return '/assets' // fallback
+		},
+		icon: Box,
+		section: 'main',
+	},
+	{
 		name: 'Projects',
 		href: '/projects',
 		icon: Briefcase,
+		section: 'main',
+	},
+	{
+		name: 'Vendors',
+		href: '/vendors',
+		icon: Store,
 		section: 'main',
 	},
 	{

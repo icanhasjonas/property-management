@@ -745,6 +745,549 @@ export interface ContractParty {
 	contactInfo?: string
 }
 
+// Warranties
+export interface Warranty {
+	id: string
+	propertyId?: string // null for community equipment
+
+	// Item details
+	itemName: string
+	itemCategory: 'appliance' | 'hvac' | 'plumbing' | 'electrical' | 'structural' | 'pool' | 'security' | 'furniture' | 'electronics' | 'other'
+	manufacturer: string
+	model?: string
+	serialNumber?: string
+	location?: string // Where in the property
+
+	// Purchase information
+	purchaseDate: Date
+	purchasePrice?: number
+	seller?: string
+	invoiceNumber?: string
+
+	// Warranty details
+	warrantyProvider: string // Could be manufacturer, seller, or third-party
+	warrantyType: 'manufacturer' | 'extended' | 'insurance' | 'service_contract'
+	coverageType: 'full' | 'parts_only' | 'labor_only' | 'limited'
+	coverageDescription?: string
+
+	// Duration
+	startDate: Date
+	endDate: Date
+	warrantyPeriodMonths: number
+
+	// Status
+	status: 'active' | 'expired' | 'claimed' | 'cancelled'
+
+	// Claims
+	claimHistory?: WarrantyClaim[]
+
+	// Alerts
+	alertBeforeExpiry?: number[] // Days before expiry to alert
+	lastAlertSent?: Date
+
+	// Documentation
+	documents: WarrantyDocument[]
+
+	// Terms
+	terms?: string
+	exclusions?: string
+	transferable: boolean
+
+	// Contact
+	providerContact?: {
+		name: string
+		phone?: string
+		email?: string
+		website?: string
+	}
+
+	// Notes
+	notes?: string
+
+	// Metadata
+	createdAt: Date
+	updatedAt: Date
+	createdBy: string
+}
+
+export interface WarrantyClaim {
+	id: string
+	claimDate: Date
+	issueDescription: string
+	claimStatus: 'pending' | 'approved' | 'rejected' | 'completed'
+	resolution?: string
+	completedDate?: Date
+	cost?: number // If any out-of-pocket cost
+	documents?: WarrantyDocument[]
+}
+
+export interface WarrantyDocument {
+	id: string
+	type: 'warranty_certificate' | 'purchase_receipt' | 'invoice' | 'manual' | 'claim' | 'photo' | 'other'
+	name: string
+	url: string // R2 URL
+	uploadedAt: Date
+	uploadedBy: string
+}
+
+// Assets
+export interface Asset {
+	id: string
+	propertyId: string
+
+	// Basic info
+	name: string
+	category: 'hvac' | 'appliance' | 'plumbing' | 'electrical' | 'pool' | 'security' | 'furniture' | 'electronics' | 'structural' | 'landscaping' | 'other'
+	subcategory?: string // e.g., "Split AC", "Washer", "Pool Pump"
+
+	// Asset details
+	manufacturer: string
+	model?: string
+	serialNumber?: string
+	location: string // Where in the property
+	assetTag?: string // Internal tracking number
+
+	// Installation
+	installDate: Date
+	installedBy?: string
+	installCost?: number
+	purchaseDate?: Date
+	purchasePrice?: number
+	supplier?: string
+
+	// Vendor details
+	vendor?: {
+		name: string
+		contactPerson?: string
+		phone?: string
+		email?: string
+		website?: string
+		address?: string
+		purchaseOrderNumber?: string
+		invoiceNumber?: string
+		warrantyContact?: {
+			phone?: string
+			email?: string
+		}
+	}
+
+	// Cost of ownership
+	costTracking?: {
+		initialPurchase: number
+		installation: number
+		totalServiceCosts: number // Sum of all service history costs
+		totalPartsCosts: number // Sum of all parts replacement costs
+		annualMaintenanceCost?: number // Average annual maintenance
+		estimatedAnnualOperatingCost?: number // Energy, consumables
+		totalCostOfOwnership: number // Sum of all costs
+		lastUpdated: Date
+	}
+
+	// Operational status
+	operationalStatus: 'operational' | 'maintenance' | 'broken' | 'retired'
+	condition?: 'excellent' | 'good' | 'fair' | 'poor'
+
+	// Warranty relationship
+	warrantyId?: string // Link to Warranty
+	warrantyStatus?: 'in_warranty' | 'expired' | 'no_warranty'
+	warrantyExpiryDate?: Date
+
+	// Service agreement
+	hasServiceAgreement: boolean
+	serviceAgreementId?: string // Link to Contract
+	serviceProvider?: string
+	serviceStatus?: 'active' | 'expired' | 'none'
+
+	// Service schedule
+	serviceInterval?: number // Days between services
+	lastServiceDate?: Date
+	nextServiceDate?: Date
+	serviceHistory: ServiceRecord[]
+
+	// Expected lifecycle
+	expectedLifespanYears?: number
+	expectedReplacementDate?: Date
+
+	// Documentation
+	documents: AssetDocument[]
+	photos?: AssetDocument[]
+
+	// Product information & links
+	manufacturerLinks?: {
+		website?: string
+		supportPage?: string
+		manualUrl?: string
+		warrantyUrl?: string
+		partsUrl?: string
+	}
+	productDatasheetUrl?: string
+
+	// Knowledge base
+	commonIssues?: CommonIssue[]
+
+	// Notes
+	notes?: string
+	specifications?: Record<string, string> // Key-value pairs for specs
+
+	// Metadata
+	createdAt: Date
+	updatedAt: Date
+	createdBy: string
+}
+
+export interface CommonIssue {
+	id: string
+	title: string
+	description: string
+	symptoms: string[]
+	possibleCauses: string[]
+	solutions: string[]
+	severity: 'low' | 'medium' | 'high' | 'critical'
+	frequency: 'rare' | 'occasional' | 'common' | 'frequent'
+	estimatedCost?: {
+		min: number
+		max: number
+	}
+	partsNeeded?: string[]
+	relatedServiceRecordIds?: string[]
+	preventiveMeasures?: string[]
+	addedBy: string
+	addedAt: Date
+}
+
+export interface ServiceRecord {
+	id: string
+	serviceDate: Date
+	serviceType: 'routine' | 'repair' | 'inspection' | 'emergency' | 'installation' | 'replacement'
+	servicedBy: string // Company/technician name
+	description: string
+	issuesFound?: string[]
+	partsReplaced?: {
+		part: string
+		partNumber?: string
+		cost?: number
+	}[]
+	laborCost?: number
+	totalCost?: number
+	workOrderId?: string // Link to WorkOrder if applicable
+	nextServiceDate?: Date
+	warrantyWork: boolean // Was this covered by warranty?
+	documents?: AssetDocument[]
+	notes?: string
+	performedBy: string // User ID
+	createdAt: Date
+}
+
+export interface AssetDocument {
+	id: string
+	type: 'manual' | 'warranty' | 'invoice' | 'service_report' | 'photo' | 'specification' | 'other'
+	name: string
+	url: string // R2 URL
+	uploadedAt: Date
+	uploadedBy: string
+}
+
+// Vendors
+export interface Vendor {
+	id: string
+
+	// Registration status
+	registered: boolean // true = global vendor, false = management company scoped
+	managementCompanyId?: string // Only for unregistered vendors
+
+	// Basic information
+	name: string
+	businessName?: string // Legal business name
+	logo?: string // URL to logo
+	description?: string
+
+	// Vendor type
+	vendorType: 'contractor' | 'supplier' | 'service_provider' | 'consultant' | 'maintenance' | 'other'
+	categories: VendorCategory[] // Multiple categories they serve
+
+	// Contact information
+	contactInfo: {
+		primaryContact?: string
+		phone?: string
+		email?: string
+		website?: string
+		address?: {
+			street?: string
+			city?: string
+			province?: string
+			postalCode?: string
+			country: string
+		}
+	}
+
+	// Business details (for registered vendors)
+	businessDetails?: {
+		taxId?: string
+		businessRegistrationNumber?: string
+		yearEstablished?: number
+		numberOfEmployees?: number
+		operatingHours?: string
+		emergencyService?: boolean
+		emergencyPhone?: string
+	}
+
+	// Services & capabilities
+	servicesOffered: string[]
+	specializations?: string[]
+	serviceAreas?: string[] // Geographic areas they serve
+
+	// Certifications & credentials
+	certifications?: {
+		name: string
+		issuingBody: string
+		number?: string
+		issueDate?: Date
+		expiryDate?: Date
+		verified: boolean
+	}[]
+	licenses?: {
+		type: string
+		number: string
+		issueDate?: Date
+		expiryDate?: Date
+		verified: boolean
+	}[]
+	insurance?: {
+		type: 'liability' | 'workers_comp' | 'professional' | 'other'
+		provider: string
+		policyNumber?: string
+		coverage: number
+		expiryDate?: Date
+		verified: boolean
+	}[]
+
+	// Ratings & reviews
+	rating?: {
+		average: number // 0-5
+		totalReviews: number
+		breakdown: {
+			quality: number
+			timeliness: number
+			communication: number
+			value: number
+		}
+	}
+	reviews?: VendorReview[]
+
+	// Financial
+	paymentTerms?: string
+	preferredPaymentMethods?: string[]
+	currency?: string
+
+	// Service history
+	totalJobsCompleted?: number
+	totalPropertiesServed?: number
+	activeContracts?: number
+
+	// Status
+	status: 'active' | 'inactive' | 'suspended' | 'pending_verification'
+	verified: boolean // Has the management company verified this vendor?
+	featured?: boolean // Featured vendor in directory
+
+	// RFQ settings
+	acceptsRFQ: boolean
+	rfqResponseTime?: number // Average hours to respond
+	minimumJobValue?: number
+
+	// Documents
+	documents?: VendorDocument[]
+
+	// Internal notes (not visible to vendor)
+	internalNotes?: string
+	tags?: string[]
+
+	// Metadata
+	createdAt: Date
+	updatedAt: Date
+	createdBy: string
+	lastContactedAt?: Date
+}
+
+export type VendorCategory =
+	| 'hvac'
+	| 'plumbing'
+	| 'electrical'
+	| 'pool_maintenance'
+	| 'landscaping'
+	| 'cleaning'
+	| 'pest_control'
+	| 'security'
+	| 'appliance_repair'
+	| 'carpentry'
+	| 'painting'
+	| 'roofing'
+	| 'general_contractor'
+	| 'property_management'
+	| 'legal'
+	| 'accounting'
+	| 'insurance'
+	| 'supplies'
+	| 'other'
+
+export interface VendorReview {
+	id: string
+	vendorId: string
+	propertyId: string
+	workOrderId?: string
+	projectId?: string
+
+	// Ratings
+	overallRating: number // 1-5
+	qualityRating: number
+	timelinessRating: number
+	communicationRating: number
+	valueRating: number
+
+	// Review content
+	title?: string
+	comment?: string
+	photos?: string[]
+
+	// Response
+	vendorResponse?: {
+		comment: string
+		respondedAt: Date
+		respondedBy: string
+	}
+
+	// Status
+	verified: boolean // Was this from actual completed work?
+	helpful?: number // How many found this helpful
+
+	// Metadata
+	reviewedBy: string
+	reviewedAt: Date
+}
+
+export interface VendorDocument {
+	id: string
+	type: 'license' | 'insurance' | 'certification' | 'contract' | 'portfolio' | 'reference' | 'other'
+	name: string
+	url: string
+	expiryDate?: Date
+	verified: boolean
+	uploadedAt: Date
+	uploadedBy: string
+}
+
+// Request for Quote (RFQ)
+export interface RFQ {
+	id: string
+	rfqNumber: string // User-friendly reference number
+
+	// Request details
+	propertyId: string
+	title: string
+	description: string
+	category: VendorCategory
+	urgency: 'low' | 'medium' | 'high' | 'emergency'
+
+	// Scope
+	serviceType: 'one_time' | 'recurring' | 'project' | 'contract'
+	startDate?: Date
+	endDate?: Date
+	budget?: {
+		min?: number
+		max?: number
+		currency: string
+	}
+
+	// Requirements
+	requirements?: string[]
+	specifications?: Record<string, string>
+	documents?: RFQDocument[]
+	photos?: string[]
+
+	// Site visit
+	siteVisitRequired: boolean
+	preferredVisitDate?: Date
+
+	// Vendors
+	invitedVendors: string[] // Vendor IDs
+	responses: RFQResponse[]
+
+	// Timeline
+	responseDeadline?: Date
+	decisionDate?: Date
+
+	// Status
+	status: 'draft' | 'published' | 'reviewing' | 'awarded' | 'cancelled' | 'expired'
+	awardedTo?: string // Vendor ID
+
+	// Metadata
+	createdBy: string
+	createdAt: Date
+	updatedAt: Date
+	publishedAt?: Date
+}
+
+export interface RFQResponse {
+	id: string
+	rfqId: string
+	vendorId: string
+
+	// Response
+	responseDate: Date
+	estimatedCost: number
+	currency: string
+	breakdown?: {
+		item: string
+		description?: string
+		quantity?: number
+		unitCost?: number
+		totalCost: number
+	}[]
+
+	// Timeline
+	estimatedStartDate?: Date
+	estimatedCompletionDate?: Date
+	estimatedDuration?: number // Days
+
+	// Proposal
+	proposalSummary: string
+	methodology?: string
+	materials?: string[]
+	equipment?: string[]
+	certifications?: string[]
+	references?: {
+		client: string
+		project: string
+		contactInfo?: string
+	}[]
+
+	// Terms
+	paymentTerms?: string
+	warrantyTerms?: string
+	cancellationPolicy?: string
+
+	// Documents
+	documents?: RFQDocument[]
+
+	// Status
+	status: 'pending' | 'accepted' | 'rejected' | 'withdrawn'
+	notes?: string
+
+	// Metadata
+	submittedBy: string
+	submittedAt: Date
+	reviewedAt?: Date
+	reviewedBy?: string
+}
+
+export interface RFQDocument {
+	id: string
+	type: 'specification' | 'drawing' | 'photo' | 'proposal' | 'contract' | 'other'
+	name: string
+	url: string
+	uploadedAt: Date
+	uploadedBy: string
+}
+
 // Permissions
 export type PermissionType = 
 	| 'view_property'
