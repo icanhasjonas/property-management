@@ -20,6 +20,8 @@
     "test:graphql": "vitest run worker/__tests__/schema.test.ts worker/__tests__/resolvers.test.ts",
     "test:integration": "vitest run worker/__tests__/integration.test.ts",
     "test:performance": "vitest run worker/__tests__/performance.test.ts",
+    "codegen": "graphql-codegen --config codegen.ts",
+    "codegen:watch": "graphql-codegen --config codegen.ts --watch",
     "types": "wrangler types",
     "deploy": "npm run build && wrangler deploy",
     "preview": "vite preview"
@@ -84,6 +86,10 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@eslint/js": "^9.37.0",
+    "@graphql-codegen/cli": "^6.0.0",
+    "@graphql-codegen/typescript": "^5.0.2",
+    "@graphql-codegen/typescript-operations": "^5.0.2",
+    "@graphql-codegen/typescript-urql": "^4.0.1",
     "@tailwindcss/postcss": "^4",
     "@tailwindcss/typography": "^0.5.19",
     "@testing-library/jest-dom": "^6.9.1",
