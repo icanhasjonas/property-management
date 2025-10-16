@@ -20,8 +20,11 @@ import {
 } from './auth'
 import type { Env, GraphQLContext, User } from './types'
 
-// Import the Organization Durable Object
+// Import Durable Objects
 import { Organization } from './durable-objects/Organization'
+import { Area } from './durable-objects/area'
+import { User as UserDO } from './durable-objects/user'
+import { ManagementTeam } from './durable-objects/management-team'
 
 const app = new Hono<{ Bindings: Env }>()
 
@@ -404,5 +407,6 @@ export default {
 }
 
 // Export Durable Object classes for Cloudflare Workers runtime
-export { Organization }
+export { Organization, Area, ManagementTeam }
+export { UserDO as User }
 

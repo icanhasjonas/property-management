@@ -6,6 +6,10 @@ export interface GraphQLContext {
 	db?: D1Database
 	organizationId?: string
 	storage?: DurableObjectStorage
+	// Durable Object bindings
+	env?: Env
+	areaId?: string // Current area context
+	managementTeamId?: string // Current management team context
 }
 
 // Database and domain types
@@ -75,13 +79,19 @@ export interface JWTPayload {
 export interface Env {
 	// Database bindings
 	D1_MAIN: D1Database
-	
+
 	// Durable Object bindings
 	ORGANIZATION: DurableObjectNamespace
-	
+	AREA: DurableObjectNamespace
+	USER: DurableObjectNamespace
+	MANAGEMENT_TEAM: DurableObjectNamespace
+
+	// Assets binding for static files
+	ASSETS?: Fetcher
+
 	// JWT Secret for token verification
 	JWT_SECRET: string
-	
+
 	// Environment
 	ENVIRONMENT: string
 }

@@ -25,11 +25,21 @@ database_name = "malee-dashboard-db"
 database_id = "3d3fd768-dbf3-49d8-b5c3-7b24bb696413"
 migrations_dir = "worker/migrations"
 
-# Durable Objects Configuration  
-#[[durable_objects.bindings]]
-#name = "ORGANIZATION"
-#class_name = "Organization"
-#script_name = "malee-dashboard"
+# Durable Objects Configuration
+[[durable_objects.bindings]]
+name = "AREA"
+class_name = "Area"
+script_name = "malee-dashboard"
+
+[[durable_objects.bindings]]
+name = "USER"
+class_name = "User"
+script_name = "malee-dashboard"
+
+[[durable_objects.bindings]]
+name = "MANAGEMENT_TEAM"
+class_name = "ManagementTeam"
+script_name = "malee-dashboard"
 
 [vars]
 ENVIRONMENT = "production"
