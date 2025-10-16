@@ -64,15 +64,27 @@ export interface WorkOrder {
 	updatedAt: Date
 }
 
-// JWT Token payload
+// JWT Grant - Unified permission structure
+export interface JWTGrant {
+	type: string // Grant type: 'area:read', 'area:write', 'unit:access', 'team:member', 'team:admin', etc.
+	sub: string // Resource ID (areaId, unitId, teamId, etc.)
+	selector?: Record<string, any> // Optional additional context/filtering
+}
+
+// JWT Token payload - Enhanced with DO routing information
 export interface JWTPayload {
-	sub: string // user id
+	// User identification (sub is the standard JWT field for userId/DO ID)
+	sub: string // userId (DO ID) - route to this User DO
 	email: string
 	name: string
-	role: string
-	tenantId: string
-	iat: number
-	exp: number
+	role: 'OWNER' | 'RESIDENT' | 'AGENT' | 'ADMIN'
+
+	// Unified permission grants
+	grants: JWTGrant[]
+
+	// Standard JWT fields
+	iat: number // Issued at
+	exp: number // Expires at
 }
 
 // Environment variables

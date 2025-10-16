@@ -4,10 +4,10 @@ import { createYoga } from 'graphql-yoga'
 import { makeExecutableSchema } from '@graphql-tools/schema'
 import { typeDefs } from './schema'
 import { resolvers } from './resolvers'
-import { 
-	extractBearerToken, 
-	extractTenantDomain, 
-	resolveTenant, 
+import {
+	extractBearerToken,
+	extractTenantDomain,
+	resolveTenant,
 	getOrganizationId,
 	authenticateUserD1,
 	createAuthenticatedContext,
@@ -18,6 +18,14 @@ import {
 	jwtPayloadToUser,
 	createDemoJWT
 } from './auth'
+import {
+	generateEnhancedJWT,
+	verifyEnhancedJWT,
+	refreshUserToken,
+	loginWithEmail,
+	authenticateWithPasskey,
+	extractBearerToken as extractBearerTokenEnhanced
+} from './auth-enhanced'
 import type { Env, GraphQLContext, User } from './types'
 
 // Import Durable Objects
@@ -134,14 +142,133 @@ query GetPropertyDashboard {
 })
 
 /**
+ * === REST AUTH ENDPOINTS ===
+ * Production-grade authentication using Global DO and enhanced JWTs
+ */
+
+// POST /api/auth/login - Email/password login
+app.post('/api/auth/login', async (c) => {
+	try {
+		const body = await c.req.json()
+		const { email, password } = body
+
+		if (!email || !password) {
+			return c.json({ error: 'Email and password are required' }, 400)
+		}
+
+		const result = await loginWithEmail(email, password, c.env)
+
+		if (!result) {
+			return c.json({ error: 'Invalid credentials' }, 401)
+		}
+
+		return c.json({
+			token: result.token,
+			userId: result.userId,
+			expiresIn: result.expiresIn,
+		})
+	} catch (error) {
+		console.error('Login error:', error)
+		return c.json({ error: 'Authentication failed' }, 500)
+	}
+})
+
+// POST /api/auth/passkey - Passkey authentication
+app.post('/api/auth/passkey', async (c) => {
+	try {
+		const body = await c.req.json()
+		const { credentialId } = body
+
+		if (!credentialId) {
+			return c.json({ error: 'Credential ID is required' }, 400)
+		}
+
+		const result = await authenticateWithPasskey(credentialId, c.env)
+
+		if (!result) {
+			return c.json({ error: 'Invalid credential' }, 401)
+		}
+
+		return c.json({
+			token: result.token,
+			userId: result.userId,
+			expiresIn: result.expiresIn,
+		})
+	} catch (error) {
+		console.error('Passkey auth error:', error)
+		return c.json({ error: 'Authentication failed' }, 500)
+	}
+})
+
+// POST /api/auth/refresh - Refresh JWT token with rate limiting
+app.post('/api/auth/refresh', async (c) => {
+	try {
+		const token = extractBearerTokenEnhanced(c.req.raw)
+		if (!token) {
+			return c.json({ error: 'No token provided' }, 401)
+		}
+
+		// Verify current token
+		const payload = await verifyEnhancedJWT(token, c.env.JWT_SECRET)
+		if (!payload) {
+			return c.json({ error: 'Invalid or expired token' }, 401)
+		}
+
+		// Refresh token with rate limiting
+		const result = await refreshUserToken(payload.sub, c.env, token)
+
+		return c.json({
+			token: result.token,
+			expiresIn: result.expiresIn,
+		})
+	} catch (error: any) {
+		console.error('Token refresh error:', error)
+
+		// Rate limit error
+		if (error.message && error.message.includes('Rate limit')) {
+			return c.json({ error: error.message }, 429)
+		}
+
+		return c.json({ error: 'Token refresh failed' }, 500)
+	}
+})
+
+// GET /api/auth/me - Get current user info from JWT
+app.get('/api/auth/me', async (c) => {
+	try {
+		const token = extractBearerTokenEnhanced(c.req.raw)
+		if (!token) {
+			return c.json({ error: 'No token provided' }, 401)
+		}
+
+		const payload = await verifyEnhancedJWT(token, c.env.JWT_SECRET)
+		if (!payload) {
+			return c.json({ error: 'Invalid or expired token' }, 401)
+		}
+
+		return c.json({
+			userId: payload.sub,
+			email: payload.email,
+			name: payload.name,
+			role: payload.role,
+			grants: payload.grants,
+			exp: payload.exp,
+		})
+	} catch (error) {
+		console.error('Get user info error:', error)
+		return c.json({ error: 'Failed to get user info' }, 500)
+	}
+})
+
+/**
  * === LAYER 3: GraphQL Endpoint - Route to Organization Durable Objects ===
- * 
+ *
  * This is the core of our three-layer architecture:
  * 1. Worker validates tenant & auth (done in middleware above)
- * 2. D1 provides tenant → organizationId mapping 
+ * 2. D1 provides tenant → organizationId mapping
  * 3. Route GraphQL requests to the appropriate Organization Durable Object
  */
-app.all('/graphql', async (c) => {
+app.all('/api/graphql', async (c) => {
 	const tenant = c.get('tenant')
 	const user = c.get('user')
 	
