@@ -147,18 +147,20 @@ export class Global extends DurableObject {
 	 * Find user by email (for login)
 	 */
 	async findUserByEmail(email: string): Promise<GlobalUserIndex | null> {
-		return await this.ctx.storage.get<GlobalUserIndex>(
+		const result = await this.ctx.storage.get<GlobalUserIndex>(
 			`global:users:by-email:${email.toLowerCase()}`
 		)
+		return result ?? null
 	}
 
 	/**
 	 * Find user by credential ID (for passkey auth)
 	 */
 	async findUserByCredential(credentialId: string): Promise<GlobalUserCredential | null> {
-		return await this.ctx.storage.get<GlobalUserCredential>(
+		const result = await this.ctx.storage.get<GlobalUserCredential>(
 			`global:users:by-credential:${credentialId}`
 		)
+		return result ?? null
 	}
 
 	/**
@@ -226,7 +228,8 @@ export class Global extends DurableObject {
 	 * Find area by ID
 	 */
 	async findAreaById(areaId: string): Promise<GlobalAreaIndex | null> {
-		return await this.ctx.storage.get<GlobalAreaIndex>(`global:areas:by-id:${areaId}`)
+		const result = await this.ctx.storage.get<GlobalAreaIndex>(`global:areas:by-id:${areaId}`)
+		return result ?? null
 	}
 
 	/**
