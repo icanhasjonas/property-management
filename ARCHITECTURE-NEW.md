@@ -242,7 +242,7 @@ CREATE TABLE area_team_permissions (
 );
 
 -- Unit Access (user access to specific units)
-CREATE TABLE unit_access (
+CREATE TABLE unit_permissions (
   id TEXT PRIMARY KEY,
   unit_id TEXT NOT NULL,
   user_id TEXT NOT NULL,
