@@ -289,11 +289,84 @@ This document tracks the implementation progress of the GraphQL migration from m
 | `account-query-recovery-requests` | Implement RecoveryRequests query | ⬜ | 🟡 P2 | | Not yet implemented |
 | `account-mutation-send-invitation` | Implement SendInvitation mutation | ⬜ | 🟡 P2 | | Not yet implemented |
 | `account-mutation-request-recovery` | Implement RequestAccountRecovery mutation | ⬜ | 🟡 P2 | | Not yet implemented |
+| `account-setup-email-service` | Set up email service (Resend) | ⬜ | 🟠 P1 | | Required for invitations/recovery |
+| `account-create-email-templates` | Create bilingual email templates | ⬜ | 🟠 P1 | | Thai + English templates |
+| `account-implement-tokens` | Implement secure token system | ⬜ | 🟠 P1 | | Single-use, time-limited tokens |
+| `account-add-rate-limiting` | Add email rate limiting | ⬜ | 🟠 P1 | | Prevent abuse (3/hour) |
+
+### Implementation Notes
+
+**Email Infrastructure (Recommended: Resend)**
+```bash
+# Install
+npm install resend
+
+# Add to wrangler.toml
+RESEND_FROM_EMAIL = "noreply@maleebeach.com"
+RESEND_API_KEY = "..." # secret
+
+# D1 Tables needed
+CREATE TABLE invitation_tokens (
+  token TEXT PRIMARY KEY,
+  email TEXT NOT NULL,
+  invited_by TEXT NOT NULL,
+  tenant_id TEXT NOT NULL,
+  role TEXT NOT NULL,
+  expires_at INTEGER NOT NULL,
+  used_at INTEGER,
+  created_at INTEGER NOT NULL
+);
+
+CREATE TABLE recovery_tokens (
+  token TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  expires_at INTEGER NOT NULL,
+  used_at INTEGER,
+  created_at INTEGER NOT NULL
+);
+
+CREATE TABLE email_rate_limits (
+  user_id TEXT,
+  email_type TEXT,
+  sent_at INTEGER,
+  PRIMARY KEY (user_id, email_type, sent_at)
+);
+
+CREATE TABLE email_log (
+  id TEXT PRIMARY KEY,
+  recipient TEXT NOT NULL,
+  type TEXT NOT NULL,
+  status TEXT NOT NULL,
+  error TEXT,
+  created_at INTEGER NOT NULL
+);
+```
+
+**Security Checklist**
+- [ ] Use cryptographically secure tokens (`crypto.randomBytes(32)`)
+- [ ] All tokens single-use only
+- [ ] Token expiry: 48h invitations, 1h recovery
+- [ ] Rate limiting: 3/hour for recovery, 10/hour for invitations
+- [ ] Prevent account enumeration (always return success)
+- [ ] Log all security events
+- [ ] Multi-tenant token validation
+- [ ] Email verification before recovery
+
+**Potential Issues & Mitigations**
+1. **Email Deliverability**: Use Resend (better than SendGrid for Workers), test spam scores
+2. **Token Security**: 32-byte cryptographically secure tokens, single-use enforcement
+3. **Account Enumeration**: Always return success even if email doesn't exist
+4. **Multi-Tenant Complexity**: Invitation must specify tenant + role, handle existing users gracefully
+5. **Recovery Attack Vectors**: Aggressive rate limiting, security event logging
 
 ### Testing
 - [ ] Permission enforcement
 - [ ] Invitation workflow
 - [ ] Account recovery flow
+- [ ] Email sending and retry logic
+- [ ] Token expiry and single-use enforcement
+- [ ] Rate limiting effectiveness
+- [ ] Account enumeration protection
 
 ---
 
@@ -329,6 +402,67 @@ This document tracks the implementation progress of the GraphQL migration from m
 - [ ] Query performance benchmarks
 - [ ] Cache hit rates
 - [ ] Bundle size optimization
+
+---
+
+## Phase 15: Architecture Refactor - Area → Unit Model (Week 15+)
+
+### Context
+Refactor from property-centric to hierarchical area-based model:
+- **Area**: Building, campus, complex, community (top-level navigation)
+- **Unit**: Room, villa, office, common area (belongs to area)
+- **Management Team**: Cross-area access with granular permissions
+- **User**: Access to units, can be area admin or management member
+
+### Schema Redesign
+| ID | Task | Status | Priority | Notes |
+|----|------|--------|----------|-------|
+| `arch-design-area-schema` | Design Area entity schema | ⬜ | 🔴 P0 | Top-level container |
+| `arch-design-unit-schema` | Design Unit entity schema | ⬜ | 🔴 P0 | Replaces Property |
+| `arch-design-management-schema` | Design Management Team schema | ⬜ | 🔴 P0 | Cross-area teams |
+| `arch-design-permissions` | Design granular permission system | ⬜ | 🔴 P0 | Per-area, per-team |
+| `arch-design-user-roles` | Design user role hierarchy | ⬜ | 🔴 P0 | Admin, management, resident |
+
+### Data Migration
+| ID | Task | Status | Priority | Notes |
+|----|------|--------|----------|-------|
+| `arch-migrate-property-to-unit` | Migrate Property → Unit | ⬜ | 🟠 P1 | Backward compatible |
+| `arch-create-default-areas` | Create default Areas from properties | ⬜ | 🟠 P1 | One area per property initially |
+| `arch-migrate-permissions` | Migrate permission model | ⬜ | 🟠 P1 | Map old to new |
+| `arch-update-relationships` | Update all entity relationships | ⬜ | 🟠 P1 | WorkOrders, Services, etc |
+
+### Implementation
+| ID | Task | Status | Priority | Notes |
+|----|------|--------|----------|-------|
+| `arch-implement-area-resolvers` | Implement Area queries/mutations | ⬜ | 🟠 P1 | CRUD + listing |
+| `arch-implement-unit-resolvers` | Update Unit resolvers | ⬜ | 🟠 P1 | Area-scoped units |
+| `arch-implement-management` | Implement Management Team system | ⬜ | 🟠 P1 | Team CRUD + permissions |
+| `arch-implement-area-admin` | Implement Area Administrator role | ⬜ | 🟠 P1 | Super user per area |
+| `arch-update-navigation` | Update navigation to area-first | ⬜ | 🟡 P2 | UI changes |
+
+### Architecture Benefits
+- **Better Multi-Tenant**: Areas can have multiple management teams
+- **Scalability**: Support campuses, complexes, not just single properties
+- **Flexible Permissions**: Granular team-based access control
+- **Clear Hierarchy**: Area → Unit → User makes logical sense
+- **Legal Entity Support**: Areas map to legal/business entities
+
+### Migration Strategy
+1. **Phase 1**: Add Area schema alongside Property (dual support)
+2. **Phase 2**: Create migration script (Property → Area + Unit)
+3. **Phase 3**: Update all resolvers to support both models
+4. **Phase 4**: Migrate frontend to new navigation
+5. **Phase 5**: Deprecate old Property model
+6. **Phase 6**: Remove backward compatibility
+
+### Testing
+- [ ] Area CRUD operations
+- [ ] Unit relationships to areas
+- [ ] Management team permissions
+- [ ] User role transitions
+- [ ] Multi-area access patterns
+- [ ] Backward compatibility during migration
+- [ ] Data integrity validation
 
 ---
 
