@@ -1,12 +1,12 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import {
-	generateEnhancedJWT,
-	verifyEnhancedJWT,
+	generateJWT,
+	verifyJWT,
 	refreshUserToken,
 	loginWithEmail,
 	authenticateWithPasskey,
 	extractBearerToken,
-} from '../auth-enhanced'
+} from '../auth'
 import type { Env } from '../types'
 
 /**
@@ -116,9 +116,9 @@ describe('Enhanced Authentication', () => {
 		vi.clearAllMocks()
 	})
 
-	describe('generateEnhancedJWT', () => {
+	describe('generateJWT', () => {
 		it('should generate JWT with correct structure', async () => {
-			const token = await generateEnhancedJWT('user-123', mockEnv, 3600)
+			const token = await generateJWT('user-123', mockEnv, 3600)
 
 			expect(token).toBeTruthy()
 			expect(typeof token).toBe('string')
@@ -126,8 +126,8 @@ describe('Enhanced Authentication', () => {
 		})
 
 		it('should include user information in JWT', async () => {
-			const token = await generateEnhancedJWT('user-123', mockEnv, 3600)
-			const payload = await verifyEnhancedJWT(token, mockEnv.JWT_SECRET)
+			const token = await generateJWT('user-123', mockEnv, 3600)
+			const payload = await verifyJWT(token, mockEnv.JWT_SECRET)
 
 			expect(payload).toBeTruthy()
 			expect(payload!.sub).toBe('user-123')
@@ -137,16 +137,16 @@ describe('Enhanced Authentication', () => {
 		})
 
 		it('should include grants array in JWT', async () => {
-			const token = await generateEnhancedJWT('user-123', mockEnv, 3600)
-			const payload = await verifyEnhancedJWT(token, mockEnv.JWT_SECRET)
+			const token = await generateJWT('user-123', mockEnv, 3600)
+			const payload = await verifyJWT(token, mockEnv.JWT_SECRET)
 
 			expect(payload!.grants).toBeInstanceOf(Array)
 			expect(payload!.grants.length).toBeGreaterThan(0)
 		})
 
 		it('should include area grants', async () => {
-			const token = await generateEnhancedJWT('user-123', mockEnv, 3600)
-			const payload = await verifyEnhancedJWT(token, mockEnv.JWT_SECRET)
+			const token = await generateJWT('user-123', mockEnv, 3600)
+			const payload = await verifyJWT(token, mockEnv.JWT_SECRET)
 
 			const areaGrants = payload!.grants.filter(g => g.type.startsWith('area:'))
 			expect(areaGrants.length).toBeGreaterThan(0)
@@ -155,8 +155,8 @@ describe('Enhanced Authentication', () => {
 		})
 
 		it('should include unit grants', async () => {
-			const token = await generateEnhancedJWT('user-123', mockEnv, 3600)
-			const payload = await verifyEnhancedJWT(token, mockEnv.JWT_SECRET)
+			const token = await generateJWT('user-123', mockEnv, 3600)
+			const payload = await verifyJWT(token, mockEnv.JWT_SECRET)
 
 			const unitGrants = payload!.grants.filter(g => g.type.startsWith('unit:'))
 			expect(unitGrants.length).toBe(2) // unit-1 and unit-2
@@ -164,8 +164,8 @@ describe('Enhanced Authentication', () => {
 		})
 
 		it('should include team grants', async () => {
-			const token = await generateEnhancedJWT('user-123', mockEnv, 3600)
-			const payload = await verifyEnhancedJWT(token, mockEnv.JWT_SECRET)
+			const token = await generateJWT('user-123', mockEnv, 3600)
+			const payload = await verifyJWT(token, mockEnv.JWT_SECRET)
 
 			const teamGrants = payload!.grants.filter(g => g.type.startsWith('team:'))
 			expect(teamGrants.length).toBe(2)
@@ -179,8 +179,8 @@ describe('Enhanced Authentication', () => {
 
 		it('should set correct expiration time', async () => {
 			const expiresIn = 3600 // 1 hour
-			const token = await generateEnhancedJWT('user-123', mockEnv, expiresIn)
-			const payload = await verifyEnhancedJWT(token, mockEnv.JWT_SECRET)
+			const token = await generateJWT('user-123', mockEnv, expiresIn)
+			const payload = await verifyJWT(token, mockEnv.JWT_SECRET)
 
 			const now = Math.floor(Date.now() / 1000)
 			expect(payload!.exp).toBeGreaterThan(now)
@@ -188,45 +188,45 @@ describe('Enhanced Authentication', () => {
 		})
 	})
 
-	describe('verifyEnhancedJWT', () => {
+	describe('verifyJWT', () => {
 		it('should verify valid JWT', async () => {
-			const token = await generateEnhancedJWT('user-123', mockEnv, 3600)
-			const payload = await verifyEnhancedJWT(token, mockEnv.JWT_SECRET)
+			const token = await generateJWT('user-123', mockEnv, 3600)
+			const payload = await verifyJWT(token, mockEnv.JWT_SECRET)
 
 			expect(payload).toBeTruthy()
 			expect(payload!.sub).toBe('user-123')
 		})
 
 		it('should reject JWT with invalid signature', async () => {
-			const token = await generateEnhancedJWT('user-123', mockEnv, 3600)
+			const token = await generateJWT('user-123', mockEnv, 3600)
 			const parts = token.split('.')
 			parts[2] = 'invalid-signature'
 			const invalidToken = parts.join('.')
 
-			const payload = await verifyEnhancedJWT(invalidToken, mockEnv.JWT_SECRET)
+			const payload = await verifyJWT(invalidToken, mockEnv.JWT_SECRET)
 			expect(payload).toBeNull()
 		})
 
 		it('should reject JWT with wrong secret', async () => {
-			const token = await generateEnhancedJWT('user-123', mockEnv, 3600)
-			const payload = await verifyEnhancedJWT(token, 'wrong-secret')
+			const token = await generateJWT('user-123', mockEnv, 3600)
+			const payload = await verifyJWT(token, 'wrong-secret')
 
 			expect(payload).toBeNull()
 		})
 
 		it('should reject expired JWT', async () => {
 			// Create token that expires in 1 second
-			const token = await generateEnhancedJWT('user-123', mockEnv, 1)
+			const token = await generateJWT('user-123', mockEnv, 1)
 
 			// Wait for expiration
 			await new Promise(resolve => setTimeout(resolve, 2000))
 
-			const payload = await verifyEnhancedJWT(token, mockEnv.JWT_SECRET)
+			const payload = await verifyJWT(token, mockEnv.JWT_SECRET)
 			expect(payload).toBeNull()
 		})
 
 		it('should reject malformed JWT', async () => {
-			const payload = await verifyEnhancedJWT('not.a.valid.jwt', mockEnv.JWT_SECRET)
+			const payload = await verifyJWT('not.a.valid.jwt', mockEnv.JWT_SECRET)
 			expect(payload).toBeNull()
 		})
 	})
@@ -296,7 +296,7 @@ describe('Enhanced Authentication', () => {
 			const result = await loginWithEmail('test@example.com', 'password123', mockEnv)
 
 			expect(result).toBeTruthy()
-			const payload = await verifyEnhancedJWT(result!.token, mockEnv.JWT_SECRET)
+			const payload = await verifyJWT(result!.token, mockEnv.JWT_SECRET)
 
 			expect(payload).toBeTruthy()
 			expect(payload!.email).toBe('test@example.com')
@@ -329,7 +329,7 @@ describe('Enhanced Authentication', () => {
 			const result = await authenticateWithPasskey('valid-cred-123', mockEnv)
 
 			expect(result).toBeTruthy()
-			const payload = await verifyEnhancedJWT(result!.token, mockEnv.JWT_SECRET)
+			const payload = await verifyJWT(result!.token, mockEnv.JWT_SECRET)
 
 			expect(payload).toBeTruthy()
 			expect(payload!.sub).toBe('user-123')
@@ -338,7 +338,7 @@ describe('Enhanced Authentication', () => {
 
 	describe('refreshUserToken', () => {
 		it('should refresh token successfully', async () => {
-			const originalToken = await generateEnhancedJWT('user-123', mockEnv, 3600)
+			const originalToken = await generateJWT('user-123', mockEnv, 3600)
 			const result = await refreshUserToken('user-123', mockEnv, originalToken)
 
 			expect(result).toBeTruthy()
@@ -387,7 +387,7 @@ describe('Enhanced Authentication', () => {
 			])
 
 			const result = await refreshUserToken('user-123', mockEnv)
-			const payload = await verifyEnhancedJWT(result.token, mockEnv.JWT_SECRET)
+			const payload = await verifyJWT(result.token, mockEnv.JWT_SECRET)
 
 			const unitGrants = payload!.grants.filter(g => g.type.startsWith('unit:'))
 			expect(unitGrants.length).toBe(2)

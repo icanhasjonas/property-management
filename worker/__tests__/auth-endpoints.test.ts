@@ -4,9 +4,9 @@ import type { Env } from '../types'
 /**
  * Mock the auth-enhanced module
  */
-vi.mock('../auth-enhanced', () => ({
-	generateEnhancedJWT: vi.fn(async () => 'mock-jwt-token'),
-	verifyEnhancedJWT: vi.fn(async (token: string) => {
+vi.mock('../auth', () => ({
+	generateJWT: vi.fn(async () => 'mock-jwt-token'),
+	verifyJWT: vi.fn(async (token: string) => {
 		if (token === 'valid-token') {
 			return {
 				sub: 'user-123',
@@ -69,13 +69,13 @@ async function createTestApp() {
 	const app = new Hono<{ Bindings: Env }>()
 
 	const {
-		generateEnhancedJWT,
-		verifyEnhancedJWT,
+		generateJWT,
+		verifyJWT,
 		refreshUserToken,
 		loginWithEmail,
 		authenticateWithPasskey,
 		extractBearerToken,
-	} = await import('../auth-enhanced')
+	} = await import('../auth')
 
 	// Mock env
 	const mockEnv: Env = {
@@ -143,7 +143,7 @@ async function createTestApp() {
 				return c.json({ error: 'No token provided' }, 401)
 			}
 
-			const payload = await verifyEnhancedJWT(token, mockEnv.JWT_SECRET)
+			const payload = await verifyJWT(token, mockEnv.JWT_SECRET)
 			if (!payload) {
 				return c.json({ error: 'Invalid or expired token' }, 401)
 			}
@@ -170,7 +170,7 @@ async function createTestApp() {
 				return c.json({ error: 'No token provided' }, 401)
 			}
 
-			const payload = await verifyEnhancedJWT(token, mockEnv.JWT_SECRET)
+			const payload = await verifyJWT(token, mockEnv.JWT_SECRET)
 			if (!payload) {
 				return c.json({ error: 'Invalid or expired token' }, 401)
 			}
@@ -345,7 +345,7 @@ describe('REST Auth Endpoints', () => {
 		})
 
 		it('should return 429 when rate limited', async () => {
-			const { refreshUserToken } = await import('../auth-enhanced')
+			const { refreshUserToken } = await import('../auth')
 
 			// Mock rate limit error
 			vi.mocked(refreshUserToken).mockRejectedValueOnce(

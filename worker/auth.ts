@@ -1,129 +1,144 @@
-import { sign, verify, decode } from '@tsndr/cloudflare-worker-jwt'
-import type { JWTPayload, User, Tenant } from './types'
+/**
+ * Authentication with DO-aware JWTs
+ *
+ * This module handles authentication flows with JWTs that contain
+ * DO routing information for direct access to user's DOs.
+ */
+
+import type { Env, JWTPayload, JWTGrant } from './types'
+import type { UserProfile, UserUnitAccess, TeamMembership } from './durable-objects/user'
+import { getGlobalDO, getUserDO } from './durable-objects/helpers'
 
 /**
- * Extract JWT token from Authorization header
+ * Generate JWT with DO routing information
+ *
+ * The JWT contains:
+ * - User DO ID for routing
+ * - Unified grants array with resource permissions
+ * - This allows direct routing to DOs without additional lookups
+ *
+ * Grant types follow pattern: resource:action
+ * Examples: area:owner, unit:resident, team:admin, team:member
  */
-export function extractBearerToken(request: Request): string | null {
-	const authHeader = request.headers.get('Authorization')
-	if (!authHeader || !authHeader.startsWith('Bearer ')) {
-		return null
+export async function generateJWT(
+	userId: string,
+	env: Env,
+	expiresInSeconds: number = 7 * 24 * 60 * 60 // 7 days default
+): Promise<string> {
+	// Get user DO to fetch current state
+	const userDO = getUserDO(env, userId)
+	const [profile, unitAccess, teamMemberships] = await Promise.all([
+		userDO.getProfile(),
+		userDO.getUnitAccess(),
+		userDO.getTeamMemberships(),
+	])
+
+	if (!profile) {
+		throw new Error('User profile not found')
 	}
-	return authHeader.substring(7) // Remove "Bearer " prefix
+
+	// Build unified grants array
+	const grants: JWTGrant[] = []
+
+	// Add area/unit access grants
+	const areaMap = new Map<string, Set<string>>() // areaId -> Set of unitIds
+
+	for (const access of unitAccess) {
+		if (!areaMap.has(access.areaId)) {
+			areaMap.set(access.areaId, new Set())
+		}
+		areaMap.get(access.areaId)!.add(access.unitId)
+
+		// Unit-level grant with context
+		grants.push({
+			type: `unit:${access.accessType.toLowerCase()}`,
+			sub: access.unitId,
+			selector: { areaId: access.areaId }
+		})
+	}
+
+	// Add area-level grants (aggregated from units)
+	for (const [areaId, unitIds] of areaMap.entries()) {
+		// Find highest access level for this area
+		const areaAccess = unitAccess.filter(a => a.areaId === areaId)
+		const accessTypes = areaAccess.map(a => a.accessType)
+		const highestAccess = accessTypes.includes('OWNER') ? 'owner' :
+							  accessTypes.includes('RESIDENT') ? 'resident' :
+							  accessTypes.includes('TENANT') ? 'tenant' : 'guest'
+
+		grants.push({
+			type: `area:${highestAccess}`,
+			sub: areaId,
+			selector: { unitIds: Array.from(unitIds) }
+		})
+	}
+
+	// Add management team grants
+	for (const membership of teamMemberships) {
+		const grantType = membership.isAdmin ? 'team:admin' : 'team:member'
+		grants.push({
+			type: grantType,
+			sub: membership.teamId,
+		})
+	}
+
+	const now = Math.floor(Date.now() / 1000)
+
+	const payload: JWTPayload = {
+		// User identification
+		sub: userId,
+		email: profile.email,
+		name: profile.name,
+		role: profile.role,
+
+		// Unified grants
+		grants,
+
+		// Standard JWT fields
+		iat: now,
+		exp: now + expiresInSeconds,
+	}
+
+	// Sign JWT
+	const secret = new TextEncoder().encode(env.JWT_SECRET)
+	const header = { alg: 'HS256', typ: 'JWT' }
+
+	const encodedHeader = base64UrlEncode(JSON.stringify(header))
+	const encodedPayload = base64UrlEncode(JSON.stringify(payload))
+
+	const signature = await signJWT(`${encodedHeader}.${encodedPayload}`, secret)
+
+	return `${encodedHeader}.${encodedPayload}.${signature}`
 }
 
 /**
- * Verify and decode JWT token (simplified version)
- * In production, use a proper JWT library with signature verification
+ * Verify and decode JWT
  */
 export async function verifyJWT(token: string, secret: string): Promise<JWTPayload | null> {
 	try {
-		// For now, we'll use a simple base64 decode for demo purposes
-		// In production, use proper JWT verification with crypto APIs
-		const payload = JSON.parse(atob(token.split('.')[1]))
-		
+		const [encodedHeader, encodedPayload, signature] = token.split('.')
+		if (!encodedHeader || !encodedPayload || !signature) {
+			return null
+		}
+
+		// Verify signature
+		const secretKey = new TextEncoder().encode(secret)
+		const expectedSignature = await signJWT(`${encodedHeader}.${encodedPayload}`, secretKey)
+
+		if (signature !== expectedSignature) {
+			return null
+		}
+
+		// Decode and validate payload
+		const payload = JSON.parse(base64UrlDecode(encodedPayload)) as JWTPayload
+
 		// Check expiration
-		if (payload.exp && payload.exp < Date.now() / 1000) {
-			return null
-		}
-		
-		return payload as JWTPayload
-	} catch (error) {
-		console.error('JWT verification failed:', error)
-		return null
-	}
-}
-
-/**
- * Create a demo JWT token (for testing)
- * In production, this would be done by your auth service
- */
-export function createDemoJWT(user: User): string {
-	const payload: JWTPayload = {
-		sub: user.id,
-		email: user.email,
-		name: user.name,
-		role: user.role,
-		tenantId: user.tenantId,
-		iat: Math.floor(Date.now() / 1000),
-		exp: Math.floor(Date.now() / 1000) + 24 * 60 * 60 // 24 hours
-	}
-	
-	// Simple base64 encoding for demo (not secure!)
-	// In production, use proper JWT signing
-	const header = btoa(JSON.stringify({ alg: 'HS256', typ: 'JWT' }))
-	const payloadEncoded = btoa(JSON.stringify(payload))
-	const signature = btoa('demo-signature') // In production, use HMAC-SHA256
-	
-	return `${header}.${payloadEncoded}.${signature}`
-}
-
-/**
- * Extract tenant from domain
- */
-export function extractTenantFromHost(host: string): string {
-	const parts = host.split('.')
-	
-	// Handle different domain patterns:
-	// tenant.malee.com -> "tenant"
-	// malee.com -> "main"
-	// localhost:8787 -> "main" (for development)
-	if (parts.length === 1 || host.includes('localhost')) {
-		return 'main'
-	}
-	
-	if (parts[0] === 'www') {
-		return 'main'
-	}
-	
-	return parts[0]
-}
-
-/**
- * Create mock tenant (replace with D1 database lookup)
- */
-export function createMockTenant(tenantId: string): Tenant {
-	return {
-		id: tenantId,
-		domain: `${tenantId}.malee.com`,
-		name: `${tenantId.charAt(0).toUpperCase() + tenantId.slice(1)} Beach Community`,
-		createdAt: new Date('2024-01-01')
-	}
-}
-
-/**
- * Convert JWT payload to User object
- */
-export function jwtPayloadToUser(payload: JWTPayload): User {
-	return {
-		id: payload.sub,
-		email: payload.email,
-		name: payload.name,
-		role: payload.role as User['role'],
-		tenantId: payload.tenantId,
-		createdAt: new Date(), // In production, fetch from database
-		updatedAt: new Date()
-	}
-}
-
-/**
- * ========================================
- * D1 DATABASE INTEGRATION FUNCTIONS
- * ========================================
- */
-
-/**
- * Verify JWT token using proper cryptographic verification
- */
-export async function verifyJWTSecure(token: string, secret: string): Promise<JWTPayload | null> {
-	try {
-		const isValid = await verify(token, secret)
-		if (!isValid) {
+		const now = Math.floor(Date.now() / 1000)
+		if (payload.exp < now) {
 			return null
 		}
 
-		const payload = decode(token)
-		return payload.payload as JWTPayload
+		return payload
 	} catch (error) {
 		console.error('JWT verification error:', error)
 		return null
@@ -131,177 +146,166 @@ export async function verifyJWTSecure(token: string, secret: string): Promise<JW
 }
 
 /**
- * Generate secure JWT token for user
+ * Base64 URL encode (without padding)
  */
-export async function generateJWTSecure(user: User, tenant: Tenant, secret: string, expiresIn = '7d'): Promise<string> {
-	const now = Math.floor(Date.now() / 1000)
-	const expirationTime = now + (7 * 24 * 60 * 60) // 7 days in seconds
-
-	const payload: JWTPayload = {
-		sub: user.id,
-		email: user.email,
-		name: user.name,
-		role: user.role,
-		tenantId: tenant.id,
-		iat: now,
-		exp: expirationTime
-	}
-
-	return await sign(payload, secret, { algorithm: 'HS256' })
+function base64UrlEncode(str: string): string {
+	const base64 = btoa(str)
+	return base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '')
 }
 
 /**
- * Extract tenant information from domain
+ * Base64 URL decode
  */
-export function extractTenantDomain(request: Request): string {
-	const url = new URL(request.url)
-	const hostname = url.hostname
-
-	// Handle different domain patterns - return full hostname for direct database lookup:
-	// - maleebeach.com -> maleebeach.com
-	// - demo.maleebeach.com -> demo.maleebeach.com  
-	// - app.maleebeach.com -> app.maleebeach.com
-	// - localhost -> localhost (development)
-
-	if (hostname === 'localhost' || hostname.startsWith('127.0.0.1')) {
-		return 'localhost' // Development default - matches database
+function base64UrlDecode(str: string): string {
+	// Add padding
+	let base64 = str.replace(/-/g, '+').replace(/_/g, '/')
+	while (base64.length % 4) {
+		base64 += '='
 	}
-
-	// Return the full hostname for direct database lookup
-	return hostname
+	return atob(base64)
 }
 
 /**
- * Resolve tenant from domain using D1 database
+ * Sign JWT using HMAC SHA-256
  */
-export async function resolveTenant(domain: string, db: D1Database): Promise<Tenant | null> {
-	try {
-		const result = await db.prepare(`
-			SELECT id, domain, name, created_at
-			FROM tenants 
-			WHERE domain = ? AND status = 'active'
-		`).bind(domain).first()
+async function signJWT(data: string, secret: Uint8Array): Promise<string> {
+	const key = await crypto.subtle.importKey(
+		'raw',
+		secret,
+		{ name: 'HMAC', hash: 'SHA-256' },
+		false,
+		['sign']
+	)
 
-		if (!result) {
-			return null
-		}
+	const signature = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(data))
 
-		return {
-			id: result.id as string,
-			domain: result.domain as string,
-			name: result.name as string,
-			createdAt: new Date(result.created_at as string)
-		}
-	} catch (error) {
-		console.error('Error resolving tenant:', error)
+	return base64UrlEncode(String.fromCharCode(...new Uint8Array(signature)))
+}
+
+/**
+ * Extract bearer token from Authorization header
+ */
+export function extractBearerToken(request: Request): string | null {
+	const authHeader = request.headers.get('Authorization')
+	if (!authHeader || !authHeader.startsWith('Bearer ')) {
 		return null
 	}
+	return authHeader.substring(7)
 }
 
 /**
- * Get organization ID for tenant
+ * Refresh user's JWT with updated permissions
+ * Called when user's access changes (new unit granted, etc.)
  */
-export async function getOrganizationId(tenantId: string, db: D1Database): Promise<string | null> {
-	try {
-		const result = await db.prepare(`
-			SELECT organization_id 
-			FROM tenants 
-			WHERE id = ? AND status = 'active'
-		`).bind(tenantId).first()
+export async function refreshUserToken(
+	userId: string,
+	env: Env,
+	currentToken?: string
+): Promise<{ token: string; expiresIn: number }> {
+	// Check rate limit via Global DO
+	const globalDO = getGlobalDO(env)
+	const rateLimitCheck = await globalDO.canRefreshToken(userId)
 
-		return result?.organization_id as string || null
-	} catch (error) {
-		console.error('Error getting organization ID:', error)
+	if (!rateLimitCheck.allowed) {
+		throw new Error(
+			`Rate limit exceeded. Try again in ${rateLimitCheck.retryAfter} seconds.`
+		)
+	}
+
+	// Record refresh
+	await globalDO.recordTokenRefresh(userId)
+
+	// Determine expiration based on original token or default
+	let expiresInSeconds = 7 * 24 * 60 * 60 // 7 days default
+
+	if (currentToken) {
+		try {
+			const payload = await verifyJWT(currentToken, env.JWT_SECRET)
+			if (payload) {
+				// Preserve original expiration duration
+				const originalDuration = payload.exp - payload.iat
+				expiresInSeconds = originalDuration
+			}
+		} catch (error) {
+			// Use default if current token invalid
+		}
+	}
+
+	// Generate new token with updated permissions
+	const token = await generateJWT(userId, env, expiresInSeconds)
+
+	return {
+		token,
+		expiresIn: expiresInSeconds,
+	}
+}
+
+/**
+ * Login flow using Global DO for user lookup
+ */
+export async function loginWithEmail(
+	email: string,
+	password: string, // In production, verify against hashed password
+	env: Env
+): Promise<{
+	token: string
+	userId: string
+	expiresIn: number
+} | null> {
+	// Look up user in Global DO
+	const globalDO = getGlobalDO(env)
+	const userIndex = await globalDO.findUserByEmail(email)
+
+	if (!userIndex || userIndex.status !== 'ACTIVE') {
 		return null
 	}
+
+	// In production: verify password here
+	// For now, just check user exists
+
+	// Generate JWT
+	const expiresInSeconds = 7 * 24 * 60 * 60 // 7 days
+	const token = await generateJWT(userIndex.userId, env, expiresInSeconds)
+
+	return {
+		token,
+		userId: userIndex.userId,
+		expiresIn: expiresInSeconds,
+	}
 }
 
 /**
- * Authenticate user from JWT token using D1 database
+ * Passkey authentication using Global DO credential lookup
  */
-export async function authenticateUserD1(token: string, secret: string, db: D1Database): Promise<{ user: User; tenant: Tenant } | null> {
-	// Verify JWT
-	const payload = await verifyJWTSecure(token, secret)
-	if (!payload) {
+export async function authenticateWithPasskey(
+	credentialId: string,
+	env: Env
+): Promise<{
+	token: string
+	userId: string
+	expiresIn: number
+} | null> {
+	// Look up credential in Global DO
+	const globalDO = getGlobalDO(env)
+	const credential = await globalDO.findUserByCredential(credentialId)
+
+	if (!credential) {
 		return null
 	}
 
-	try {
-		// Get user from database
-		const userResult = await db.prepare(`
-			SELECT u.id, u.email, u.name, u.phone, u.alternate_phone, 
-				   u.preferred_language, u.tenant_id, u.role, u.status,
-				   u.last_login_at, u.created_at, u.updated_at,
-				   t.id as tenant_id, t.domain, t.name as tenant_name, t.created_at as tenant_created_at
-			FROM users u
-			JOIN tenants t ON u.tenant_id = t.id
-			WHERE u.id = ? AND u.status = 'active' AND t.status = 'active'
-		`).bind(payload.sub).first()
-
-		if (!userResult) {
-			return null
-		}
-
-		const user: User = {
-			id: userResult.id as string,
-			email: userResult.email as string,
-			name: userResult.name as string,
-			phone: userResult.phone as string || undefined,
-			alternatePhone: userResult.alternate_phone as string || undefined,
-			preferredLanguage: userResult.preferred_language as string,
-			role: userResult.role as User['role'],
-			tenantId: userResult.tenant_id as string,
-			createdAt: new Date(userResult.created_at as string),
-			updatedAt: new Date(userResult.updated_at as string),
-			lastLoginAt: userResult.last_login_at ? new Date(userResult.last_login_at as string) : undefined,
-			status: userResult.status as User['status']
-		}
-
-		const tenant: Tenant = {
-			id: userResult.tenant_id as string,
-			domain: userResult.domain as string,
-			name: userResult.tenant_name as string,
-			createdAt: new Date(userResult.tenant_created_at as string)
-		}
-
-		// Update last login time
-		await db.prepare(`
-			UPDATE users 
-			SET last_login_at = CURRENT_TIMESTAMP 
-			WHERE id = ?
-		`).bind(user.id).run()
-
-		return { user, tenant }
-	} catch (error) {
-		console.error('Error authenticating user:', error)
+	// Verify user is active
+	const userIndex = await globalDO.findUserByEmail(credential.email)
+	if (!userIndex || userIndex.status !== 'ACTIVE') {
 		return null
 	}
-}
 
-/**
- * Create authentication context for GraphQL
- */
-export async function createAuthenticatedContext(request: Request, env: { D1_MAIN: D1Database; JWT_SECRET: string }): Promise<{ user?: User; tenant?: Tenant }> {
-	const token = extractBearerToken(request)
-	if (!token) {
-		return {}
+	// Generate JWT with longer expiration for passkey (30 days)
+	const expiresInSeconds = 30 * 24 * 60 * 60
+	const token = await generateJWT(credential.userId, env, expiresInSeconds)
+
+	return {
+		token,
+		userId: credential.userId,
+		expiresIn: expiresInSeconds,
 	}
-
-	const auth = await authenticateUserD1(token, env.JWT_SECRET, env.D1_MAIN)
-	if (!auth) {
-		return {}
-	}
-
-	return auth
-}
-
-/**
- * Hash token for secure storage
- */
-export async function hashToken(token: string): Promise<string> {
-	const encoder = new TextEncoder()
-	const data = encoder.encode(token)
-	const hash = await crypto.subtle.digest('SHA-256', data)
-	const hashArray = Array.from(new Uint8Array(hash))
-	return hashArray.map(b => b.toString(16).padStart(2, '0')).join('')
 }
