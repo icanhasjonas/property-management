@@ -171,6 +171,40 @@ Established patterns for consistent development:
 - **Code Review**: All changes require review before merging
 - **Documentation**: User stories in `docs/stories/` with PROGRESS.md tracking
 
+### Code Evolution Philosophy
+**IMPORTANT: Improve in place, don't create new versions**
+
+When improving or refactoring code:
+- ✅ **DO**: Modify existing functions/modules/files directly
+- ❌ **DON'T**: Create "enhanced", "v2", "new", or "improved" versions alongside old code
+- ✅ **DO**: Let tests break and fix them - this reveals all dependencies immediately
+- ❌ **DON'T**: Maintain multiple versions of the same functionality for "compatibility"
+
+**Why this matters:**
+- Tests immediately show what breaks when you change code
+- No ambiguity about which version to use
+- Prevents code duplication and maintenance burden
+- Forces proper migration rather than indefinite legacy support
+- Cleaner codebase with single source of truth
+
+**Example - What NOT to do:**
+```typescript
+// ❌ BAD: Creating parallel versions
+import { generateJWT } from './auth'
+import { generateEnhancedJWT } from './auth-enhanced'  // Don't do this!
+```
+
+**Example - What TO do:**
+```typescript
+// ✅ GOOD: Improve the existing function
+import { generateJWT } from './auth'  // Same import, better implementation
+```
+
+**Exceptions (rare):**
+- Major breaking changes requiring gradual migration across many files
+- Temporary parallel implementations during active development
+- **Must have explicit justification and removal timeline**
+
 ## User Story Documentation
 
 ### Story Structure & Location
