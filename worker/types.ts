@@ -85,6 +85,7 @@ export interface Env {
 	AREA: DurableObjectNamespace
 	USER: DurableObjectNamespace
 	MANAGEMENT_TEAM: DurableObjectNamespace
+	GLOBAL: DurableObjectNamespace
 
 	// Assets binding for static files
 	ASSETS?: Fetcher

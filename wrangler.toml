@@ -41,10 +41,19 @@ name = "MANAGEMENT_TEAM"
 class_name = "ManagementTeam"
 script_name = "malee-dashboard"
 
+[[durable_objects.bindings]]
+name = "GLOBAL"
+class_name = "Global"
+script_name = "malee-dashboard"
+
 # Durable Objects Migrations
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Area", "User", "ManagementTeam"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Global"]
 
 [vars]
 ENVIRONMENT = "production"

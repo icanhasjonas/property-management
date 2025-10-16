@@ -8,6 +8,7 @@ import type { Env, GraphQLContext } from '../types'
 import type { Area } from './area'
 import type { User as UserDO } from './user'
 import type { ManagementTeam } from './management-team'
+import type { Global } from './global'
 
 /**
  * Get Area Durable Object by ID
@@ -118,4 +119,26 @@ export async function initializeManagementTeam(
 ): Promise<void> {
 	const team = getManagementTeamDO(env, teamId)
 	await team.initialize(metadata)
+}
+
+/**
+ * Get the Global Durable Object
+ * There is only ONE Global DO instance for the entire system
+ */
+export function getGlobalDO(env: Env): Global {
+	if (!env.GLOBAL) {
+		throw new Error('GLOBAL Durable Object binding not available')
+	}
+	const id = env.GLOBAL.idFromName('global')
+	return env.GLOBAL.get(id) as unknown as Global
+}
+
+/**
+ * Get Global DO from GraphQL context
+ */
+export function getGlobalFromContext(context: GraphQLContext): Global {
+	if (!context.env) {
+		throw new Error('Env not available in context')
+	}
+	return getGlobalDO(context.env)
 }

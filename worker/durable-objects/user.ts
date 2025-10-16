@@ -113,6 +113,9 @@ export class User extends DurableObject {
 		}
 
 		await this.ctx.storage.put('user:profile', fullProfile)
+
+		// Register with Global DO for indexing and auth lookup
+		await this.registerWithGlobal(fullProfile)
 	}
 
 	// ═══════════════════════════════════════════
@@ -138,6 +141,10 @@ export class User extends DurableObject {
 		}
 
 		await this.ctx.storage.put('user:profile', updated)
+
+		// Update Global DO index
+		await this.registerWithGlobal(updated)
+
 		return updated
 	}
 
@@ -278,6 +285,62 @@ export class User extends DurableObject {
 				this.connections.delete(id)
 			}
 		})
+	}
+
+	// ═══════════════════════════════════════════
+	//  GLOBAL DO REGISTRATION
+	// ═══════════════════════════════════════════
+
+	/**
+	 * Register this user with the Global DO for indexing and auth lookup
+	 */
+	private async registerWithGlobal(profile: UserProfile): Promise<void> {
+		const global = this.env.GLOBAL.get(this.env.GLOBAL.idFromName('global'))
+		await global.registerUser({
+			userId: profile.id,
+			email: profile.email,
+			name: profile.name,
+			status: profile.status,
+			role: profile.role,
+			hasPasskey: false, // Will be updated when passkey is registered
+			createdAt: profile.createdAt,
+			lastUpdated: profile.updatedAt,
+		})
+	}
+
+	/**
+	 * Register a credential with the Global DO
+	 * Called when user adds passkey, OAuth, etc.
+	 */
+	async registerCredential(
+		credentialId: string,
+		credentialType: 'PASSKEY' | 'OAUTH' | 'MAGIC_LINK'
+	): Promise<void> {
+		const profile = await this.getProfile()
+		if (!profile) {
+			throw new Error('User not initialized')
+		}
+
+		const global = this.env.GLOBAL.get(this.env.GLOBAL.idFromName('global'))
+		await global.registerUserCredential(credentialId, {
+			userId: profile.id,
+			email: profile.email,
+			credentialType,
+		})
+
+		// Update hasPasskey flag if it's a passkey
+		if (credentialType === 'PASSKEY') {
+			await global.registerUser({
+				userId: profile.id,
+				email: profile.email,
+				name: profile.name,
+				status: profile.status,
+				role: profile.role,
+				hasPasskey: true,
+				createdAt: profile.createdAt,
+				lastUpdated: new Date(),
+			})
+		}
 	}
 
 	// ═══════════════════════════════════════════

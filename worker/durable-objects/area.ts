@@ -101,6 +101,9 @@ export class Area extends DurableObject {
 		}
 
 		await this.ctx.storage.put('area:metadata', fullMetadata)
+
+		// Register with Global DO for indexing and discovery
+		await this.registerWithGlobal(fullMetadata)
 	}
 
 	// ═══════════════════════════════════════════
@@ -124,6 +127,10 @@ export class Area extends DurableObject {
 		}
 
 		await this.ctx.storage.put('area:metadata', updated)
+
+		// Update Global DO index
+		await this.registerWithGlobal(updated)
+
 		return updated
 	}
 
@@ -171,6 +178,9 @@ export class Area extends DurableObject {
 
 		// Initialize empty permissions
 		await this.ctx.storage.put(`unit:permissions:${unit.id}`, [])
+
+		// Update Global DO with new unit count
+		await this.registerWithGlobal(metadata)
 
 		return unit
 	}
@@ -353,5 +363,22 @@ export class Area extends DurableObject {
 		// Format: AREA-YYYY-0001
 		const year = new Date().getFullYear()
 		return `${metadata.id}-${year}-${String(count).padStart(4, '0')}`
+	}
+
+	/**
+	 * Register this area with the Global DO for indexing and discovery
+	 */
+	private async registerWithGlobal(metadata: AreaMetadata): Promise<void> {
+		const units = await this.getUnits()
+		const global = this.env.GLOBAL.get(this.env.GLOBAL.idFromName('global'))
+
+		await global.registerArea({
+			areaId: metadata.id,
+			name: metadata.name,
+			type: metadata.type,
+			unitCount: units.length,
+			createdAt: metadata.createdAt,
+			lastUpdated: metadata.updatedAt,
+		})
 	}
 }

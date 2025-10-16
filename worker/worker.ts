@@ -25,6 +25,7 @@ import { Organization } from './durable-objects/Organization'
 import { Area } from './durable-objects/area'
 import { User as UserDO } from './durable-objects/user'
 import { ManagementTeam } from './durable-objects/management-team'
+import { Global } from './durable-objects/global'
 
 const app = new Hono<{ Bindings: Env }>()
 
@@ -408,6 +409,6 @@ export default {
 }
 
 // Export Durable Object classes for Cloudflare Workers runtime
-export { Organization, Area, ManagementTeam }
+export { Organization, Area, ManagementTeam, Global }
 export { UserDO as User }
 
