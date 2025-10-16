@@ -20,7 +20,7 @@ Each major entity is its own **Durable Object** with isolated storage and cross-
           │                   │                  │
           ▼                   ▼                  ▼
   ┌───────────────┐  ┌──────────────────┐  ┌──────────────┐
-  │   Area DO     │  │  Management DO   │  │   User DO    │
+  │     Area      │  │  ManagementTeam  │  │     User     │
   │  (per area)   │  │   (per team)     │  │  (per user)  │
   ├───────────────┤  ├──────────────────┤  ├──────────────┤
   │ Storage:      │  │ Storage:         │  │ Storage:     │
@@ -34,19 +34,19 @@ Each major entity is its own **Durable Object** with isolated storage and cross-
           │                   │                  │
           │                   │                  │
           └───────── Cross-DO Communication ─────┘
-                    (via stub.fetch())
+                    (via direct method calls)
 ```
 
 ---
 
 ## 📦 Durable Object Definitions
 
-### 1. Area Durable Object
+### 1. Area
 
 **Purpose**: Contains all data for a specific area (building/community/campus)
 
 ```typescript
-export class AreaDO extends DurableObject {
+export class Area extends DurableObject {
   private storage: DurableObjectStorage
 
   constructor(state: DurableObjectState, env: Env) {
@@ -158,15 +158,15 @@ export class AreaDO extends DurableObject {
     unitId: string,
     access: UnitAccess
   ) {
-    const userDO = this.env.USER.get(this.env.USER.idFromName(userId))
+    const user = this.env.USER.get(this.env.USER.idFromName(userId))
     // Direct method call - no fetch() needed!
-    await userDO.addUnitAccess(unitId, access)
+    await user.addUnitAccess(unitId, access)
   }
 
   async notifyUserAccessRevoked(userId: string, unitId: string) {
-    const userDO = this.env.USER.get(this.env.USER.idFromName(userId))
+    const user = this.env.USER.get(this.env.USER.idFromName(userId))
     // Direct method call - no fetch() needed!
-    await userDO.revokeUnitAccess(unitId)
+    await user.revokeUnitAccess(unitId)
   }
 
   // ═══════════════════════════════════════════
@@ -246,9 +246,9 @@ export class AreaDO extends DurableObject {
   }
 
   async notifyUserWorkOrderCreated(userId: string, workOrder: WorkOrder) {
-    const userDO = this.env.USER.get(this.env.USER.idFromName(userId))
+    const user = this.env.USER.get(this.env.USER.idFromName(userId))
     // Direct method call - broadcasts to user's WebSocket connections
-    await userDO.broadcastEvent({
+    await user.broadcastEvent({
       type: 'WORK_ORDER_CREATED',
       payload: { workOrder },
     })
@@ -258,12 +258,12 @@ export class AreaDO extends DurableObject {
 
 ---
 
-### 2. Management Team Durable Object
+### 2. ManagementTeam
 
 **Purpose**: Team data, members, and area permissions
 
 ```typescript
-export class ManagementTeamDO extends DurableObject {
+export class ManagementTeam extends DurableObject {
   private storage: DurableObjectStorage
 
   constructor(state: DurableObjectState, env: Env) {
@@ -390,22 +390,22 @@ export class ManagementTeamDO extends DurableObject {
     teamId: string,
     member: TeamMember
   ) {
-    const userDO = this.env.USER.get(this.env.USER.idFromName(userId))
+    const user = this.env.USER.get(this.env.USER.idFromName(userId))
     // Direct method call!
-    await userDO.addTeamMembership(teamId, member)
+    await user.addTeamMembership(teamId, member)
     // Broadcast event to WebSocket connections
-    await userDO.broadcastEvent({
+    await user.broadcastEvent({
       type: 'TEAM_JOINED',
       payload: { teamId, member },
     })
   }
 
   async notifyUserTeamLeft(userId: string, teamId: string) {
-    const userDO = this.env.USER.get(this.env.USER.idFromName(userId))
+    const user = this.env.USER.get(this.env.USER.idFromName(userId))
     // Direct method call!
-    await userDO.removeTeamMembership(teamId)
+    await user.removeTeamMembership(teamId)
     // Broadcast event
-    await userDO.broadcastEvent({
+    await user.broadcastEvent({
       type: 'TEAM_LEFT',
       payload: { teamId },
     })
@@ -416,9 +416,9 @@ export class ManagementTeamDO extends DurableObject {
     areaId: string,
     access: AreaAccess
   ) {
-    const userDO = this.env.USER.get(this.env.USER.idFromName(userId))
+    const user = this.env.USER.get(this.env.USER.idFromName(userId))
     // Broadcast event to user's WebSocket connections
-    await userDO.broadcastEvent({
+    await user.broadcastEvent({
       type: 'TEAM_PERMISSIONS_CHANGED',
       payload: { areaId, access },
     })
@@ -432,12 +432,12 @@ export class ManagementTeamDO extends DurableObject {
 
 ---
 
-### 3. User Durable Object
+### 3. User
 
 **Purpose**: User profile, unit access, team memberships, **GraphQL subscriptions**
 
 ```typescript
-export class UserDO extends DurableObject {
+export class User extends DurableObject {
   private storage: DurableObjectStorage
   private connections: Map<string, WebSocket> = new Map()
 
@@ -637,25 +637,25 @@ export class UserDO extends DurableObject {
 export const areaQueries = {
   // Query: Get units for an area
   async units(_, { areaId }, context: GraphQLContext) {
-    // 1. Get the AreaDO stub
-    const areaDO = context.env.AREA.get(
+    // 1. Get the Area instance
+    const area = context.env.AREA.get(
       context.env.AREA.idFromName(areaId)
     )
 
     // 2. Call method directly!
-    const units = await areaDO.getUnits()
+    const units = await area.getUnits()
 
     return units
   },
 
   // Query: Get unit permissions
   async unitPermissions(_, { unitId, areaId }, context: GraphQLContext) {
-    const areaDO = context.env.AREA.get(
+    const area = context.env.AREA.get(
       context.env.AREA.idFromName(areaId)
     )
 
     // Direct method call!
-    const permissions = await areaDO.getUnitPermissions(unitId)
+    const permissions = await area.getUnitPermissions(unitId)
 
     return permissions
   },
@@ -664,12 +664,12 @@ export const areaQueries = {
 export const areaMutations = {
   // Mutation: Grant unit access
   async grantUnitAccess(_, { input }, context: GraphQLContext) {
-    const areaDO = context.env.AREA.get(
+    const area = context.env.AREA.get(
       context.env.AREA.idFromName(input.areaId)
     )
 
-    // Direct method call! The DO handles cross-DO communication
-    const access = await areaDO.grantUnitAccess({
+    // Direct method call! Handles cross-DO communication internally
+    const access = await area.grantUnitAccess({
       unitId: input.unitId,
       userId: input.userId,
       accessType: input.accessType,
@@ -683,12 +683,12 @@ export const areaMutations = {
 
   // Mutation: Create work order
   async createWorkOrder(_, { input }, context: GraphQLContext) {
-    const areaDO = context.env.AREA.get(
+    const area = context.env.AREA.get(
       context.env.AREA.idFromName(input.areaId)
     )
 
     // Direct method call!
-    const workOrder = await areaDO.createWorkOrder({
+    const workOrder = await area.createWorkOrder({
       unitId: input.unitId,
       title: input.title,
       description: input.description,
@@ -721,18 +721,18 @@ User: "Give Alice access to Villa E9"
   ↓
 1. GraphQL Resolver receives mutation
   ↓
-2. Resolver calls: areaDO.grantUnitAccess({ unitId: 'E9', userId: 'alice', ... })
+2. Resolver calls: area.grantUnitAccess({ unitId: 'E9', userId: 'alice', ... })
   ↓
-3. AreaDO.grantUnitAccess():
+3. Area.grantUnitAccess():
    - Adds Alice to unit:permissions:E9 storage
-   - Gets UserDO stub: userDO = env.USER.get(idFromName('alice'))
-   - Calls: userDO.addUnitAccess('E9', access) ← DIRECT METHOD CALL
-   - Calls: userDO.broadcastEvent({ type: 'UNIT_ACCESS_GRANTED', ... })
+   - Gets User instance: user = env.USER.get(idFromName('alice'))
+   - Calls: user.addUnitAccess('E9', access) ← DIRECT METHOD CALL
+   - Calls: user.broadcastEvent({ type: 'UNIT_ACCESS_GRANTED', ... })
   ↓
-4. UserDO.addUnitAccess():
+4. User.addUnitAccess():
    - Adds E9 to user:unit-access storage
    ↓
-5. UserDO.broadcastEvent():
+5. User.broadcastEvent():
    - Sends event to all Alice's WebSocket connections
   ↓
 6. Alice's browser receives WebSocket event
@@ -745,15 +745,15 @@ User: "Give Alice access to Villa E9"
 ```
 Admin: "Mark work order as COMPLETED"
   ↓
-1. GraphQL Resolver calls: areaDO.updateWorkOrder(woId, { status: 'COMPLETED' })
+1. GraphQL Resolver calls: area.updateWorkOrder(woId, { status: 'COMPLETED' })
   ↓
-2. AreaDO.updateWorkOrder():
+2. Area.updateWorkOrder():
    - Updates workorder:123 status in storage
    - Gets submitter userId from work order
-   - Gets UserDO stub: userDO = env.USER.get(idFromName(submitterId))
-   - Calls: userDO.broadcastEvent({ type: 'WORK_ORDER_COMPLETED', ... })
+   - Gets User instance: user = env.USER.get(idFromName(submitterId))
+   - Calls: user.broadcastEvent({ type: 'WORK_ORDER_COMPLETED', ... })
   ↓
-3. UserDO.broadcastEvent():
+3. User.broadcastEvent():
    - Sends to all submitter's WebSocket connections
   ↓
 4. User's browser updates work order status instantly
@@ -839,21 +839,21 @@ async function checkPermission(
   unitId: string,
   action: string
 ): Promise<boolean> {
-  // 1. Get UserDO
-  const userDO = env.USER.get(env.USER.idFromName(userId))
-  const unitAccess = await userDO.getUnitAccess()
+  // 1. Get User instance
+  const user = env.USER.get(env.USER.idFromName(userId))
+  const unitAccess = await user.getUnitAccess()
 
   // 2. Check if user has unit access
   const hasAccess = unitAccess.some(ua => ua.unitId === unitId)
   if (!hasAccess) {
     // Check if user is in management team with permissions
-    const teamMemberships = await userDO.getTeamMemberships()
+    const teamMemberships = await user.getTeamMemberships()
 
     for (const membership of teamMemberships) {
-      const teamDO = env.MANAGEMENT_TEAM.get(
+      const team = env.MANAGEMENT_TEAM.get(
         env.MANAGEMENT_TEAM.idFromName(membership.teamId)
       )
-      const areaPermissions = await teamDO.getAreaPermissions(areaId)
+      const areaPermissions = await team.getAreaPermissions(areaId)
 
       if (areaPermissions.permissions.includes(action)) {
         return true // Management team has permission
@@ -884,14 +884,14 @@ compatibility_date = "2025-01-16"
 
 [durable_objects]
 bindings = [
-  { name = "AREA", class_name = "AreaDO" },
-  { name = "MANAGEMENT_TEAM", class_name = "ManagementTeamDO" },
-  { name = "USER", class_name = "UserDO" }
+  { name = "AREA", class_name = "Area" },
+  { name = "MANAGEMENT_TEAM", class_name = "ManagementTeam" },
+  { name = "USER", class_name = "User" }
 ]
 
 [[migrations]]
 tag = "v1"
-new_classes = ["AreaDO", "ManagementTeamDO", "UserDO"]
+new_classes = ["Area", "ManagementTeam", "User"]
 ```
 
 ---
@@ -910,13 +910,13 @@ new_classes = ["AreaDO", "ManagementTeamDO", "UserDO"]
 - Free: 1M requests/month + 1 GB storage
 
 **Example Scaling:**
-- 1000 areas = 1000 Area DOs
-- 50 management teams = 50 Management DOs
-- 10,000 users = 10,000 User DOs
-- Total: 11,050 DOs all auto-scaling independently
+- 1000 areas = 1000 Area instances
+- 50 management teams = 50 ManagementTeam instances
+- 10,000 users = 10,000 User instances
+- Total: 11,050 Durable Objects all auto-scaling independently
 
 ---
 
 **Last Updated:** October 16, 2025
 **Status:** Recommended Architecture
-**Next Steps:** Implement AreaDO, ManagementTeamDO, UserDO classes
+**Next Steps:** Implement Area, ManagementTeam, User classes
