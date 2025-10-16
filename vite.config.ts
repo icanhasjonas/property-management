@@ -94,6 +94,12 @@ export default defineConfig({
         target: "http://localhost:8787",
         changeOrigin: true,
       },
+      "/graphql": {
+        target: "https://app.maleebeach.com",
+        changeOrigin: true,
+        secure: true,
+        ws: true, // Enable WebSocket proxying for subscriptions
+      },
     },
   },
   preview: {

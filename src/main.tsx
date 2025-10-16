@@ -1,7 +1,9 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { RouterProvider } from 'react-router-dom'
+import { Provider as URQLProvider } from 'urql'
 import { router } from './router'
+import { graphqlClient } from './lib/graphql-client'
 import { AppErrorBoundary } from './components/ui/error-boundary'
 import { ThemeProvider } from './components/theme-provider'
 import debug from 'debug'
@@ -32,10 +34,12 @@ if (typeof window !== 'undefined') {
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
 	<React.StrictMode>
-		<ThemeProvider defaultTheme="light" storageKey="malee-ui-theme">
-			<AppErrorBoundary>
-				<RouterProvider router={router} />
-			</AppErrorBoundary>
-		</ThemeProvider>
+		<URQLProvider value={graphqlClient}>
+			<ThemeProvider defaultTheme="light" storageKey="malee-ui-theme">
+				<AppErrorBoundary>
+					<RouterProvider router={router} />
+				</AppErrorBoundary>
+			</ThemeProvider>
+		</URQLProvider>
 	</React.StrictMode>
 )
