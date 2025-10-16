@@ -41,6 +41,11 @@ name = "MANAGEMENT_TEAM"
 class_name = "ManagementTeam"
 script_name = "malee-dashboard"
 
+# Durable Objects Migrations
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Area", "User", "ManagementTeam"]
+
 [vars]
 ENVIRONMENT = "production"
 JWT_SECRET = "your-super-secret-jwt-key-here"
