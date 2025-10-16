@@ -174,7 +174,8 @@ app.all('/graphql', async (c) => {
 		const response = await legacyYoga.fetch(c.req.raw, {
 			tenant,
 			user,
-			db: c.env.D1_MAIN
+			db: c.env.D1_MAIN,
+			env: c.env
 		})
 		return response
 	}
