@@ -1,5 +1,7 @@
 import { ServiceSchedule, ServiceEvent, ServiceAlert } from '@/types'
 
+// Mock Service Schedules
+// GraphQL IDs: service-query-schedules
 export const mockServiceSchedules: ServiceSchedule[] = [
 	{
 		id: 'schedule-1',
@@ -43,6 +45,8 @@ export const mockServiceSchedules: ServiceSchedule[] = [
 	}
 ]
 
+// Mock Service Events
+// GraphQL IDs: service-query-events, service-mutation-rate-event
 export const mockServiceEvents: ServiceEvent[] = [
 	{
 		id: 'event-1',
@@ -103,6 +107,8 @@ export const mockServiceEvents: ServiceEvent[] = [
 	}
 ]
 
+// Mock Service Alerts
+// GraphQL IDs: (used in service dashboard, no direct query yet)
 export const mockServiceAlerts: ServiceAlert[] = [
 	{
 		id: 'alert-1',

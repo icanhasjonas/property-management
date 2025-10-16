@@ -1,5 +1,7 @@
 import { Service, ServiceTier, PropertyService, PropertyType } from '@/types'
 
+// Mock Service Tiers
+// GraphQL IDs: service-query-catalog (nested in services)
 export const mockServiceTiers: ServiceTier[] = [
 	// Pool service tiers
 	{
@@ -247,6 +249,8 @@ const baseServices = [
 	}
 ]
 
+// Mock Services (extended from baseServices)
+// GraphQL IDs: service-query-catalog
 export const mockServices: Service[] = baseServices.map(service => ({
 	...service,
 	// Add admin management fields to all services
@@ -258,6 +262,7 @@ export const mockServices: Service[] = baseServices.map(service => ({
 }))
 
 // Mock property services (current subscriptions)
+// GraphQL IDs: service-query-property-subscriptions, service-mutation-subscribe, service-mutation-unsubscribe
 export const mockPropertyServices: PropertyService[] = [
 	{
 		id: 'ps-1',

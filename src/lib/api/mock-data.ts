@@ -18,6 +18,7 @@ import {
 } from '@/types'
 
 // Mock Users
+// GraphQL IDs: auth-query-current-user, auth-query-user-by-id
 export const mockUsers: User[] = [
 	{
 		id: 'user-1',
@@ -56,6 +57,7 @@ export const mockUsers: User[] = [
 ]
 
 // Mock Authentication Methods
+// GraphQL IDs: auth-query-user-auth-methods, auth-mutation-passkey-register, auth-mutation-oauth-authenticate
 export const mockAuthMethods: UserAuthentication[] = [
 	{
 		id: 'auth-1',
@@ -77,6 +79,7 @@ export const mockAuthMethods: UserAuthentication[] = [
 ]
 
 // Mock Properties
+// GraphQL IDs: property-query-list, property-query-by-id, property-mutation-update
 export const mockProperties: Property[] = [
 	{
 		id: 'E9',
@@ -198,6 +201,7 @@ export const mockProperties: Property[] = [
 ]
 
 // Mock Services
+// GraphQL IDs: service-query-catalog
 export const mockServices: Service[] = [
 	{
 		id: 'svc-1',
@@ -304,6 +308,7 @@ export const mockServices: Service[] = [
 ]
 
 // Mock Property Services
+// GraphQL IDs: service-query-property-subscriptions, service-mutation-subscribe, service-mutation-unsubscribe
 export const mockPropertyServices: PropertyService[] = [
 	{
 		id: 'ps-1',
@@ -340,6 +345,7 @@ export const mockPropertyServices: PropertyService[] = [
 ]
 
 // Mock Work Orders
+// GraphQL IDs: workorder-query-list, workorder-query-by-id, workorder-mutation-create, workorder-mutation-update-status
 export const mockWorkOrders: WorkOrder[] = [
 	{
 		id: 'wo-1',
@@ -385,6 +391,7 @@ export const mockWorkOrders: WorkOrder[] = [
 ]
 
 // Mock Invoices
+// GraphQL IDs: invoice-query-list, invoice-query-by-id, invoice-mutation-mark-paid
 export const mockInvoices: Invoice[] = [
 	{
 		id: 'inv-1',
@@ -444,6 +451,7 @@ export const mockInvoices: Invoice[] = [
 ]
 
 // Mock Contracts
+// GraphQL IDs: contract-query-list, contract-query-by-id, contract-mutation-create, contract-mutation-update
 export const mockContracts: Contract[] = [
 	// EXPIRED CONTRACT
 	{
@@ -587,6 +595,7 @@ export const mockContracts: Contract[] = [
 ]
 
 // Mock Warranties
+// GraphQL IDs: warranty-query-list, warranty-query-by-id, warranty-mutation-create, warranty-mutation-file-claim
 export const mockWarranties: Warranty[] = [
 	{
 		id: 'warranty-1',
@@ -898,6 +907,7 @@ export const mockWarranties: Warranty[] = [
 ]
 
 // Mock Assets
+// GraphQL IDs: asset-query-list, asset-query-by-id, asset-mutation-create, asset-mutation-add-service-record, asset-mutation-add-common-issue
 export const mockAssets: Asset[] = [
 	{
 		id: 'asset-1',
@@ -1482,6 +1492,7 @@ export const mockAssets: Asset[] = [
 ]
 
 // Mock Vendors
+// GraphQL IDs: vendor-query-list, vendor-query-by-id, vendor-mutation-create, vendor-mutation-submit-review
 export const mockVendors: Vendor[] = [
 	// REGISTERED VENDORS (Global)
 	{
@@ -1941,6 +1952,7 @@ export const mockVendors: Vendor[] = [
 ]
 
 // Mock Announcements
+// GraphQL IDs: announcement-query-list, announcement-query-by-id, announcement-mutation-create, announcement-mutation-mark-read
 export const mockAnnouncements: Announcement[] = [
 	{
 		id: 'ann-1',
@@ -1972,6 +1984,7 @@ export const mockAnnouncements: Announcement[] = [
 ]
 
 // Mock Projects
+// GraphQL IDs: project-query-list, project-query-by-id, project-mutation-create, project-mutation-add-task, project-mutation-update-task
 export const mockProjects: Project[] = [
 	{
 		id: 'proj-1',
@@ -2545,6 +2558,7 @@ export const mockProjects: Project[] = [
 ]
 
 // Mock Quotations
+// GraphQL IDs: quotation-query-by-id, quotation-mutation-create, quotation-mutation-update-status
 export const mockQuotations: ProjectQuotation[] = [
 	{
 		id: 'quot-1',
