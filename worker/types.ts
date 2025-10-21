@@ -87,6 +87,11 @@ export interface JWTPayload {
 	exp: number // Expires at
 }
 
+// Rate Limiter binding interface
+export interface RateLimiter {
+	limit(options: { key: string }): Promise<{ success: boolean }>
+}
+
 // Environment variables
 export interface Env {
 	// Database bindings
@@ -98,6 +103,11 @@ export interface Env {
 	USER: DurableObjectNamespace
 	MANAGEMENT_TEAM: DurableObjectNamespace
 	GLOBAL: DurableObjectNamespace
+
+	// Rate Limiter bindings
+	GRAPHQL_RATE_LIMITER: RateLimiter
+	AUTH_IDENTIFIER_RATE_LIMITER: RateLimiter
+	AUTH_IP_RATE_LIMITER: RateLimiter
 
 	// Assets binding for static files
 	ASSETS?: Fetcher

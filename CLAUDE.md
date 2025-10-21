@@ -401,6 +401,217 @@ Security measures implemented:
 - **HTTPS Only**: All communication encrypted
 - **CSP Headers**: Content Security Policy headers configured
 - **XSS Prevention**: Input sanitization and output encoding
+- **Rate Limiting**: Cloudflare native rate limiting API protecting all endpoints (see below)
+
+## Rate Limiting System
+
+The application uses **Cloudflare's native Rate Limiting API** (GA as of September 2025) to protect against abuse and brute force attacks. This provides zero-latency, memcached-backed rate limiting at the edge.
+
+### Configuration (`wrangler.toml`)
+
+Three rate limiter bindings are configured:
+
+```toml
+# GraphQL API - per authenticated user (via JWT sub claim)
+[[unsafe.bindings]]
+name = "GRAPHQL_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1001"
+simple = { limit = 100, period = 60 }  # 100 requests per 60 seconds
+
+# Auth - per email/userId (primary defense against account targeting)
+[[unsafe.bindings]]
+name = "AUTH_IDENTIFIER_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1002"
+simple = { limit = 5, period = 300 }  # 5 attempts per 5 minutes
+
+# Auth - per IP (secondary defense, loose to avoid false positives)
+[[unsafe.bindings]]
+name = "AUTH_IP_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1003"
+simple = { limit = 50, period = 60 }  # 50 requests per 60 seconds
+```
+
+### Protected Endpoints
+
+#### 1. GraphQL API (`/api/graphql`)
+- **Key**: `graphql:user:{userId}` (from JWT `sub` claim)
+- **Limit**: 100 requests per 60 seconds per user
+- **Scope**: Per-user (requires authentication)
+- **Why**: Prevents abuse of expensive GraphQL queries and protects backend resources
+
+**Implementation** (`worker.ts:76-104`):
+```typescript
+app.use('/api/graphql', async (c, next) => {
+	const user = c.get('user')
+	if (!user) {
+		return c.json({ error: 'Authentication required for GraphQL API' }, 401)
+	}
+
+	const rateLimitKey = `graphql:user:${user.id}`
+	const { success } = await c.env.GRAPHQL_RATE_LIMITER.limit({ key: rateLimitKey })
+
+	if (!success) {
+		const response = c.json({ error: 'Rate limit exceeded. Too many GraphQL requests.', retryAfter: 60 }, 429)
+		response.headers.set('Retry-After', '60')
+		return response
+	}
+
+	await next()
+})
+```
+
+#### 2. Authentication Endpoints
+**Dual-layer rate limiting** on all auth endpoints following Cloudflare best practices:
+
+##### Primary Defense: Per-Identifier (email/userId/credentialId)
+- **Key Format**:
+  - Login: `auth:email:{email}`
+  - Passkey: `auth:credential:{credentialId}`
+  - Refresh: `auth:refresh:{userId}`
+- **Limit**: 5 attempts per 5 minutes (300 seconds)
+- **Why**: Prevents targeted attacks on specific accounts without false positives from shared IPs
+
+##### Secondary Defense: Per-IP
+- **Key Format**: `auth:ip:{CF-Connecting-IP}`
+- **Limit**: 50 requests per 60 seconds (LOOSE - to avoid blocking shared IPs)
+- **Why**:
+  - Catches distributed attacks rotating through email addresses
+  - Per Cloudflare recommendations: "Many users may share a single IP, especially on mobile networks or when using privacy-enabling proxies"
+  - Set very high to avoid false positives while still providing secondary protection
+
+**Protected Endpoints**:
+- `POST /api/auth/login` - Email/password authentication
+- `POST /api/auth/passkey` - Passkey authentication
+- `POST /api/auth/refresh` - JWT token refresh
+
+**Example Implementation Pattern** (`worker.ts:165-221`):
+```typescript
+app.post('/api/auth/login', async (c) => {
+	const { email, password } = await c.req.json()
+
+	// PRIMARY: Per-email rate limiting
+	const emailKey = `auth:email:${email.toLowerCase()}`
+	const { success: emailRateLimitOk } = await c.env.AUTH_IDENTIFIER_RATE_LIMITER.limit({ key: emailKey })
+	if (!emailRateLimitOk) {
+		const response = c.json({
+			error: 'Too many login attempts for this email address. Please try again in 5 minutes.',
+			retryAfter: 300
+		}, 429)
+		response.headers.set('Retry-After', '300')
+		return response
+	}
+
+	// SECONDARY: Per-IP rate limiting (loose limit)
+	const ip = c.req.header('CF-Connecting-IP') || 'unknown'
+	const ipKey = `auth:ip:${ip}`
+	const { success: ipRateLimitOk } = await c.env.AUTH_IP_RATE_LIMITER.limit({ key: ipKey })
+	if (!ipRateLimitOk) {
+		const response = c.json({
+			error: 'Too many authentication requests from your network. Please try again in 1 minute.',
+			retryAfter: 60
+		}, 429)
+		response.headers.set('Retry-After', '60')
+		return response
+	}
+
+	// Continue with authentication...
+})
+```
+
+### Rate Limiting Strategy
+
+#### Why Identifier-First (Not IP-First)
+Following Cloudflare's official guidance:
+> "It is not recommended to use IP addresses or locations (regions or countries), since these can be shared by many users in many valid cases, and you may find yourself unintentionally rate limiting a wider group of users than you intended."
+
+**Common Shared IP Scenarios**:
+- 📱 Mobile networks (thousands of users per IP)
+- 🔒 Privacy proxies (iCloud Private Relay, VPNs)
+- 🏢 Corporate networks (entire companies behind one IP)
+- 🌍 CGNAT (Carrier-Grade NAT - entire neighborhoods share one IP)
+
+**Solution**: Use user-specific identifiers as primary rate limit key:
+- ✅ Email address (login)
+- ✅ Credential ID (passkey authentication)
+- ✅ User ID (token refresh, GraphQL)
+
+IP-based limiting is only a **secondary defense** with very loose limits.
+
+### HTTP Headers
+
+All rate-limited responses include standard `Retry-After` header (in seconds):
+- GraphQL: `Retry-After: 60`
+- Auth (identifier): `Retry-After: 300`
+- Auth (IP): `Retry-After: 60`
+
+**Note**: Cloudflare's native Rate Limiting API returns only `{ success: boolean }`, so `X-RateLimit-Limit` and `X-RateLimit-Remaining` headers are not available (these require state tracking which would negate the performance benefits).
+
+### Performance Characteristics
+
+- **Latency**: <1ms (memcached-backed at edge)
+- **Throughput**: Handles extreme scale automatically
+- **Geographic Distribution**: Per-location counters (not globally coordinated)
+- **No Overhead**: Zero impact on Worker execution time
+
+### Migration from Durable Objects
+
+The application previously used a custom Durable Objects-based rate limiter for token refresh (10 refreshes per 5 minutes via Global DO). This has been **replaced** with the native Rate Limiting API for:
+- ✅ Better performance (<1ms vs ~5-15ms)
+- ✅ Zero maintenance overhead
+- ✅ Official Cloudflare support (GA status)
+- ✅ Consistent pattern across all endpoints
+
+**Removed Code**:
+- `Global.canRefreshToken()` - Removed from `worker/durable-objects/global.ts`
+- `Global.recordTokenRefresh()` - Removed from `worker/durable-objects/global.ts`
+- Rate limit check in `refreshUserToken()` - Removed from `worker/auth.ts:205-216`
+
+### Adding Rate Limiting to New Endpoints
+
+To add rate limiting to a new endpoint:
+
+1. **Choose appropriate rate limiter binding**:
+   - User-specific operations: `GRAPHQL_RATE_LIMITER` or `AUTH_IDENTIFIER_RATE_LIMITER`
+   - Authentication flows: `AUTH_IDENTIFIER_RATE_LIMITER` (primary) + `AUTH_IP_RATE_LIMITER` (secondary)
+
+2. **Generate unique key**: Use user identifier, not IP
+   ```typescript
+   const key = `namespace:type:${identifier}`
+   // Examples:
+   // - graphql:user:${userId}
+   // - auth:email:${email}
+   // - api:operation:${userId}
+   ```
+
+3. **Check rate limit**:
+   ```typescript
+   const { success } = await c.env.RATE_LIMITER_NAME.limit({ key })
+   if (!success) {
+   	const response = c.json({ error: 'Rate limit exceeded', retryAfter: SECONDS }, 429)
+   	response.headers.set('Retry-After', SECONDS.toString())
+   	return response
+   }
+   ```
+
+4. **Add new binding to `wrangler.toml`** if needed:
+   ```toml
+   [[unsafe.bindings]]
+   name = "NEW_RATE_LIMITER"
+   type = "ratelimit"
+   namespace_id = "UNIQUE_ID"
+   simple = { limit = X, period = Y }
+   ```
+
+5. **Update TypeScript types** in `worker/types.ts`:
+   ```typescript
+   export interface Env {
+   	// ...
+   	NEW_RATE_LIMITER: RateLimiter
+   }
+   ```
 
 ## Important Notes
 

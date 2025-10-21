@@ -55,6 +55,31 @@ new_sqlite_classes = ["Area", "User", "ManagementTeam"]
 tag = "v2"
 new_sqlite_classes = ["Global"]
 
+# Rate Limiting Bindings
+# GraphQL API - per authenticated user (via JWT sub claim)
+[[unsafe.bindings]]
+name = "GRAPHQL_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1001"
+# 100 requests per 60 seconds per user
+simple = { limit = 100, period = 60 }
+
+# Auth - per email/userId (primary defense against account targeting)
+[[unsafe.bindings]]
+name = "AUTH_IDENTIFIER_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1002"
+# 5 login attempts per 5 minutes per email/userId
+simple = { limit = 5, period = 300 }
+
+# Auth - per IP (secondary defense, very loose to avoid false positives)
+[[unsafe.bindings]]
+name = "AUTH_IP_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1003"
+# 50 requests per 60 seconds per IP (loose limit for shared IPs)
+simple = { limit = 50, period = 60 }
+
 [vars]
 ENVIRONMENT = "production"
 JWT_SECRET = "your-super-secret-jwt-key-here"

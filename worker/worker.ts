@@ -73,6 +73,38 @@ app.use('*', async (c, next) => {
 	await next()
 })
 
+/**
+ * === RATE LIMITING MIDDLEWARE: GraphQL API ===
+ * Per-user rate limiting using JWT sub claim (userId)
+ * Limit: 100 requests per 60 seconds per authenticated user
+ */
+app.use('/api/graphql', async (c, next) => {
+	const user = c.get('user')
+
+	if (!user) {
+		// Unauthenticated GraphQL requests not allowed
+		return c.json({ error: 'Authentication required for GraphQL API' }, 401)
+	}
+
+	// Rate limit per userId (from JWT sub claim)
+	const rateLimitKey = `graphql:user:${user.id}`
+	const { success } = await c.env.GRAPHQL_RATE_LIMITER.limit({ key: rateLimitKey })
+
+	if (!success) {
+		const response = c.json(
+			{
+				error: 'Rate limit exceeded. Too many GraphQL requests.',
+				retryAfter: 60 // Try again in 60 seconds
+			},
+			429
+		)
+		response.headers.set('Retry-After', '60')
+		return response
+	}
+
+	await next()
+})
+
 // Legacy GraphQL schema for fallback
 const legacySchema = makeExecutableSchema({
 	typeDefs,
@@ -142,6 +174,41 @@ app.post('/api/auth/login', async (c) => {
 			return c.json({ error: 'Email and password are required' }, 400)
 		}
 
+		// === RATE LIMITING: Per-email (primary defense) ===
+		const emailKey = `auth:email:${email.toLowerCase()}`
+		const { success: emailRateLimitOk } = await c.env.AUTH_IDENTIFIER_RATE_LIMITER.limit({
+			key: emailKey
+		})
+
+		if (!emailRateLimitOk) {
+			const response = c.json(
+				{
+					error: 'Too many login attempts for this email address. Please try again in 5 minutes.',
+					retryAfter: 300
+				},
+				429
+			)
+			response.headers.set('Retry-After', '300')
+			return response
+		}
+
+		// === RATE LIMITING: Per-IP (secondary defense) ===
+		const ip = c.req.header('CF-Connecting-IP') || 'unknown'
+		const ipKey = `auth:ip:${ip}`
+		const { success: ipRateLimitOk } = await c.env.AUTH_IP_RATE_LIMITER.limit({ key: ipKey })
+
+		if (!ipRateLimitOk) {
+			const response = c.json(
+				{
+					error: 'Too many authentication requests from your network. Please try again in 1 minute.',
+					retryAfter: 60
+				},
+				429
+			)
+			response.headers.set('Retry-After', '60')
+			return response
+		}
+
 		const result = await loginWithEmail(email, password, c.env)
 
 		if (!result) {
@@ -167,6 +234,41 @@ app.post('/api/auth/passkey', async (c) => {
 
 		if (!credentialId) {
 			return c.json({ error: 'Credential ID is required' }, 400)
+		}
+
+		// === RATE LIMITING: Per-credentialId (primary defense) ===
+		const credKey = `auth:credential:${credentialId}`
+		const { success: credRateLimitOk } = await c.env.AUTH_IDENTIFIER_RATE_LIMITER.limit({
+			key: credKey
+		})
+
+		if (!credRateLimitOk) {
+			const response = c.json(
+				{
+					error: 'Too many authentication attempts for this credential. Please try again in 5 minutes.',
+					retryAfter: 300
+				},
+				429
+			)
+			response.headers.set('Retry-After', '300')
+			return response
+		}
+
+		// === RATE LIMITING: Per-IP (secondary defense) ===
+		const ip = c.req.header('CF-Connecting-IP') || 'unknown'
+		const ipKey = `auth:ip:${ip}`
+		const { success: ipRateLimitOk } = await c.env.AUTH_IP_RATE_LIMITER.limit({ key: ipKey })
+
+		if (!ipRateLimitOk) {
+			const response = c.json(
+				{
+					error: 'Too many authentication requests from your network. Please try again in 1 minute.',
+					retryAfter: 60
+				},
+				429
+			)
+			response.headers.set('Retry-After', '60')
+			return response
 		}
 
 		const result = await authenticateWithPasskey(credentialId, c.env)
@@ -200,7 +302,42 @@ app.post('/api/auth/refresh', async (c) => {
 			return c.json({ error: 'Invalid or expired token' }, 401)
 		}
 
-		// Refresh token with rate limiting
+		// === RATE LIMITING: Per-userId (primary defense) ===
+		const userKey = `auth:refresh:${payload.sub}`
+		const { success: userRateLimitOk } = await c.env.AUTH_IDENTIFIER_RATE_LIMITER.limit({
+			key: userKey
+		})
+
+		if (!userRateLimitOk) {
+			const response = c.json(
+				{
+					error: 'Too many token refresh attempts. Please try again in 5 minutes.',
+					retryAfter: 300
+				},
+				429
+			)
+			response.headers.set('Retry-After', '300')
+			return response
+		}
+
+		// === RATE LIMITING: Per-IP (secondary defense) ===
+		const ip = c.req.header('CF-Connecting-IP') || 'unknown'
+		const ipKey = `auth:ip:${ip}`
+		const { success: ipRateLimitOk } = await c.env.AUTH_IP_RATE_LIMITER.limit({ key: ipKey })
+
+		if (!ipRateLimitOk) {
+			const response = c.json(
+				{
+					error: 'Too many authentication requests from your network. Please try again in 1 minute.',
+					retryAfter: 60
+				},
+				429
+			)
+			response.headers.set('Retry-After', '60')
+			return response
+		}
+
+		// Generate new token (without old DO-based rate limiting)
 		const result = await refreshUserToken(payload.sub, c.env, token)
 
 		return c.json({
@@ -209,12 +346,6 @@ app.post('/api/auth/refresh', async (c) => {
 		})
 	} catch (error: any) {
 		console.error('Token refresh error:', error)
-
-		// Rate limit error
-		if (error.message && error.message.includes('Rate limit')) {
-			return c.json({ error: error.message }, 429)
-		}
-
 		return c.json({ error: 'Token refresh failed' }, 500)
 	}
 })

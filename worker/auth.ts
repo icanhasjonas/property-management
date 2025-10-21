@@ -202,18 +202,8 @@ export async function refreshUserToken(
 	env: Env,
 	currentToken?: string
 ): Promise<{ token: string; expiresIn: number }> {
-	// Check rate limit via Global DO
-	const globalDO = getGlobalDO(env)
-	const rateLimitCheck = await globalDO.canRefreshToken(userId)
-
-	if (!rateLimitCheck.allowed) {
-		throw new Error(
-			`Rate limit exceeded. Try again in ${rateLimitCheck.retryAfter} seconds.`
-		)
-	}
-
-	// Record refresh
-	await globalDO.recordTokenRefresh(userId)
+	// NOTE: Rate limiting now handled by native Cloudflare Rate Limiting API
+	// in the /api/auth/refresh endpoint (worker.ts)
 
 	// Determine expiration based on original token or default
 	let expiresInSeconds = 7 * 24 * 60 * 60 // 7 days default
