@@ -9,3 +9,5 @@ node_modules/
 .*.mcp.json
 *.mcp.json
 .build/
+.chunkhound/
+.chunkhound.json
