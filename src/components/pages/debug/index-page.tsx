@@ -1,5 +1,5 @@
 import { Bug, Code, FileCode, Loader2, Wrench } from 'lucide-react'
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { SmoothLink } from '@/components/navigation/smooth-link'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -136,22 +136,26 @@ export default function DebugIndexPage() {
 				</CardHeader>
 				<CardContent>
 					<div className="space-y-2">
-						<button onClick={() => console.clear()} className="text-sm text-blue-600 hover:underline">
+						<button type="button" onClick={() => console.clear()} className="text-sm text-blue-600 hover:underline">
 							Clear Console
 						</button>
 						<button
+							type="button"
 							onClick={() => console.log('Current route:', window.location.pathname)}
 							className="text-sm text-blue-600 hover:underline block"
 						>
 							Log Current Route
 						</button>
 						<button
+							type="button"
+							// biome-ignore lint/suspicious/noExplicitAny: Debug page - accessing global window object for debugging
 							onClick={() => console.log('App store state:', (window as any).appStore?.getState?.())}
 							className="text-sm text-blue-600 hover:underline block"
 						>
 							Log App Store State
 						</button>
 						<button
+							type="button"
 							onClick={() => console.log('Environment:', import.meta.env)}
 							className="text-sm text-blue-600 hover:underline block"
 						>

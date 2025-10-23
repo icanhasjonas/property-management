@@ -26,6 +26,7 @@ import { cn } from '@/lib/utils'
 import type { CalendarEvent, CalendarEventCategory, CalendarViewMode } from '@/types'
 
 // Category configuration with colors and icons
+// biome-ignore lint/suspicious/noExplicitAny: Lucide React icons don't export a specific icon type
 const categoryConfig: Record<CalendarEventCategory, { label: string; icon: any; color: string; bgColor: string }> = {
 	task_due: {
 		label: 'Task Due',
@@ -143,7 +144,7 @@ export default function CalendarPage() {
 
 	// Get events for a specific day
 	function getEventsForDay(day: number): CalendarEvent[] {
-		const dayDate = new Date(currentYear, currentMonth, day)
+		const _dayDate = new Date(currentYear, currentMonth, day)
 		return calendarEvents.filter(event => {
 			const eventDate = new Date(event.date)
 			return (
@@ -290,9 +291,10 @@ export default function CalendarPage() {
 
 							{/* Calendar Grid */}
 							<div className="grid grid-cols-7 gap-2">
-								{calendarDays.map((day, index) => {
+								{calendarDays.map((day, dayIndex) => {
 									if (day === null) {
-										return <div key={`empty-${index}`} className="aspect-square" />
+										// biome-ignore lint/suspicious/noArrayIndexKey: Empty calendar cells are static placeholders with unique compound keys (year-month-index)
+										return <div key={`empty-${currentYear}-${currentMonth}-${dayIndex}`} className="aspect-square" />
 									}
 
 									const dayEvents = getEventsForDay(day)

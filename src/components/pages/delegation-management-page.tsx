@@ -1,5 +1,5 @@
 import { AlertTriangle, CheckCircle, Clock, Eye, Plus, Shield, Users, XCircle } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useId, useState } from 'react'
 import { toast } from 'sonner'
 import {
 	type Delegation,
@@ -30,6 +30,157 @@ interface CreateDelegationData {
 	notes?: string
 }
 
+// Helper functions - moved to module level for performance
+function getDelegationTypeIcon(type: DelegationType) {
+	switch (type) {
+		case 'family':
+			return <Users className="h-4 w-4" />
+		case 'agent':
+			return <Shield className="h-4 w-4" />
+		case 'temporary':
+			return <Clock className="h-4 w-4" />
+	}
+}
+
+function getDelegationTypeColor(type: DelegationType) {
+	switch (type) {
+		case 'family':
+			return 'bg-blue-100 text-blue-800'
+		case 'agent':
+			return 'bg-green-100 text-green-800'
+		case 'temporary':
+			return 'bg-orange-100 text-orange-800'
+	}
+}
+
+function getStatusIcon(status: DelegationStatus) {
+	switch (status) {
+		case 'active':
+			return <CheckCircle className="h-4 w-4 text-green-600" />
+		case 'pending':
+			return <Clock className="h-4 w-4 text-yellow-600" />
+		case 'expired':
+		case 'revoked':
+			return <XCircle className="h-4 w-4 text-red-600" />
+	}
+}
+
+function getStatusColor(status: DelegationStatus) {
+	switch (status) {
+		case 'active':
+			return 'bg-green-100 text-green-800'
+		case 'pending':
+			return 'bg-yellow-100 text-yellow-800'
+		case 'expired':
+			return 'bg-gray-100 text-gray-800'
+		case 'revoked':
+			return 'bg-red-100 text-red-800'
+	}
+}
+
+function isExpiring(delegation: Delegation): boolean {
+	if (!delegation.endDate) return false
+	const daysUntilExpiry = Math.ceil((delegation.endDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+	return daysUntilExpiry <= 7 && daysUntilExpiry > 0
+}
+
+// DelegationCard component - moved to module level to prevent recreation on every render
+function DelegationCard({
+	delegation,
+	onRevoke,
+}: {
+	delegation: Delegation
+	onRevoke: (delegationId: string, delegatedToName: string) => void
+}) {
+	const isExpiringWarning = isExpiring(delegation)
+
+	return (
+		<Card className={isExpiringWarning ? 'border-orange-200 bg-orange-50/30' : ''}>
+			<CardHeader className="pb-3">
+				<div className="flex items-start justify-between">
+					<div className="space-y-2">
+						<div className="flex items-center gap-2">
+							<CardTitle className="text-lg">{delegation.delegatedToName}</CardTitle>
+							{getStatusIcon(delegation.status)}
+						</div>
+						<div className="flex items-center gap-2">
+							<Badge className={getDelegationTypeColor(delegation.delegationType)}>
+								{getDelegationTypeIcon(delegation.delegationType)}
+								<span className="ml-1 capitalize">{delegation.delegationType}</span>
+							</Badge>
+							<Badge variant="outline" className={getStatusColor(delegation.status)}>
+								{delegation.status}
+							</Badge>
+							{isExpiringWarning && (
+								<Badge variant="outline" className="bg-orange-100 text-orange-800">
+									<AlertTriangle className="h-3 w-3 mr-1" />
+									Expiring Soon
+								</Badge>
+							)}
+						</div>
+					</div>
+					<div className="text-right text-xs text-muted-foreground">
+						<div>Property: {delegation.propertyId}</div>
+						<div>Since: {delegation.startDate.toLocaleDateString()}</div>
+						{delegation.endDate && <div>Until: {delegation.endDate.toLocaleDateString()}</div>}
+					</div>
+				</div>
+			</CardHeader>
+			<CardContent className="space-y-3">
+				<div>
+					<p className="text-sm font-medium mb-1">Contact</p>
+					<p className="text-sm text-muted-foreground">{delegation.delegatedToEmail}</p>
+				</div>
+
+				<div>
+					<p className="text-sm font-medium mb-1">Permissions</p>
+					<div className="flex flex-wrap gap-1">
+						{delegation.permissions.map(permission => (
+							<Badge key={permission} variant="outline" className="text-xs">
+								{permission.replace('_', ' ')}
+							</Badge>
+						))}
+					</div>
+				</div>
+
+				{delegation.notes && (
+					<div>
+						<p className="text-sm font-medium mb-1">Notes</p>
+						<p className="text-sm text-muted-foreground">{delegation.notes}</p>
+					</div>
+				)}
+
+				{delegation.lastAccessedAt && (
+					<div className="text-xs text-muted-foreground">
+						Last accessed: {delegation.lastAccessedAt.toLocaleDateString()}
+					</div>
+				)}
+			</CardContent>
+			{delegation.status === 'active' && (
+				<CardFooter className="pt-0">
+					<div className="flex gap-2 w-full">
+						<Button
+							variant="outline"
+							size="sm"
+							onClick={() => {
+								// TODO: Implement edit delegation
+								console.log('Edit delegation:', delegation.id)
+							}}
+						>
+							<Eye className="h-4 w-4 mr-1" />
+							View Details
+						</Button>
+						<Button variant="destructive" size="sm" onClick={() => onRevoke(delegation.id, delegation.delegatedToName)}>
+							<XCircle className="h-4 w-4 mr-1" />
+							Revoke Access
+						</Button>
+					</div>
+				</CardFooter>
+			)}
+		</Card>
+	)
+}
+
 export default function DelegationManagementPage() {
 	const [delegations, setDelegations] = useState<Delegation[]>([])
 	const [templates, setTemplates] = useState<DelegationTemplate[]>([])
@@ -48,6 +199,13 @@ export default function DelegationManagementPage() {
 		templateId: '',
 		hasEndDate: false,
 	})
+
+	// Generate unique IDs for form fields
+	const emailId = useId()
+	const nameId = useId()
+	const hasEndDateId = useId()
+	const endDateId = useId()
+	const notesId = useId()
 
 	const loadData = useCallback(
 		async function loadData() {
@@ -129,153 +287,6 @@ export default function DelegationManagementPage() {
 		}
 	}
 
-	function getDelegationTypeIcon(type: DelegationType) {
-		switch (type) {
-			case 'family':
-				return <Users className="h-4 w-4" />
-			case 'agent':
-				return <Shield className="h-4 w-4" />
-			case 'temporary':
-				return <Clock className="h-4 w-4" />
-		}
-	}
-
-	function getDelegationTypeColor(type: DelegationType) {
-		switch (type) {
-			case 'family':
-				return 'bg-blue-100 text-blue-800'
-			case 'agent':
-				return 'bg-green-100 text-green-800'
-			case 'temporary':
-				return 'bg-orange-100 text-orange-800'
-		}
-	}
-
-	function getStatusIcon(status: DelegationStatus) {
-		switch (status) {
-			case 'active':
-				return <CheckCircle className="h-4 w-4 text-green-600" />
-			case 'pending':
-				return <Clock className="h-4 w-4 text-yellow-600" />
-			case 'expired':
-			case 'revoked':
-				return <XCircle className="h-4 w-4 text-red-600" />
-		}
-	}
-
-	function getStatusColor(status: DelegationStatus) {
-		switch (status) {
-			case 'active':
-				return 'bg-green-100 text-green-800'
-			case 'pending':
-				return 'bg-yellow-100 text-yellow-800'
-			case 'expired':
-				return 'bg-gray-100 text-gray-800'
-			case 'revoked':
-				return 'bg-red-100 text-red-800'
-		}
-	}
-
-	function isExpiring(delegation: Delegation): boolean {
-		if (!delegation.endDate) return false
-		const daysUntilExpiry = Math.ceil((delegation.endDate.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))
-		return daysUntilExpiry <= 7 && daysUntilExpiry > 0
-	}
-
-	function DelegationCard({ delegation }: { delegation: Delegation }) {
-		const isExpiringWarning = isExpiring(delegation)
-
-		return (
-			<Card className={isExpiringWarning ? 'border-orange-200 bg-orange-50/30' : ''}>
-				<CardHeader className="pb-3">
-					<div className="flex items-start justify-between">
-						<div className="space-y-2">
-							<div className="flex items-center gap-2">
-								<CardTitle className="text-lg">{delegation.delegatedToName}</CardTitle>
-								{getStatusIcon(delegation.status)}
-							</div>
-							<div className="flex items-center gap-2">
-								<Badge className={getDelegationTypeColor(delegation.delegationType)}>
-									{getDelegationTypeIcon(delegation.delegationType)}
-									<span className="ml-1 capitalize">{delegation.delegationType}</span>
-								</Badge>
-								<Badge variant="outline" className={getStatusColor(delegation.status)}>
-									{delegation.status}
-								</Badge>
-								{isExpiringWarning && (
-									<Badge variant="outline" className="bg-orange-100 text-orange-800">
-										<AlertTriangle className="h-3 w-3 mr-1" />
-										Expiring Soon
-									</Badge>
-								)}
-							</div>
-						</div>
-						<div className="text-right text-xs text-muted-foreground">
-							<div>Property: {delegation.propertyId}</div>
-							<div>Since: {delegation.startDate.toLocaleDateString()}</div>
-							{delegation.endDate && <div>Until: {delegation.endDate.toLocaleDateString()}</div>}
-						</div>
-					</div>
-				</CardHeader>
-				<CardContent className="space-y-3">
-					<div>
-						<p className="text-sm font-medium mb-1">Contact</p>
-						<p className="text-sm text-muted-foreground">{delegation.delegatedToEmail}</p>
-					</div>
-
-					<div>
-						<p className="text-sm font-medium mb-1">Permissions</p>
-						<div className="flex flex-wrap gap-1">
-							{delegation.permissions.map(permission => (
-								<Badge key={permission} variant="outline" className="text-xs">
-									{permission.replace('_', ' ')}
-								</Badge>
-							))}
-						</div>
-					</div>
-
-					{delegation.notes && (
-						<div>
-							<p className="text-sm font-medium mb-1">Notes</p>
-							<p className="text-sm text-muted-foreground">{delegation.notes}</p>
-						</div>
-					)}
-
-					{delegation.lastAccessedAt && (
-						<div className="text-xs text-muted-foreground">
-							Last accessed: {delegation.lastAccessedAt.toLocaleDateString()}
-						</div>
-					)}
-				</CardContent>
-				{delegation.status === 'active' && (
-					<CardFooter className="pt-0">
-						<div className="flex gap-2 w-full">
-							<Button
-								variant="outline"
-								size="sm"
-								onClick={() => {
-									// TODO: Implement edit delegation
-									console.log('Edit delegation:', delegation.id)
-								}}
-							>
-								<Eye className="h-4 w-4 mr-1" />
-								View Details
-							</Button>
-							<Button
-								variant="destructive"
-								size="sm"
-								onClick={() => handleRevokeDelegation(delegation.id, delegation.delegatedToName)}
-							>
-								<XCircle className="h-4 w-4 mr-1" />
-								Revoke Access
-							</Button>
-						</div>
-					</CardFooter>
-				)}
-			</Card>
-		)
-	}
-
 	const activeDelegations = delegations.filter(d => d.status === 'active')
 	const inactiveDelegations = delegations.filter(d => d.status !== 'active')
 
@@ -306,9 +317,9 @@ export default function DelegationManagementPage() {
 							</DialogHeader>
 							<div className="space-y-4">
 								<div className="space-y-2">
-									<Label htmlFor="email">Email Address</Label>
+									<Label htmlFor={emailId}>Email Address</Label>
 									<Input
-										id="email"
+										id={emailId}
 										type="email"
 										value={formData.delegatedToEmail}
 										onChange={e => setFormData(prev => ({ ...prev, delegatedToEmail: e.target.value }))}
@@ -317,9 +328,9 @@ export default function DelegationManagementPage() {
 								</div>
 
 								<div className="space-y-2">
-									<Label htmlFor="name">Full Name</Label>
+									<Label htmlFor={nameId}>Full Name</Label>
 									<Input
-										id="name"
+										id={nameId}
 										value={formData.delegatedToName}
 										onChange={e => setFormData(prev => ({ ...prev, delegatedToName: e.target.value }))}
 										placeholder="Enter their full name"
@@ -367,7 +378,7 @@ export default function DelegationManagementPage() {
 								<div className="space-y-3">
 									<div className="flex items-center space-x-2">
 										<Switch
-											id="hasEndDate"
+											id={hasEndDateId}
 											checked={formData.hasEndDate}
 											onCheckedChange={checked =>
 												setFormData(prev => ({
@@ -377,14 +388,14 @@ export default function DelegationManagementPage() {
 												}))
 											}
 										/>
-										<Label htmlFor="hasEndDate">Set expiration date</Label>
+										<Label htmlFor={hasEndDateId}>Set expiration date</Label>
 									</div>
 
 									{formData.hasEndDate && (
 										<div className="space-y-2">
-											<Label htmlFor="endDate">Expires On</Label>
+											<Label htmlFor={endDateId}>Expires On</Label>
 											<Input
-												id="endDate"
+												id={endDateId}
 												type="date"
 												value={formData.endDate?.toISOString().split('T')[0] || ''}
 												onChange={e =>
@@ -400,9 +411,9 @@ export default function DelegationManagementPage() {
 								</div>
 
 								<div className="space-y-2">
-									<Label htmlFor="notes">Notes (Optional)</Label>
+									<Label htmlFor={notesId}>Notes (Optional)</Label>
 									<Textarea
-										id="notes"
+										id={notesId}
 										value={formData.notes || ''}
 										onChange={e => setFormData(prev => ({ ...prev, notes: e.target.value }))}
 										placeholder="Add any additional notes or instructions..."
@@ -483,7 +494,7 @@ export default function DelegationManagementPage() {
 							) : (
 								<div className="grid gap-4 md:grid-cols-2">
 									{activeDelegations.map(delegation => (
-										<DelegationCard key={delegation.id} delegation={delegation} />
+										<DelegationCard key={delegation.id} delegation={delegation} onRevoke={handleRevokeDelegation} />
 									))}
 								</div>
 							)}
@@ -500,7 +511,7 @@ export default function DelegationManagementPage() {
 							) : (
 								<div className="grid gap-4 md:grid-cols-2">
 									{inactiveDelegations.map(delegation => (
-										<DelegationCard key={delegation.id} delegation={delegation} />
+										<DelegationCard key={delegation.id} delegation={delegation} onRevoke={handleRevokeDelegation} />
 									))}
 								</div>
 							)}

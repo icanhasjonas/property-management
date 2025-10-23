@@ -95,7 +95,7 @@ export function ContractDetailsModal({ contract, isOpen, onClose }: ContractDeta
 					</div>
 				</DialogHeader>
 
-				{expiryStatus && expiryStatus.urgent && (
+				{expiryStatus?.urgent && (
 					<div
 						className={`p-3 rounded-md border ${
 							expiryStatus.color === 'bg-red-100 text-red-800'
@@ -242,8 +242,11 @@ export function ContractDetailsModal({ contract, isOpen, onClose }: ContractDeta
 								</CardHeader>
 								<CardContent>
 									<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-										{contract.parties.map((party, index) => (
-											<div key={index} className="flex items-center justify-between p-4 border rounded-lg">
+										{contract.parties.map(party => (
+											<div
+												key={`${party.name}-${party.role}`}
+												className="flex items-center justify-between p-4 border rounded-lg"
+											>
 												<div>
 													<p className="font-medium">{party.name}</p>
 													<p className="text-sm text-muted-foreground capitalize">{party.role}</p>
@@ -271,8 +274,8 @@ export function ContractDetailsModal({ contract, isOpen, onClose }: ContractDeta
 											Automatic alerts will be sent at the following intervals before contract expiry:
 										</p>
 										<div className="flex flex-wrap gap-2">
-											{contract.alertBeforeExpiry.map((days, index) => (
-												<Badge key={index} variant="outline">
+											{contract.alertBeforeExpiry.map(days => (
+												<Badge key={days} variant="outline">
 													{days} days before
 												</Badge>
 											))}

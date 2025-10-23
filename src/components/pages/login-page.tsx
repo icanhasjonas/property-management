@@ -67,6 +67,31 @@ export default function LoginPageEnhanced() {
 		return () => clearTimeout(timer)
 	}, [])
 
+	const triggerCinematicTransition = (_successMessage: string, callback: () => void) => {
+		// 🎬 CINEMATIC SEQUENCE START
+		// Stage 1: Fast zoom-out → BLACK (0.8s)
+		// 🎵 Perfect for: Sharp "whoosh" sound effect
+		setIsZoomingOut(true)
+
+		// Stage 2: Show success message on black background (1.5s)
+		// 🎵 Perfect for: Success chime + applause
+		setTimeout(() => {
+			setShowSuccessMessage(true)
+		}, 800) // Wait for faster zoom-out to complete
+
+		// Stage 3: Start fade from black to white background (0.5s)
+		// 🎵 Perfect for: Gentle transition chord
+		setTimeout(() => {
+			setIsFadingToWhite(true)
+		}, 2100) // Show success for 1.3s, then start fade
+
+		// Stage 4: Navigate to dashboard with white background
+		// 🎵 Perfect for: Subtle arrival sound
+		setTimeout(() => {
+			callback()
+		}, 2800) // Total: 0.8s zoom + 1.3s success + 0.5s fade + 0.2s buffer
+	}
+
 	const handleMagicLinkVerification = useCallback(
 		async (token: string) => {
 			setAuthState({ isLoading: true, error: null, success: null, method: 'magic-link' })
@@ -129,7 +154,11 @@ export default function LoginPageEnhanced() {
 				})
 			}
 		},
-		[login, navigate],
+		[
+			login,
+			navigate, // Trigger cinematic transition
+			triggerCinematicTransition,
+		],
 	)
 
 	// Check for magic link token on mount
@@ -155,31 +184,6 @@ export default function LoginPageEnhanced() {
 
 	const resetAuthState = () => {
 		setAuthState({ isLoading: false, error: null, success: null, method: null })
-	}
-
-	const triggerCinematicTransition = (successMessage: string, callback: () => void) => {
-		// 🎬 CINEMATIC SEQUENCE START
-		// Stage 1: Fast zoom-out → BLACK (0.8s)
-		// 🎵 Perfect for: Sharp "whoosh" sound effect
-		setIsZoomingOut(true)
-
-		// Stage 2: Show success message on black background (1.5s)
-		// 🎵 Perfect for: Success chime + applause
-		setTimeout(() => {
-			setShowSuccessMessage(true)
-		}, 800) // Wait for faster zoom-out to complete
-
-		// Stage 3: Start fade from black to white background (0.5s)
-		// 🎵 Perfect for: Gentle transition chord
-		setTimeout(() => {
-			setIsFadingToWhite(true)
-		}, 2100) // Show success for 1.3s, then start fade
-
-		// Stage 4: Navigate to dashboard with white background
-		// 🎵 Perfect for: Subtle arrival sound
-		setTimeout(() => {
-			callback()
-		}, 2800) // Total: 0.8s zoom + 1.3s success + 0.5s fade + 0.2s buffer
 	}
 
 	const handlePasskeyAuth = async () => {

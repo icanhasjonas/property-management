@@ -109,6 +109,7 @@ import poolSalaOcean from '/src/assets/images/gallery/pool-sala-ocean.jpeg?&w=32
 					<p className="text-sm text-muted-foreground">Multiple responsive images in a grid layout</p>
 					<div className="border rounded-lg p-4 bg-muted/10">
 						<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+							{/* biome-ignore lint/suspicious/noArrayIndexKey: Debug page - static gallery images for demonstration */}
 							{galleryImages.map((image, i) => (
 								<Picture
 									key={i}

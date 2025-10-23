@@ -1,5 +1,5 @@
 import { AlertTriangle, CheckCircle, Code, Eye, Shield, XCircle } from 'lucide-react'
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { PermissionDeniedDialog } from '@/components/permissions/permission-denied-dialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -11,6 +11,8 @@ import { evaluatePermission, tracePermissionEvaluation } from '@/lib/permissions
 import { PA } from '@/lib/permissions/parser'
 import type { PermissionType, PolicyAssertion, PolicyContext, UserPermission } from '@/lib/permissions/types'
 
+// biome-ignore lint/suspicious/noExplicitAny: Debug page - type flexibility needed for debugging tools
+// biome-ignore lint/suspicious/noArrayIndexKey: Debug page - static demo data doesn't need stable keys
 export const displayName = 'Debug Permissions Page'
 export const description = 'A page to test and debug the Policy-Based Access Control (PBAC) system'
 export const icon = Shield
@@ -82,7 +84,9 @@ export default function PermissionsDebugPage() {
 	const [selectedPolicy, setSelectedPolicy] = useState<keyof typeof prebuiltPolicies>('Simple Permission')
 	const [customPolicy, setCustomPolicy] = useState('')
 	const [showDialog, setShowDialog] = useState(false)
+	// biome-ignore lint/suspicious/noExplicitAny: Debug page - dynamic evaluation results need flexible typing
 	const [evaluationResult, setEvaluationResult] = useState<any>(null)
+	// biome-ignore lint/suspicious/noExplicitAny: Debug page - dynamic trace results need flexible typing
 	const [traceResult, setTraceResult] = useState<any>(null)
 
 	const currentUserPermissions = selectedUserType === 'admin' ? mockAdminPermissions : mockUserPermissions
@@ -109,7 +113,7 @@ export default function PermissionsDebugPage() {
 		if (customPolicy.trim()) {
 			try {
 				return JSON.parse(customPolicy)
-			} catch (e) {
+			} catch (_e) {
 				return PA.can('can-view-property')
 			}
 		}
@@ -303,6 +307,8 @@ export default function PermissionsDebugPage() {
 									<div>
 										<Label className="text-sm font-medium">Failed Assertions</Label>
 										<div className="space-y-1">
+											{/* biome-ignore lint/suspicious/noExplicitAny: Debug page - dynamic assertion failure structure */}
+											{/* biome-ignore lint/suspicious/noArrayIndexKey: Debug page - static debug output doesn't need stable keys */}
 											{evaluationResult.failedAssertions.map((failure: any, idx: number) => (
 												<div key={idx} className="text-xs p-2 bg-muted rounded">
 													<p className="font-mono text-muted-foreground">{failure.path.join(' → ') || 'root'}</p>
@@ -328,7 +334,8 @@ export default function PermissionsDebugPage() {
 							</CardHeader>
 							<CardContent>
 								<div className="space-y-1">
-									{traceResult.trace.map((step: string, idx: number) => (
+									{/* biome-ignore lint/suspicious/noArrayIndexKey: Debug page - static trace output doesn't need stable keys */}
+								{traceResult.trace.map((step: string, idx: number) => (
 										<div key={idx} className="text-xs font-mono p-1 bg-muted rounded">
 											{step}
 										</div>

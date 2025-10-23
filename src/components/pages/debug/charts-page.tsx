@@ -9,7 +9,6 @@ import {
 	TrendingUp,
 	Zap,
 } from 'lucide-react'
-import React from 'react'
 import {
 	Area,
 	AreaChart,
@@ -45,6 +44,8 @@ import RainbowGradientLineChart from '../../ui/rainbow-gradient-line-chart'
 import IncreaseSizePieChart from '../../ui/sized-pie-chart'
 import UsageChart from '../../ui/usage-chart'
 
+// biome-ignore lint/correctness/useUniqueElementIds: Debug page - hardcoded IDs acceptable for development tools
+// biome-ignore lint/suspicious/noArrayIndexKey: Debug page - static demo data doesn't need stable keys
 // Simple test data
 const testData1 = [
 	{ month: 'Jan', desktop: 186 },
@@ -258,7 +259,8 @@ export default function DebugChartsPage() {
 									fill="#8884d8"
 									dataKey="value"
 								>
-									{pieData.map((entry, index) => (
+									{/* biome-ignore lint/suspicious/noArrayIndexKey: Debug page - static chart cells for demonstration */}
+									{pieData.map((_entry, index) => (
 										<Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
 									))}
 								</Pie>
@@ -334,7 +336,8 @@ export default function DebugChartsPage() {
 						<ChartContainer config={basicConfig} className="h-[300px]">
 							<RadialBarChart cx="50%" cy="50%" innerRadius="10%" outerRadius="80%" data={pieData}>
 								<RadialBar label={{ position: 'insideStart', fill: '#fff' }} background dataKey="value">
-									{pieData.map((entry, index) => (
+									{/* biome-ignore lint/suspicious/noArrayIndexKey: Debug page - static chart cells for demonstration */}
+									{pieData.map((_entry, index) => (
 										<Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
 									))}
 								</RadialBar>

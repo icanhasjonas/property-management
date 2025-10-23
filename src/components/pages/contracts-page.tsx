@@ -27,7 +27,7 @@ import type { Contract, Warranty } from '@/types'
 export default function ContractsPage() {
 	const { currentProperty, isAuthenticated, user } = useAppStore()
 	const [selectedContract, setSelectedContract] = useState<Contract | null>(null)
-	const [selectedWarranty, setSelectedWarranty] = useState<Warranty | null>(null)
+	const [_selectedWarranty, setSelectedWarranty] = useState<Warranty | null>(null)
 
 	const handleDemoLogin = () => {
 		try {
@@ -312,8 +312,8 @@ export default function ContractsPage() {
 												<div>
 													<span className="font-medium text-muted-foreground block mb-2">Parties</span>
 													<div className="flex flex-wrap gap-2">
-														{contract.parties.map((party, index) => (
-															<Badge key={index} variant="secondary" className="text-xs">
+														{contract.parties.map(party => (
+															<Badge key={`${party.name}-${party.role}`} variant="secondary" className="text-xs">
 																{party.name} ({party.role})
 															</Badge>
 														))}
@@ -323,7 +323,7 @@ export default function ContractsPage() {
 
 											{getExpiryStatus(contract) && (
 												<div>
-													<Badge className={getExpiryStatus(contract)!.color}>{getExpiryStatus(contract)!.label}</Badge>
+													<Badge className={getExpiryStatus(contract)?.color}>{getExpiryStatus(contract)?.label}</Badge>
 												</div>
 											)}
 
