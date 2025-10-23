@@ -12,18 +12,18 @@ export interface Delegation {
 	delegatedBy: string // User ID (property owner)
 	delegationType: DelegationType
 	permissions: string[] // Array of permission IDs
-	
+
 	// Time-based validity
 	startDate: Date
 	endDate?: Date // null = permanent
-	
+
 	// Status and lifecycle
 	status: DelegationStatus
 	createdAt: Date
 	lastModifiedAt: Date
 	revokedAt?: Date
 	revokedBy?: string
-	
+
 	// Additional metadata
 	notes?: string
 	lastAccessedAt?: Date
@@ -70,10 +70,7 @@ class DelegationsAPI {
 			id: 'template-agent',
 			name: 'Property Agent',
 			description: 'Full management access for professional property agents',
-			permissions: [
-				'view_property', 'view_invoices', 'view_contracts', 
-				'submit_work_orders', 'modify_services'
-			],
+			permissions: ['view_property', 'view_invoices', 'view_contracts', 'submit_work_orders', 'modify_services'],
 			delegationType: 'agent',
 		},
 		{
@@ -108,8 +105,8 @@ class DelegationsAPI {
 					type: 'created',
 					sentAt: new Date('2024-11-01'),
 					sentTo: ['sarah.johnson@email.com'],
-					content: 'You have been granted access to Villa E9'
-				}
+					content: 'You have been granted access to Villa E9',
+				},
 			],
 		},
 		{
@@ -120,10 +117,7 @@ class DelegationsAPI {
 			delegatedToName: 'Mike Thompson - Ko Lanta Property Management',
 			delegatedBy: 'current-user',
 			delegationType: 'agent',
-			permissions: [
-				'view_property', 'view_invoices', 'view_contracts', 
-				'submit_work_orders', 'modify_services'
-			],
+			permissions: ['view_property', 'view_invoices', 'view_contracts', 'submit_work_orders', 'modify_services'],
 			startDate: new Date('2024-12-01'),
 			endDate: new Date('2025-06-01'),
 			status: 'active',
@@ -136,8 +130,8 @@ class DelegationsAPI {
 					type: 'created',
 					sentAt: new Date('2024-12-01'),
 					sentTo: ['mike.agent@kolanta.com'],
-					content: 'You have been assigned as property agent for Villa E9'
-				}
+					content: 'You have been assigned as property agent for Villa E9',
+				},
 			],
 		},
 		{
@@ -160,14 +154,14 @@ class DelegationsAPI {
 					type: 'created',
 					sentAt: new Date('2024-10-01'),
 					sentTo: ['temp.caretaker@email.com'],
-					content: 'You have temporary access to Property A123'
+					content: 'You have temporary access to Property A123',
 				},
 				{
 					type: 'expired',
 					sentAt: new Date('2024-11-01'),
 					sentTo: ['temp.caretaker@email.com', 'current-user@email.com'],
-					content: 'Temporary access to Property A123 has expired'
-				}
+					content: 'Temporary access to Property A123 has expired',
+				},
 			],
 		},
 	]
@@ -202,22 +196,21 @@ class DelegationsAPI {
 	// API Methods
 	async getDelegations(propertyId?: string): Promise<Delegation[]> {
 		await new Promise(resolve => setTimeout(resolve, 300))
-		
+
 		let delegations = this.mockDelegations
 		if (propertyId) {
 			delegations = delegations.filter(d => d.propertyId === propertyId)
 		}
-		
+
 		return delegations.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
 	}
 
 	async getActiveDelegations(propertyId?: string): Promise<Delegation[]> {
 		const delegations = await this.getDelegations(propertyId)
 		const now = new Date()
-		
-		return delegations.filter(delegation => 
-			delegation.status === 'active' &&
-			(!delegation.endDate || delegation.endDate > now)
+
+		return delegations.filter(
+			delegation => delegation.status === 'active' && (!delegation.endDate || delegation.endDate > now),
 		)
 	}
 
@@ -234,7 +227,7 @@ class DelegationsAPI {
 		customPermissions?: string[],
 		startDate?: Date,
 		endDate?: Date,
-		notes?: string
+		notes?: string,
 	): Promise<Delegation> {
 		await new Promise(resolve => setTimeout(resolve, 500))
 
@@ -263,8 +256,8 @@ class DelegationsAPI {
 					type: 'created',
 					sentAt: new Date(),
 					sentTo: [delegatedToEmail],
-					content: `You have been granted ${template.name.toLowerCase()} access to property ${propertyId}`
-				}
+					content: `You have been granted ${template.name.toLowerCase()} access to property ${propertyId}`,
+				},
 			],
 		}
 
@@ -277,10 +270,10 @@ class DelegationsAPI {
 			action: 'created',
 			performedBy: 'current-user',
 			performedAt: new Date(),
-			details: { 
-				templateId, 
+			details: {
+				templateId,
 				delegationType: template.delegationType,
-				permissions: newDelegation.permissions 
+				permissions: newDelegation.permissions,
 			},
 		})
 
@@ -289,7 +282,7 @@ class DelegationsAPI {
 
 	async updateDelegation(
 		delegationId: string,
-		updates: Partial<Pick<Delegation, 'permissions' | 'endDate' | 'notes'>>
+		updates: Partial<Pick<Delegation, 'permissions' | 'endDate' | 'notes'>>,
 	): Promise<Delegation> {
 		await new Promise(resolve => setTimeout(resolve, 400))
 
@@ -311,13 +304,13 @@ class DelegationsAPI {
 			action: 'modified',
 			performedBy: 'current-user',
 			performedAt: new Date(),
-			details: { 
+			details: {
 				changes: updates,
 				previous: {
 					permissions: previousValues.permissions,
 					endDate: previousValues.endDate,
 					notes: previousValues.notes,
-				}
+				},
 			},
 		})
 
@@ -343,7 +336,7 @@ class DelegationsAPI {
 			type: 'revoked',
 			sentAt: new Date(),
 			sentTo: [delegation.delegatedToEmail],
-			content: `Your access to property ${delegation.propertyId} has been revoked${reason ? `: ${reason}` : ''}`
+			content: `Your access to property ${delegation.propertyId} has been revoked${reason ? `: ${reason}` : ''}`,
 		})
 
 		// Add audit entry
@@ -359,7 +352,7 @@ class DelegationsAPI {
 
 	async getDelegationAuditLog(delegationId: string): Promise<DelegationAuditEntry[]> {
 		await new Promise(resolve => setTimeout(resolve, 200))
-		
+
 		return this.mockAuditEntries
 			.filter(entry => entry.delegationId === delegationId)
 			.sort((a, b) => b.performedAt.getTime() - a.performedAt.getTime())
@@ -371,25 +364,26 @@ class DelegationsAPI {
 		const cutoffDate = new Date()
 		cutoffDate.setDate(cutoffDate.getDate() + days)
 
-		return this.mockDelegations.filter(delegation => 
-			delegation.status === 'active' &&
-			delegation.endDate &&
-			delegation.endDate <= cutoffDate &&
-			delegation.endDate > new Date()
+		return this.mockDelegations.filter(
+			delegation =>
+				delegation.status === 'active' &&
+				delegation.endDate &&
+				delegation.endDate <= cutoffDate &&
+				delegation.endDate > new Date(),
 		)
 	}
 
 	async sendExpirationReminders(): Promise<void> {
 		await new Promise(resolve => setTimeout(resolve, 500))
-		
+
 		const expiring = await this.getExpiringDelegations(7)
-		
+
 		expiring.forEach(delegation => {
 			delegation.notificationsSent.push({
 				type: 'expiring',
 				sentAt: new Date(),
 				sentTo: [delegation.delegatedToEmail, 'current-user@email.com'],
-				content: `Your access to property ${delegation.propertyId} will expire on ${delegation.endDate?.toLocaleDateString()}`
+				content: `Your access to property ${delegation.propertyId} will expire on ${delegation.endDate?.toLocaleDateString()}`,
 			})
 		})
 	}

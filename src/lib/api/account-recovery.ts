@@ -1,23 +1,17 @@
-import { 
-	AccountRecovery, 
-	RecoveryRequest, 
-	RecoveryCompletion, 
-	RecoveryStatus, 
-	SecurityQuestion 
-} from '@/types'
+import type { AccountRecovery, RecoveryCompletion, RecoveryRequest, RecoveryStatus, SecurityQuestion } from '@/types'
 
 // Mock security questions
 const mockSecurityQuestions: SecurityQuestion[] = [
 	// Personal Questions
 	{ id: 'personal-01', question: 'What is the name of your first pet?', category: 'personal' },
 	{ id: 'personal-02', question: 'What city were you born in?', category: 'personal' },
-	{ id: 'personal-03', question: 'What is your mother\'s maiden name?', category: 'personal' },
-	
+	{ id: 'personal-03', question: "What is your mother's maiden name?", category: 'personal' },
+
 	// Property Questions
 	{ id: 'property-01', question: 'What was the first property ID you owned?', category: 'property' },
 	{ id: 'property-02', question: 'In which month did you first visit Malee Beach?', category: 'property' },
 	{ id: 'property-03', question: 'What color is the front door of your main property?', category: 'property' },
-	
+
 	// Service Questions
 	{ id: 'service-01', question: 'What was the first service you subscribed to?', category: 'service' },
 	{ id: 'service-02', question: 'Who was your first assigned property agent?', category: 'service' },
@@ -37,13 +31,13 @@ const mockRecoveryRequests: AccountRecovery[] = [
 			{
 				questionId: 'personal-01',
 				question: 'What is the name of your first pet?',
-				answer: 'hashed_answer_1' // In real app, this would be hashed
+				answer: 'hashed_answer_1', // In real app, this would be hashed
 			},
 			{
-				questionId: 'property-01', 
+				questionId: 'property-01',
 				question: 'What was the first property ID you owned?',
-				answer: 'hashed_answer_2'
-			}
+				answer: 'hashed_answer_2',
+			},
 		],
 		requestReason: 'Lost access to all authentication methods after phone replacement',
 		ipAddress: '192.168.1.100',
@@ -75,13 +69,17 @@ function getStoredRecoveryRequests(): AccountRecovery[] {
 		const stored = localStorage.getItem(RECOVERY_REQUESTS_KEY)
 		if (stored) {
 			const parsed = JSON.parse(stored)
-			return parsed.map((req: AccountRecovery & { expiresAt: string; createdAt: string; approvedAt?: string; completedAt?: string }) => ({
-				...req,
-				expiresAt: new Date(req.expiresAt),
-				createdAt: new Date(req.createdAt),
-				approvedAt: req.approvedAt ? new Date(req.approvedAt) : undefined,
-				completedAt: req.completedAt ? new Date(req.completedAt) : undefined,
-			}))
+			return parsed.map(
+				(
+					req: AccountRecovery & { expiresAt: string; createdAt: string; approvedAt?: string; completedAt?: string },
+				) => ({
+					...req,
+					expiresAt: new Date(req.expiresAt),
+					createdAt: new Date(req.createdAt),
+					approvedAt: req.approvedAt ? new Date(req.approvedAt) : undefined,
+					completedAt: req.completedAt ? new Date(req.completedAt) : undefined,
+				}),
+			)
 		}
 		return mockRecoveryRequests
 	} catch {
@@ -122,7 +120,7 @@ function simpleHash(text: string): string {
 	let hash = 0
 	for (let i = 0; i < text.length; i++) {
 		const char = text.charCodeAt(i)
-		hash = ((hash << 5) - hash) + char
+		hash = (hash << 5) - hash + char
 		hash = hash & hash // Convert to 32bit integer
 	}
 	return hash.toString()
@@ -144,17 +142,16 @@ export class AccountRecoveryAPI {
 		await new Promise(resolve => setTimeout(resolve, 800))
 
 		const requests = getStoredRecoveryRequests()
-		
+
 		// Check if there's already a pending recovery for this email
 		const existingRequest = requests.find(
-			req => req.email === request.email && 
-			['initiated', 'pending_approval', 'approved'].includes(req.status)
+			req => req.email === request.email && ['initiated', 'pending_approval', 'approved'].includes(req.status),
 		)
 
 		if (existingRequest) {
 			return {
 				success: false,
-				message: 'A recovery request is already pending for this email address'
+				message: 'A recovery request is already pending for this email address',
 			}
 		}
 
@@ -180,7 +177,7 @@ export class AccountRecoveryAPI {
 				return {
 					questionId: answer.questionId,
 					question: question?.question || 'Unknown question',
-					answer: simpleHash(answer.answer.toLowerCase().trim())
+					answer: simpleHash(answer.answer.toLowerCase().trim()),
 				}
 			})
 		}
@@ -191,7 +188,7 @@ export class AccountRecoveryAPI {
 		logRecoveryAction('recovery_initiated', {
 			recoveryId: recovery.id,
 			email: request.email,
-			method: request.recoveryMethod
+			method: request.recoveryMethod,
 		})
 
 		console.log(`🔐 Account recovery initiated for ${request.email}`)
@@ -200,19 +197,20 @@ export class AccountRecoveryAPI {
 		return {
 			success: true,
 			recoveryId: recovery.id,
-			message: request.recoveryMethod === 'security_questions' 
-				? 'Recovery request submitted. Check your email for the recovery link.'
-				: 'Recovery request submitted for admin approval. You will receive an email when approved.'
+			message:
+				request.recoveryMethod === 'security_questions'
+					? 'Recovery request submitted. Check your email for the recovery link.'
+					: 'Recovery request submitted for admin approval. You will receive an email when approved.',
 		}
 	}
 
 	// Get recovery request by token
 	static async getRecoveryByToken(token: string): Promise<AccountRecovery | null> {
 		await new Promise(resolve => setTimeout(resolve, 300))
-		
+
 		const requests = getStoredRecoveryRequests()
 		const recovery = requests.find(req => req.token === token)
-		
+
 		if (!recovery) {
 			return null
 		}
@@ -229,15 +227,18 @@ export class AccountRecoveryAPI {
 	}
 
 	// Verify security questions
-	static async verifySecurityQuestions(token: string, answers: { questionId: string; answer: string }[]): Promise<{
+	static async verifySecurityQuestions(
+		token: string,
+		answers: { questionId: string; answer: string }[],
+	): Promise<{
 		success: boolean
 		message: string
 	}> {
 		await new Promise(resolve => setTimeout(resolve, 600))
-		
+
 		const requests = getStoredRecoveryRequests()
 		const recovery = requests.find(req => req.token === token)
-		
+
 		if (!recovery) {
 			return { success: false, message: 'Invalid recovery token' }
 		}
@@ -275,24 +276,24 @@ export class AccountRecoveryAPI {
 
 			logRecoveryAction('security_questions_verified', {
 				recoveryId: recovery.id,
-				email: recovery.email
+				email: recovery.email,
 			})
 
 			return {
 				success: true,
-				message: 'Security questions verified successfully. You can now set up new authentication.'
+				message: 'Security questions verified successfully. You can now set up new authentication.',
 			}
 		} else {
 			logRecoveryAction('security_questions_failed', {
 				recoveryId: recovery.id,
 				email: recovery.email,
 				correctAnswers: matchingAnswers,
-				totalAnswers: correctAnswers
+				totalAnswers: correctAnswers,
 			})
 
 			return {
 				success: false,
-				message: 'Security question answers are incorrect. Please try again.'
+				message: 'Security question answers are incorrect. Please try again.',
 			}
 		}
 	}
@@ -303,10 +304,10 @@ export class AccountRecoveryAPI {
 		message: string
 	}> {
 		await new Promise(resolve => setTimeout(resolve, 1000))
-		
+
 		const requests = getStoredRecoveryRequests()
 		const recovery = requests.find(req => req.token === completion.token)
-		
+
 		if (!recovery) {
 			return { success: false, message: 'Invalid recovery token' }
 		}
@@ -333,7 +334,7 @@ export class AccountRecoveryAPI {
 		logRecoveryAction('recovery_completed', {
 			recoveryId: recovery.id,
 			email: recovery.email,
-			newAuthMethod: completion.newAuthMethod.type
+			newAuthMethod: completion.newAuthMethod.type,
 		})
 
 		console.log(`✅ Account recovery completed for ${recovery.email}`)
@@ -342,7 +343,7 @@ export class AccountRecoveryAPI {
 
 		return {
 			success: true,
-			message: 'Account recovery completed successfully. You can now sign in with your new authentication method.'
+			message: 'Account recovery completed successfully. You can now sign in with your new authentication method.',
 		}
 	}
 
@@ -350,7 +351,7 @@ export class AccountRecoveryAPI {
 	static async getAllRecoveryRequests(): Promise<AccountRecovery[]> {
 		await new Promise(resolve => setTimeout(resolve, 300))
 		const requests = getStoredRecoveryRequests()
-		
+
 		// Update expired requests
 		const now = new Date()
 		const updatedRequests = requests.map(req => {
@@ -359,17 +360,17 @@ export class AccountRecoveryAPI {
 			}
 			return req
 		})
-		
+
 		storeRecoveryRequests(updatedRequests)
 		return updatedRequests.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
 	}
 
 	static async approveRecovery(recoveryId: string, adminNotes?: string): Promise<boolean> {
 		await new Promise(resolve => setTimeout(resolve, 400))
-		
+
 		const requests = getStoredRecoveryRequests()
 		const recovery = requests.find(req => req.id === recoveryId)
-		
+
 		if (!recovery || recovery.status !== 'pending_approval') {
 			return false
 		}
@@ -387,7 +388,7 @@ export class AccountRecoveryAPI {
 			recoveryId: recovery.id,
 			email: recovery.email,
 			approvedBy: recovery.approvedBy,
-			adminNotes
+			adminNotes,
 		})
 
 		console.log(`✅ Recovery approved for ${recovery.email}`)
@@ -396,10 +397,10 @@ export class AccountRecoveryAPI {
 
 	static async rejectRecovery(recoveryId: string, adminNotes: string): Promise<boolean> {
 		await new Promise(resolve => setTimeout(resolve, 400))
-		
+
 		const requests = getStoredRecoveryRequests()
 		const recovery = requests.find(req => req.id === recoveryId)
-		
+
 		if (!recovery || recovery.status !== 'pending_approval') {
 			return false
 		}
@@ -412,7 +413,7 @@ export class AccountRecoveryAPI {
 		logRecoveryAction('recovery_rejected', {
 			recoveryId: recovery.id,
 			email: recovery.email,
-			adminNotes
+			adminNotes,
 		})
 
 		console.log(`❌ Recovery rejected for ${recovery.email}`)
@@ -420,15 +421,17 @@ export class AccountRecoveryAPI {
 	}
 
 	// Get recovery audit log
-	static async getRecoveryAuditLog(): Promise<Array<{
-		timestamp: string
-		action: string
-		details: Record<string, unknown>
-		ipAddress: string
-		userAgent: string
-	}>> {
+	static async getRecoveryAuditLog(): Promise<
+		Array<{
+			timestamp: string
+			action: string
+			details: Record<string, unknown>
+			ipAddress: string
+			userAgent: string
+		}>
+	> {
 		await new Promise(resolve => setTimeout(resolve, 200))
-		
+
 		try {
 			const audit = JSON.parse(localStorage.getItem(RECOVERY_AUDIT_KEY) || '[]')
 			return audit.reverse() // Most recent first

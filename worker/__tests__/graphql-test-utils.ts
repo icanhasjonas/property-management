@@ -1,15 +1,15 @@
-import { GraphQLSchema } from 'graphql'
-import { makeExecutableSchema } from '@graphql-tools/schema'
 import { execute } from '@graphql-tools/executor'
+import { makeExecutableSchema } from '@graphql-tools/schema'
+import type { GraphQLSchema } from 'graphql'
 import gql from 'graphql-tag'
-import { typeDefs } from '../schema'
 import { resolvers } from '../resolvers'
-import type { GraphQLContext, User, Tenant } from '../types'
+import { typeDefs } from '../schema'
+import type { GraphQLContext, Tenant, User } from '../types'
 
 // Create test schema
 export const testSchema: GraphQLSchema = makeExecutableSchema({
 	typeDefs,
-	resolvers
+	resolvers,
 })
 
 // Mock tenant data for testing
@@ -17,7 +17,7 @@ export const mockTenant: Tenant = {
 	id: 'test-tenant',
 	domain: 'test.malee.com',
 	name: 'Test Beach Community',
-	createdAt: new Date('2024-01-01')
+	createdAt: new Date('2024-01-01'),
 }
 
 // Mock user data for testing
@@ -28,7 +28,7 @@ export const mockUser: User = {
 	role: 'OWNER',
 	tenantId: 'test-tenant',
 	createdAt: new Date('2024-01-01'),
-	updatedAt: new Date('2024-01-01')
+	updatedAt: new Date('2024-01-01'),
 }
 
 export const mockAgent: User = {
@@ -38,7 +38,7 @@ export const mockAgent: User = {
 	role: 'AGENT',
 	tenantId: 'test-tenant',
 	createdAt: new Date('2024-01-01'),
-	updatedAt: new Date('2024-01-01')
+	updatedAt: new Date('2024-01-01'),
 }
 
 // GraphQL test execution helper
@@ -54,43 +54,36 @@ export async function executeGraphQL(options: {
 		request: new Request('http://localhost:8787/graphql'),
 		user,
 		tenant,
-		db: undefined // Mock D1 database would go here
+		db: undefined, // Mock D1 database would go here
 	}
 
 	const result = await execute({
 		schema: testSchema,
 		document: gql(query),
 		variableValues: variables,
-		contextValue: context
+		contextValue: context,
 	})
 
 	return result
 }
 
 // Test helper for authenticated queries
-export async function executeAuthenticatedQuery(
-	query: string,
-	variables?: Record<string, any>,
-	user: User = mockUser
-) {
+export async function executeAuthenticatedQuery(query: string, variables?: Record<string, any>, user: User = mockUser) {
 	return executeGraphQL({
 		query,
 		variables,
 		user,
-		tenant: mockTenant
+		tenant: mockTenant,
 	})
 }
 
 // Test helper for unauthenticated queries (should fail)
-export async function executeUnauthenticatedQuery(
-	query: string,
-	variables?: Record<string, any>
-) {
+export async function executeUnauthenticatedQuery(query: string, variables?: Record<string, any>) {
 	return executeGraphQL({
 		query,
 		variables,
 		user: null,
-		tenant: mockTenant
+		tenant: mockTenant,
 	})
 }
 
@@ -98,20 +91,20 @@ export async function executeUnauthenticatedQuery(
 export async function executeCrossTenantQuery(
 	query: string,
 	variables?: Record<string, any>,
-	tenantId: string = 'different-tenant'
+	tenantId: string = 'different-tenant',
 ) {
 	const differentTenant: Tenant = {
 		id: tenantId,
 		domain: `${tenantId}.malee.com`,
 		name: `${tenantId} Beach Community`,
-		createdAt: new Date('2024-01-01')
+		createdAt: new Date('2024-01-01'),
 	}
 
 	return executeGraphQL({
 		query,
 		variables,
 		user: { ...mockUser, tenantId },
-		tenant: differentTenant
+		tenant: differentTenant,
 	})
 }
 
@@ -193,7 +186,7 @@ export const queries = {
 				}
 			}
 		}
-	`
+	`,
 }
 
 export const mutations = {
@@ -223,7 +216,7 @@ export const mutations = {
 				updatedAt
 			}
 		}
-	`
+	`,
 }
 
 // Test data generators
@@ -233,7 +226,7 @@ export function generateWorkOrderInput(overrides: Partial<any> = {}) {
 		title: 'Test work order',
 		description: 'This is a test work order for automated testing',
 		priority: 'NORMAL',
-		...overrides
+		...overrides,
 	}
 }
 
@@ -247,11 +240,11 @@ export function expectGraphQLSuccess(result: any) {
 export function expectGraphQLError(result: any, expectedMessage?: string) {
 	expect(result.errors).toBeDefined()
 	expect(result.errors.length).toBeGreaterThan(0)
-	
+
 	if (expectedMessage) {
 		expect(result.errors[0].message).toContain(expectedMessage)
 	}
-	
+
 	return result.errors[0]
 }
 
@@ -268,10 +261,10 @@ export async function getSchemaTypes() {
 			}
 		}
 	`
-	
+
 	return executeGraphQL({
 		query: introspectionQuery,
-		user: null // Introspection doesn't require auth
+		user: null, // Introspection doesn't require auth
 	})
 }
 
@@ -296,9 +289,9 @@ export async function getQueryFields() {
 			}
 		}
 	`
-	
+
 	return executeGraphQL({
 		query: queryFieldsQuery,
-		user: null
+		user: null,
 	})
 }

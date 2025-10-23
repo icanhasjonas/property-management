@@ -1,4 +1,4 @@
-import { useRef, useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { cn } from '@/lib/utils'
 
 interface Particle {
@@ -20,11 +20,11 @@ interface ParticleEffectsProps {
 	style?: 'ocean' | 'floating' | 'sparkles'
 }
 
-export function ParticleEffects({ 
+export function ParticleEffects({
 	className,
 	particleCount = 50,
 	color = 'rgba(255, 255, 255, 0.6)',
-	style = 'ocean'
+	style = 'ocean',
 }: ParticleEffectsProps) {
 	const canvasRef = useRef<HTMLCanvasElement | null>(null)
 	const animationRef = useRef<number>(0)
@@ -64,7 +64,7 @@ export function ParticleEffects({
 				opacity: Math.random() * 0.5 + 0.1,
 				fadeSpeed: Math.random() * 0.02 + 0.005,
 				life: 0,
-				maxLife: Math.random() * 200 + 100
+				maxLife: Math.random() * 200 + 100,
 			}
 
 			// Style-specific modifications
@@ -124,7 +124,7 @@ export function ParticleEffects({
 		const drawParticle = (ctx: CanvasRenderingContext2D, particle: Particle) => {
 			ctx.save()
 			ctx.globalAlpha = particle.opacity
-			
+
 			if (style === 'sparkles') {
 				// Draw sparkle as a star
 				ctx.fillStyle = color
@@ -132,7 +132,7 @@ export function ParticleEffects({
 				const spikes = 4
 				const outerRadius = particle.size
 				const innerRadius = outerRadius * 0.4
-				
+
 				for (let i = 0; i < spikes * 2; i++) {
 					const radius = i % 2 === 0 ? outerRadius : innerRadius
 					const angle = (i * Math.PI) / spikes
@@ -149,7 +149,7 @@ export function ParticleEffects({
 				ctx.beginPath()
 				ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2)
 				ctx.fill()
-				
+
 				// Add glow effect
 				if (style === 'floating') {
 					ctx.shadowBlur = 10
@@ -157,7 +157,7 @@ export function ParticleEffects({
 					ctx.fill()
 				}
 			}
-			
+
 			ctx.restore()
 		}
 
@@ -166,13 +166,13 @@ export function ParticleEffects({
 			const rect = canvas.getBoundingClientRect()
 			mouseRef.current.x = e.clientX - rect.left
 			mouseRef.current.y = e.clientY - rect.top
-			
+
 			// Add mouse interaction for particles
 			particlesRef.current.forEach(particle => {
 				const dx = mouseRef.current.x - particle.x
 				const dy = mouseRef.current.y - particle.y
 				const distance = Math.sqrt(dx * dx + dy * dy)
-				
+
 				if (distance < 100) {
 					const force = (100 - distance) / 100
 					particle.speedX += (dx / distance) * force * 0.01
@@ -184,12 +184,12 @@ export function ParticleEffects({
 		// Animation loop
 		const animate = () => {
 			ctx.clearRect(0, 0, canvas.width, canvas.height)
-			
+
 			particlesRef.current.forEach(particle => {
 				updateParticle(particle, canvas.width, canvas.height)
 				drawParticle(ctx, particle)
 			})
-			
+
 			animationRef.current = requestAnimationFrame(animate)
 		}
 
@@ -220,9 +220,9 @@ export function ParticleEffects({
 		<canvas
 			ref={canvasRef}
 			className={cn(
-				"absolute inset-0 pointer-events-none",
-				style === 'sparkles' ? "mix-blend-screen" : "mix-blend-soft-light",
-				className
+				'absolute inset-0 pointer-events-none',
+				style === 'sparkles' ? 'mix-blend-screen' : 'mix-blend-soft-light',
+				className,
 			)}
 			style={{ zIndex: 1 }}
 		/>

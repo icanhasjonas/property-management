@@ -1,25 +1,13 @@
+import { CheckCircle, FileText, Send } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
-import { Label } from '@/components/ui/label'
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/components/ui/select'
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-} from '@/components/ui/dialog'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Vendor, VendorCategory } from '@/types'
-import { CheckCircle, FileText, Send } from 'lucide-react'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
+import type { Vendor, VendorCategory } from '@/types'
 
 interface RFQDialogProps {
 	vendor: Vendor | null
@@ -158,9 +146,7 @@ export function RFQDialog({ vendor, isOpen, onClose }: RFQDialogProps) {
 					<>
 						<DialogHeader>
 							<DialogTitle>Request Quote from {vendor.name}</DialogTitle>
-							<DialogDescription>
-								Fill out the form below to send a quote request to this vendor
-							</DialogDescription>
+							<DialogDescription>Fill out the form below to send a quote request to this vendor</DialogDescription>
 						</DialogHeader>
 
 						<form onSubmit={handleSubmit} className="space-y-6">
@@ -172,7 +158,7 @@ export function RFQDialog({ vendor, isOpen, onClose }: RFQDialogProps) {
 										id="title"
 										placeholder="e.g., AC Installation for Villa"
 										value={formData.title}
-										onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+										onChange={e => setFormData({ ...formData, title: e.target.value })}
 										required
 									/>
 								</div>
@@ -182,14 +168,14 @@ export function RFQDialog({ vendor, isOpen, onClose }: RFQDialogProps) {
 										<Label htmlFor="category">Category *</Label>
 										<Select
 											value={formData.category}
-											onValueChange={(value) => setFormData({ ...formData, category: value as VendorCategory })}
+											onValueChange={value => setFormData({ ...formData, category: value as VendorCategory })}
 											required
 										>
 											<SelectTrigger>
 												<SelectValue placeholder="Select category" />
 											</SelectTrigger>
 											<SelectContent>
-												{vendor.categories.map((cat) => (
+												{vendor.categories.map(cat => (
 													<SelectItem key={cat} value={cat}>
 														{cat.replace('_', ' ')}
 													</SelectItem>
@@ -202,7 +188,7 @@ export function RFQDialog({ vendor, isOpen, onClose }: RFQDialogProps) {
 										<Label htmlFor="serviceType">Service Type *</Label>
 										<Select
 											value={formData.serviceType}
-											onValueChange={(value) => setFormData({ ...formData, serviceType: value as any })}
+											onValueChange={value => setFormData({ ...formData, serviceType: value as any })}
 										>
 											<SelectTrigger>
 												<SelectValue />
@@ -223,7 +209,7 @@ export function RFQDialog({ vendor, isOpen, onClose }: RFQDialogProps) {
 										id="description"
 										placeholder="Describe what you need done..."
 										value={formData.description}
-										onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+										onChange={e => setFormData({ ...formData, description: e.target.value })}
 										rows={4}
 										required
 									/>
@@ -234,7 +220,7 @@ export function RFQDialog({ vendor, isOpen, onClose }: RFQDialogProps) {
 										<Label htmlFor="urgency">Urgency *</Label>
 										<Select
 											value={formData.urgency}
-											onValueChange={(value) => setFormData({ ...formData, urgency: value as any })}
+											onValueChange={value => setFormData({ ...formData, urgency: value as any })}
 										>
 											<SelectTrigger>
 												<SelectValue />
@@ -254,7 +240,7 @@ export function RFQDialog({ vendor, isOpen, onClose }: RFQDialogProps) {
 											id="startDate"
 											type="date"
 											value={formData.startDate}
-											onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
+											onChange={e => setFormData({ ...formData, startDate: e.target.value })}
 										/>
 									</div>
 								</div>
@@ -271,7 +257,7 @@ export function RFQDialog({ vendor, isOpen, onClose }: RFQDialogProps) {
 											type="number"
 											placeholder="0"
 											value={formData.budgetMin}
-											onChange={(e) => setFormData({ ...formData, budgetMin: e.target.value })}
+											onChange={e => setFormData({ ...formData, budgetMin: e.target.value })}
 										/>
 									</div>
 									<div>
@@ -281,7 +267,7 @@ export function RFQDialog({ vendor, isOpen, onClose }: RFQDialogProps) {
 											type="number"
 											placeholder="50000"
 											value={formData.budgetMax}
-											onChange={(e) => setFormData({ ...formData, budgetMax: e.target.value })}
+											onChange={e => setFormData({ ...formData, budgetMax: e.target.value })}
 										/>
 									</div>
 								</div>
@@ -296,7 +282,7 @@ export function RFQDialog({ vendor, isOpen, onClose }: RFQDialogProps) {
 										id="contactName"
 										placeholder="John Smith"
 										value={formData.contactName}
-										onChange={(e) => setFormData({ ...formData, contactName: e.target.value })}
+										onChange={e => setFormData({ ...formData, contactName: e.target.value })}
 										required
 									/>
 								</div>
@@ -308,7 +294,7 @@ export function RFQDialog({ vendor, isOpen, onClose }: RFQDialogProps) {
 											type="tel"
 											placeholder="+66-XX-XXX-XXXX"
 											value={formData.contactPhone}
-											onChange={(e) => setFormData({ ...formData, contactPhone: e.target.value })}
+											onChange={e => setFormData({ ...formData, contactPhone: e.target.value })}
 											required
 										/>
 									</div>
@@ -319,7 +305,7 @@ export function RFQDialog({ vendor, isOpen, onClose }: RFQDialogProps) {
 											type="email"
 											placeholder="email@example.com"
 											value={formData.contactEmail}
-											onChange={(e) => setFormData({ ...formData, contactEmail: e.target.value })}
+											onChange={e => setFormData({ ...formData, contactEmail: e.target.value })}
 											required
 										/>
 									</div>
@@ -332,7 +318,7 @@ export function RFQDialog({ vendor, isOpen, onClose }: RFQDialogProps) {
 									id="siteVisit"
 									type="checkbox"
 									checked={formData.siteVisitRequired}
-									onChange={(e) => setFormData({ ...formData, siteVisitRequired: e.target.checked })}
+									onChange={e => setFormData({ ...formData, siteVisitRequired: e.target.checked })}
 									className="h-4 w-4"
 								/>
 								<Label htmlFor="siteVisit" className="cursor-pointer">

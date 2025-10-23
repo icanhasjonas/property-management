@@ -1,18 +1,18 @@
-import { useState, useEffect, useCallback } from 'react'
-import { Plus, Search, Filter, Bell, Clock, Users, AlertTriangle } from 'lucide-react'
-import { PageWrapper } from '../layout/page-wrapper'
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card'
-import { Button } from '../ui/button'
-import { Input } from '../ui/input'
-import { Badge } from '../ui/badge'
-import { Separator } from '../ui/separator'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '../ui/dialog'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select'
-import { Textarea } from '../ui/textarea'
-import { Label } from '../ui/label'
+import { AlertTriangle, Bell, Clock, Filter, Plus, Search, Users } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
-import { communityAPI, type Announcement } from '../../lib/api/community'
+import { type Announcement, communityAPI } from '../../lib/api/community'
 import { useAuth } from '../../lib/stores/app-store'
+import { PageWrapper } from '../layout/page-wrapper'
+import { Badge } from '../ui/badge'
+import { Button } from '../ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '../ui/card'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '../ui/dialog'
+import { Input } from '../ui/input'
+import { Label } from '../ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select'
+import { Separator } from '../ui/separator'
+import { Textarea } from '../ui/textarea'
 
 interface CreateAnnouncementData {
 	title: string
@@ -31,7 +31,7 @@ export default function AnnouncementsPage() {
 	const [filterPriority, setFilterPriority] = useState<string>('all')
 	const [showCreateDialog, setShowCreateDialog] = useState(false)
 	const [isSubmitting, setIsSubmitting] = useState(false)
-	
+
 	const { user } = useAuth()
 
 	// Form state for creating announcements
@@ -59,9 +59,10 @@ export default function AnnouncementsPage() {
 
 		// Filter by search term
 		if (searchTerm) {
-			filtered = filtered.filter(announcement =>
-				announcement.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-				announcement.content.toLowerCase().includes(searchTerm.toLowerCase())
+			filtered = filtered.filter(
+				announcement =>
+					announcement.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+					announcement.content.toLowerCase().includes(searchTerm.toLowerCase()),
 			)
 		}
 
@@ -85,18 +86,20 @@ export default function AnnouncementsPage() {
 		try {
 			await communityAPI.markAnnouncementAsRead(announcementId, user?.id || 'demo-user')
 			// Update local state to reflect read status
-			setAnnouncements(prev => prev.map(announcement => {
-				if (announcement.id === announcementId) {
-					const existingReceipt = announcement.readBy.find(r => r.userId === (user?.id || 'demo-user'))
-					if (!existingReceipt) {
-						return {
-							...announcement,
-							readBy: [...announcement.readBy, { userId: user?.id || 'demo-user', readAt: new Date() }]
+			setAnnouncements(prev =>
+				prev.map(announcement => {
+					if (announcement.id === announcementId) {
+						const existingReceipt = announcement.readBy.find(r => r.userId === (user?.id || 'demo-user'))
+						if (!existingReceipt) {
+							return {
+								...announcement,
+								readBy: [...announcement.readBy, { userId: user?.id || 'demo-user', readAt: new Date() }],
+							}
 						}
 					}
-				}
-				return announcement
-			}))
+					return announcement
+				}),
+			)
 
 			toast.success('Announcement marked as read. Thank you for staying informed.')
 		} catch {
@@ -118,12 +121,12 @@ export default function AnnouncementsPage() {
 				formData.priority,
 				formData.targetAudience,
 				formData.expiryDate,
-				formData.targetProperties
+				formData.targetProperties,
 			)
 
 			setAnnouncements(prev => [newAnnouncement, ...prev])
 			setShowCreateDialog(false)
-			
+
 			// Reset form
 			setFormData({
 				title: '',
@@ -199,36 +202,28 @@ export default function AnnouncementsPage() {
 						</div>
 						<div className="text-right text-xs text-muted-foreground">
 							<div>{announcement.publishDate.toLocaleDateString()}</div>
-							{announcement.expiryDate && (
-								<div>Expires: {announcement.expiryDate.toLocaleDateString()}</div>
-							)}
+							{announcement.expiryDate && <div>Expires: {announcement.expiryDate.toLocaleDateString()}</div>}
 						</div>
 					</div>
 				</CardHeader>
 				<CardContent className="space-y-3">
 					<p className="text-sm">{announcement.content}</p>
-					
+
 					{announcement.attachments && announcement.attachments.length > 0 && (
 						<div>
 							<Separator className="my-3" />
-							<p className="text-xs text-muted-foreground">
-								{announcement.attachments.length} attachment(s)
-							</p>
+							<p className="text-xs text-muted-foreground">{announcement.attachments.length} attachment(s)</p>
 						</div>
 					)}
 
 					<Separator />
-					
+
 					<div className="flex items-center justify-between">
 						<div className="text-xs text-muted-foreground">
 							By {announcement.createdBy} • {announcement.readBy.length} read
 						</div>
 						{!isRead && (
-							<Button 
-								size="sm" 
-								variant="outline"
-								onClick={() => handleMarkAsRead(announcement.id)}
-							>
+							<Button size="sm" variant="outline" onClick={() => handleMarkAsRead(announcement.id)}>
 								Mark as Read
 							</Button>
 						)}
@@ -251,7 +246,7 @@ export default function AnnouncementsPage() {
 							<Input
 								placeholder="Search announcements..."
 								value={searchTerm}
-								onChange={(e) => setSearchTerm(e.target.value)}
+								onChange={e => setSearchTerm(e.target.value)}
 								className="pl-9"
 							/>
 						</div>
@@ -269,7 +264,7 @@ export default function AnnouncementsPage() {
 							</SelectContent>
 						</Select>
 					</div>
-					
+
 					{isAdmin && (
 						<Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
 							<DialogTrigger asChild>
@@ -281,9 +276,7 @@ export default function AnnouncementsPage() {
 							<DialogContent className="sm:max-w-[600px]">
 								<DialogHeader>
 									<DialogTitle>Create Community Announcement</DialogTitle>
-									<DialogDescription>
-										Share important information with the community members.
-									</DialogDescription>
+									<DialogDescription>Share important information with the community members.</DialogDescription>
 								</DialogHeader>
 								<div className="space-y-4">
 									<div className="space-y-2">
@@ -291,7 +284,7 @@ export default function AnnouncementsPage() {
 										<Input
 											id="title"
 											value={formData.title}
-											onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
+											onChange={e => setFormData(prev => ({ ...prev, title: e.target.value }))}
 											placeholder="Enter announcement title"
 										/>
 									</div>
@@ -301,7 +294,7 @@ export default function AnnouncementsPage() {
 										<Textarea
 											id="content"
 											value={formData.content}
-											onChange={(e) => setFormData(prev => ({ ...prev, content: e.target.value }))}
+											onChange={e => setFormData(prev => ({ ...prev, content: e.target.value }))}
 											placeholder="Enter announcement content"
 											rows={4}
 										/>
@@ -310,9 +303,9 @@ export default function AnnouncementsPage() {
 									<div className="grid grid-cols-2 gap-4">
 										<div className="space-y-2">
 											<Label htmlFor="priority">Priority</Label>
-											<Select 
-												value={formData.priority} 
-												onValueChange={(value: Announcement['priority']) => 
+											<Select
+												value={formData.priority}
+												onValueChange={(value: Announcement['priority']) =>
 													setFormData(prev => ({ ...prev, priority: value }))
 												}
 											>
@@ -330,9 +323,9 @@ export default function AnnouncementsPage() {
 
 										<div className="space-y-2">
 											<Label htmlFor="audience">Target Audience</Label>
-											<Select 
+											<Select
 												value={formData.targetAudience}
-												onValueChange={(value: Announcement['targetAudience']) => 
+												onValueChange={(value: Announcement['targetAudience']) =>
 													setFormData(prev => ({ ...prev, targetAudience: value }))
 												}
 											>
@@ -349,17 +342,10 @@ export default function AnnouncementsPage() {
 									</div>
 
 									<div className="flex justify-end gap-3">
-										<Button 
-											variant="outline" 
-											onClick={() => setShowCreateDialog(false)}
-											disabled={isSubmitting}
-										>
+										<Button variant="outline" onClick={() => setShowCreateDialog(false)} disabled={isSubmitting}>
 											Cancel
 										</Button>
-										<Button 
-											onClick={handleCreateAnnouncement}
-											disabled={isSubmitting}
-										>
+										<Button onClick={handleCreateAnnouncement} disabled={isSubmitting}>
 											{isSubmitting ? 'Creating...' : 'Create Announcement'}
 										</Button>
 									</div>
@@ -378,16 +364,15 @@ export default function AnnouncementsPage() {
 							<Bell className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
 							<h3 className="text-lg font-semibold mb-2">No announcements found</h3>
 							<p className="text-muted-foreground">
-								{searchTerm || filterPriority !== 'all' 
+								{searchTerm || filterPriority !== 'all'
 									? 'Try adjusting your search or filter criteria.'
-									: 'Check back later for community updates.'
-								}
+									: 'Check back later for community updates.'}
 							</p>
 						</CardContent>
 					</Card>
 				) : (
 					<div className="space-y-4">
-						{filteredAnnouncements.map((announcement) => (
+						{filteredAnnouncements.map(announcement => (
 							<AnnouncementCard key={announcement.id} announcement={announcement} />
 						))}
 					</div>

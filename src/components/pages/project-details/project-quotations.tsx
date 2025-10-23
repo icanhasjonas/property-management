@@ -1,5 +1,5 @@
+import { DollarSign, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Plus, DollarSign } from 'lucide-react'
 import { useProjectDetails } from '../project-details-page'
 
 export default function ProjectQuotations() {

@@ -1,11 +1,11 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
-	generateJWT,
-	verifyJWT,
-	refreshUserToken,
-	loginWithEmail,
 	authenticateWithPasskey,
 	extractBearerToken,
+	generateJWT,
+	loginWithEmail,
+	refreshUserToken,
+	verifyJWT,
 } from '../auth'
 import type { Env } from '../types'
 
@@ -364,9 +364,7 @@ describe('Enhanced Authentication', () => {
 				retryAfter: 120,
 			})
 
-			await expect(
-				refreshUserToken('user-123', mockEnv)
-			).rejects.toThrow('Rate limit exceeded')
+			await expect(refreshUserToken('user-123', mockEnv)).rejects.toThrow('Rate limit exceeded')
 		})
 
 		it('should generate new token with updated grants', async () => {

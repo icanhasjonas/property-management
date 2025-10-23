@@ -1,7 +1,8 @@
-
-
-import { Button } from '@/components/ui/button'
+import debug from 'debug'
+import { Bell, CreditCard, FileText, LogOut, Menu, Plus, Search, Settings, User, Wrench } from 'lucide-react'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -10,32 +11,16 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { 
-	Search,
-	Bell,
-	Menu,
-	User,
-	Settings,
-	LogOut,
-	Plus,
-	Wrench,
-	FileText,
-	CreditCard,
-} from 'lucide-react'
-import { useAuth, useUI, useWorkOrderDialog } from '@/lib/stores/app-store'
 import { logoutAction } from '@/lib/actions/client-auth-actions'
 import { useNavigation } from '@/lib/navigation'
+import { useAuth, useUI, useWorkOrderDialog } from '@/lib/stores/app-store'
 import { ThemeToggle } from '../theme-toggle'
-import debug from 'debug'
 
 const logger = debug('app:component:header')
+
 import { PropertySelectorCompact } from '@/components/properties/property-selector'
 
-
-
 function CommandPaletteTrigger() {
-
 	const handleClick = () => {
 		// Trigger the command palette by dispatching the keyboard event
 		const event = new KeyboardEvent('keydown', {
@@ -52,8 +37,8 @@ function CommandPaletteTrigger() {
 	}
 
 	return (
-		<Button 
-			variant="outline" 
+		<Button
+			variant="outline"
 			className="relative max-w-sm justify-start text-sm text-muted-foreground"
 			onClick={handleClick}
 		>
@@ -115,9 +100,7 @@ function NotificationsDropdown() {
 				<Button variant="ghost" size="sm" className="relative">
 					<Bell className="w-4 h-4" />
 					{unreadCount > 0 && (
-						<Badge 
-							className="absolute -top-1 -right-1 w-5 h-5 p-0 flex items-center justify-center text-xs"
-						>
+						<Badge className="absolute -top-1 -right-1 w-5 h-5 p-0 flex items-center justify-center text-xs">
 							{unreadCount}
 						</Badge>
 					)}
@@ -126,33 +109,23 @@ function NotificationsDropdown() {
 			<DropdownMenuContent align="end" className="w-80">
 				<DropdownMenuLabel className="flex items-center justify-between">
 					Notifications
-					{unreadCount > 0 && (
-						<Badge variant="secondary">{unreadCount} new</Badge>
-					)}
+					{unreadCount > 0 && <Badge variant="secondary">{unreadCount} new</Badge>}
 				</DropdownMenuLabel>
 				<DropdownMenuSeparator />
-				{notifications.map((notification) => (
+				{notifications.map(notification => (
 					<DropdownMenuItem key={notification.id} className="flex-col items-start p-3">
 						<div className="flex w-full justify-between items-start">
 							<div className="flex-1">
 								<p className="font-medium text-sm">{notification.title}</p>
-								<p className="text-sm text-muted-foreground mt-1">
-									{notification.description}
-								</p>
-								<p className="text-xs text-muted-foreground mt-1">
-									{notification.time}
-								</p>
+								<p className="text-sm text-muted-foreground mt-1">{notification.description}</p>
+								<p className="text-xs text-muted-foreground mt-1">{notification.time}</p>
 							</div>
-							{notification.unread && (
-								<div className="w-2 h-2 bg-blue-600 rounded-full ml-2" />
-							)}
+							{notification.unread && <div className="w-2 h-2 bg-blue-600 rounded-full ml-2" />}
 						</div>
 					</DropdownMenuItem>
 				))}
 				<DropdownMenuSeparator />
-				<DropdownMenuItem className="justify-center">
-					View all notifications
-				</DropdownMenuItem>
+				<DropdownMenuItem className="justify-center">View all notifications</DropdownMenuItem>
 			</DropdownMenuContent>
 		</DropdownMenu>
 	)
@@ -174,20 +147,20 @@ function QuickAddMenu() {
 					navigate('/work-orders')
 				}
 			},
-			description: 'Submit a maintenance request'
+			description: 'Submit a maintenance request',
 		},
 		{
 			label: 'Service Request',
 			icon: FileText,
 			action: () => navigate('/services'),
-			description: 'Request a new service'
+			description: 'Request a new service',
 		},
 		{
 			label: 'Invoice Query',
 			icon: CreditCard,
 			action: () => navigate('/invoices'),
-			description: 'Ask about an invoice'
-		}
+			description: 'Ask about an invoice',
+		},
 	]
 
 	return (
@@ -201,7 +174,7 @@ function QuickAddMenu() {
 			<DropdownMenuContent align="end" className="w-56">
 				<DropdownMenuLabel>Quick Actions</DropdownMenuLabel>
 				<DropdownMenuSeparator />
-				{quickAddOptions.map((option) => (
+				{quickAddOptions.map(option => (
 					<DropdownMenuItem key={option.label} onClick={option.action}>
 						<option.icon className="w-4 h-4 mr-2" />
 						<div>
@@ -221,15 +194,15 @@ function UserMenu() {
 
 	const handleLogout = async () => {
 		logger('handleLogout called, clearing auth data...')
-		
+
 		// Clear localStorage first
 		await logoutAction()
 		logger('logoutAction completed - localStorage cleared')
-		
+
 		// Clear Zustand store
 		logout()
 		logger('logout() completed - Zustand store cleared')
-		
+
 		// Navigate to login page
 		logger('Navigating to /login...')
 		navigate('/login', { replace: true })
@@ -243,7 +216,10 @@ function UserMenu() {
 					<Avatar className="w-8 h-8">
 						<AvatarImage src="/api/avatar" />
 						<AvatarFallback>
-							{user?.name?.split(' ').map(n => n[0]).join('') || 'U'}
+							{user?.name
+								?.split(' ')
+								.map(n => n[0])
+								.join('') || 'U'}
 						</AvatarFallback>
 					</Avatar>
 				</Button>
@@ -252,9 +228,7 @@ function UserMenu() {
 				<DropdownMenuLabel>
 					<div className="flex flex-col">
 						<span>{user?.name}</span>
-						<span className="text-sm text-muted-foreground font-normal">
-							{user?.email}
-						</span>
+						<span className="text-sm text-muted-foreground font-normal">{user?.email}</span>
 					</div>
 				</DropdownMenuLabel>
 				<DropdownMenuSeparator />
@@ -285,12 +259,7 @@ export function Header() {
 				{/* Left side */}
 				<div className="flex items-center space-x-4">
 					{/* Mobile menu button */}
-					<Button 
-						variant="ghost" 
-						size="sm" 
-						className="md:hidden"
-						onClick={toggleSidebar}
-					>
+					<Button variant="ghost" size="sm" className="md:hidden" onClick={toggleSidebar}>
 						<Menu className="w-4 h-4" />
 					</Button>
 

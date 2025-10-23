@@ -1,4 +1,4 @@
-import { Service, ServiceTier, PropertyService, PropertyType } from '@/types'
+import type { PropertyService, PropertyType, Service, ServiceTier } from '@/types'
 
 // Mock Service Tiers
 // GraphQL IDs: service-query-catalog (nested in services)
@@ -13,8 +13,8 @@ export const mockServiceTiers: ServiceTier[] = [
 			'Weekly pool cleaning',
 			'Chemical testing and balancing',
 			'Basic equipment maintenance',
-			'Monthly service report'
-		]
+			'Monthly service report',
+		],
 	},
 	{
 		id: 'pool-premium',
@@ -27,22 +27,17 @@ export const mockServiceTiers: ServiceTier[] = [
 			'Equipment maintenance and repairs',
 			'Pool equipment upgrades',
 			'Bi-weekly service reports',
-			'24/7 emergency support'
-		]
+			'24/7 emergency support',
+		],
 	},
-	
+
 	// Garden service tiers
 	{
 		id: 'garden-basic',
 		name: 'Basic Garden Care',
 		description: 'Regular lawn mowing and basic maintenance',
 		price: 800,
-		features: [
-			'Weekly lawn mowing',
-			'Basic weed control',
-			'Hedge trimming (monthly)',
-			'Garden waste removal'
-		]
+		features: ['Weekly lawn mowing', 'Basic weed control', 'Hedge trimming (monthly)', 'Garden waste removal'],
 	},
 	{
 		id: 'garden-premium',
@@ -55,8 +50,8 @@ export const mockServiceTiers: ServiceTier[] = [
 			'Irrigation system maintenance',
 			'Seasonal garden planning',
 			'Pest and disease management',
-			'Monthly consultation'
-		]
+			'Monthly consultation',
+		],
 	},
 
 	// Security service tiers
@@ -69,8 +64,8 @@ export const mockServiceTiers: ServiceTier[] = [
 			'Motion sensor monitoring',
 			'Door/window sensors',
 			'Mobile app notifications',
-			'Basic incident response'
-		]
+			'Basic incident response',
+		],
 	},
 	{
 		id: 'security-premium',
@@ -83,9 +78,9 @@ export const mockServiceTiers: ServiceTier[] = [
 			'Smart locks integration',
 			'Emergency response team',
 			'Monthly security reports',
-			'Insurance discount eligibility'
-		]
-	}
+			'Insurance discount eligibility',
+		],
+	},
 ]
 
 const baseServices = [
@@ -99,12 +94,9 @@ const baseServices = [
 		availableForTypes: ['HOUSE', 'VILLA'] as PropertyType[],
 		basePricing: {
 			type: 'variable' as const,
-			calculationMethod: 'pool_size_and_material'
+			calculationMethod: 'pool_size_and_material',
 		},
-		tiers: [
-			mockServiceTiers.find(t => t.id === 'pool-basic')!,
-			mockServiceTiers.find(t => t.id === 'pool-premium')!
-		]
+		tiers: [mockServiceTiers.find(t => t.id === 'pool-basic')!, mockServiceTiers.find(t => t.id === 'pool-premium')!],
 	},
 	{
 		id: 'garden-landscaping',
@@ -116,12 +108,12 @@ const baseServices = [
 		availableForTypes: ['HOUSE', 'VILLA', 'ROW_HOUSE'] as PropertyType[],
 		basePricing: {
 			type: 'variable' as const,
-			calculationMethod: 'plot_size'
+			calculationMethod: 'plot_size',
 		},
 		tiers: [
 			mockServiceTiers.find(t => t.id === 'garden-basic')!,
-			mockServiceTiers.find(t => t.id === 'garden-premium')!
-		]
+			mockServiceTiers.find(t => t.id === 'garden-premium')!,
+		],
 	},
 	{
 		id: 'electricity',
@@ -134,8 +126,8 @@ const baseServices = [
 		basePricing: {
 			type: 'variable' as const,
 			baseAmount: 300,
-			calculationMethod: 'per_bedroom'
-		}
+			calculationMethod: 'per_bedroom',
+		},
 	},
 	{
 		id: 'water-supply',
@@ -148,8 +140,8 @@ const baseServices = [
 		basePricing: {
 			type: 'variable' as const,
 			baseAmount: 200,
-			calculationMethod: 'per_occupant'
-		}
+			calculationMethod: 'per_occupant',
+		},
 	},
 	{
 		id: 'waste-management',
@@ -161,8 +153,8 @@ const baseServices = [
 		availableForTypes: ['HOUSE', 'APARTMENT', 'ROW_HOUSE', 'VILLA'] as PropertyType[],
 		basePricing: {
 			type: 'fixed' as const,
-			baseAmount: 250
-		}
+			baseAmount: 250,
+		},
 	},
 	{
 		id: 'internet-wifi',
@@ -174,8 +166,8 @@ const baseServices = [
 		availableForTypes: ['HOUSE', 'APARTMENT', 'ROW_HOUSE', 'VILLA'] as PropertyType[],
 		basePricing: {
 			type: 'fixed' as const,
-			baseAmount: 800
-		}
+			baseAmount: 800,
+		},
 	},
 	{
 		id: 'security-monitoring',
@@ -186,12 +178,12 @@ const baseServices = [
 		isMandatory: false,
 		availableForTypes: ['HOUSE', 'APARTMENT', 'ROW_HOUSE', 'VILLA'] as PropertyType[],
 		basePricing: {
-			type: 'tiered' as const
+			type: 'tiered' as const,
 		},
 		tiers: [
 			mockServiceTiers.find(t => t.id === 'security-basic')!,
-			mockServiceTiers.find(t => t.id === 'security-premium')!
-		]
+			mockServiceTiers.find(t => t.id === 'security-premium')!,
+		],
 	},
 	{
 		id: 'general-maintenance',
@@ -203,8 +195,8 @@ const baseServices = [
 		availableForTypes: ['HOUSE', 'APARTMENT', 'ROW_HOUSE', 'VILLA'] as PropertyType[],
 		basePricing: {
 			type: 'fixed' as const,
-			baseAmount: 500
-		}
+			baseAmount: 500,
+		},
 	},
 	{
 		id: 'pest-control',
@@ -216,8 +208,8 @@ const baseServices = [
 		availableForTypes: ['HOUSE', 'APARTMENT', 'ROW_HOUSE', 'VILLA'] as PropertyType[],
 		basePricing: {
 			type: 'fixed' as const,
-			baseAmount: 400
-		}
+			baseAmount: 400,
+		},
 	},
 	{
 		id: 'cleaning-service',
@@ -230,8 +222,8 @@ const baseServices = [
 		basePricing: {
 			type: 'variable' as const,
 			baseAmount: 100,
-			calculationMethod: 'per_sqm'
-		}
+			calculationMethod: 'per_sqm',
+		},
 	},
 	// Hidden admin-only service example
 	{
@@ -244,9 +236,9 @@ const baseServices = [
 		availableForTypes: ['VILLA'] as PropertyType[],
 		basePricing: {
 			type: 'fixed' as const,
-			baseAmount: 5000
-		}
-	}
+			baseAmount: 5000,
+		},
+	},
 ]
 
 // Mock Services (extended from baseServices)
@@ -258,7 +250,7 @@ export const mockServices: Service[] = baseServices.map(service => ({
 	adminOnly: service.id === 'vip-concierge' ? true : false, // VIP service requires admin assignment
 	approvalRequired: service.category === 'security' ? true : false, // Security services need approval
 	maxSubscribers: service.id === 'vip-concierge' ? 10 : undefined, // Limit VIP subscribers
-	geographicRestrictions: service.id === 'vip-concierge' ? ['premium-zone'] : undefined
+	geographicRestrictions: service.id === 'vip-concierge' ? ['premium-zone'] : undefined,
 }))
 
 // Mock property services (current subscriptions)
@@ -272,7 +264,7 @@ export const mockPropertyServices: PropertyService[] = [
 		startDate: new Date('2024-01-01'),
 		nextBillingDate: new Date('2025-02-01'),
 		currentRate: 900, // 3 bedrooms * 300
-		billingFrequency: 'monthly'
+		billingFrequency: 'monthly',
 	},
 	{
 		id: 'ps-2',
@@ -282,7 +274,7 @@ export const mockPropertyServices: PropertyService[] = [
 		startDate: new Date('2024-01-01'),
 		nextBillingDate: new Date('2025-02-01'),
 		currentRate: 1200, // 6 occupants * 200
-		billingFrequency: 'monthly'
+		billingFrequency: 'monthly',
 	},
 	{
 		id: 'ps-3',
@@ -292,7 +284,7 @@ export const mockPropertyServices: PropertyService[] = [
 		startDate: new Date('2024-01-01'),
 		nextBillingDate: new Date('2025-02-01'),
 		currentRate: 250,
-		billingFrequency: 'monthly'
+		billingFrequency: 'monthly',
 	},
 	{
 		id: 'ps-4',
@@ -303,7 +295,7 @@ export const mockPropertyServices: PropertyService[] = [
 		startDate: new Date('2024-06-01'),
 		nextBillingDate: new Date('2025-02-01'),
 		currentRate: 2400, // Premium tier adjusted for pool size/material
-		billingFrequency: 'monthly'
+		billingFrequency: 'monthly',
 	},
 	{
 		id: 'ps-5',
@@ -313,6 +305,6 @@ export const mockPropertyServices: PropertyService[] = [
 		startDate: new Date('2024-01-01'),
 		nextBillingDate: new Date('2025-02-01'),
 		currentRate: 800,
-		billingFrequency: 'monthly'
-	}
+		billingFrequency: 'monthly',
+	},
 ]

@@ -5,56 +5,38 @@
  * that can be used with GraphQL Yoga.
  */
 
+import { assetFieldResolvers, assetMutations, assetQueries, assetServiceRecordFieldResolvers } from './assets'
 // Import query resolvers
-import { authQueries, authMutations, userFieldResolvers } from './auth'
-import { propertyQueries, propertyMutations, propertyFieldResolvers } from './properties'
+import { authMutations, authQueries, userFieldResolvers } from './auth'
 import {
-	serviceQueries,
-	serviceMutations,
-	propertyServiceFieldResolvers,
-} from './services'
-import {
-	workOrderQueries,
-	workOrderMutations,
-	workOrderFieldResolvers,
-} from './work-orders'
-import { invoiceQueries, invoiceMutations, invoiceFieldResolvers } from './invoices'
-import {
-	contractQueries,
-	contractMutations,
-	warrantyQueries,
-	warrantyMutations,
 	contractFieldResolvers,
+	contractMutations,
+	contractQueries,
 	warrantyFieldResolvers,
+	warrantyMutations,
+	warrantyQueries,
 } from './contracts-warranties'
+import { invoiceFieldResolvers, invoiceMutations, invoiceQueries } from './invoices'
 import {
-	assetQueries,
-	assetMutations,
-	assetFieldResolvers,
-	assetServiceRecordFieldResolvers,
-} from './assets'
-import {
-	vendorQueries,
-	vendorMutations,
-	vendorFieldResolvers,
-	vendorReviewFieldResolvers,
-	rfqFieldResolvers,
-} from './vendors'
-import {
-	projectQueries,
-	projectMutations,
-	projectFieldResolvers,
-	quotationFieldResolvers,
-} from './projects'
-import {
-	announcementQueries,
-	announcementMutations,
 	announcementFieldResolvers,
+	announcementMutations,
+	announcementQueries,
 	calendarQueries,
-	permissionQueries,
-	permissionMutations,
 	dashboardQueries,
+	permissionMutations,
+	permissionQueries,
 } from './misc'
+import { projectFieldResolvers, projectMutations, projectQueries, quotationFieldResolvers } from './projects'
+import { propertyFieldResolvers, propertyMutations, propertyQueries } from './properties'
+import { propertyServiceFieldResolvers, serviceMutations, serviceQueries } from './services'
+import {
+	rfqFieldResolvers,
+	vendorFieldResolvers,
+	vendorMutations,
+	vendorQueries,
+	vendorReviewFieldResolvers,
+} from './vendors'
+import { workOrderFieldResolvers, workOrderMutations, workOrderQueries } from './work-orders'
 
 // Custom scalars
 const dateScalar = {

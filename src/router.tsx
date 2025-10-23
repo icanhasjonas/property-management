@@ -1,15 +1,10 @@
-import React, { lazy, Suspense } from 'react'
-import {
-	createRootRoute,
-	createRoute,
-	createRouter,
-	redirect,
-	Outlet,
-} from '@tanstack/react-router'
+import { createRootRoute, createRoute, createRouter, Outlet, redirect } from '@tanstack/react-router'
+import type React from 'react'
+import { lazy, Suspense } from 'react'
+import { AuthGuard } from './components/auth/auth-guard'
+import { DebugLayout } from './components/layout/debug-layout'
 import { Layout } from './components/layout/layout'
 import { PropertyLayout } from './components/layout/property-layout'
-import { DebugLayout } from './components/layout/debug-layout'
-import { AuthGuard } from './components/auth/auth-guard'
 import { PageErrorBoundary } from './components/ui/error-boundary'
 import { generateDebugRoutes, isDebugModeEnabled } from './lib/navigation/debug-router'
 
@@ -43,8 +38,8 @@ const QuotationDetailsPage = lazy(() => import('./components/pages/quotation-det
 
 // OAuth callback pages (need to be sync for proper redirect handling)
 import GoogleCallbackPage from './components/pages/auth/google-callback-page'
-import MicrosoftCallbackPage from './components/pages/auth/microsoft-callback-page'
 import MagicLinkVerifyPage from './components/pages/auth/magic-link-verify-page'
+import MicrosoftCallbackPage from './components/pages/auth/microsoft-callback-page'
 
 // Loading component
 function PageLoader() {
@@ -59,9 +54,7 @@ function PageLoader() {
 function LazyPage({ children }: { children: React.ReactNode }) {
 	return (
 		<PageErrorBoundary>
-			<Suspense fallback={<PageLoader />}>
-				{children}
-			</Suspense>
+			<Suspense fallback={<PageLoader />}>{children}</Suspense>
 		</PageErrorBoundary>
 	)
 }
@@ -399,7 +392,7 @@ const debugLayoutRoute = isDebugModeEnabled()
 			getParentRoute: () => protectedLayoutRoute,
 			path: '/debug',
 			component: DebugLayout,
-	  })
+		})
 	: null
 
 // Build the route tree
@@ -430,11 +423,7 @@ const routeTree = rootRoute.addChildren([
 		communityResourcesRoute,
 		communityAnnouncementsRoute,
 		projectsRoute,
-		projectDetailsLayoutRoute.addChildren([
-			projectOverviewRoute,
-			projectTasksRoute,
-			projectQuotationsRoute,
-		]),
+		projectDetailsLayoutRoute.addChildren([projectOverviewRoute, projectTasksRoute, projectQuotationsRoute]),
 		vendorsRoute,
 		calendarRoute,
 		quotationDetailsRoute,

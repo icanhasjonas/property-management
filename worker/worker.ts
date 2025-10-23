@@ -1,57 +1,60 @@
+import { makeExecutableSchema } from '@graphql-tools/schema'
+import { createYoga } from 'graphql-yoga'
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
-import { createYoga } from 'graphql-yoga'
-import { makeExecutableSchema } from '@graphql-tools/schema'
-import { typeDefs } from './schema'
-import { resolvers } from './resolvers'
 import {
+	authenticateWithPasskey,
 	extractBearerToken,
 	generateJWT,
-	verifyJWT,
-	refreshUserToken,
 	loginWithEmail,
-	authenticateWithPasskey
+	refreshUserToken,
+	verifyJWT,
 } from './auth'
-import type { Env, GraphQLContext, User } from './types'
+import { Area } from './durable-objects/area'
+import { Global } from './durable-objects/global'
+import { ManagementTeam } from './durable-objects/management-team'
 
 // Import Durable Objects
 import { Organization } from './durable-objects/Organization'
-import { Area } from './durable-objects/area'
 import { User as UserDO } from './durable-objects/user'
-import { ManagementTeam } from './durable-objects/management-team'
-import { Global } from './durable-objects/global'
+import { resolvers } from './resolvers'
+import { typeDefs } from './schema'
+import type { Env, GraphQLContext, User } from './types'
 
 const app = new Hono<{ Bindings: Env }>()
 
 // Add CORS middleware
-app.use('*', cors({
-	origin: ['http://localhost:3001', 'http://localhost:5173', 'https://malee.com', 'https://*.malee.com'],
-	credentials: true,
-	allowHeaders: ['Content-Type', 'Authorization'],
-	allowMethods: ['GET', 'POST', 'OPTIONS']
-}))
+app.use(
+	'*',
+	cors({
+		origin: ['http://localhost:3001', 'http://localhost:5173', 'https://malee.com', 'https://*.malee.com'],
+		credentials: true,
+		allowHeaders: ['Content-Type', 'Authorization'],
+		allowMethods: ['GET', 'POST', 'OPTIONS'],
+	}),
+)
 
 /**
  * Three-Layer Architecture Middleware:
  * 1. Worker Layer: Domain-based tenant resolution & JWT validation
- * 2. D1 Layer: Global tenant registry lookup 
+ * 2. D1 Layer: Global tenant registry lookup
  * 3. Durable Object Layer: Per-tenant business logic
  */
 app.use('*', async (c, next) => {
 	// === LAYER 1: Worker - Domain Resolution ===
 	const tenantDomain = extractTenantDomain(c.req.raw)
-	
+
 	// === LAYER 2: D1 - Tenant Lookup ===
 	const tenant = await resolveTenant(tenantDomain, c.env.D1_MAIN)
-	
+
 	if (!tenant && !tenantDomain.includes('demo') && !tenantDomain.includes('localhost')) {
 		return c.json({ error: 'Tenant not found' }, 404)
 	}
-	
+
 	// Fall back to demo mode for development
 	const finalTenant = tenant || createMockTenant('demo')
 	c.set('tenant', finalTenant)
-	
+
 	// === LAYER 1: Worker - JWT Authentication ===
 	const token = extractBearerToken(c.req.raw)
 	if (token) {
@@ -69,7 +72,7 @@ app.use('*', async (c, next) => {
 			}
 		}
 	}
-	
+
 	await next()
 })
 
@@ -94,9 +97,9 @@ app.use('/api/graphql', async (c, next) => {
 		const response = c.json(
 			{
 				error: 'Rate limit exceeded. Too many GraphQL requests.',
-				retryAfter: 60 // Try again in 60 seconds
+				retryAfter: 60, // Try again in 60 seconds
 			},
-			429
+			429,
 		)
 		response.headers.set('Retry-After', '60')
 		return response
@@ -108,13 +111,13 @@ app.use('/api/graphql', async (c, next) => {
 // Legacy GraphQL schema for fallback
 const legacySchema = makeExecutableSchema({
 	typeDefs,
-	resolvers
+	resolvers,
 })
 
 // Legacy Yoga instance for demo mode
 const legacyYoga = createYoga({
 	schema: legacySchema,
-	context: (context) => context,
+	context: context => context,
 	graphiQL: {
 		title: 'Malee Beach Community Portal - GraphQL API (Legacy Demo Mode)',
 		defaultQuery: `# 🎮 Welcome to Malee Beach Community Portal GraphQL API!
@@ -153,10 +156,10 @@ query GetPropertyDashboard {
 # 🔐 AUTHENTICATION:
 # Get demo token: POST /auth/login with {"email": "test@demo.com", "password": "test"}`,
 		headers: {
-			'Authorization': 'Bearer demo-token-here'
-		}
+			Authorization: 'Bearer demo-token-here',
+		},
 	},
-	multipart: false
+	multipart: false,
 })
 
 /**
@@ -165,7 +168,7 @@ query GetPropertyDashboard {
  */
 
 // POST /api/auth/login - Email/password login
-app.post('/api/auth/login', async (c) => {
+app.post('/api/auth/login', async c => {
 	try {
 		const body = await c.req.json()
 		const { email, password } = body
@@ -177,16 +180,16 @@ app.post('/api/auth/login', async (c) => {
 		// === RATE LIMITING: Per-email (primary defense) ===
 		const emailKey = `auth:email:${email.toLowerCase()}`
 		const { success: emailRateLimitOk } = await c.env.AUTH_IDENTIFIER_RATE_LIMITER.limit({
-			key: emailKey
+			key: emailKey,
 		})
 
 		if (!emailRateLimitOk) {
 			const response = c.json(
 				{
 					error: 'Too many login attempts for this email address. Please try again in 5 minutes.',
-					retryAfter: 300
+					retryAfter: 300,
 				},
-				429
+				429,
 			)
 			response.headers.set('Retry-After', '300')
 			return response
@@ -201,9 +204,9 @@ app.post('/api/auth/login', async (c) => {
 			const response = c.json(
 				{
 					error: 'Too many authentication requests from your network. Please try again in 1 minute.',
-					retryAfter: 60
+					retryAfter: 60,
 				},
-				429
+				429,
 			)
 			response.headers.set('Retry-After', '60')
 			return response
@@ -227,7 +230,7 @@ app.post('/api/auth/login', async (c) => {
 })
 
 // POST /api/auth/passkey - Passkey authentication
-app.post('/api/auth/passkey', async (c) => {
+app.post('/api/auth/passkey', async c => {
 	try {
 		const body = await c.req.json()
 		const { credentialId } = body
@@ -239,16 +242,16 @@ app.post('/api/auth/passkey', async (c) => {
 		// === RATE LIMITING: Per-credentialId (primary defense) ===
 		const credKey = `auth:credential:${credentialId}`
 		const { success: credRateLimitOk } = await c.env.AUTH_IDENTIFIER_RATE_LIMITER.limit({
-			key: credKey
+			key: credKey,
 		})
 
 		if (!credRateLimitOk) {
 			const response = c.json(
 				{
 					error: 'Too many authentication attempts for this credential. Please try again in 5 minutes.',
-					retryAfter: 300
+					retryAfter: 300,
 				},
-				429
+				429,
 			)
 			response.headers.set('Retry-After', '300')
 			return response
@@ -263,9 +266,9 @@ app.post('/api/auth/passkey', async (c) => {
 			const response = c.json(
 				{
 					error: 'Too many authentication requests from your network. Please try again in 1 minute.',
-					retryAfter: 60
+					retryAfter: 60,
 				},
-				429
+				429,
 			)
 			response.headers.set('Retry-After', '60')
 			return response
@@ -289,7 +292,7 @@ app.post('/api/auth/passkey', async (c) => {
 })
 
 // POST /api/auth/refresh - Refresh JWT token with rate limiting
-app.post('/api/auth/refresh', async (c) => {
+app.post('/api/auth/refresh', async c => {
 	try {
 		const token = extractBearerToken(c.req.raw)
 		if (!token) {
@@ -305,16 +308,16 @@ app.post('/api/auth/refresh', async (c) => {
 		// === RATE LIMITING: Per-userId (primary defense) ===
 		const userKey = `auth:refresh:${payload.sub}`
 		const { success: userRateLimitOk } = await c.env.AUTH_IDENTIFIER_RATE_LIMITER.limit({
-			key: userKey
+			key: userKey,
 		})
 
 		if (!userRateLimitOk) {
 			const response = c.json(
 				{
 					error: 'Too many token refresh attempts. Please try again in 5 minutes.',
-					retryAfter: 300
+					retryAfter: 300,
 				},
-				429
+				429,
 			)
 			response.headers.set('Retry-After', '300')
 			return response
@@ -329,9 +332,9 @@ app.post('/api/auth/refresh', async (c) => {
 			const response = c.json(
 				{
 					error: 'Too many authentication requests from your network. Please try again in 1 minute.',
-					retryAfter: 60
+					retryAfter: 60,
 				},
-				429
+				429,
 			)
 			response.headers.set('Retry-After', '60')
 			return response
@@ -351,7 +354,7 @@ app.post('/api/auth/refresh', async (c) => {
 })
 
 // GET /api/auth/me - Get current user info from JWT
-app.get('/api/auth/me', async (c) => {
+app.get('/api/auth/me', async c => {
 	try {
 		const token = extractBearerToken(c.req.raw)
 		if (!token) {
@@ -385,32 +388,32 @@ app.get('/api/auth/me', async (c) => {
  * 2. D1 provides tenant → organizationId mapping
  * 3. Route GraphQL requests to the appropriate Organization Durable Object
  */
-app.all('/api/graphql', async (c) => {
+app.all('/api/graphql', async c => {
 	const tenant = c.get('tenant')
 	const user = c.get('user')
-	
+
 	if (!tenant) {
 		return c.json({ error: 'Tenant not found' }, 404)
 	}
-	
+
 	// === LAYER 2: D1 - Get Organization ID ===
 	let organizationId: string | null = null
-	
+
 	if (tenant.id !== 'demo') {
 		// Production: Get organization ID from D1
 		organizationId = await getOrganizationId(tenant.id, c.env.D1_MAIN)
-		
+
 		if (!organizationId) {
 			return c.json({ error: 'Organization not found' }, 404)
 		}
 	}
-	
+
 	// === LAYER 3: Durable Object - Route to Organization ===
 	if (organizationId && c.env.ORGANIZATION) {
 		// Production: Route to Organization Durable Object
 		const objectId = c.env.ORGANIZATION.idFromName(organizationId)
 		const organizationObject = c.env.ORGANIZATION.get(objectId)
-		
+
 		// Forward request to Organization Durable Object
 		const response = await organizationObject.fetch(c.req.raw)
 		return response
@@ -420,7 +423,7 @@ app.all('/api/graphql', async (c) => {
 			tenant,
 			user,
 			db: c.env.D1_MAIN,
-			env: c.env
+			env: c.env,
 		})
 		return response
 	}
@@ -430,15 +433,15 @@ app.all('/api/graphql', async (c) => {
  * === AUTHENTICATION ENDPOINTS ===
  * Handles login for both D1-backed production and demo modes
  */
-app.post('/auth/login', async (c) => {
+app.post('/auth/login', async c => {
 	const body = await c.req.json()
 	const { email, password } = body
-	
+
 	const tenant = c.get('tenant')
 	if (!tenant) {
 		return c.json({ error: 'Tenant not found' }, 400)
 	}
-	
+
 	// Production authentication with D1
 	if (tenant.id !== 'demo') {
 		try {
@@ -450,31 +453,32 @@ app.post('/auth/login', async (c) => {
 					   u.created_at, u.updated_at
 				FROM users u
 				WHERE u.email = ? AND u.tenant_id = ? AND u.status = 'active'
-			`).bind(email, tenant.id).first()
-			
+			`)
+				.bind(email, tenant.id)
+				.first()
+
 			if (!userResult) {
 				return c.json({ error: 'Invalid credentials' }, 401)
 			}
-			
+
 			const user: User = {
 				id: userResult.id as string,
 				email: userResult.email as string,
 				name: userResult.name as string,
-				phone: userResult.phone as string || undefined,
-				alternatePhone: userResult.alternate_phone as string || undefined,
+				phone: (userResult.phone as string) || undefined,
+				alternatePhone: (userResult.alternate_phone as string) || undefined,
 				preferredLanguage: userResult.preferred_language as string,
 				role: userResult.role as User['role'],
 				tenantId: userResult.tenant_id as string,
 				createdAt: new Date(userResult.created_at as string),
 				updatedAt: new Date(userResult.updated_at as string),
-				status: userResult.status as User['status']
+				status: userResult.status as User['status'],
 			}
-			
+
 			// Generate secure JWT
 			const token = await generateJWTSecure(user, tenant, c.env.JWT_SECRET)
-			
+
 			return c.json({ token, user, tenant })
-			
 		} catch (error) {
 			console.error('D1 authentication error:', error)
 			return c.json({ error: 'Authentication failed' }, 500)
@@ -489,15 +493,15 @@ app.post('/auth/login', async (c) => {
 			tenantId: tenant.id,
 			createdAt: new Date(),
 			updatedAt: new Date(),
-			status: 'active'
+			status: 'active',
 		}
-		
+
 		const token = createDemoJWT(mockUser)
-		
+
 		return c.json({
 			token,
 			user: mockUser,
-			tenant
+			tenant,
 		})
 	}
 })
@@ -506,27 +510,27 @@ app.post('/auth/login', async (c) => {
  * === HEALTH CHECK ENDPOINT ===
  * Shows system status and architecture layer information
  */
-app.get('/health', async (c) => {
+app.get('/health', async c => {
 	const tenant = c.get('tenant')
 	const user = c.get('user')
-	
+
 	let organizationId = null
 	if (tenant && tenant.id !== 'demo') {
 		organizationId = await getOrganizationId(tenant.id, c.env.D1_MAIN)
 	}
-	
-	return c.json({ 
-		status: 'ok', 
+
+	return c.json({
+		status: 'ok',
 		timestamp: new Date().toISOString(),
 		architecture: {
 			layer1_worker: 'active',
 			layer2_d1: tenant?.id !== 'demo' ? 'active' : 'demo_mode',
-			layer3_durable_objects: organizationId ? 'active' : 'demo_mode'
+			layer3_durable_objects: organizationId ? 'active' : 'demo_mode',
 		},
 		tenant: tenant?.id || 'unknown',
 		organizationId: organizationId || 'demo',
 		authenticated: !!user,
-		user: user?.id || null
+		user: user?.id || null,
 	})
 })
 
@@ -534,39 +538,43 @@ app.get('/health', async (c) => {
  * === TENANT MANAGEMENT ENDPOINTS ===
  * Administrative endpoints for managing tenants
  */
-app.post('/admin/tenants', async (c) => {
+app.post('/admin/tenants', async c => {
 	// In production, this would require admin authentication
 	const body = await c.req.json()
 	const { domain, name } = body
-	
+
 	try {
 		const tenantId = crypto.randomUUID()
 		const organizationId = `org-${tenantId}`
-		
+
 		// Insert new tenant into D1
 		await c.env.D1_MAIN.prepare(`
 			INSERT INTO tenants (id, domain, organization_id, name) 
 			VALUES (?, ?, ?, ?)
-		`).bind(tenantId, domain, organizationId, name).run()
-		
+		`)
+			.bind(tenantId, domain, organizationId, name)
+			.run()
+
 		// Initialize the Organization Durable Object
 		if (c.env.ORGANIZATION) {
 			const objectId = c.env.ORGANIZATION.idFromName(organizationId)
 			const organizationObject = c.env.ORGANIZATION.get(objectId)
-			
+
 			// Initialize with tenant data
-			await organizationObject.fetch(new Request('http://internal/init', {
-				method: 'POST',
-				body: JSON.stringify({ tenantId, domain, name })
-			}))
+			await organizationObject.fetch(
+				new Request('http://internal/init', {
+					method: 'POST',
+					body: JSON.stringify({ tenantId, domain, name }),
+				}),
+			)
 		}
-		
+
 		return c.json({
 			id: tenantId,
 			domain,
 			organizationId,
 			name,
-			status: 'created'
+			status: 'created',
 		})
 	} catch (error) {
 		console.error('Error creating tenant:', error)
@@ -578,22 +586,22 @@ app.post('/admin/tenants', async (c) => {
  * === WEBSOCKET SUBSCRIPTIONS ===
  * Route WebSocket connections to Organization Durable Objects
  */
-app.all('/subscriptions', async (c) => {
+app.all('/subscriptions', async c => {
 	const tenant = c.get('tenant')
 	if (!tenant) {
 		return c.json({ error: 'Tenant not found' }, 404)
 	}
-	
+
 	if (tenant.id !== 'demo') {
 		const organizationId = await getOrganizationId(tenant.id, c.env.D1_MAIN)
 		if (organizationId && c.env.ORGANIZATION) {
 			const objectId = c.env.ORGANIZATION.idFromName(organizationId)
 			const organizationObject = c.env.ORGANIZATION.get(objectId)
-			
+
 			return await organizationObject.fetch(c.req.raw)
 		}
 	}
-	
+
 	return c.json({ error: 'WebSocket subscriptions not available in demo mode' }, 400)
 })
 
@@ -601,31 +609,31 @@ app.all('/subscriptions', async (c) => {
  * === LEGACY REST API ENDPOINTS ===
  * Backward compatibility - route to appropriate layer
  */
-app.get('/api/properties', async (c) => {
+app.get('/api/properties', async c => {
 	const user = c.get('user')
 	if (!user) {
 		return c.json({ error: 'Not authenticated' }, 401)
 	}
-	
+
 	const tenant = c.get('tenant')
 	if (!tenant) {
 		return c.json({ error: 'Tenant not found' }, 404)
 	}
-	
+
 	// Route through GraphQL for consistency
 	const graphqlQuery = {
-		query: 'query { properties { id displayName type status } }'
+		query: 'query { properties { id displayName type status } }',
 	}
-	
+
 	const graphqlResponse = await fetch(c.req.url.replace('/api/properties', '/graphql'), {
 		method: 'POST',
 		headers: {
 			'Content-Type': 'application/json',
-			'Authorization': c.req.header('Authorization') || ''
+			Authorization: c.req.header('Authorization') || '',
 		},
-		body: JSON.stringify(graphqlQuery)
+		body: JSON.stringify(graphqlQuery),
 	})
-	
+
 	const result = await graphqlResponse.json()
 	return c.json(result.data?.properties || [])
 })
@@ -634,13 +642,13 @@ app.get('/api/properties', async (c) => {
  * === STATIC ASSETS ===
  * Serve React app with SPA routing
  */
-app.get('*', async (c) => {
+app.get('*', async c => {
 	const assets = c.env.ASSETS
 	if (assets) {
 		const assetResponse = await assets.fetch(c.req.raw)
 		return assetResponse
 	}
-	
+
 	return c.text('Not found', 404)
 })
 
@@ -649,10 +657,9 @@ app.get('*', async (c) => {
  * Export both the fetch handler and Durable Object classes
  */
 export default {
-	fetch: app.fetch
+	fetch: app.fetch,
 }
 
 // Export Durable Object classes for Cloudflare Workers runtime
 export { Organization, Area, ManagementTeam, Global }
 export { UserDO as User }
-

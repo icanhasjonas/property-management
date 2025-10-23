@@ -1,15 +1,16 @@
-
-
-import { createContext, useContext, ReactNode } from 'react'
-import { PermissionType, Contract } from '@/types'
-import { hasPermission, getUserPermissions, canViewOwnerInfo, isAdmin, getPermissionDetails } from '@/lib/permissions'
+import { createContext, type ReactNode, useContext } from 'react'
+import { canViewOwnerInfo, getPermissionDetails, getUserPermissions, hasPermission, isAdmin } from '@/lib/permissions'
+import type { Contract, PermissionType } from '@/types'
 
 interface PermissionsContextType {
 	hasPermission: (permission: PermissionType, propertyId?: string) => boolean
 	getUserPermissions: (propertyId?: string) => PermissionType[]
 	canViewOwnerInfo: (propertyId: string) => boolean
 	isAdmin: () => boolean
-	getPermissionDetails: (permission: PermissionType, propertyId?: string) => {
+	getPermissionDetails: (
+		permission: PermissionType,
+		propertyId?: string,
+	) => {
 		hasPermission: boolean
 		source: 'direct' | 'contract' | 'none'
 		contract?: Contract
@@ -30,14 +31,10 @@ export function PermissionsProvider({ children }: PermissionsProviderProps) {
 		getUserPermissions,
 		canViewOwnerInfo,
 		isAdmin,
-		getPermissionDetails
+		getPermissionDetails,
 	}
 
-	return (
-		<PermissionsContext.Provider value={contextValue}>
-			{children}
-		</PermissionsContext.Provider>
-	)
+	return <PermissionsContext.Provider value={contextValue}>{children}</PermissionsContext.Provider>
 }
 
 export function usePermissions() {

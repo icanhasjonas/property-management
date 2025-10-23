@@ -1,6 +1,6 @@
 'use client'
 
-import { Property, PropertyService, PropertyImage } from '@/types'
+import type { Property, PropertyImage, PropertyService } from '@/types'
 import { mockProperties, mockPropertyServices } from './mock-data'
 
 // Simulate API delay
@@ -68,7 +68,7 @@ export async function getPropertyImages(propertyId: string): Promise<PropertyIma
 			uploadedAt: new Date('2024-01-15'),
 		},
 	]
-	
+
 	// Add pool image if property has pool
 	const property = mockProperties.find(p => p.id === propertyId)
 	if (property?.pool) {
@@ -83,22 +83,22 @@ export async function getPropertyImages(propertyId: string): Promise<PropertyIma
 			uploadedAt: new Date('2024-01-15'),
 		})
 	}
-	
+
 	return mockImages
 }
 
 export async function getPropertyMetrics(propertyId: string) {
 	await delay(200)
-	
+
 	const property = mockProperties.find(p => p.id === propertyId)
 	if (!property) return null
-	
+
 	// Mock metrics calculation
 	const services = mockPropertyServices.filter(ps => ps.propertyId === propertyId)
 	const monthlyServiceCost = services.reduce((total, service) => {
 		return total + (service.lastBilledAmount || 0)
 	}, 0)
-	
+
 	return {
 		monthlyServiceCost,
 		activeServices: services.length,

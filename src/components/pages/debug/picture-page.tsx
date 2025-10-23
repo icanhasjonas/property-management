@@ -1,15 +1,13 @@
-import { Picture } from '@/components/ui/Picture'
 import { Image } from 'lucide-react'
-
-// Import gallery images with responsive processing
-import poolSalaOcean from '/src/assets/images/gallery/pool-sala-ocean.jpeg?&w=320;640;768;1024;1280&format=avif;webp;original&responsive'
-import villaC11Pool from '/src/assets/images/gallery/villa-c11-pool.jpeg?&w=320;640;768;1024;1280&format=avif;webp;original&responsive'
+import { Picture } from '@/components/ui/Picture'
 import beachSunset from '/src/assets/images/gallery/beach-sunset.jpeg?&w=320;640;768;1024;1280&format=avif;webp;original&responsive'
 import infinityPoolSunset from '/src/assets/images/gallery/infinity-pool-sunset.jpeg?&w=320;640;768;1024;1280&format=avif;webp;original&responsive'
 import poolOceanBoat from '/src/assets/images/gallery/pool-ocean-boat.jpeg?&w=320;640;768;1024;1280&format=avif;webp;original&responsive'
+// Import gallery images with responsive processing
+import poolSalaOcean from '/src/assets/images/gallery/pool-sala-ocean.jpeg?&w=320;640;768;1024;1280&format=avif;webp;original&responsive'
 import sunsetFishing from '/src/assets/images/gallery/sunset-fishing.jpeg?&w=320;640;768;1024;1280&format=avif;webp;original&responsive'
 import villaA4View from '/src/assets/images/gallery/villa-a4-view.jpeg?&w=320;640;768;1024;1280&format=avif;webp;original&responsive'
-
+import villaC11Pool from '/src/assets/images/gallery/villa-c11-pool.jpeg?&w=320;640;768;1024;1280&format=avif;webp;original&responsive'
 
 // Gallery images for testing
 const galleryImages = [
@@ -19,11 +17,12 @@ const galleryImages = [
 	{ src: infinityPoolSunset, alt: 'Infinity pool at sunset' },
 	{ src: poolOceanBoat, alt: 'Pool with ocean and boat view' },
 	{ src: sunsetFishing, alt: 'Fishing boat at sunset' },
-	{ src: villaA4View, alt: 'Villa A4 ocean view' }
+	{ src: villaA4View, alt: 'Villa A4 ocean view' },
 ]
 
 export const displayName = 'Debug Picture Page'
-export const description = 'Testing the Picture component powered by @responsive-image/react with gallery images from Ko Lanta villas.'
+export const description =
+	'Testing the Picture component powered by @responsive-image/react with gallery images from Ko Lanta villas.'
 export const icon = Image
 
 export default function DebugPicturePage() {
@@ -44,14 +43,10 @@ export default function DebugPicturePage() {
 						Automatic format optimization (AVIF, WebP, JPEG) and responsive sizing
 					</p>
 					<div className="border rounded-lg p-4 bg-muted/10">
-						<Picture
-							src={poolSalaOcean}
-							alt="Pool sala with ocean view"
-							className="w-full max-w-md rounded-lg"
-						/>
+						<Picture src={poolSalaOcean} alt="Pool sala with ocean view" className="w-full max-w-md rounded-lg" />
 					</div>
 					<pre className="bg-muted p-3 rounded text-sm overflow-x-auto">
-{`// Import with responsive processing
+						{`// Import with responsive processing
 import poolSalaOcean from '/src/assets/images/gallery/pool-sala-ocean.jpeg?&w=320;640;768;1024;1280&format=avif;webp;original&responsive'
 
 <Picture
@@ -65,9 +60,7 @@ import poolSalaOcean from '/src/assets/images/gallery/pool-sala-ocean.jpeg?&w=32
 				{/* With Sizes Attribute */}
 				<section className="space-y-4">
 					<h2 className="text-2xl font-semibold">Responsive with Sizes</h2>
-					<p className="text-sm text-muted-foreground">
-						Using sizes attribute for optimal responsive behavior
-					</p>
+					<p className="text-sm text-muted-foreground">Using sizes attribute for optimal responsive behavior</p>
 					<div className="border rounded-lg p-4 bg-muted/10">
 						<Picture
 							src={beachSunset}
@@ -77,7 +70,7 @@ import poolSalaOcean from '/src/assets/images/gallery/pool-sala-ocean.jpeg?&w=32
 						/>
 					</div>
 					<pre className="bg-muted p-3 rounded text-sm overflow-x-auto">
-{`<Picture
+						{`<Picture
 	src="/src/assets/images/gallery/beach-sunset.jpeg"
 	alt="Beautiful beach sunset"
 	sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -89,9 +82,7 @@ import poolSalaOcean from '/src/assets/images/gallery/pool-sala-ocean.jpeg?&w=32
 				{/* Eager Loading */}
 				<section className="space-y-4">
 					<h2 className="text-2xl font-semibold">Eager Loading</h2>
-					<p className="text-sm text-muted-foreground">
-						Above-the-fold images with eager loading
-					</p>
+					<p className="text-sm text-muted-foreground">Above-the-fold images with eager loading</p>
 					<div className="border rounded-lg p-4 bg-muted/10">
 						<Picture
 							src={infinityPoolSunset}
@@ -102,7 +93,7 @@ import poolSalaOcean from '/src/assets/images/gallery/pool-sala-ocean.jpeg?&w=32
 						/>
 					</div>
 					<pre className="bg-muted p-3 rounded text-sm overflow-x-auto">
-{`<Picture
+						{`<Picture
 	src="/src/assets/images/gallery/infinity-pool-sunset.jpeg"
 	alt="Infinity pool at sunset"
 	loading="eager"
@@ -115,9 +106,7 @@ import poolSalaOcean from '/src/assets/images/gallery/pool-sala-ocean.jpeg?&w=32
 				{/* Gallery Grid */}
 				<section className="space-y-4">
 					<h2 className="text-2xl font-semibold">Gallery Grid</h2>
-					<p className="text-sm text-muted-foreground">
-						Multiple responsive images in a grid layout
-					</p>
+					<p className="text-sm text-muted-foreground">Multiple responsive images in a grid layout</p>
 					<div className="border rounded-lg p-4 bg-muted/10">
 						<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
 							{galleryImages.map((image, i) => (
@@ -132,7 +121,7 @@ import poolSalaOcean from '/src/assets/images/gallery/pool-sala-ocean.jpeg?&w=32
 						</div>
 					</div>
 					<pre className="bg-muted p-3 rounded text-sm overflow-x-auto">
-{`<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+						{`<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
 	{galleryImages.map((image, i) => (
 		<Picture
 			key={i}
@@ -149,9 +138,7 @@ import poolSalaOcean from '/src/assets/images/gallery/pool-sala-ocean.jpeg?&w=32
 				{/* Large Hero Image */}
 				<section className="space-y-4">
 					<h2 className="text-2xl font-semibold">Hero Image</h2>
-					<p className="text-sm text-muted-foreground">
-						Full-width hero image with optimal loading
-					</p>
+					<p className="text-sm text-muted-foreground">Full-width hero image with optimal loading</p>
 					<div className="border rounded-lg p-4 bg-muted/10">
 						<Picture
 							src={villaC11Pool}
@@ -162,7 +149,7 @@ import poolSalaOcean from '/src/assets/images/gallery/pool-sala-ocean.jpeg?&w=32
 						/>
 					</div>
 					<pre className="bg-muted p-3 rounded text-sm overflow-x-auto">
-{`<Picture
+						{`<Picture
 	src="/src/assets/images/gallery/villa-c11-pool.jpeg"
 	alt="Villa C11 pool area hero shot"
 	sizes="100vw"
@@ -175,14 +162,12 @@ import poolSalaOcean from '/src/assets/images/gallery/pool-sala-ocean.jpeg?&w=32
 				{/* Technical Details */}
 				<section className="space-y-4">
 					<h2 className="text-2xl font-semibold">Technical Implementation</h2>
-					<p className="text-sm text-muted-foreground">
-						How ResponsiveImage works with Vite
-					</p>
+					<p className="text-sm text-muted-foreground">How ResponsiveImage works with Vite</p>
 					<div className="border rounded-lg p-4 bg-muted/10 space-y-4">
 						<div>
 							<h4 className="font-semibold mb-2">Vite Plugin Configuration</h4>
 							<pre className="text-sm bg-muted/50 p-2 rounded">
-{`responsiveImage({
+								{`responsiveImage({
 	formats: ['avif', 'webp', 'jpeg'],
 	widths: [320, 640, 768, 1024, 1280, 1920],
 })`}
@@ -204,8 +189,8 @@ import poolSalaOcean from '/src/assets/images/gallery/pool-sala-ocean.jpeg?&w=32
 						<div>
 							<h4 className="font-semibold mb-2">Generated HTML Structure</h4>
 							<p className="text-xs text-muted-foreground">
-								ResponsiveImage generates optimized {'<picture>'} elements with multiple {'<source>'} tags
-								for different formats and a fallback {'<img>'} element, all with proper srcset attributes.
+								ResponsiveImage generates optimized {'<picture>'} elements with multiple {'<source>'} tags for different
+								formats and a fallback {'<img>'} element, all with proper srcset attributes.
 							</p>
 						</div>
 					</div>
@@ -214,9 +199,7 @@ import poolSalaOcean from '/src/assets/images/gallery/pool-sala-ocean.jpeg?&w=32
 				{/* Performance Comparison */}
 				<section className="space-y-4">
 					<h2 className="text-2xl font-semibold">Performance Benefits</h2>
-					<p className="text-sm text-muted-foreground">
-						ResponsiveImage vs standard img elements
-					</p>
+					<p className="text-sm text-muted-foreground">ResponsiveImage vs standard img elements</p>
 					<div className="border rounded-lg p-4 bg-muted/10">
 						<div className="grid md:grid-cols-2 gap-6">
 							<div>
@@ -229,7 +212,7 @@ import poolSalaOcean from '/src/assets/images/gallery/pool-sala-ocean.jpeg?&w=32
 									<li>• No format optimization</li>
 								</ul>
 								<pre className="text-xs bg-red-50 dark:bg-red-950 p-2 rounded mt-2">
-{`<img src="image.jpg" alt="..." />`}
+									{`<img src="image.jpg" alt="..." />`}
 								</pre>
 							</div>
 							<div>
@@ -242,7 +225,7 @@ import poolSalaOcean from '/src/assets/images/gallery/pool-sala-ocean.jpeg?&w=32
 									<li>• Optimal format selection</li>
 								</ul>
 								<pre className="text-xs bg-green-50 dark:bg-green-950 p-2 rounded mt-2">
-{`<Picture src="image.jpg" alt="..." />`}
+									{`<Picture src="image.jpg" alt="..." />`}
 								</pre>
 							</div>
 						</div>
@@ -262,7 +245,7 @@ import poolSalaOcean from '/src/assets/images/gallery/pool-sala-ocean.jpeg?&w=32
 								className="w-full h-32 object-cover rounded mb-2"
 							/>
 							<pre className="text-xs bg-muted/50 p-2 rounded">
-{`<Picture
+								{`<Picture
 	src="..."
 	sizes="(max-width: 768px) 100vw, 50vw"
 	className="w-full h-32 object-cover"
@@ -278,7 +261,7 @@ import poolSalaOcean from '/src/assets/images/gallery/pool-sala-ocean.jpeg?&w=32
 								className="w-24 h-24 object-cover rounded-full mb-2"
 							/>
 							<pre className="text-xs bg-muted/50 p-2 rounded">
-{`<Picture
+								{`<Picture
 	src="..."
 	sizes="150px"
 	className="w-24 h-24 object-cover rounded-full"

@@ -1,9 +1,9 @@
-import { useState } from 'react'
 import { LayoutGrid } from 'lucide-react'
-import { ProjectTaskKanban } from '@/components/projects/project-task-kanban'
+import { useState } from 'react'
 import { AddTaskDialog } from '@/components/projects/add-task-dialog'
+import { ProjectTaskKanban } from '@/components/projects/project-task-kanban'
+import type { ProjectTask } from '@/types'
 import { useProjectDetails } from '../project-details-page'
-import { ProjectTask } from '@/types'
 
 export default function ProjectTasks() {
 	const { project, onTaskMove, onTaskClick } = useProjectDetails()

@@ -1,67 +1,72 @@
+import {
+	Activity,
+	AlertTriangle,
+	BarChart3,
+	Database,
+	LineChart as LineChartIcon,
+	PieChart as PieChartIcon,
+	Shield,
+	TrendingUp,
+	Zap,
+} from 'lucide-react'
 import React from 'react'
-import { 
-	CartesianGrid, 
-	Line, 
-	LineChart, 
-	XAxis, 
-	YAxis, 
-	Bar, 
-	BarChart, 
-	Area, 
-	AreaChart, 
-	PieChart, 
-	Pie, 
-	Cell, 
-	ResponsiveContainer,
-	RadialBarChart,
-	RadialBar,
+import {
+	Area,
+	AreaChart,
+	Bar,
+	BarChart,
+	CartesianGrid,
+	Cell,
 	Legend,
+	Line,
+	LineChart,
+	Pie,
+	PieChart,
+	PolarAngleAxis,
+	PolarGrid,
+	PolarRadiusAxis,
 	Radar,
 	RadarChart,
-	PolarGrid,
-	PolarAngleAxis,
-	PolarRadiusAxis
+	RadialBar,
+	RadialBarChart,
+	ResponsiveContainer,
+	XAxis,
+	YAxis,
 } from 'recharts'
 import { PageWrapper } from '../../layout/page-wrapper'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../ui/card'
-import {
-	ChartConfig,
-	ChartContainer,
-	ChartTooltip,
-	ChartTooltipContent,
-} from '../../ui/chart'
-import { BarChart3, TrendingUp, Activity, Zap, AlertTriangle, Shield, LineChart as LineChartIcon, Database, PieChart as PieChartIcon } from 'lucide-react'
-import PortfolioChart from '../../ui/portfolio-chart'
-import GlowingLineChart from '../../ui/glowing-line-chart'
-import RainbowGradientLineChart from '../../ui/rainbow-gradient-line-chart'
 import IncidentReportCard from '../../ui/area-chart-1'
 import DetailedStackedIncidentChart from '../../ui/area-chart-2'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../ui/card'
+import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from '../../ui/chart'
+import GlowingLineChart from '../../ui/glowing-line-chart'
 import IncidentBarReportCard from '../../ui/incident-bar-chart'
+import PortfolioChart from '../../ui/portfolio-chart'
+import RainbowGradientLineChart from '../../ui/rainbow-gradient-line-chart'
 import IncreaseSizePieChart from '../../ui/sized-pie-chart'
 import UsageChart from '../../ui/usage-chart'
 
 // Simple test data
 const testData1 = [
-	{ month: "Jan", desktop: 186 },
-	{ month: "Feb", desktop: 305 },
-	{ month: "Mar", desktop: 237 },
-	{ month: "Apr", desktop: 173 },
-	{ month: "May", desktop: 209 },
-	{ month: "Jun", desktop: 214 },
+	{ month: 'Jan', desktop: 186 },
+	{ month: 'Feb', desktop: 305 },
+	{ month: 'Mar', desktop: 237 },
+	{ month: 'Apr', desktop: 173 },
+	{ month: 'May', desktop: 209 },
+	{ month: 'Jun', desktop: 214 },
 ]
 
 const testData2 = [
-	{ date: "Jan", water_main: 15, electricity_main: 800 },
-	{ date: "Feb", water_main: 18, electricity_main: 850 },
-	{ date: "Mar", water_main: 20, electricity_main: 900 },
-	{ date: "Apr", water_main: 16, electricity_main: 820 },
-	{ date: "May", water_main: 22, electricity_main: 950 },
+	{ date: 'Jan', water_main: 15, electricity_main: 800 },
+	{ date: 'Feb', water_main: 18, electricity_main: 850 },
+	{ date: 'Mar', water_main: 20, electricity_main: 900 },
+	{ date: 'Apr', water_main: 16, electricity_main: 820 },
+	{ date: 'May', water_main: 22, electricity_main: 950 },
 ]
 
 const basicConfig = {
 	desktop: {
-		label: "Desktop",
-		color: "#2563eb",
+		label: 'Desktop',
+		color: '#2563eb',
 	},
 } satisfies ChartConfig
 
@@ -81,7 +86,7 @@ const pieData = [
 	{ name: 'Water', value: 85, fill: 'hsl(210, 100%, 60%)' },
 	{ name: 'Electricity', value: 4200, fill: 'hsl(45, 100%, 60%)' },
 	{ name: 'Gas', value: 300, fill: 'hsl(120, 70%, 50%)' },
-	{ name: 'Internet', value: 50, fill: 'hsl(280, 80%, 60%)' }
+	{ name: 'Internet', value: 50, fill: 'hsl(280, 80%, 60%)' },
 ]
 
 const radarData = [
@@ -90,7 +95,7 @@ const radarData = [
 	{ subject: 'Gas', A: 86, B: 130, fullMark: 150 },
 	{ subject: 'Internet', A: 99, B: 100, fullMark: 150 },
 	{ subject: 'Waste', A: 85, B: 90, fullMark: 150 },
-	{ subject: 'Maint', A: 65, B: 85, fullMark: 150 }
+	{ subject: 'Maint', A: 65, B: 85, fullMark: 150 },
 ]
 
 const gradientData = [
@@ -99,7 +104,7 @@ const gradientData = [
 	{ name: 'Mar', usage: 500, target: 400 },
 	{ name: 'Apr', usage: 280, target: 380 },
 	{ name: 'May', usage: 590, target: 420 },
-	{ name: 'Jun', usage: 320, target: 400 }
+	{ name: 'Jun', usage: 320, target: 400 },
 ]
 
 const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8', '#82ca9d']
@@ -112,7 +117,6 @@ export default function DebugChartsPage() {
 	return (
 		<PageWrapper title="Debug Charts">
 			<div className="space-y-8">
-
 				{/* 1. Basic Line Chart - Shadcn Implementation */}
 				<Card>
 					<CardHeader>
@@ -124,30 +128,23 @@ export default function DebugChartsPage() {
 					</CardHeader>
 					<CardContent>
 						<ChartContainer config={basicConfig}>
-							<LineChart
-								accessibilityLayer
-								data={testData1}
-								margin={{ left: 12, right: 12 }}
-							>
+							<LineChart accessibilityLayer data={testData1} margin={{ left: 12, right: 12 }}>
 								<CartesianGrid vertical={false} />
 								<XAxis
 									dataKey="month"
 									tickLine={false}
 									axisLine={false}
 									tickMargin={8}
-									tickFormatter={(value) => value.slice(0, 3)}
+									tickFormatter={value => value.slice(0, 3)}
 								/>
-								<ChartTooltip
-									cursor={false}
-									content={<ChartTooltipContent hideLabel />}
-								/>
+								<ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
 								<Line
 									dataKey="desktop"
 									type="monotone"
 									stroke="var(--color-desktop)"
 									strokeWidth={2}
 									dot={{
-										fill: "var(--color-desktop)",
+										fill: 'var(--color-desktop)',
 									}}
 									activeDot={{
 										r: 6,
@@ -157,7 +154,6 @@ export default function DebugChartsPage() {
 						</ChartContainer>
 					</CardContent>
 				</Card>
-
 
 				{/* 3. Raw Recharts Implementation */}
 				<Card>
@@ -170,12 +166,7 @@ export default function DebugChartsPage() {
 					</CardHeader>
 					<CardContent>
 						<div style={{ width: '100%', height: 300 }}>
-							<LineChart
-								width={600}
-								height={300}
-								data={testData1}
-								margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
-							>
+							<LineChart width={600} height={300} data={testData1} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
 								<CartesianGrid strokeDasharray="3 3" />
 								<XAxis dataKey="month" />
 								<Line
@@ -204,12 +195,12 @@ export default function DebugChartsPage() {
 							<AreaChart data={gradientData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
 								<defs>
 									<linearGradient id="colorUsage" x1="0" y1="0" x2="0" y2="1">
-										<stop offset="5%" stopColor="#8884d8" stopOpacity={0.8}/>
-										<stop offset="95%" stopColor="#8884d8" stopOpacity={0.1}/>
+										<stop offset="5%" stopColor="#8884d8" stopOpacity={0.8} />
+										<stop offset="95%" stopColor="#8884d8" stopOpacity={0.1} />
 									</linearGradient>
 									<linearGradient id="colorTarget" x1="0" y1="0" x2="0" y2="1">
-										<stop offset="5%" stopColor="#82ca9d" stopOpacity={0.8}/>
-										<stop offset="95%" stopColor="#82ca9d" stopOpacity={0.1}/>
+										<stop offset="5%" stopColor="#82ca9d" stopOpacity={0.8} />
+										<stop offset="95%" stopColor="#82ca9d" stopOpacity={0.1} />
 									</linearGradient>
 								</defs>
 								<XAxis dataKey="name" axisLine={false} tickLine={false} />
@@ -295,7 +286,12 @@ export default function DebugChartsPage() {
 								<ChartTooltip content={<ChartTooltipContent />} />
 								<Legend />
 								<Bar dataKey="water_main" stackId="a" fill="var(--color-water-main)" radius={[0, 0, 4, 4]} />
-								<Bar dataKey="electricity_main" stackId="a" fill="var(--color-electricity-main)" radius={[4, 4, 0, 0]} />
+								<Bar
+									dataKey="electricity_main"
+									stackId="a"
+									fill="var(--color-electricity-main)"
+									radius={[4, 4, 0, 0]}
+								/>
 							</BarChart>
 						</ChartContainer>
 					</CardContent>
@@ -364,18 +360,18 @@ export default function DebugChartsPage() {
 								<XAxis dataKey="date" axisLine={false} tickLine={false} />
 								<YAxis axisLine={false} tickLine={false} />
 								<ChartTooltip content={<ChartTooltipContent />} />
-								<Line 
-									type="monotone" 
-									dataKey="water_main" 
-									stroke="var(--color-water-main)" 
+								<Line
+									type="monotone"
+									dataKey="water_main"
+									stroke="var(--color-water-main)"
 									strokeWidth={3}
 									dot={{ r: 6, fill: 'var(--color-water-main)' }}
 									activeDot={{ r: 8, stroke: 'var(--color-water-main)', strokeWidth: 2, fill: '#fff' }}
 								/>
-								<Line 
-									type="monotone" 
-									dataKey="electricity_main" 
-									stroke="var(--color-electricity-main)" 
+								<Line
+									type="monotone"
+									dataKey="electricity_main"
+									stroke="var(--color-electricity-main)"
 									strokeWidth={3}
 									strokeDasharray="5 5"
 									dot={{ r: 6, fill: 'var(--color-electricity-main)' }}
@@ -401,31 +397,31 @@ export default function DebugChartsPage() {
 								<AreaChart data={testData2}>
 									<defs>
 										<linearGradient id="colorWater" x1="0" y1="0" x2="0" y2="1">
-											<stop offset="5%" stopColor="hsl(210, 100%, 60%)" stopOpacity={0.8}/>
-											<stop offset="95%" stopColor="hsl(210, 100%, 60%)" stopOpacity={0.1}/>
+											<stop offset="5%" stopColor="hsl(210, 100%, 60%)" stopOpacity={0.8} />
+											<stop offset="95%" stopColor="hsl(210, 100%, 60%)" stopOpacity={0.1} />
 										</linearGradient>
 										<linearGradient id="colorElec" x1="0" y1="0" x2="0" y2="1">
-											<stop offset="5%" stopColor="hsl(45, 100%, 60%)" stopOpacity={0.8}/>
-											<stop offset="95%" stopColor="hsl(45, 100%, 60%)" stopOpacity={0.1}/>
+											<stop offset="5%" stopColor="hsl(45, 100%, 60%)" stopOpacity={0.8} />
+											<stop offset="95%" stopColor="hsl(45, 100%, 60%)" stopOpacity={0.1} />
 										</linearGradient>
 									</defs>
 									<CartesianGrid strokeDasharray="3 3" opacity={0.2} />
 									<XAxis dataKey="date" axisLine={false} tickLine={false} />
 									<YAxis axisLine={false} tickLine={false} />
-									<Area 
-										type="monotone" 
-										dataKey="water_main" 
-										stroke="hsl(210, 100%, 60%)" 
-										fillOpacity={1} 
-										fill="url(#colorWater)" 
+									<Area
+										type="monotone"
+										dataKey="water_main"
+										stroke="hsl(210, 100%, 60%)"
+										fillOpacity={1}
+										fill="url(#colorWater)"
 										strokeWidth={2}
 									/>
-									<Area 
-										type="monotone" 
-										dataKey="electricity_main" 
-										stroke="hsl(45, 100%, 60%)" 
-										fillOpacity={1} 
-										fill="url(#colorElec)" 
+									<Area
+										type="monotone"
+										dataKey="electricity_main"
+										stroke="hsl(45, 100%, 60%)"
+										fillOpacity={1}
+										fill="url(#colorElec)"
 										strokeWidth={2}
 									/>
 								</AreaChart>
@@ -441,7 +437,9 @@ export default function DebugChartsPage() {
 							<TrendingUp className="h-5 w-5" />
 							Advanced Financial Chart (Portfolio)
 						</CardTitle>
-						<CardDescription>Professional portfolio tracking with SVG filters, shadows, and financial metrics</CardDescription>
+						<CardDescription>
+							Professional portfolio tracking with SVG filters, shadows, and financial metrics
+						</CardDescription>
 					</CardHeader>
 					<CardContent className="p-0">
 						<PortfolioChart />
@@ -455,7 +453,9 @@ export default function DebugChartsPage() {
 							<Zap className="h-5 w-5" />
 							Advanced Usage Chart (Utility Tracking)
 						</CardTitle>
-						<CardDescription>Professional utility usage tracking with SVG filters, shadows, and usage metrics</CardDescription>
+						<CardDescription>
+							Professional utility usage tracking with SVG filters, shadows, and usage metrics
+						</CardDescription>
 					</CardHeader>
 					<CardContent className="p-0">
 						<UsageChart />
@@ -483,7 +483,9 @@ export default function DebugChartsPage() {
 							<AlertTriangle className="h-5 w-5" />
 							Incident Report Area Chart (Reaviz)
 						</CardTitle>
-						<CardDescription>Time-based incident tracking with animated metrics and Reaviz area visualization</CardDescription>
+						<CardDescription>
+							Time-based incident tracking with animated metrics and Reaviz area visualization
+						</CardDescription>
 					</CardHeader>
 					<CardContent className="p-0">
 						<IncidentReportCard />
@@ -497,7 +499,9 @@ export default function DebugChartsPage() {
 							<Shield className="h-5 w-5" />
 							Detailed Stacked Incident Chart (Advanced Reaviz)
 						</CardTitle>
-						<CardDescription>Multi-layered incident analysis with stacked area charts and framer-motion animations</CardDescription>
+						<CardDescription>
+							Multi-layered incident analysis with stacked area charts and framer-motion animations
+						</CardDescription>
 					</CardHeader>
 					<CardContent className="p-0">
 						<DetailedStackedIncidentChart />
@@ -511,7 +515,9 @@ export default function DebugChartsPage() {
 							<Activity className="h-5 w-5" />
 							Rainbow Gradient Line Chart (Magical)
 						</CardTitle>
-						<CardDescription>Stunning rainbow gradient line with glow effects and smooth bump interpolation</CardDescription>
+						<CardDescription>
+							Stunning rainbow gradient line with glow effects and smooth bump interpolation
+						</CardDescription>
 					</CardHeader>
 					<CardContent className="p-0">
 						<RainbowGradientLineChart />
@@ -525,7 +531,9 @@ export default function DebugChartsPage() {
 							<Database className="h-5 w-5" />
 							Incident Bar Report (Dark Theme)
 						</CardTitle>
-						<CardDescription>Professional incident report with Reaviz bar chart, animations, and metrics dashboard</CardDescription>
+						<CardDescription>
+							Professional incident report with Reaviz bar chart, animations, and metrics dashboard
+						</CardDescription>
 					</CardHeader>
 					<CardContent className="p-0">
 						<IncidentBarReportCard />
@@ -539,13 +547,14 @@ export default function DebugChartsPage() {
 							<PieChartIcon className="h-5 w-5" />
 							Progressive Size Pie Chart (Advanced)
 						</CardTitle>
-						<CardDescription>Multi-layered pie chart with progressive sizing rings and calculated positioning</CardDescription>
+						<CardDescription>
+							Multi-layered pie chart with progressive sizing rings and calculated positioning
+						</CardDescription>
 					</CardHeader>
 					<CardContent className="p-0">
 						<IncreaseSizePieChart />
 					</CardContent>
 				</Card>
-
 			</div>
 		</PageWrapper>
 	)

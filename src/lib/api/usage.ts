@@ -117,19 +117,19 @@ class UsageAPI {
 		const readings: UsageReading[] = []
 		const baseConsumption = this.getBaseConsumption(meterType)
 		let cumulativeReading = 1000 // Starting point
-		
+
 		for (let i = months; i >= 0; i--) {
 			const date = new Date()
 			date.setMonth(date.getMonth() - i)
 			date.setDate(15) // Mid-month reading
-			
+
 			// Add some seasonal variation and randomness
 			const seasonalFactor = this.getSeasonalFactor(date.getMonth(), meterType)
 			const randomFactor = 0.8 + Math.random() * 0.4 // ±20% variation
 			const monthlyConsumption = baseConsumption * seasonalFactor * randomFactor
-			
+
 			cumulativeReading += monthlyConsumption
-			
+
 			const reading: UsageReading = {
 				id: `reading-${propertyId}-${meterType}-${i}`,
 				propertyId,
@@ -145,22 +145,29 @@ class UsageAPI {
 				validated: true,
 				anomalyFlags: this.generateAnomalyFlags(monthlyConsumption, baseConsumption),
 			}
-			
+
 			readings.push(reading)
 		}
-		
+
 		return readings
 	}
 
 	private getBaseConsumption(meterType: MeterType): number {
 		switch (meterType) {
-			case 'water_main': return 15 // cubic meters per month
-			case 'water_pool': return 3 // cubic meters per month
-			case 'electricity_main': return 800 // kWh per month
-			case 'electricity_pool': return 200 // kWh per month
-			case 'gas': return 50 // cubic meters per month
-			case 'solar': return -600 // kWh per month (generation)
-			default: return 10
+			case 'water_main':
+				return 15 // cubic meters per month
+			case 'water_pool':
+				return 3 // cubic meters per month
+			case 'electricity_main':
+				return 800 // kWh per month
+			case 'electricity_pool':
+				return 200 // kWh per month
+			case 'gas':
+				return 50 // cubic meters per month
+			case 'solar':
+				return -600 // kWh per month (generation)
+			default:
+				return 10
 		}
 	}
 
@@ -172,24 +179,24 @@ class UsageAPI {
 			if (month >= 10 || month <= 1) return 0.8 // Cool season
 			return 1.0 // Rainy season
 		}
-		
+
 		if (meterType.includes('water')) {
 			// Higher water usage in hot season
 			if (month >= 2 && month <= 4) return 1.2 // Hot season
 			return 0.9 // Other seasons
 		}
-		
+
 		return 1.0
 	}
 
 	private generateAnomalyFlags(consumption: number, baseConsumption: number): string[] {
 		const flags: string[] = []
 		const ratio = consumption / baseConsumption
-		
+
 		if (ratio > 1.5) flags.push('High usage detected')
 		if (ratio < 0.3) flags.push('Low usage - possible meter issue')
 		if (Math.random() < 0.1) flags.push('Reading overdue')
-		
+
 		return flags
 	}
 
@@ -199,50 +206,46 @@ class UsageAPI {
 		return this.mockMeters.filter(meter => meter.propertyId === propertyId)
 	}
 
-	async getMeterReadings(
-		propertyId: string, 
-		meterType?: MeterType, 
-		months: number = 12
-	): Promise<UsageReading[]> {
+	async getMeterReadings(propertyId: string, meterType?: MeterType, months: number = 12): Promise<UsageReading[]> {
 		await new Promise(resolve => setTimeout(resolve, 500))
-		
+
 		const meterTypes = meterType ? [meterType] : ['water_main', 'electricity_main', 'water_pool']
 		let allReadings: UsageReading[] = []
-		
+
 		for (const type of meterTypes) {
 			const readings = this.generateMockReadings(propertyId, type as MeterType, months)
 			allReadings = [...allReadings, ...readings]
 		}
-		
+
 		return allReadings.sort((a, b) => b.readingDate.getTime() - a.readingDate.getTime())
 	}
 
 	async getUsageStatistics(propertyId: string, meterType: MeterType): Promise<UsageStatistics> {
 		await new Promise(resolve => setTimeout(resolve, 400))
-		
+
 		const readings = await this.getMeterReadings(propertyId, meterType, 24)
 		const currentMonthReadings = readings.filter(r => {
 			const now = new Date()
-			return r.readingDate.getMonth() === now.getMonth() && 
-				   r.readingDate.getFullYear() === now.getFullYear()
+			return r.readingDate.getMonth() === now.getMonth() && r.readingDate.getFullYear() === now.getFullYear()
 		})
-		
+
 		const previousMonthReadings = readings.filter(r => {
 			const lastMonth = new Date()
 			lastMonth.setMonth(lastMonth.getMonth() - 1)
-			return r.readingDate.getMonth() === lastMonth.getMonth() && 
-				   r.readingDate.getFullYear() === lastMonth.getFullYear()
+			return (
+				r.readingDate.getMonth() === lastMonth.getMonth() && r.readingDate.getFullYear() === lastMonth.getFullYear()
+			)
 		})
-		
+
 		const currentConsumption = currentMonthReadings.reduce((sum, r) => sum + (r.consumption || 0), 0)
 		const previousConsumption = previousMonthReadings.reduce((sum, r) => sum + (r.consumption || 0), 0)
 		const yearToDateConsumption = readings
 			.filter(r => r.readingDate.getFullYear() === new Date().getFullYear())
 			.reduce((sum, r) => sum + (r.consumption || 0), 0)
-		
+
 		const trend = this.calculateTrend(currentConsumption, previousConsumption)
 		const { highest, lowest } = this.findExtremes(readings)
-		
+
 		return {
 			propertyId,
 			meterType,
@@ -270,15 +273,15 @@ class UsageAPI {
 		if (previous === 0) {
 			return { percentage: 0, direction: 'stable' as const, description: 'No previous data' }
 		}
-		
+
 		const percentage = Math.round(((current - previous) / previous) * 100)
-		const direction = percentage > 5 ? 'up' as const : percentage < -5 ? 'down' as const : 'stable' as const
-		
+		const direction = percentage > 5 ? ('up' as const) : percentage < -5 ? ('down' as const) : ('stable' as const)
+
 		let description = ''
 		if (direction === 'up') description = `${percentage}% increase from last month`
 		else if (direction === 'down') description = `${Math.abs(percentage)}% decrease from last month`
 		else description = 'Similar to last month'
-		
+
 		return { percentage, direction, description }
 	}
 
@@ -286,14 +289,14 @@ class UsageAPI {
 		if (readings.length === 0) {
 			return {
 				highest: { consumption: 0, period: 'N/A', date: new Date() },
-				lowest: { consumption: 0, period: 'N/A', date: new Date() }
+				lowest: { consumption: 0, period: 'N/A', date: new Date() },
 			}
 		}
-		
+
 		const validReadings = readings.filter(r => r.consumption && r.consumption > 0)
-		const highest = validReadings.reduce((max, r) => (r.consumption || 0) > (max.consumption || 0) ? r : max)
-		const lowest = validReadings.reduce((min, r) => (r.consumption || 0) < (min.consumption || 0) ? r : min)
-		
+		const highest = validReadings.reduce((max, r) => ((r.consumption || 0) > (max.consumption || 0) ? r : max))
+		const lowest = validReadings.reduce((min, r) => ((r.consumption || 0) < (min.consumption || 0) ? r : min))
+
 		return {
 			highest: {
 				consumption: highest.consumption || 0,
@@ -304,22 +307,18 @@ class UsageAPI {
 				consumption: lowest.consumption || 0,
 				period: lowest.readingDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
 				date: lowest.readingDate,
-			}
+			},
 		}
 	}
 
-	async getUsageChartData(
-		propertyId: string, 
-		meterTypes: MeterType[], 
-		months: number = 12
-	): Promise<UsageChartData[]> {
+	async getUsageChartData(propertyId: string, meterTypes: MeterType[], months: number = 12): Promise<UsageChartData[]> {
 		await new Promise(resolve => setTimeout(resolve, 400))
-		
+
 		const chartData: UsageChartData[] = []
-		
+
 		for (const meterType of meterTypes) {
 			const readings = this.generateMockReadings(propertyId, meterType, months)
-			
+
 			readings.forEach(reading => {
 				chartData.push({
 					date: reading.readingDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
@@ -330,7 +329,7 @@ class UsageAPI {
 				})
 			})
 		}
-		
+
 		// Sort by date and group by month
 		return chartData.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
 	}
@@ -341,22 +340,20 @@ class UsageAPI {
 		reading: number,
 		readingDate: Date,
 		notes?: string,
-		photoUrl?: string
+		photoUrl?: string,
 	): Promise<UsageReading> {
 		await new Promise(resolve => setTimeout(resolve, 500))
-		
+
 		// Get previous reading for consumption calculation
 		const existingReadings = await this.getMeterReadings(propertyId, meterType, 1)
 		const previousReading = existingReadings.length > 0 ? existingReadings[0] : undefined
-		
-		const consumption = previousReading 
-			? Math.max(0, reading - previousReading.reading) 
-			: 0
-		
-		const period = previousReading 
+
+		const consumption = previousReading ? Math.max(0, reading - previousReading.reading) : 0
+
+		const period = previousReading
 			? Math.ceil((readingDate.getTime() - previousReading.readingDate.getTime()) / (1000 * 60 * 60 * 24))
 			: 30
-		
+
 		const newReading: UsageReading = {
 			id: `reading-${Date.now()}`,
 			propertyId,
@@ -374,7 +371,7 @@ class UsageAPI {
 			validated: true,
 			anomalyFlags: this.generateAnomalyFlags(consumption, this.getBaseConsumption(meterType)),
 		}
-		
+
 		return newReading
 	}
 
@@ -382,10 +379,10 @@ class UsageAPI {
 		propertyId: string,
 		_meterTypes: MeterType[],
 		_startDate: Date,
-		_endDate: Date
+		_endDate: Date,
 	): Promise<string> {
 		await new Promise(resolve => setTimeout(resolve, 800))
-		
+
 		// In a real implementation, this would generate and return a CSV download URL
 		// For now, return a mock URL
 		return `https://api.maleebeach.com/export/usage-${propertyId}-${Date.now()}.csv`

@@ -6,7 +6,7 @@
  */
 
 import type { GraphQLContext } from '../types'
-import { mockServices, mockPropertyServices } from './mock-data'
+import { mockPropertyServices, mockServices } from './mock-data'
 
 export const serviceQueries = {
 	// service-query-catalog
@@ -19,9 +19,7 @@ export const serviceQueries = {
 
 		// Filter by property type if provided
 		if (propertyType) {
-			services = services.filter(s =>
-				s.availableForTypes.includes(propertyType)
-			)
+			services = services.filter(s => s.availableForTypes.includes(propertyType))
 		}
 
 		// Filter admin-only services
@@ -180,11 +178,11 @@ export const serviceMutations = {
 
 // Field resolvers for PropertyService type
 export const propertyServiceFieldResolvers = {
-	service: (propertyService) => {
+	service: propertyService => {
 		return mockServices.find(s => s.id === propertyService.serviceId)
 	},
 
-	tier: (propertyService) => {
+	tier: propertyService => {
 		if (!propertyService.tierId) return null
 
 		const service = mockServices.find(s => s.id === propertyService.serviceId)

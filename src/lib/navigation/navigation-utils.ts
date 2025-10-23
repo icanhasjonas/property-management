@@ -1,6 +1,6 @@
-import { RouteConfig, ROUTE_CONFIG, getRoutesBySection } from './route-config'
-import { PolicyAssertion, PolicyContext, UserPermission } from '@/lib/permissions/types'
 import { evaluatePermission } from '@/lib/permissions/evaluator'
+import type { PolicyAssertion, PolicyContext, UserPermission } from '@/lib/permissions/types'
+import { getRoutesBySection, ROUTE_CONFIG, type RouteConfig } from './route-config'
 
 /**
  * Navigation item for sidebar rendering
@@ -23,16 +23,16 @@ export interface NavigationItem {
 export interface NavigationOptions {
 	/** Current pathname for active state */
 	currentPath?: string
-	
+
 	/** Current property ID for dynamic path resolution */
 	currentPropertyId?: string
-	
+
 	/** User permissions for access control */
 	userPermissions?: UserPermission[]
-	
+
 	/** Permission evaluation context */
 	context?: PolicyContext
-	
+
 	/** Whether to include routes without access */
 	includeRestricted?: boolean
 }
@@ -43,7 +43,7 @@ export interface NavigationOptions {
 export function filterRoutesByPermissions(
 	routes: RouteConfig[],
 	userPermissions: UserPermission[] = [],
-	context?: PolicyContext
+	context?: PolicyContext,
 ): RouteConfig[] {
 	return routes.filter(route => {
 		// If no permissions required, route is accessible
@@ -68,27 +68,27 @@ export function resolveRoutePath(route: RouteConfig, options: NavigationOptions 
 		switch (route.id) {
 			case 'property-info':
 				return currentPropertyId ? `/properties/${currentPropertyId}` : '/properties'
-				
+
 			case 'services':
 				return currentPropertyId ? `/properties/${currentPropertyId}/services` : '/services'
-				
+
 			case 'work-orders':
 				return currentPropertyId ? `/properties/${currentPropertyId}/work-orders` : '/work-orders'
-				
+
 			case 'invoices':
 				return currentPropertyId ? `/properties/${currentPropertyId}/invoices` : '/invoices'
-				
+
 			case 'contracts':
 				return currentPropertyId ? `/properties/${currentPropertyId}/contracts` : '/contracts'
-				
+
 			case 'usage-tracking':
 				return currentPropertyId ? `/properties/${currentPropertyId}/usage` : '/usage'
-				
+
 			default:
 				return route.path()
 		}
 	}
-	
+
 	return route.path
 }
 
@@ -99,12 +99,12 @@ export function isRouteActive(routePath: string, currentPath: string): boolean {
 	if (routePath === currentPath) {
 		return true
 	}
-	
+
 	// Check if current path starts with route path (for nested routes)
 	if (currentPath.startsWith(routePath) && routePath !== '/') {
 		return true
 	}
-	
+
 	return false
 }
 
@@ -113,42 +113,36 @@ export function isRouteActive(routePath: string, currentPath: string): boolean {
  */
 export function generateSidebarItems(
 	section: RouteConfig['section'],
-	options: NavigationOptions = {}
+	options: NavigationOptions = {},
 ): NavigationItem[] {
-	const {
-		currentPath = '',
-		currentPropertyId,
-		userPermissions = [],
-		context,
-		includeRestricted = false
-	} = options
+	const { currentPath = '', currentPropertyId, userPermissions = [], context, includeRestricted = false } = options
 
 	// Get routes for the section
 	const routes = getRoutesBySection(section)
-	
+
 	// Filter by permissions if specified
-	const accessibleRoutes = includeRestricted 
-		? routes 
-		: filterRoutesByPermissions(routes, userPermissions, context)
+	const accessibleRoutes = includeRestricted ? routes : filterRoutesByPermissions(routes, userPermissions, context)
 
 	// Convert to navigation items
-	return routes.map(route => {
-		const href = resolveRoutePath(route, options)
-		const hasAccess = !route.requiredPermissions || 
-			evaluatePermission(userPermissions, route.requiredPermissions, context).allowed
+	return routes
+		.map(route => {
+			const href = resolveRoutePath(route, options)
+			const hasAccess =
+				!route.requiredPermissions || evaluatePermission(userPermissions, route.requiredPermissions, context).allowed
 
-		return {
-			id: route.id,
-			name: route.name,
-			href,
-			icon: route.icon,
-			badge: route.badge,
-			active: isRouteActive(href, currentPath),
-			disabled: !hasAccess,
-			section: route.section,
-			hasAccess
-		}
-	}).filter(item => includeRestricted || item.hasAccess)
+			return {
+				id: route.id,
+				name: route.name,
+				href,
+				icon: route.icon,
+				badge: route.badge,
+				active: isRouteActive(href, currentPath),
+				disabled: !hasAccess,
+				section: route.section,
+				hasAccess,
+			}
+		})
+		.filter(item => includeRestricted || item.hasAccess)
 }
 
 /**
@@ -162,7 +156,7 @@ export function generateAllNavigationItems(options: NavigationOptions = {}): {
 	return {
 		main: generateSidebarItems('main', options),
 		account: generateSidebarItems('account', options),
-		management: generateSidebarItems('management', options)
+		management: generateSidebarItems('management', options),
 	}
 }
 
@@ -180,14 +174,14 @@ export function getRoutePermissionRequirements(routeId: string): PolicyAssertion
 export function hasRouteAccess(
 	routeId: string,
 	userPermissions: UserPermission[] = [],
-	context?: PolicyContext
+	context?: PolicyContext,
 ): boolean {
 	const requirements = getRoutePermissionRequirements(routeId)
-	
+
 	if (!requirements) {
 		return true // No permissions required
 	}
-	
+
 	const result = evaluatePermission(userPermissions, requirements, context)
 	return result.allowed
 }
@@ -195,25 +189,19 @@ export function hasRouteAccess(
 /**
  * Get accessible routes for a user
  */
-export function getAccessibleRoutes(
-	userPermissions: UserPermission[] = [],
-	context?: PolicyContext
-): RouteConfig[] {
+export function getAccessibleRoutes(userPermissions: UserPermission[] = [], context?: PolicyContext): RouteConfig[] {
 	return filterRoutesByPermissions(ROUTE_CONFIG, userPermissions, context)
 }
 
 /**
  * Get routes that the user cannot access
  */
-export function getInaccessibleRoutes(
-	userPermissions: UserPermission[] = [],
-	context?: PolicyContext
-): RouteConfig[] {
+export function getInaccessibleRoutes(userPermissions: UserPermission[] = [], context?: PolicyContext): RouteConfig[] {
 	return ROUTE_CONFIG.filter(route => {
 		if (!route.requiredPermissions) {
 			return false // No permissions required, so accessible
 		}
-		
+
 		const result = evaluatePermission(userPermissions, route.requiredPermissions, context)
 		return !result.allowed
 	})
@@ -224,29 +212,29 @@ export function getInaccessibleRoutes(
  */
 export function generateBreadcrumbs(
 	currentPath: string,
-	options: NavigationOptions = {}
+	options: NavigationOptions = {},
 ): Array<{ name: string; href: string }> {
 	const breadcrumbs: Array<{ name: string; href: string }> = []
-	
+
 	// Find matching route
 	const route = ROUTE_CONFIG.find(r => {
 		const resolvedPath = resolveRoutePath(r, options)
 		return isRouteActive(resolvedPath, currentPath)
 	})
-	
+
 	if (!route) {
 		return breadcrumbs
 	}
-	
+
 	// Add root breadcrumb
 	breadcrumbs.push({ name: 'Dashboard', href: '/dashboard' })
-	
+
 	// Add current route if it's not dashboard
 	if (route.id !== 'dashboard') {
 		const resolvedPath = resolveRoutePath(route, options)
 		breadcrumbs.push({ name: route.name, href: resolvedPath })
 	}
-	
+
 	return breadcrumbs
 }
 
@@ -256,29 +244,27 @@ export function generateBreadcrumbs(
 export function searchRoutes(
 	query: string,
 	userPermissions: UserPermission[] = [],
-	context?: PolicyContext
+	context?: PolicyContext,
 ): RouteConfig[] {
 	const accessibleRoutes = getAccessibleRoutes(userPermissions, context)
 	const normalizedQuery = query.toLowerCase().trim()
-	
+
 	return accessibleRoutes.filter(route => {
 		// Search in name
 		if (route.name.toLowerCase().includes(normalizedQuery)) {
 			return true
 		}
-		
+
 		// Search in keywords
-		if (route.metadata?.keywords?.some(keyword => 
-			keyword.toLowerCase().includes(normalizedQuery)
-		)) {
+		if (route.metadata?.keywords?.some(keyword => keyword.toLowerCase().includes(normalizedQuery))) {
 			return true
 		}
-		
+
 		// Search in description
 		if (route.metadata?.description?.toLowerCase().includes(normalizedQuery)) {
 			return true
 		}
-		
+
 		return false
 	})
 }

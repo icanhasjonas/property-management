@@ -1,4 +1,4 @@
-import { PermissionType, UserPermission, Contract } from '@/types'
+import type { Contract, PermissionType, UserPermission } from '@/types'
 
 // Mock current user ID - in real app this would come from auth context
 const CURRENT_USER_ID = 'user-1'
@@ -13,7 +13,7 @@ const mockUserPermissions: UserPermission[] = [
 		grantedBy: 'admin-1',
 		grantedAt: new Date('2024-01-01'),
 		createdAt: new Date('2024-01-01'),
-		updatedAt: new Date('2024-01-01')
+		updatedAt: new Date('2024-01-01'),
 	},
 	{
 		id: 'perm-2',
@@ -23,7 +23,7 @@ const mockUserPermissions: UserPermission[] = [
 		grantedBy: 'admin-1',
 		grantedAt: new Date('2024-01-01'),
 		createdAt: new Date('2024-01-01'),
-		updatedAt: new Date('2024-01-01')
+		updatedAt: new Date('2024-01-01'),
 	},
 	{
 		id: 'perm-3',
@@ -33,7 +33,7 @@ const mockUserPermissions: UserPermission[] = [
 		grantedBy: 'admin-1',
 		grantedAt: new Date('2024-01-01'),
 		createdAt: new Date('2024-01-01'),
-		updatedAt: new Date('2024-01-01')
+		updatedAt: new Date('2024-01-01'),
 	},
 	{
 		id: 'perm-4',
@@ -44,8 +44,8 @@ const mockUserPermissions: UserPermission[] = [
 		grantedBy: 'admin-1',
 		grantedAt: new Date('2024-01-01'),
 		createdAt: new Date('2024-01-01'),
-		updatedAt: new Date('2024-01-01')
-	}
+		updatedAt: new Date('2024-01-01'),
+	},
 ]
 
 // Mock contracts for contract-based permissions
@@ -58,7 +58,7 @@ const mockContracts: Contract[] = [
 		contractNumber: 'PM-2024-E9-001',
 		parties: [
 			{ name: 'Property Owner', role: 'owner' },
-			{ name: 'Malee Management', role: 'agent' }
+			{ name: 'Malee Management', role: 'agent' },
 		],
 		startDate: new Date('2024-01-01'),
 		endDate: new Date('2024-12-31'),
@@ -72,21 +72,21 @@ const mockContracts: Contract[] = [
 		sharedWith: ['user-1'],
 		uploadedBy: 'admin-1',
 		createdAt: new Date('2023-12-15'),
-		updatedAt: new Date('2023-12-15')
-	}
+		updatedAt: new Date('2023-12-15'),
+	},
 ]
 
 /**
  * Check if user has a specific permission for a property
  */
 export function hasPermission(
-	permission: PermissionType, 
+	permission: PermissionType,
 	propertyId?: string,
-	userId: string = CURRENT_USER_ID
+	userId: string = CURRENT_USER_ID,
 ): boolean {
 	// Find all permissions for this user and property
 	const userPermissions = mockUserPermissions.filter(
-		p => p.userId === userId && (!propertyId || p.propertyId === propertyId)
+		p => p.userId === userId && (!propertyId || p.propertyId === propertyId),
 	)
 
 	const now = new Date()
@@ -126,22 +126,19 @@ export function hasPermission(
 /**
  * Get all permissions for a user on a specific property
  */
-export function getUserPermissions(
-	propertyId?: string,
-	userId: string = CURRENT_USER_ID
-): PermissionType[] {
+export function getUserPermissions(propertyId?: string, userId: string = CURRENT_USER_ID): PermissionType[] {
 	const permissions: PermissionType[] = []
-	
+
 	const allPermissionTypes: PermissionType[] = [
 		'view_property',
-		'view_invoices', 
+		'view_invoices',
 		'view_contracts',
 		'submit_work_orders',
 		'modify_services',
 		'manage_permissions',
 		'approve_service_changes',
 		'manage_contracts',
-		'export_reports'
+		'export_reports',
 	]
 
 	for (const permType of allPermissionTypes) {
@@ -183,7 +180,7 @@ export function isAdmin(userId: string = CURRENT_USER_ID): boolean {
 export function getPermissionDetails(
 	permission: PermissionType,
 	propertyId?: string,
-	userId: string = CURRENT_USER_ID
+	userId: string = CURRENT_USER_ID,
 ): {
 	hasPermission: boolean
 	source: 'direct' | 'contract' | 'none'
@@ -192,9 +189,7 @@ export function getPermissionDetails(
 	notes?: string
 } {
 	const userPermissions = mockUserPermissions.filter(
-		p => p.userId === userId && 
-		p.permission === permission && 
-		(!propertyId || p.propertyId === propertyId)
+		p => p.userId === userId && p.permission === permission && (!propertyId || p.propertyId === propertyId),
 	)
 
 	for (const userPerm of userPermissions) {
@@ -216,18 +211,17 @@ export function getPermissionDetails(
 					source: 'contract',
 					contract,
 					expiresAt: effectiveEnd || undefined,
-					notes: userPerm.notes
+					notes: userPerm.notes,
 				}
 			}
 		} else {
 			// Direct permission
-			if ((!userPerm.notBefore || now >= userPerm.notBefore) &&
-				(!userPerm.notAfter || now <= userPerm.notAfter)) {
+			if ((!userPerm.notBefore || now >= userPerm.notBefore) && (!userPerm.notAfter || now <= userPerm.notAfter)) {
 				return {
 					hasPermission: true,
 					source: 'direct',
 					expiresAt: userPerm.notAfter || undefined,
-					notes: userPerm.notes
+					notes: userPerm.notes,
 				}
 			}
 		}
@@ -235,16 +229,13 @@ export function getPermissionDetails(
 
 	return {
 		hasPermission: false,
-		source: 'none'
+		source: 'none',
 	}
 }
 
 /**
  * Permission check for higher-order components (use in .tsx files)
  */
-export function checkPermissionForComponent(
-	requiredPermission: PermissionType,
-	propertyId?: string
-): boolean {
+export function checkPermissionForComponent(requiredPermission: PermissionType, propertyId?: string): boolean {
 	return hasPermission(requiredPermission, propertyId)
 }

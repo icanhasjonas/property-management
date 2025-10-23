@@ -1,13 +1,13 @@
 'use client'
 
-import { vi } from 'vitest'
 import { client, server, utils } from '@passwordless-id/webauthn'
-import type { 
-	AuthenticationJSON, 
-	RegistrationJSON, 
+import type {
+	AuthenticationJSON,
 	CredentialInfo,
-	NamedAlgo
+	NamedAlgo,
+	RegistrationJSON,
 } from '@passwordless-id/webauthn/dist/esm/types'
+import { vi } from 'vitest'
 
 // Types for our passkey implementation
 export interface PasskeyCredential {
@@ -45,9 +45,9 @@ export async function isPlatformAuthenticatorAvailable(): Promise<boolean> {
  * Register a new passkey for the user
  */
 export async function registerPasskey(
-	userId: string, 
-	userName: string, 
-	userDisplayName: string
+	userId: string,
+	userName: string,
+	userDisplayName: string,
 ): Promise<PasskeyCredential> {
 	if (!isPasskeySupported()) {
 		throw new Error('Passkeys are not supported in this browser')
@@ -57,30 +57,30 @@ export async function registerPasskey(
 		// Generate a unique challenge using Web Crypto API
 		const challengeBuffer = crypto.getRandomValues(new Uint8Array(32))
 		const challenge = utils.toBase64url(challengeBuffer.buffer)
-		
+
 		// Register with passwordless-id/webauthn
 		const registration = await client.register({
 			user: {
 				id: userId,
 				name: userName,
-				displayName: userDisplayName
+				displayName: userDisplayName,
 			},
 			challenge,
 			userVerification: 'preferred',
-			timeout: 60000
+			timeout: 60000,
 		})
 
 		// Extract credential info
 		const credentialId = registration.id
 		const deviceName = getAuthenticatorName('platform')
-		
+
 		// Create credential object
 		const credential: PasskeyCredential = {
 			credentialId,
 			deviceName,
 			createdAt: new Date().toISOString(),
 			lastUsedAt: new Date().toISOString(),
-			publicKey: registration.response.publicKey
+			publicKey: registration.response.publicKey,
 		}
 
 		return credential
@@ -94,7 +94,7 @@ export async function registerPasskey(
  * Authenticate using a registered passkey
  */
 export async function authenticateWithPasskey(
-	allowedCredentials?: string[]
+	allowedCredentials?: string[],
 ): Promise<{ credentialId: string; userHandle?: string }> {
 	if (!isPasskeySupported()) {
 		throw new Error('Passkeys are not supported in this browser')
@@ -104,18 +104,18 @@ export async function authenticateWithPasskey(
 		// Generate a unique challenge using Web Crypto API
 		const challengeBuffer = crypto.getRandomValues(new Uint8Array(32))
 		const challenge = utils.toBase64url(challengeBuffer.buffer)
-		
+
 		// Authenticate with passwordless-id/webauthn
 		const authentication = await client.authenticate({
 			challenge,
 			allowCredentials: allowedCredentials || [],
 			userVerification: 'preferred',
-			timeout: 60000
+			timeout: 60000,
 		})
 
 		return {
 			credentialId: authentication.id,
-			userHandle: authentication.response.userHandle
+			userHandle: authentication.response.userHandle,
 		}
 	} catch (error) {
 		console.error('Passkey authentication failed:', error)
@@ -126,9 +126,7 @@ export async function authenticateWithPasskey(
 /**
  * Get a user-friendly name for the authenticator type
  */
-export function getAuthenticatorName(
-	authenticatorAttachment?: 'platform' | 'cross-platform'
-): string {
+export function getAuthenticatorName(authenticatorAttachment?: 'platform' | 'cross-platform'): string {
 	switch (authenticatorAttachment) {
 		case 'platform':
 			// Detect the platform
@@ -152,18 +150,12 @@ export function getAuthenticatorName(
 /**
  * Verify a passkey registration on the server side
  */
-export async function verifyRegistration(
-	registration: RegistrationJSON,
-	challenge: string
-): Promise<boolean> {
+export async function verifyRegistration(registration: RegistrationJSON, challenge: string): Promise<boolean> {
 	try {
-		await server.verifyRegistration(
-			registration,
-			{
-				challenge,
-				origin: window.location.origin
-			}
-		)
+		await server.verifyRegistration(registration, {
+			challenge,
+			origin: window.location.origin,
+		})
 		return true // verification object no longer has verified property in v2+
 	} catch (error) {
 		console.error('Registration verification failed:', error)
@@ -177,7 +169,7 @@ export async function verifyRegistration(
 export async function verifyAuthentication(
 	authentication: AuthenticationJSON,
 	challenge: string,
-	credential: { publicKey: string; algorithm: string }
+	credential: { publicKey: string; algorithm: string },
 ): Promise<boolean> {
 	try {
 		// Need to convert credential to proper CredentialInfo format
@@ -185,18 +177,14 @@ export async function verifyAuthentication(
 			id: authentication.id,
 			publicKey: credential.publicKey,
 			algorithm: credential.algorithm as unknown as NamedAlgo, // Type assertion for WebAuthn algorithm
-			transports: [] // Not available in this context
+			transports: [], // Not available in this context
 		}
 
-		await server.verifyAuthentication(
-			authentication,
-			credentialInfo,
-			{
-				challenge,
-				origin: window.location.origin,
-				userVerified: true
-			}
-		)
+		await server.verifyAuthentication(authentication, credentialInfo, {
+			challenge,
+			origin: window.location.origin,
+			userVerified: true,
+		})
 		return true // verification object no longer has verified property in v2+
 	} catch (error) {
 		console.error('Authentication verification failed:', error)
@@ -207,5 +195,5 @@ export async function verifyAuthentication(
 // Mock for testing
 export const mockPasskeyAuth = {
 	authenticate: vi.fn(),
-	register: vi.fn()
+	register: vi.fn(),
 }

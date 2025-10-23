@@ -1,37 +1,36 @@
-
-
-import { useState, useMemo, useEffect, useCallback } from 'react'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { 
-	Search, 
-	Filter, 
-	Download,
+import {
+	Bug,
+	Calculator,
 	CheckCircle,
 	Clock,
-	Zap,
+	Download,
 	Droplets,
-	Trash2,
-	Wifi,
-	Shield,
-	Wrench,
-	Sparkles,
-	Bug,
-	Waves,
-	Trees,
+	Filter,
 	Home,
+	Search,
+	Shield,
+	Sparkles,
 	Star,
-	Calculator
+	Trash2,
+	Trees,
+	Waves,
+	Wifi,
+	Wrench,
+	Zap,
 } from 'lucide-react'
-import { mockServices } from '@/data/mock-services'
-import { ServicesAPI, ServiceSubscriptionRequest } from '@/lib/api/services-api'
-import { ServiceSubscriptionDialog } from '@/components/services/service-subscription-dialog'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
+import { ServiceSubscriptionDialog } from '@/components/services/service-subscription-dialog'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { mockServices } from '@/data/mock-services'
+import { type ServiceSubscriptionRequest, ServicesAPI } from '@/lib/api/services-api'
 import { useProperties } from '@/lib/stores/app-store'
+
 // Mock property data for service calculations
 const mockProperties = [
 	{
@@ -43,12 +42,12 @@ const mockProperties = [
 			bathrooms: 2,
 			maxOccupancy: 6,
 			internalSqm: 180,
-			plotSizeSqm: 400
+			plotSizeSqm: 400,
 		},
 		pool: {
 			size: 32,
-			tileMaterial: 'ceramic' as const
-		}
+			tileMaterial: 'ceramic' as const,
+		},
 	},
 	{
 		id: 'A12',
@@ -59,8 +58,8 @@ const mockProperties = [
 			bathrooms: 1,
 			maxOccupancy: 4,
 			internalSqm: 85,
-			plotSizeSqm: 0
-		}
+			plotSizeSqm: 0,
+		},
 	},
 	{
 		id: 'R5',
@@ -71,12 +70,13 @@ const mockProperties = [
 			bathrooms: 2,
 			maxOccupancy: 4,
 			internalSqm: 120,
-			plotSizeSqm: 80
-		}
-	}
+			plotSizeSqm: 80,
+		},
+	},
 ]
-import { Service, PropertyService, ServiceConfiguration } from '@/types'
+
 import { cn } from '@/lib/utils'
+import type { PropertyService, Service, ServiceConfiguration } from '@/types'
 
 // Service category icons
 const categoryIcons = {
@@ -85,12 +85,12 @@ const categoryIcons = {
 	security: Shield,
 	landscaping: Trees,
 	pool: Waves,
-	other: Home
+	other: Home,
 } as const
 
 // Service-specific icons for better visual distinction
 const serviceIcons = {
-	'electricity': Zap,
+	electricity: Zap,
 	'water-supply': Droplets,
 	'waste-management': Trash2,
 	'internet-wifi': Wifi,
@@ -99,33 +99,51 @@ const serviceIcons = {
 	'pest-control': Bug,
 	'cleaning-service': Sparkles,
 	'pool-maintenance': Waves,
-	'garden-landscaping': Trees
+	'garden-landscaping': Trees,
 } as const
 
 interface ServiceCardProps {
 	service: Service
 	propertyService?: PropertyService
-	property: { id: string; displayName: string; type: string; specifications?: Record<string, number>; [key: string]: unknown }
-	onSubscribe: (serviceId: string, tierId?: string, options?: ServiceConfiguration & { startDate?: Date; notes?: string; customConfiguration?: ServiceConfiguration }) => void
+	property: {
+		id: string
+		displayName: string
+		type: string
+		specifications?: Record<string, number>
+		[key: string]: unknown
+	}
+	onSubscribe: (
+		serviceId: string,
+		tierId?: string,
+		options?: ServiceConfiguration & { startDate?: Date; notes?: string; customConfiguration?: ServiceConfiguration },
+	) => void
 	onUnsubscribe: (serviceId: string) => void
 	onChangeTier: (serviceId: string, newTierId: string) => void
 	onViewDetails: (service: Service) => void
 }
 
-function ServiceCard({ service, propertyService, property, onSubscribe, onUnsubscribe, onChangeTier, onViewDetails }: ServiceCardProps) {
+function ServiceCard({
+	service,
+	propertyService,
+	property,
+	onSubscribe,
+	onUnsubscribe,
+	onChangeTier,
+	onViewDetails,
+}: ServiceCardProps) {
 	const IconComponent = serviceIcons[service.id as keyof typeof serviceIcons] || categoryIcons[service.category]
 	const isSubscribed = !!propertyService
-	
+
 	// Calculate dynamic pricing
 	const calculatePrice = () => {
 		if (service.basePricing.type === 'fixed') {
 			return service.basePricing.baseAmount || 0
 		}
-		
+
 		if (service.basePricing.type === 'variable') {
 			const baseAmount = service.basePricing.baseAmount || 0
 			const method = service.basePricing.calculationMethod
-			
+
 			switch (method) {
 				case 'per_bedroom':
 					return baseAmount * property.specifications?.bedrooms
@@ -148,29 +166,30 @@ function ServiceCard({ service, propertyService, property, onSubscribe, onUnsubs
 					return baseAmount
 			}
 		}
-		
+
 		return service.tiers?.[0]?.price || 0
 	}
 
 	const dynamicPrice = calculatePrice()
 
 	return (
-		<Card className={cn(
-			"relative transition-all duration-200 hover:shadow-lg",
-			isSubscribed && "ring-2 ring-green-200 bg-green-50/30",
-			service.isMandatory && "border-orange-300 bg-orange-50/30"
-		)}>
+		<Card
+			className={cn(
+				'relative transition-all duration-200 hover:shadow-lg',
+				isSubscribed && 'ring-2 ring-green-200 bg-green-50/30',
+				service.isMandatory && 'border-orange-300 bg-orange-50/30',
+			)}
+		>
 			<CardHeader className="pb-4">
 				<div className="flex items-start justify-between">
 					<div className="flex items-start space-x-3">
-						<div className={cn(
-							"w-10 h-10 rounded-lg flex items-center justify-center",
-							isSubscribed ? "bg-green-100" : "bg-gray-100"
-						)}>
-							<IconComponent className={cn(
-								"w-5 h-5",
-								isSubscribed ? "text-green-600" : "text-gray-600"
-							)} />
+						<div
+							className={cn(
+								'w-10 h-10 rounded-lg flex items-center justify-center',
+								isSubscribed ? 'bg-green-100' : 'bg-gray-100',
+							)}
+						>
+							<IconComponent className={cn('w-5 h-5', isSubscribed ? 'text-green-600' : 'text-gray-600')} />
 						</div>
 						<div className="flex-1">
 							<div className="flex items-center space-x-2">
@@ -186,15 +205,11 @@ function ServiceCard({ service, propertyService, property, onSubscribe, onUnsubs
 									</Badge>
 								)}
 							</div>
-							<CardDescription className="mt-1">
-								{service.description}
-							</CardDescription>
+							<CardDescription className="mt-1">{service.description}</CardDescription>
 						</div>
 					</div>
-					
-					{isSubscribed && (
-						<CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
-					)}
+
+					{isSubscribed && <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />}
 				</div>
 			</CardHeader>
 
@@ -211,18 +226,11 @@ function ServiceCard({ service, propertyService, property, onSubscribe, onUnsubs
 							</span>
 						</div>
 						{service.basePricing.type === 'variable' && (
-							<p className="text-xs text-muted-foreground">
-								Calculated for your property
-							</p>
+							<p className="text-xs text-muted-foreground">Calculated for your property</p>
 						)}
 					</div>
 					{service.basePricing.type !== 'fixed' && (
-						<Button
-							variant="outline"
-							size="sm"
-							onClick={() => onViewDetails(service)}
-							className="text-xs"
-						>
+						<Button variant="outline" size="sm" onClick={() => onViewDetails(service)} className="text-xs">
 							<Calculator className="w-3 h-3 mr-1" />
 							Details
 						</Button>
@@ -240,8 +248,10 @@ function ServiceCard({ service, propertyService, property, onSubscribe, onUnsubs
 									<div
 										key={tier.id}
 										className={cn(
-											"p-2 rounded border transition-colors",
-											isSelectedTier ? "border-green-500/50 bg-green-500/10" : "border-border hover:border-muted-foreground/50"
+											'p-2 rounded border transition-colors',
+											isSelectedTier
+												? 'border-green-500/50 bg-green-500/10'
+												: 'border-border hover:border-muted-foreground/50',
 										)}
 									>
 										<div className="flex items-center justify-between">
@@ -282,10 +292,7 @@ function ServiceCard({ service, propertyService, property, onSubscribe, onUnsubs
 									Manage
 								</Button>
 							</ServiceSubscriptionDialog>
-							<Button
-								variant="outline"
-								onClick={() => onViewDetails(service)}
-							>
+							<Button variant="outline" onClick={() => onViewDetails(service)}>
 								Details
 							</Button>
 						</>
@@ -298,17 +305,11 @@ function ServiceCard({ service, propertyService, property, onSubscribe, onUnsubs
 								onUnsubscribe={onUnsubscribe}
 								onChangeTier={onChangeTier}
 							>
-								<Button
-									className="flex-1"
-									disabled={service.isMandatory}
-								>
+								<Button className="flex-1" disabled={service.isMandatory}>
 									{service.isMandatory ? 'Pre-subscribed' : 'Subscribe'}
 								</Button>
 							</ServiceSubscriptionDialog>
-							<Button
-								variant="outline"
-								onClick={() => onViewDetails(service)}
-							>
+							<Button variant="outline" onClick={() => onViewDetails(service)}>
 								Details
 							</Button>
 						</>
@@ -332,11 +333,11 @@ export default function ServicesPage() {
 	const [selectedCategory, setSelectedCategory] = useState<string>('all')
 	const [propertyServices, setPropertyServices] = useState<PropertyService[]>([])
 	const { currentProperty, properties } = useProperties()
-	
+
 	// Use global property context, fallback to mock data
 	const availableProperties = properties.length > 0 ? properties : mockProperties
 	const property = currentProperty || availableProperties[0]
-	
+
 	const loadPropertyServices = useCallback(async () => {
 		try {
 			const services = await ServicesAPI.getPropertyServices(property.id)
@@ -350,23 +351,25 @@ export default function ServicesPage() {
 	useEffect(() => {
 		loadPropertyServices()
 	}, [loadPropertyServices])
-	
+
 	// Filter services based on property type and visibility
 	const availableServices = useMemo(() => {
-		return mockServices.filter(service => 
-			service.availableForTypes.includes(property?.type || 'HOUSE') &&
-			service.isVisible && // Only show visible services to users
-			!service.adminOnly // Don't show admin-only services to regular users
+		return mockServices.filter(
+			service =>
+				service.availableForTypes.includes(property?.type || 'HOUSE') &&
+				service.isVisible && // Only show visible services to users
+				!service.adminOnly, // Don't show admin-only services to regular users
 		)
 	}, [property])
 
 	// Filter and search services
 	const filteredServices = useMemo(() => {
 		return availableServices.filter(service => {
-			const matchesSearch = service.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-							   service.description.toLowerCase().includes(searchTerm.toLowerCase())
+			const matchesSearch =
+				service.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+				service.description.toLowerCase().includes(searchTerm.toLowerCase())
 			const matchesCategory = selectedCategory === 'all' || service.category === selectedCategory
-			
+
 			return matchesSearch && matchesCategory
 		})
 	}, [availableServices, searchTerm, selectedCategory])
@@ -374,10 +377,10 @@ export default function ServicesPage() {
 	// Group services by subscription status
 	const { subscribedServices, availableToSubscribe } = useMemo(() => {
 		const subscribedIds = new Set(propertyServices.map(ps => ps.serviceId))
-		
+
 		return {
 			subscribedServices: filteredServices.filter(service => subscribedIds.has(service.id)),
-			availableToSubscribe: filteredServices.filter(service => !subscribedIds.has(service.id))
+			availableToSubscribe: filteredServices.filter(service => !subscribedIds.has(service.id)),
 		}
 	}, [filteredServices, propertyServices])
 
@@ -388,30 +391,33 @@ export default function ServicesPage() {
 		{ id: 'maintenance', name: 'Maintenance', icon: Wrench },
 		{ id: 'security', name: 'Security', icon: Shield },
 		{ id: 'landscaping', name: 'Landscaping', icon: Trees },
-		{ id: 'pool', name: 'Pool', icon: Waves }
+		{ id: 'pool', name: 'Pool', icon: Waves },
 	]
 
-	const handleSubscribe = async (serviceId: string, tierId?: string, options?: ServiceConfiguration & { startDate?: Date; notes?: string; customConfiguration?: ServiceConfiguration }) => {
+	const handleSubscribe = async (
+		serviceId: string,
+		tierId?: string,
+		options?: ServiceConfiguration & { startDate?: Date; notes?: string; customConfiguration?: ServiceConfiguration },
+	) => {
 		try {
 			const request: ServiceSubscriptionRequest = {
 				serviceId,
 				tierId,
 				startDate: options?.startDate || new Date(),
 				notes: options?.notes,
-				customConfiguration: options?.customConfiguration
+				customConfiguration: options?.customConfiguration,
 			}
-			
+
 			const response = await ServicesAPI.subscribeToService(property.id, request)
-			
+
 			if (response.approvalRequired) {
 				toast.warning(response.message)
 			} else {
 				toast.success(response.message)
 			}
-			
+
 			// Reload services to reflect changes
 			await loadPropertyServices()
-			
 		} catch (err: unknown) {
 			console.error('Subscription failed:', err)
 			const errorMessage = err instanceof Error ? err.message : 'Failed to subscribe to service'
@@ -423,10 +429,9 @@ export default function ServicesPage() {
 		try {
 			const response = await ServicesAPI.unsubscribeFromService(property.id, serviceId)
 			toast.success(response.message)
-			
+
 			// Reload services to reflect changes
 			await loadPropertyServices()
-			
 		} catch (err: unknown) {
 			console.error('Unsubscription failed:', err)
 			const errorMessage = err instanceof Error ? err.message : 'Failed to unsubscribe from service'
@@ -437,16 +442,15 @@ export default function ServicesPage() {
 	const handleChangeTier = async (serviceId: string, newTierId: string) => {
 		try {
 			const response = await ServicesAPI.changeServiceTier(property.id, serviceId, newTierId)
-			
+
 			if (response.approvalRequired) {
 				toast.warning(response.message)
 			} else {
 				toast.success(response.message)
 			}
-			
+
 			// Reload services to reflect changes
 			await loadPropertyServices()
-			
 		} catch (err: unknown) {
 			console.error('Tier change failed:', err)
 			const errorMessage = err instanceof Error ? err.message : 'Failed to change service tier'
@@ -474,9 +478,7 @@ export default function ServicesPage() {
 			<div className="flex items-start justify-between">
 				<div>
 					<h1 className="text-2xl font-bold">Service Catalog</h1>
-					<p className="text-muted-foreground mt-1">
-						Available services for {property.displayName}
-					</p>
+					<p className="text-muted-foreground mt-1">Available services for {property.displayName}</p>
 				</div>
 				<Button onClick={handleDownloadGuide} variant="outline">
 					<Download className="w-4 h-4 mr-2" />
@@ -491,7 +493,7 @@ export default function ServicesPage() {
 					<Input
 						placeholder="Search services..."
 						value={searchTerm}
-						onChange={(e) => setSearchTerm(e.target.value)}
+						onChange={e => setSearchTerm(e.target.value)}
 						className="pl-10"
 					/>
 				</div>
@@ -501,7 +503,7 @@ export default function ServicesPage() {
 						<SelectValue />
 					</SelectTrigger>
 					<SelectContent>
-						{categories.map((category) => (
+						{categories.map(category => (
 							<SelectItem key={category.id} value={category.id}>
 								<div className="flex items-center space-x-2">
 									<category.icon className="w-4 h-4" />
@@ -528,7 +530,7 @@ export default function ServicesPage() {
 						</div>
 					) : (
 						<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-							{filteredServices.map((service) => {
+							{filteredServices.map(service => {
 								const propertyService = propertyServices.find(ps => ps.serviceId === service.id)
 								return (
 									<ServiceCard
@@ -555,7 +557,7 @@ export default function ServicesPage() {
 						</div>
 					) : (
 						<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-							{subscribedServices.map((service) => {
+							{subscribedServices.map(service => {
 								const propertyService = propertyServices.find(ps => ps.serviceId === service.id)
 								return (
 									<ServiceCard
@@ -582,7 +584,7 @@ export default function ServicesPage() {
 						</div>
 					) : (
 						<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-							{availableToSubscribe.map((service) => (
+							{availableToSubscribe.map(service => (
 								<ServiceCard
 									key={service.id}
 									service={service}
@@ -602,9 +604,7 @@ export default function ServicesPage() {
 			<Card>
 				<CardHeader>
 					<CardTitle className="text-lg">Service Summary</CardTitle>
-					<CardDescription>
-						Overview of your current service subscriptions
-					</CardDescription>
+					<CardDescription>Overview of your current service subscriptions</CardDescription>
 				</CardHeader>
 				<CardContent>
 					<div className="grid grid-cols-2 md:grid-cols-4 gap-4">

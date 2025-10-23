@@ -1,7 +1,7 @@
 'use client'
 
-import { Service, PropertyService, PropertyType } from '@/types'
-import { mockServices, mockPropertyServices } from '@/data/mock-services'
+import { mockPropertyServices, mockServices } from '@/data/mock-services'
+import type { PropertyService, PropertyType, Service } from '@/types'
 
 // Simulate API delay
 function delay(ms: number): Promise<void> {
@@ -9,7 +9,7 @@ function delay(ms: number): Promise<void> {
 }
 
 // Mock service subscription state - in real app this would be managed by backend
-let mockServiceSubscriptions = [...mockPropertyServices]
+const mockServiceSubscriptions = [...mockPropertyServices]
 
 export interface ServiceSubscriptionRequest {
 	serviceId: string
@@ -31,28 +31,27 @@ export class ServicesAPI {
 	// Get all available services for a property type
 	static async getAvailableServices(propertyType: string): Promise<Service[]> {
 		await delay(300)
-		
-		return mockServices.filter(service => 
-			service.availableForTypes.includes(propertyType as PropertyType) &&
-			service.isVisible && 
-			!service.adminOnly
+
+		return mockServices.filter(
+			service =>
+				service.availableForTypes.includes(propertyType as PropertyType) && service.isVisible && !service.adminOnly,
 		)
 	}
 
 	// Get current property service subscriptions
 	static async getPropertyServices(propertyId: string): Promise<PropertyService[]> {
 		await delay(200)
-		
+
 		return mockServiceSubscriptions.filter(ps => ps.propertyId === propertyId)
 	}
 
 	// Subscribe to a service
 	static async subscribeToService(
-		propertyId: string, 
-		request: ServiceSubscriptionRequest
+		propertyId: string,
+		request: ServiceSubscriptionRequest,
 	): Promise<ServiceSubscriptionResponse> {
 		await delay(800) // Simulate API processing time
-		
+
 		const service = mockServices.find(s => s.id === request.serviceId)
 		if (!service) {
 			throw new Error('Service not found')
@@ -60,16 +59,16 @@ export class ServicesAPI {
 
 		// Check if already subscribed
 		const existingSubscription = mockServiceSubscriptions.find(
-			ps => ps.propertyId === propertyId && ps.serviceId === request.serviceId
+			ps => ps.propertyId === propertyId && ps.serviceId === request.serviceId,
 		)
-		
+
 		if (existingSubscription) {
 			throw new Error('Already subscribed to this service')
 		}
 
 		// Determine if approval is required
 		const requiresApproval = service.approvalRequired || service.category === 'security'
-		
+
 		// Calculate pricing (simplified - in real app this would be done on backend)
 		let calculatedRate = 0
 		if (service.basePricing.type === 'tiered' && request.tierId) {
@@ -94,7 +93,7 @@ export class ServicesAPI {
 			currentRate: calculatedRate,
 			billingFrequency: service.billingFrequency,
 			notes: request.notes,
-			customConfiguration: request.customConfiguration
+			customConfiguration: request.customConfiguration,
 		}
 
 		mockServiceSubscriptions.push(newSubscription)
@@ -102,66 +101,66 @@ export class ServicesAPI {
 		return {
 			id: newSubscription.id,
 			status: newSubscription.status,
-			message: requiresApproval 
+			message: requiresApproval
 				? 'Subscription request submitted for approval. You will be notified once reviewed.'
 				: 'Successfully subscribed to service!',
 			approvalRequired: requiresApproval,
-			estimatedApprovalTime: requiresApproval ? '2-3 business days' : undefined
+			estimatedApprovalTime: requiresApproval ? '2-3 business days' : undefined,
 		}
 	}
 
 	// Unsubscribe from a service
 	static async unsubscribeFromService(
-		propertyId: string, 
-		serviceId: string
+		propertyId: string,
+		serviceId: string,
 	): Promise<{ success: boolean; message: string; effectiveDate?: Date }> {
 		await delay(600)
-		
+
 		const subscriptionIndex = mockServiceSubscriptions.findIndex(
-			ps => ps.propertyId === propertyId && ps.serviceId === serviceId
+			ps => ps.propertyId === propertyId && ps.serviceId === serviceId,
 		)
-		
+
 		if (subscriptionIndex === -1) {
 			throw new Error('Subscription not found')
 		}
 
 		const subscription = mockServiceSubscriptions[subscriptionIndex]
 		const service = mockServices.find(s => s.id === serviceId)
-		
+
 		if (service?.isMandatory) {
 			throw new Error('Cannot unsubscribe from mandatory services')
 		}
 
 		// Calculate effective cancellation date (end of current billing period)
 		const effectiveDate = subscription.nextBillingDate || new Date()
-		
+
 		// Update subscription status instead of removing immediately
 		mockServiceSubscriptions[subscriptionIndex] = {
 			...subscription,
 			status: 'pending_cancellation',
 			cancellationRequestDate: new Date(),
-			cancellationEffectiveDate: effectiveDate
+			cancellationEffectiveDate: effectiveDate,
 		}
 
 		return {
 			success: true,
 			message: `Unsubscription scheduled. Service will remain active until ${effectiveDate.toLocaleDateString()}.`,
-			effectiveDate
+			effectiveDate,
 		}
 	}
 
 	// Change service tier
 	static async changeServiceTier(
-		propertyId: string, 
-		serviceId: string, 
-		newTierId: string
+		propertyId: string,
+		serviceId: string,
+		newTierId: string,
 	): Promise<ServiceSubscriptionResponse> {
 		await delay(700)
-		
+
 		const subscriptionIndex = mockServiceSubscriptions.findIndex(
-			ps => ps.propertyId === propertyId && ps.serviceId === serviceId
+			ps => ps.propertyId === propertyId && ps.serviceId === serviceId,
 		)
-		
+
 		if (subscriptionIndex === -1) {
 			throw new Error('Subscription not found')
 		}
@@ -178,37 +177,36 @@ export class ServicesAPI {
 
 		const subscription = mockServiceSubscriptions[subscriptionIndex]
 		const requiresApproval = service.approvalRequired || service.category === 'security'
-		
+
 		// Update subscription
 		mockServiceSubscriptions[subscriptionIndex] = {
 			...subscription,
 			tierId: newTierId,
 			currentRate: newTier.price,
 			status: requiresApproval ? 'pending_approval' : 'active',
-			notes: `${subscription.notes || ''}\nTier changed to ${newTier.name} on ${new Date().toLocaleDateString()}`.trim()
+			notes:
+				`${subscription.notes || ''}\nTier changed to ${newTier.name} on ${new Date().toLocaleDateString()}`.trim(),
 		}
 
 		return {
 			id: subscription.id,
 			status: mockServiceSubscriptions[subscriptionIndex].status,
-			message: requiresApproval 
-				? 'Tier change request submitted for approval.'
-				: 'Service tier updated successfully!',
-			approvalRequired: requiresApproval
+			message: requiresApproval ? 'Tier change request submitted for approval.' : 'Service tier updated successfully!',
+			approvalRequired: requiresApproval,
 		}
 	}
 
 	// Get service subscription requests requiring approval (admin function)
 	static async getPendingApprovals(): Promise<PropertyService[]> {
 		await delay(400)
-		
+
 		return mockServiceSubscriptions.filter(ps => ps.status === 'pending_approval')
 	}
 
 	// Approve service subscription (admin function)
 	static async approveSubscription(subscriptionId: string, adminId: string): Promise<void> {
 		await delay(500)
-		
+
 		const subscriptionIndex = mockServiceSubscriptions.findIndex(ps => ps.id === subscriptionId)
 		if (subscriptionIndex === -1) {
 			throw new Error('Subscription not found')
@@ -218,18 +216,14 @@ export class ServicesAPI {
 			...mockServiceSubscriptions[subscriptionIndex],
 			status: 'active',
 			approvedBy: adminId,
-			approvedAt: new Date()
+			approvedAt: new Date(),
 		}
 	}
 
 	// Reject service subscription (admin function)
-	static async rejectSubscription(
-		subscriptionId: string, 
-		_adminId: string, 
-		_reason: string
-	): Promise<void> {
+	static async rejectSubscription(subscriptionId: string, _adminId: string, _reason: string): Promise<void> {
 		await delay(500)
-		
+
 		const subscriptionIndex = mockServiceSubscriptions.findIndex(ps => ps.id === subscriptionId)
 		if (subscriptionIndex === -1) {
 			throw new Error('Subscription not found')
@@ -247,13 +241,11 @@ export class ServicesAPI {
 		trends: { month: string; amount: number }[]
 	}> {
 		await delay(600)
-		
-		const subscriptions = mockServiceSubscriptions.filter(ps => 
-			ps.propertyId === propertyId && ps.status === 'active'
-		)
-		
+
+		const subscriptions = mockServiceSubscriptions.filter(ps => ps.propertyId === propertyId && ps.status === 'active')
+
 		const totalMonthlySpend = subscriptions.reduce((sum, ps) => sum + ps.currentRate, 0)
-		
+
 		// Category breakdown
 		const categoryBreakdown: Record<string, number> = {}
 		subscriptions.forEach(ps => {
@@ -274,7 +266,7 @@ export class ServicesAPI {
 			totalMonthlySpend,
 			serviceCount: subscriptions.length,
 			categoryBreakdown,
-			trends
+			trends,
 		}
 	}
 }

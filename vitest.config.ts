@@ -1,6 +1,6 @@
-import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import path from 'path'
+import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
 	plugins: [react()],
@@ -8,12 +8,12 @@ export default defineConfig({
 		environment: 'jsdom',
 		globals: true,
 		setupFiles: ['./src/test-setup.ts'],
-		css: true
+		css: true,
 	},
 	resolve: {
 		alias: {
 			'@': path.resolve(__dirname, './src'),
-			'cloudflare:workers': path.resolve(__dirname, './worker/__mocks__/cloudflare-workers.ts')
-		}
-	}
+			'cloudflare:workers': path.resolve(__dirname, './worker/__mocks__/cloudflare-workers.ts'),
+		},
+	},
 })

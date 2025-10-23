@@ -1,33 +1,18 @@
-import { useState, useEffect } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Building, Edit, Eye, Grid, List, MapPin, Search, Users } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { PageHeader, PageWrapper } from '@/components/layout/page-wrapper'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/components/ui/select'
-import { 
-	Building, 
-	MapPin, 
-	Users, 
-	Edit,
-	Eye,
-	Search,
-	Grid,
-	List
-} from 'lucide-react'
-import { PageWrapper, PageHeader } from '@/components/layout/page-wrapper'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { getProperties } from '@/lib/api/client-properties'
-import { Property, PropertyType } from '@/types'
+import type { Property, PropertyType } from '@/types'
 
 function PropertyCard({ property }: { property: Property }) {
 	const navigate = useNavigate()
-	
+
 	return (
 		<Card className="overflow-hidden hover:shadow-lg transition-shadow">
 			<div className="relative h-32 bg-gradient-to-br from-blue-100 to-indigo-100">
@@ -38,10 +23,7 @@ function PropertyCard({ property }: { property: Property }) {
 					loading="lazy"
 				/>
 				<div className="absolute top-2 left-2">
-					<Badge 
-						variant={property.rental.enabled ? "default" : "secondary"}
-						className="text-xs"
-					>
+					<Badge variant={property.rental.enabled ? 'default' : 'secondary'} className="text-xs">
 						{property.rental.enabled ? 'Rental' : 'Personal'}
 					</Badge>
 				</div>
@@ -60,13 +42,15 @@ function PropertyCard({ property }: { property: Property }) {
 						<span>{property.location?.zone || 'Ko Lanta'}</span>
 					</div>
 					<div className="flex justify-between items-center text-xs">
-						<span>{property.specifications.bedrooms}BR • {property.specifications.bathrooms}BA</span>
+						<span>
+							{property.specifications.bedrooms}BR • {property.specifications.bathrooms}BA
+						</span>
 						<span className="font-semibold">{property.specifications.internalSqm} sqm</span>
 					</div>
 					<div className="flex space-x-1 pt-2">
-						<Button 
-							size="sm" 
-							variant="outline" 
+						<Button
+							size="sm"
+							variant="outline"
 							className="h-7 px-2 text-xs flex-1"
 							onClick={() => navigate(`/properties/${property.id}`)}
 						>
@@ -111,19 +95,19 @@ export default function ManagementPropertiesPage() {
 							maxOccupancy: 8,
 							internalSqm: 200,
 							plotSizeSqm: 600,
-							yearBuilt: 2019
+							yearBuilt: 2019,
 						},
 						location: {
-							geo: { lat: 7.5500, lng: 99.0400 },
+							geo: { lat: 7.55, lng: 99.04 },
 							address: 'Klong Dao Beach, Ko Lanta',
-							zone: 'North'
+							zone: 'North',
 						},
 						rental: { enabled: true, averageOccupancy: 85 },
 						description: 'Luxury sunset villa',
 						roomDescriptions: {},
 						amenities: ['Pool', 'Garden', 'WiFi'],
 						createdAt: new Date(),
-						updatedAt: new Date()
+						updatedAt: new Date(),
 					},
 					{
 						id: 'C3',
@@ -136,20 +120,20 @@ export default function ManagementPropertiesPage() {
 							maxOccupancy: 2,
 							internalSqm: 45,
 							plotSizeSqm: 0,
-							yearBuilt: 2018
+							yearBuilt: 2018,
 						},
 						location: {
-							geo: { lat: 7.5600, lng: 99.0500 },
+							geo: { lat: 7.56, lng: 99.05 },
 							address: 'Long Beach, Ko Lanta',
-							zone: 'South'
+							zone: 'South',
 						},
 						rental: { enabled: false },
 						description: 'Cozy beachfront condo',
 						roomDescriptions: {},
 						amenities: ['WiFi', 'Security'],
 						createdAt: new Date(),
-						updatedAt: new Date()
-					}
+						updatedAt: new Date(),
+					},
 				]
 				const allProperties = [...data, ...mockAdditionalProperties]
 				setProperties(allProperties)
@@ -167,22 +151,27 @@ export default function ManagementPropertiesPage() {
 
 	// Filter properties
 	const filteredProperties = properties.filter(property => {
-		const matchesSearch = property.displayName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+		const matchesSearch =
+			property.displayName.toLowerCase().includes(searchTerm.toLowerCase()) ||
 			property.id.toLowerCase().includes(searchTerm.toLowerCase())
 		const propertyArea = property.location.zone || 'Unknown'
 		const matchesArea = areaFilter === 'all' || propertyArea === areaFilter
-		const matchesType = typeFilter === 'all' || 
+		const matchesType =
+			typeFilter === 'all' ||
 			(typeFilter === 'rental' && property.rental.enabled) ||
 			(typeFilter === 'personal' && !property.rental.enabled)
-		
+
 		return matchesSearch && matchesArea && matchesType
 	})
 
 	// Group properties by area
-	const propertiesByArea = areas.reduce((acc, area) => {
-		acc[area] = filteredProperties.filter(p => (p.location.zone || 'Unknown') === area)
-		return acc
-	}, {} as Record<string, Property[]>)
+	const propertiesByArea = areas.reduce(
+		(acc, area) => {
+			acc[area] = filteredProperties.filter(p => (p.location.zone || 'Unknown') === area)
+			return acc
+		},
+		{} as Record<string, Property[]>,
+	)
 
 	if (loading) {
 		return (
@@ -200,10 +189,7 @@ export default function ManagementPropertiesPage() {
 
 	return (
 		<PageWrapper title="Property Management" className="p-6">
-			<PageHeader
-				title="Property Management"
-				description="Manage all properties across different areas in Ko Lanta."
-			/>
+			<PageHeader title="Property Management" description="Manage all properties across different areas in Ko Lanta." />
 
 			{/* Summary Cards */}
 			<div className="grid gap-4 md:grid-cols-4 mb-6">
@@ -216,7 +202,7 @@ export default function ManagementPropertiesPage() {
 						<div className="text-2xl font-bold">{totalProperties}</div>
 					</CardContent>
 				</Card>
-				
+
 				<Card>
 					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
 						<CardTitle className="text-sm font-medium">Areas Covered</CardTitle>
@@ -247,9 +233,7 @@ export default function ManagementPropertiesPage() {
 					</CardHeader>
 					<CardContent>
 						<div className="text-2xl font-bold">78%</div>
-						<p className="text-xs text-muted-foreground">
-							Across all properties
-						</p>
+						<p className="text-xs text-muted-foreground">Across all properties</p>
 					</CardContent>
 				</Card>
 			</div>
@@ -262,11 +246,11 @@ export default function ManagementPropertiesPage() {
 						<Input
 							placeholder="Search properties..."
 							value={searchTerm}
-							onChange={(e) => setSearchTerm(e.target.value)}
+							onChange={e => setSearchTerm(e.target.value)}
 							className="pl-10 w-64"
 						/>
 					</div>
-					
+
 					<Select value={areaFilter} onValueChange={setAreaFilter}>
 						<SelectTrigger className="w-40">
 							<SelectValue placeholder="All Areas" />
@@ -274,7 +258,9 @@ export default function ManagementPropertiesPage() {
 						<SelectContent>
 							<SelectItem value="all">All Areas</SelectItem>
 							{areas.map(area => (
-								<SelectItem key={area} value={area}>{area}</SelectItem>
+								<SelectItem key={area} value={area}>
+									{area}
+								</SelectItem>
 							))}
 						</SelectContent>
 					</Select>
@@ -292,18 +278,10 @@ export default function ManagementPropertiesPage() {
 				</div>
 
 				<div className="flex items-center space-x-2">
-					<Button
-						variant={viewMode === 'grid' ? 'default' : 'outline'}
-						size="sm"
-						onClick={() => setViewMode('grid')}
-					>
+					<Button variant={viewMode === 'grid' ? 'default' : 'outline'} size="sm" onClick={() => setViewMode('grid')}>
 						<Grid className="w-4 h-4" />
 					</Button>
-					<Button
-						variant={viewMode === 'list' ? 'default' : 'outline'}
-						size="sm"
-						onClick={() => setViewMode('list')}
-					>
+					<Button variant={viewMode === 'list' ? 'default' : 'outline'} size="sm" onClick={() => setViewMode('list')}>
 						<List className="w-4 h-4" />
 					</Button>
 				</div>
@@ -312,33 +290,37 @@ export default function ManagementPropertiesPage() {
 			{/* Properties by Area */}
 			{viewMode === 'grid' ? (
 				<div className="space-y-8">
-					{Object.entries(propertiesByArea).map(([area, areaProperties]) => (
-						areaProperties.length > 0 && (
-							<div key={area}>
-								<div className="flex items-center justify-between mb-4">
-									<h3 className="text-lg font-semibold flex items-center">
-										<MapPin className="w-5 h-5 mr-2" />
-										{area}
-										<Badge variant="secondary" className="ml-2">
-											{areaProperties.length} properties
-										</Badge>
-									</h3>
+					{Object.entries(propertiesByArea).map(
+						([area, areaProperties]) =>
+							areaProperties.length > 0 && (
+								<div key={area}>
+									<div className="flex items-center justify-between mb-4">
+										<h3 className="text-lg font-semibold flex items-center">
+											<MapPin className="w-5 h-5 mr-2" />
+											{area}
+											<Badge variant="secondary" className="ml-2">
+												{areaProperties.length} properties
+											</Badge>
+										</h3>
+									</div>
+									<div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4">
+										{areaProperties.map(property => (
+											<PropertyCard key={property.id} property={property} />
+										))}
+									</div>
 								</div>
-								<div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4">
-									{areaProperties.map((property) => (
-										<PropertyCard key={property.id} property={property} />
-									))}
-								</div>
-							</div>
-						)
-					))}
+							),
+					)}
 				</div>
 			) : (
 				<Card>
 					<CardContent className="p-6">
 						<div className="space-y-4">
-							{filteredProperties.map((property) => (
-								<div key={property.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50">
+							{filteredProperties.map(property => (
+								<div
+									key={property.id}
+									className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50"
+								>
 									<div className="flex items-center space-x-4">
 										<div className="w-16 h-16 rounded-lg overflow-hidden">
 											<img
@@ -350,13 +332,11 @@ export default function ManagementPropertiesPage() {
 										<div>
 											<h4 className="font-semibold">{property.displayName}</h4>
 											<p className="text-sm text-muted-foreground">
-												{property.location.zone} • {property.specifications.bedrooms}BR • {property.specifications.bathrooms}BA
+												{property.location.zone} • {property.specifications.bedrooms}BR •{' '}
+												{property.specifications.bathrooms}BA
 											</p>
 											<div className="flex items-center space-x-2 mt-1">
-												<Badge 
-													variant={property.rental.enabled ? "default" : "secondary"}
-													className="text-xs"
-												>
+												<Badge variant={property.rental.enabled ? 'default' : 'secondary'} className="text-xs">
 													{property.rental.enabled ? 'Rental' : 'Personal'}
 												</Badge>
 												<Badge variant="outline" className="text-xs font-mono">
@@ -389,9 +369,7 @@ export default function ManagementPropertiesPage() {
 				<div className="text-center py-12">
 					<Building className="mx-auto h-12 w-12 text-gray-400" />
 					<h3 className="mt-2 text-sm font-semibold text-gray-900">No properties found</h3>
-					<p className="mt-1 text-sm text-gray-500">
-						Try adjusting your search or filter criteria.
-					</p>
+					<p className="mt-1 text-sm text-gray-500">Try adjusting your search or filter criteria.</p>
 				</div>
 			)}
 		</PageWrapper>

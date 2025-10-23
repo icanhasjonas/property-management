@@ -1,14 +1,10 @@
-import React, { useState, useEffect } from 'react'
+import { AlertTriangle, CheckCircle, Globe, Key, Plus, Shield, Trash2, User } from 'lucide-react'
+import React, { useEffect, useState } from 'react'
+import { toast } from 'sonner'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import {
 	Dialog,
 	DialogContent,
@@ -17,29 +13,18 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from '@/components/ui/dialog'
-import { Badge } from '@/components/ui/badge'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { 
-	User,
-	Shield,
-	Globe,
-	Key,
-	Trash2,
-	Plus,
-	AlertTriangle,
-	CheckCircle
-} from 'lucide-react'
-import { cn } from '@/lib/utils'
-import { useAuth, useAppStore } from '@/lib/stores/app-store'
-import { UserAuthentication } from '@/types'
-import { toast } from 'sonner'
-import { 
-	registerDemoPasskey, 
-	removeDemoPasskey, 
+import {
 	getDemoPasskeysForUser,
 	isPasskeySupported,
+	registerDemoPasskey,
+	removeDemoPasskey,
 } from '@/lib/auth/demo-passkey'
+import { useAppStore, useAuth } from '@/lib/stores/app-store'
+import { cn } from '@/lib/utils'
+import type { UserAuthentication } from '@/types'
 
 // Mock authentication methods for demo
 const generateMockAuthMethods = (userId: string): UserAuthentication[] => [
@@ -52,7 +37,7 @@ const generateMockAuthMethods = (userId: string): UserAuthentication[] => [
 		createdAt: new Date('2025-01-01T09:00:00'),
 	},
 	{
-		id: 'auth-2', 
+		id: 'auth-2',
 		userId,
 		method: 'google',
 		deviceName: 'Chrome on iPhone',
@@ -66,7 +51,7 @@ const generateMockAuthMethods = (userId: string): UserAuthentication[] => [
 		deviceName: 'Edge on Windows',
 		lastUsedAt: new Date('2024-12-20T11:15:00'),
 		createdAt: new Date('2024-12-01T16:30:00'),
-	}
+	},
 ]
 
 const authMethodConfig = {
@@ -99,7 +84,7 @@ const authMethodConfig = {
 export default function AccountSettingsPage() {
 	const { user } = useAuth()
 	const { authMethods, setAuthMethods } = useAppStore()
-	
+
 	const [isLoading, setIsLoading] = useState(false)
 	const [showAddDialog, setShowAddDialog] = useState(false)
 	const [showRemoveDialog, setShowRemoveDialog] = useState(false)
@@ -112,7 +97,7 @@ export default function AccountSettingsPage() {
 			// Load existing passkeys from localStorage
 			const existingPasskeys = getDemoPasskeysForUser(user.id)
 			const mockOAuthMethods = generateMockAuthMethods(user.id).filter(m => m.method !== 'passkey')
-			
+
 			// Combine real passkeys with mock OAuth methods
 			const allMethods = [...existingPasskeys, ...mockOAuthMethods]
 			setAuthMethods(allMethods)
@@ -125,19 +110,19 @@ export default function AccountSettingsPage() {
 
 	const handleAddAuthMethod = async (method: 'passkey' | 'google' | 'microsoft' | 'password') => {
 		if (!user) return
-		
+
 		setIsLoading(true)
 		try {
 			let newMethod: UserAuthentication
-			
+
 			if (method === 'passkey') {
 				// Use real WebAuthn/Passkey functionality
 				const result = await registerDemoPasskey(user.id, user.email, user.name)
-				
+
 				if (!result.success) {
 					throw new Error(result.error || 'Failed to register passkey')
 				}
-				
+
 				newMethod = {
 					id: `auth-${Date.now()}`,
 					userId: user.id,
@@ -150,7 +135,7 @@ export default function AccountSettingsPage() {
 			} else {
 				// Simulate API call for other methods
 				await new Promise(resolve => setTimeout(resolve, 2000))
-				
+
 				newMethod = {
 					id: `auth-${Date.now()}`,
 					userId: user.id,
@@ -160,21 +145,19 @@ export default function AccountSettingsPage() {
 					createdAt: new Date(),
 				}
 			}
-			
+
 			setAuthMethods([...authMethods, newMethod])
 			setShowAddDialog(false)
 			setNewMethodType(null)
-			
+
 			toast.success(
-				method === 'passkey' 
+				method === 'passkey'
 					? 'Passkey has been successfully registered and stored securely on your device.'
-					: `${authMethodConfig[method].label} has been successfully added to your account.`
+					: `${authMethodConfig[method].label} has been successfully added to your account.`,
 			)
 		} catch (error) {
 			console.error('Auth method addition failed:', error)
-			toast.error(
-				error instanceof Error ? error.message : "Failed to add authentication method. Please try again."
-			)
+			toast.error(error instanceof Error ? error.message : 'Failed to add authentication method. Please try again.')
 		} finally {
 			setIsLoading(false)
 		}
@@ -182,15 +165,13 @@ export default function AccountSettingsPage() {
 
 	const handleRemoveAuthMethod = async () => {
 		if (!selectedMethod) return
-		
+
 		// Prevent removing the last authentication method
 		if (authMethods.length <= 1) {
-			toast.warning(
-				"You must have at least one authentication method."
-			)
+			toast.warning('You must have at least one authentication method.')
 			return
 		}
-		
+
 		setIsLoading(true)
 		try {
 			if (selectedMethod.method === 'passkey' && selectedMethod.credentialId) {
@@ -203,16 +184,16 @@ export default function AccountSettingsPage() {
 				// Simulate API call for other methods
 				await new Promise(resolve => setTimeout(resolve, 1000))
 			}
-			
+
 			const updatedMethods = authMethods.filter(m => m.id !== selectedMethod.id)
 			setAuthMethods(updatedMethods)
 			setShowRemoveDialog(false)
 			setSelectedMethod(null)
-			
+
 			toast.success(
 				selectedMethod.method === 'passkey'
 					? 'Passkey has been removed from your device and account.'
-					: `${authMethodConfig[selectedMethod.method].label} has been removed from your account.`
+					: `${authMethodConfig[selectedMethod.method].label} has been removed from your account.`,
 			)
 		} catch (error) {
 			console.error('Auth method removal failed:', error)
@@ -236,16 +217,16 @@ export default function AccountSettingsPage() {
 		const now = new Date()
 		const dateObj = date instanceof Date ? date : new Date(date)
 		const diffInHours = Math.floor((now.getTime() - dateObj.getTime()) / (1000 * 60 * 60))
-		
+
 		if (diffInHours < 1) return 'Just now'
 		if (diffInHours < 24) return `${diffInHours} hours ago`
-		
+
 		const diffInDays = Math.floor(diffInHours / 24)
 		if (diffInDays < 7) return `${diffInDays} days ago`
-		
+
 		const diffInWeeks = Math.floor(diffInDays / 7)
 		if (diffInWeeks < 4) return `${diffInWeeks} weeks ago`
-		
+
 		return dateObj.toLocaleDateString()
 	}
 
@@ -258,9 +239,7 @@ export default function AccountSettingsPage() {
 			{/* Header */}
 			<div>
 				<h1 className="text-3xl font-bold tracking-tight">Account Settings</h1>
-				<p className="text-muted-foreground">
-					Manage your account information and security settings
-				</p>
+				<p className="text-muted-foreground">Manage your account information and security settings</p>
 			</div>
 
 			<Tabs defaultValue="profile" className="space-y-6">
@@ -276,42 +255,23 @@ export default function AccountSettingsPage() {
 								<User className="w-5 h-5" />
 								<span>Profile Information</span>
 							</CardTitle>
-							<CardDescription>
-								Update your personal information and preferences
-							</CardDescription>
+							<CardDescription>Update your personal information and preferences</CardDescription>
 						</CardHeader>
 						<CardContent className="space-y-4">
 							<div className="grid grid-cols-2 gap-4">
 								<div className="space-y-2">
 									<Label htmlFor="name">Full Name</Label>
-									<Input
-										id="name"
-										value={user.name}
-										readOnly
-										className="bg-muted"
-									/>
+									<Input id="name" value={user.name} readOnly className="bg-muted" />
 								</div>
 								<div className="space-y-2">
 									<Label htmlFor="email">Email Address</Label>
-									<Input
-										id="email"
-										type="email"
-										value={user.email}
-										readOnly
-										className="bg-muted"
-									/>
+									<Input id="email" type="email" value={user.email} readOnly className="bg-muted" />
 								</div>
 							</div>
 							<div className="grid grid-cols-2 gap-4">
 								<div className="space-y-2">
 									<Label htmlFor="phone">Phone Number</Label>
-									<Input
-										id="phone"
-										value={user.phone || ''}
-										placeholder="Not provided"
-										readOnly
-										className="bg-muted"
-									/>
+									<Input id="phone" value={user.phone || ''} placeholder="Not provided" readOnly className="bg-muted" />
 								</div>
 								<div className="space-y-2">
 									<Label htmlFor="language">Preferred Language</Label>
@@ -346,10 +306,7 @@ export default function AccountSettingsPage() {
 										Manage how you sign in to your account. You must have at least one method.
 									</CardDescription>
 								</div>
-								<Button
-									onClick={() => setShowAddDialog(true)}
-									size="sm"
-								>
+								<Button onClick={() => setShowAddDialog(true)} size="sm">
 									<Plus className="w-4 h-4 mr-2" />
 									Add Method
 								</Button>
@@ -364,7 +321,10 @@ export default function AccountSettingsPage() {
 										<div className="flex items-center justify-between">
 											<div>
 												<p className="font-medium">Set up Passkeys for enhanced security</p>
-												<p className="text-sm">Passkeys provide the most secure and convenient way to sign in using your device&rsquo;s built-in authentication.</p>
+												<p className="text-sm">
+													Passkeys provide the most secure and convenient way to sign in using your device&rsquo;s
+													built-in authentication.
+												</p>
 											</div>
 											<Button
 												size="sm"
@@ -384,26 +344,18 @@ export default function AccountSettingsPage() {
 							{authMethods.length === 0 ? (
 								<Alert>
 									<AlertTriangle className="h-4 w-4" />
-									<AlertDescription>
-										Loading authentication methods...
-									</AlertDescription>
+									<AlertDescription>Loading authentication methods...</AlertDescription>
 								</Alert>
 							) : (
 								<div className="space-y-3">
-									{authMethods.map((method) => {
+									{authMethods.map(method => {
 										const config = authMethodConfig[method.method]
 										const Icon = config.icon
-										
+
 										return (
-											<div
-												key={method.id}
-												className="flex items-center justify-between p-4 border rounded-lg"
-											>
+											<div key={method.id} className="flex items-center justify-between p-4 border rounded-lg">
 												<div className="flex items-center space-x-4">
-													<div className={cn(
-														'p-2 rounded-full',
-														config.color
-													)}>
+													<div className={cn('p-2 rounded-full', config.color)}>
 														<Icon className="w-4 h-4" />
 													</div>
 													<div className="space-y-1">
@@ -437,7 +389,7 @@ export default function AccountSettingsPage() {
 									})}
 								</div>
 							)}
-							
+
 							{authMethods.length <= 1 && (
 								<Alert>
 									<AlertTriangle className="h-4 w-4" />
@@ -456,11 +408,9 @@ export default function AccountSettingsPage() {
 				<DialogContent>
 					<DialogHeader>
 						<DialogTitle>Add Authentication Method</DialogTitle>
-						<DialogDescription>
-							Choose a new way to sign in to your account.
-						</DialogDescription>
+						<DialogDescription>Choose a new way to sign in to your account.</DialogDescription>
 					</DialogHeader>
-					
+
 					{!newMethodType ? (
 						<div className="space-y-3">
 							{Object.entries(authMethodConfig).map(([key, config]) => {
@@ -468,7 +418,7 @@ export default function AccountSettingsPage() {
 								const Icon = config.icon
 								// For passkeys, allow multiple registrations. For other methods, check if already added
 								const isAlreadyAdded = method !== 'passkey' && authMethods.some(m => m.method === method)
-								
+
 								return (
 									<Button
 										key={method}
@@ -495,9 +445,7 @@ export default function AccountSettingsPage() {
 														</Badge>
 													)}
 												</div>
-												<p className="text-sm text-muted-foreground">
-													{config.description}
-												</p>
+												<p className="text-sm text-muted-foreground">{config.description}</p>
 											</div>
 										</div>
 									</Button>
@@ -507,32 +455,28 @@ export default function AccountSettingsPage() {
 					) : (
 						<div className="space-y-4">
 							<div className="flex items-center space-x-3 p-4 border rounded-lg">
-								<div className={cn(
-									'p-2 rounded-full',
-									authMethodConfig[newMethodType].color
-								)}>
-									{React.createElement(authMethodConfig[newMethodType].icon, { className: "w-4 h-4" })}
+								<div className={cn('p-2 rounded-full', authMethodConfig[newMethodType].color)}>
+									{React.createElement(authMethodConfig[newMethodType].icon, { className: 'w-4 h-4' })}
 								</div>
 								<div>
 									<h4 className="font-medium">{authMethodConfig[newMethodType].label}</h4>
-									<p className="text-sm text-muted-foreground">
-										{authMethodConfig[newMethodType].description}
-									</p>
+									<p className="text-sm text-muted-foreground">{authMethodConfig[newMethodType].description}</p>
 								</div>
 							</div>
-							
+
 							<Alert>
 								<CheckCircle className="h-4 w-4" />
 								<AlertDescription>
-									In a real application, you would be redirected to complete the authentication setup for {authMethodConfig[newMethodType].label}.
+									In a real application, you would be redirected to complete the authentication setup for{' '}
+									{authMethodConfig[newMethodType].label}.
 								</AlertDescription>
 							</Alert>
 						</div>
 					)}
-					
+
 					<DialogFooter>
-						<Button 
-							variant="outline" 
+						<Button
+							variant="outline"
 							onClick={() => {
 								setShowAddDialog(false)
 								setNewMethodType(null)
@@ -541,10 +485,7 @@ export default function AccountSettingsPage() {
 							Cancel
 						</Button>
 						{newMethodType && (
-							<Button
-								onClick={() => handleAddAuthMethod(newMethodType)}
-								disabled={isLoading}
-							>
+							<Button onClick={() => handleAddAuthMethod(newMethodType)} disabled={isLoading}>
 								{isLoading ? 'Adding...' : 'Add Method'}
 							</Button>
 						)}
@@ -557,38 +498,32 @@ export default function AccountSettingsPage() {
 				<DialogContent>
 					<DialogHeader>
 						<DialogTitle>Remove Authentication Method</DialogTitle>
-						<DialogDescription>
-							Are you sure you want to remove this authentication method?
-						</DialogDescription>
+						<DialogDescription>Are you sure you want to remove this authentication method?</DialogDescription>
 					</DialogHeader>
-					
+
 					{selectedMethod && (
 						<div className="flex items-center space-x-3 p-4 border rounded-lg">
-							<div className={cn(
-								'p-2 rounded-full',
-								authMethodConfig[selectedMethod.method].color
-							)}>
-								{React.createElement(authMethodConfig[selectedMethod.method].icon, { className: "w-4 h-4" })}
+							<div className={cn('p-2 rounded-full', authMethodConfig[selectedMethod.method].color)}>
+								{React.createElement(authMethodConfig[selectedMethod.method].icon, { className: 'w-4 h-4' })}
 							</div>
 							<div>
 								<h4 className="font-medium">{authMethodConfig[selectedMethod.method].label}</h4>
-								<p className="text-sm text-muted-foreground">
-									{selectedMethod.deviceName}
-								</p>
+								<p className="text-sm text-muted-foreground">{selectedMethod.deviceName}</p>
 							</div>
 						</div>
 					)}
-					
+
 					<Alert variant="destructive">
 						<AlertTriangle className="h-4 w-4" />
 						<AlertDescription>
-							You will no longer be able to sign in using this method. Make sure you have another way to access your account.
+							You will no longer be able to sign in using this method. Make sure you have another way to access your
+							account.
 						</AlertDescription>
 					</Alert>
-					
+
 					<DialogFooter>
-						<Button 
-							variant="outline" 
+						<Button
+							variant="outline"
 							onClick={() => {
 								setShowRemoveDialog(false)
 								setSelectedMethod(null)

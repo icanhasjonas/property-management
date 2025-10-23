@@ -1,41 +1,32 @@
-
-
-import { useState } from 'react'
-import { Button } from '@/components/ui/button'
 import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from '@/components/ui/card'
+	AlertCircle,
+	Calendar,
+	CheckCircle,
+	Clock,
+	CreditCard,
+	DollarSign,
+	Download,
+	Eye,
+	FileDown,
+	FileText,
+	Package,
+} from 'lucide-react'
+import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
-	DropdownMenuTrigger,
 	DropdownMenuSeparator,
+	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { 
-	FileText,
-	Download,
-	Eye,
-	Calendar,
-	CreditCard,
-	AlertCircle,
-	CheckCircle,
-	Clock,
-	DollarSign,
-	FileDown,
-	Package
-} from 'lucide-react'
-import { cn } from '@/lib/utils'
-import { Invoice } from '@/types'
-
 // Import mock data
 import { mockInvoices } from '@/lib/api/mock-data'
+import { cn } from '@/lib/utils'
+import type { Invoice } from '@/types'
 
 const statusConfig = {
 	draft: { label: 'Draft', color: 'bg-gray-100 text-gray-700', icon: Clock },
@@ -43,7 +34,7 @@ const statusConfig = {
 	sent: { label: 'Sent', color: 'bg-yellow-100 text-yellow-700', icon: FileText },
 	paid: { label: 'Paid', color: 'bg-green-100 text-green-700', icon: CheckCircle },
 	overdue: { label: 'Overdue', color: 'bg-red-100 text-red-700', icon: AlertCircle },
-	cancelled: { label: 'Cancelled', color: 'bg-gray-100 text-gray-700', icon: AlertCircle }
+	cancelled: { label: 'Cancelled', color: 'bg-gray-100 text-gray-700', icon: AlertCircle },
 }
 
 function formatCurrency(amount: number, currency: string = 'THB') {
@@ -123,7 +114,9 @@ export default function InvoicesPage() {
 						</tr>
 					</thead>
 					<tbody>
-						${invoice.lineItems.map(item => `
+						${invoice.lineItems
+							.map(
+								item => `
 							<tr>
 								<td>
 									<strong>${item.description}</strong>
@@ -133,7 +126,9 @@ export default function InvoicesPage() {
 								<td>${formatCurrency(item.unitPrice, invoice.currency)}</td>
 								<td>${formatCurrency(item.amount, invoice.currency)}</td>
 							</tr>
-						`).join('')}
+						`,
+							)
+							.join('')}
 					</tbody>
 				</table>
 
@@ -143,20 +138,28 @@ export default function InvoicesPage() {
 					<div class="total-final">Total: ${formatCurrency(invoice.totalAmount, invoice.currency)}</div>
 				</div>
 
-				${invoice.paymentInstructions ? `
+				${
+					invoice.paymentInstructions
+						? `
 					<div style="margin-top: 30px; padding: 20px; background-color: #f8fafc; border-left: 4px solid #2563eb;">
 						<h4>Payment Instructions</h4>
 						<p>${invoice.paymentInstructions}</p>
 						${invoice.paymentReference ? `<p><strong>Reference:</strong> ${invoice.paymentReference}</p>` : ''}
 					</div>
-				` : ''}
+				`
+						: ''
+				}
 
-				${invoice.paidDate ? `
+				${
+					invoice.paidDate
+						? `
 					<div style="margin-top: 20px; padding: 15px; background-color: #dcfce7; border: 1px solid #16a34a; border-radius: 8px; color: #166534;">
 						<strong>✓ Paid on ${invoice.paidDate.toLocaleDateString()}</strong>
 						${invoice.paymentMethod ? ` via ${invoice.paymentMethod}` : ''}
 					</div>
-				` : ''}
+				`
+						: ''
+				}
 			</body>
 			</html>
 		`
@@ -180,12 +183,14 @@ export default function InvoicesPage() {
 				item.quantity.toString(),
 				item.unitPrice.toString(),
 				item.amount.toString(),
-				invoice.currency
+				invoice.currency,
 			]),
 			// Summary row
 			['', '', '', '', 'SUBTOTAL', '', '', invoice.subtotal.toString(), invoice.currency],
-			...(invoice.taxAmount > 0 ? [['', '', '', '', 'TAX', '', '', invoice.taxAmount.toString(), invoice.currency]] : []),
-			['', '', '', '', 'TOTAL', '', '', invoice.totalAmount.toString(), invoice.currency]
+			...(invoice.taxAmount > 0
+				? [['', '', '', '', 'TAX', '', '', invoice.taxAmount.toString(), invoice.currency]]
+				: []),
+			['', '', '', '', 'TOTAL', '', '', invoice.totalAmount.toString(), invoice.currency],
 		]
 
 		return csvRows.map(row => row.join(',')).join('\n')
@@ -195,7 +200,7 @@ export default function InvoicesPage() {
 		try {
 			if (format === 'pdf') {
 				const htmlUrl = await generateInvoicePDF(invoice)
-				
+
 				// Open the HTML in a new window for the user to print as PDF
 				const printWindow = window.open(htmlUrl, '_blank')
 				if (printWindow) {
@@ -212,7 +217,7 @@ export default function InvoicesPage() {
 				const csvContent = generateInvoiceCSV(invoice)
 				const blob = new Blob([csvContent], { type: 'text/csv' })
 				const url = URL.createObjectURL(blob)
-				
+
 				const a = document.createElement('a')
 				a.href = url
 				a.download = `invoice-${invoice.invoiceNumber}.csv`
@@ -234,16 +239,26 @@ export default function InvoicesPage() {
 		}
 
 		setIsDownloading(true)
-		
+
 		try {
 			const selectedInvoiceObjects = invoices.filter(inv => selectedInvoices.includes(inv.id))
-			
+
 			if (format === 'csv') {
 				// Generate combined CSV for all selected invoices
 				const allCsvRows = [
-					['Invoice Number', 'Date', 'Due Date', 'Status', 'Description', 'Quantity', 'Unit Price', 'Amount', 'Currency']
+					[
+						'Invoice Number',
+						'Date',
+						'Due Date',
+						'Status',
+						'Description',
+						'Quantity',
+						'Unit Price',
+						'Amount',
+						'Currency',
+					],
 				]
-				
+
 				selectedInvoiceObjects.forEach(invoice => {
 					invoice.lineItems.forEach(item => {
 						allCsvRows.push([
@@ -255,23 +270,53 @@ export default function InvoicesPage() {
 							item.quantity.toString(),
 							item.unitPrice.toString(),
 							item.amount.toString(),
-							invoice.currency
+							invoice.currency,
 						])
 					})
-					
+
 					// Add summary rows for each invoice
-					allCsvRows.push(['', '', '', '', `${invoice.invoiceNumber} SUBTOTAL`, '', '', invoice.subtotal.toString(), invoice.currency])
+					allCsvRows.push([
+						'',
+						'',
+						'',
+						'',
+						`${invoice.invoiceNumber} SUBTOTAL`,
+						'',
+						'',
+						invoice.subtotal.toString(),
+						invoice.currency,
+					])
 					if (invoice.taxAmount > 0) {
-						allCsvRows.push(['', '', '', '', `${invoice.invoiceNumber} TAX`, '', '', invoice.taxAmount.toString(), invoice.currency])
+						allCsvRows.push([
+							'',
+							'',
+							'',
+							'',
+							`${invoice.invoiceNumber} TAX`,
+							'',
+							'',
+							invoice.taxAmount.toString(),
+							invoice.currency,
+						])
 					}
-					allCsvRows.push(['', '', '', '', `${invoice.invoiceNumber} TOTAL`, '', '', invoice.totalAmount.toString(), invoice.currency])
+					allCsvRows.push([
+						'',
+						'',
+						'',
+						'',
+						`${invoice.invoiceNumber} TOTAL`,
+						'',
+						'',
+						invoice.totalAmount.toString(),
+						invoice.currency,
+					])
 					allCsvRows.push(['', '', '', '', '', '', '', '', '']) // Separator row
 				})
 
 				const csvContent = allCsvRows.map(row => row.join(',')).join('\n')
 				const blob = new Blob([csvContent], { type: 'text/csv' })
 				const url = URL.createObjectURL(blob)
-				
+
 				const a = document.createElement('a')
 				a.href = url
 				a.download = `invoices-${new Date().toISOString().slice(0, 10)}.csv`
@@ -279,7 +324,6 @@ export default function InvoicesPage() {
 				a.click()
 				document.body.removeChild(a)
 				URL.revokeObjectURL(url)
-				
 			} else if (format === 'pdf') {
 				// For PDF bulk download, create separate PDF windows for each invoice
 				// In a real app, you might want to combine them into a single PDF
@@ -288,10 +332,9 @@ export default function InvoicesPage() {
 					await handleDownloadInvoice(invoice, 'pdf')
 				}
 			}
-			
+
 			// Clear selections
 			setSelectedInvoices([])
-			
 		} catch (error) {
 			console.error('Error with bulk download:', error)
 			alert('Failed to download invoices. Please try again.')
@@ -301,11 +344,7 @@ export default function InvoicesPage() {
 	}
 
 	const toggleInvoiceSelection = (invoiceId: string) => {
-		setSelectedInvoices(prev => 
-			prev.includes(invoiceId) 
-				? prev.filter(id => id !== invoiceId)
-				: [...prev, invoiceId]
-		)
+		setSelectedInvoices(prev => (prev.includes(invoiceId) ? prev.filter(id => id !== invoiceId) : [...prev, invoiceId]))
 	}
 
 	const selectAllInvoices = () => {
@@ -328,17 +367,13 @@ export default function InvoicesPage() {
 			<div className="flex items-start justify-between">
 				<div>
 					<h1 className="text-3xl font-bold tracking-tight">Invoices</h1>
-					<p className="text-muted-foreground">
-						View and manage your property service invoices
-					</p>
+					<p className="text-muted-foreground">View and manage your property service invoices</p>
 				</div>
-				
+
 				{/* Bulk Actions */}
 				{selectedInvoices.length > 0 && (
 					<div className="flex items-center space-x-2">
-						<span className="text-sm text-muted-foreground">
-							{selectedInvoices.length} selected
-						</span>
+						<span className="text-sm text-muted-foreground">{selectedInvoices.length} selected</span>
 						<DropdownMenu>
 							<DropdownMenuTrigger asChild>
 								<Button variant="outline" disabled={isDownloading}>
@@ -356,9 +391,7 @@ export default function InvoicesPage() {
 									Download as PDF
 								</DropdownMenuItem>
 								<DropdownMenuSeparator />
-								<DropdownMenuItem onClick={() => setSelectedInvoices([])}>
-									Clear Selection
-								</DropdownMenuItem>
+								<DropdownMenuItem onClick={() => setSelectedInvoices([])}>Clear Selection</DropdownMenuItem>
 							</DropdownMenuContent>
 						</DropdownMenu>
 					</div>
@@ -378,7 +411,7 @@ export default function InvoicesPage() {
 						</div>
 					</CardContent>
 				</Card>
-				
+
 				<Card>
 					<CardContent className="p-6">
 						<div className="flex items-center space-x-2">
@@ -390,7 +423,7 @@ export default function InvoicesPage() {
 						</div>
 					</CardContent>
 				</Card>
-				
+
 				<Card>
 					<CardContent className="p-6">
 						<div className="flex items-center space-x-2">
@@ -409,18 +442,15 @@ export default function InvoicesPage() {
 				<div className="flex items-center justify-between">
 					<h2 className="text-xl font-semibold">Your Invoices</h2>
 					<div className="flex items-center space-x-2">
-						<Checkbox
-							checked={selectedInvoices.length === invoices.length}
-							onCheckedChange={selectAllInvoices}
-						/>
+						<Checkbox checked={selectedInvoices.length === invoices.length} onCheckedChange={selectAllInvoices} />
 						<span className="text-sm text-muted-foreground">Select All</span>
 					</div>
 				</div>
-				{invoices.map((invoice) => {
+				{invoices.map(invoice => {
 					const StatusIcon = statusConfig[invoice.status].icon
 					const isOverdue = invoice.status === 'overdue'
 					const daysOverdue = isOverdue ? calculateDaysOverdue(invoice.dueDate) : 0
-					
+
 					return (
 						<Card key={invoice.id} className="transition-all hover:shadow-md">
 							<CardHeader>
@@ -434,7 +464,7 @@ export default function InvoicesPage() {
 										<div className="space-y-1">
 											<div className="flex items-center space-x-3">
 												<CardTitle className="text-lg">{invoice.invoiceNumber}</CardTitle>
-												<Badge className={cn("text-xs", statusConfig[invoice.status].color)}>
+												<Badge className={cn('text-xs', statusConfig[invoice.status].color)}>
 													{statusConfig[invoice.status].label}
 												</Badge>
 												{isOverdue && (
@@ -446,7 +476,10 @@ export default function InvoicesPage() {
 											<div className="flex items-center space-x-4 text-sm text-muted-foreground">
 												<div className="flex items-center space-x-1">
 													<Calendar className="w-3 h-3" />
-													<span>Period: {invoice.periodStart.toLocaleDateString()} - {invoice.periodEnd.toLocaleDateString()}</span>
+													<span>
+														Period: {invoice.periodStart.toLocaleDateString()} -{' '}
+														{invoice.periodEnd.toLocaleDateString()}
+													</span>
 												</div>
 												<div className="flex items-center space-x-1">
 													<CreditCard className="w-3 h-3" />
@@ -467,7 +500,7 @@ export default function InvoicesPage() {
 									<div className="space-y-2">
 										<h4 className="font-medium text-sm">Services</h4>
 										<div className="space-y-1">
-											{invoice.lineItems.map((item) => (
+											{invoice.lineItems.map(item => (
 												<div key={item.id} className="flex justify-between text-sm">
 													<div className="flex-1">
 														<span>{item.description}</span>
@@ -520,9 +553,7 @@ export default function InvoicesPage() {
 													<p className="text-sm font-medium">Payment Instructions:</p>
 													<p className="text-sm text-muted-foreground">{invoice.paymentInstructions}</p>
 													{invoice.paymentReference && (
-														<p className="text-xs text-muted-foreground">
-															Reference: {invoice.paymentReference}
-														</p>
+														<p className="text-xs text-muted-foreground">Reference: {invoice.paymentReference}</p>
 													)}
 												</div>
 											)}
@@ -581,7 +612,10 @@ export default function InvoicesPage() {
 								<div className="grid grid-cols-2 gap-4 text-sm">
 									<div>
 										<p className="font-medium">Billing Period</p>
-										<p>{selectedInvoice.periodStart.toLocaleDateString()} - {selectedInvoice.periodEnd.toLocaleDateString()}</p>
+										<p>
+											{selectedInvoice.periodStart.toLocaleDateString()} -{' '}
+											{selectedInvoice.periodEnd.toLocaleDateString()}
+										</p>
 									</div>
 									<div>
 										<p className="font-medium">Due Date</p>
@@ -595,14 +629,16 @@ export default function InvoicesPage() {
 									</div>
 									<div>
 										<p className="font-medium">Total Amount</p>
-										<p className="text-xl font-bold">{formatCurrency(selectedInvoice.totalAmount, selectedInvoice.currency)}</p>
+										<p className="text-xl font-bold">
+											{formatCurrency(selectedInvoice.totalAmount, selectedInvoice.currency)}
+										</p>
 									</div>
 								</div>
 
 								<div className="border-t pt-4">
 									<h4 className="font-medium mb-3">Line Items</h4>
 									<div className="space-y-3">
-										{selectedInvoice.lineItems.map((item) => (
+										{selectedInvoice.lineItems.map(item => (
 											<div key={item.id} className="flex justify-between items-start p-3 bg-gray-50 rounded">
 												<div className="flex-1">
 													<p className="font-medium">{item.description}</p>

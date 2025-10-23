@@ -7,7 +7,7 @@ import { createMigration, type Migration } from './base-migration'
 export const MANAGEMENT_TEAM_CURRENT_VERSION = 1
 
 export const managementTeamMigrations: Migration[] = [
-	createMigration(1, 'Initial ManagementTeam schema setup', async (storage) => {
+	createMigration(1, 'Initial ManagementTeam schema setup', async storage => {
 		/**
 		 * STORAGE SCHEMA V1
 		 * ──────────────────────────────────────────

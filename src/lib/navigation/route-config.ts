@@ -1,24 +1,24 @@
-import React from 'react'
-import { 
-	Home,
+import {
+	Activity,
+	Bell,
+	BookOpen,
 	Building,
-	Wrench,
 	Calendar,
 	ClipboardList,
 	FileText,
-	ScrollText,
-	Settings,
-	Users,
+	Home,
 	Info,
 	List,
 	MapPin,
-	BookOpen,
-	Bell,
-	Activity,
+	ScrollText,
+	Settings,
 	Shield,
+	Users,
+	Wrench,
 } from 'lucide-react'
-import { PolicyAssertion } from '@/lib/permissions/types'
+import type React from 'react'
 import { PA } from '@/lib/permissions/parser'
+import type { PolicyAssertion } from '@/lib/permissions/types'
 
 /**
  * Enhanced route configuration with permission assertions
@@ -26,25 +26,25 @@ import { PA } from '@/lib/permissions/parser'
 export interface RouteConfig {
 	/** Unique identifier for the route */
 	id: string
-	
+
 	/** Display name for navigation */
 	name: string
-	
+
 	/** Route path or dynamic path function */
 	path: string | (() => string)
-	
+
 	/** Icon component for navigation */
 	icon: React.ComponentType<{ className?: string }>
-	
+
 	/** Optional badge text/number */
 	badge?: string | number
-	
+
 	/** Navigation section grouping */
 	section: 'main' | 'account' | 'management'
-	
+
 	/** Policy assertion required to access this route */
 	requiredPermissions?: PolicyAssertion
-	
+
 	/** Additional metadata */
 	metadata?: {
 		description?: string
@@ -68,8 +68,8 @@ export const ROUTE_CONFIG: RouteConfig[] = [
 		metadata: {
 			description: 'Overview of properties and recent activity',
 			keywords: ['dashboard', 'overview', 'home'],
-			order: 1
-		}
+			order: 1,
+		},
 	},
 	{
 		id: 'property-info',
@@ -81,8 +81,8 @@ export const ROUTE_CONFIG: RouteConfig[] = [
 		metadata: {
 			description: 'Detailed property information and specifications',
 			keywords: ['property', 'details', 'info'],
-			order: 2
-		}
+			order: 2,
+		},
 	},
 	{
 		id: 'services',
@@ -90,15 +90,15 @@ export const ROUTE_CONFIG: RouteConfig[] = [
 		path: () => '/services', // Will be resolved dynamically
 		icon: Wrench,
 		section: 'main',
-		requiredPermissions: PA.some([
-			PA.can('can-view-property'),
-			PA.can('can-modify-services')
-		], 'View or manage property services'),
+		requiredPermissions: PA.some(
+			[PA.can('can-view-property'), PA.can('can-modify-services')],
+			'View or manage property services',
+		),
 		metadata: {
 			description: 'Manage property services and subscriptions',
 			keywords: ['services', 'subscriptions', 'maintenance'],
-			order: 3
-		}
+			order: 3,
+		},
 	},
 	{
 		id: 'service-scheduling',
@@ -106,16 +106,15 @@ export const ROUTE_CONFIG: RouteConfig[] = [
 		path: '/scheduling',
 		icon: Calendar,
 		section: 'main',
-		requiredPermissions: PA.some([
-			PA.can('can-submit-work-orders'),
-			PA.can('can-approve-work-orders'),
-			PA.can('can-modify-services')
-		], 'Schedule or manage service appointments'),
+		requiredPermissions: PA.some(
+			[PA.can('can-submit-work-orders'), PA.can('can-approve-work-orders'), PA.can('can-modify-services')],
+			'Schedule or manage service appointments',
+		),
 		metadata: {
 			description: 'Schedule and manage service appointments',
 			keywords: ['scheduling', 'calendar', 'appointments'],
-			order: 4
-		}
+			order: 4,
+		},
 	},
 	{
 		id: 'work-orders',
@@ -128,8 +127,8 @@ export const ROUTE_CONFIG: RouteConfig[] = [
 		metadata: {
 			description: 'Submit and track maintenance requests',
 			keywords: ['work orders', 'maintenance', 'requests'],
-			order: 5
-		}
+			order: 5,
+		},
 	},
 	{
 		id: 'invoices',
@@ -141,8 +140,8 @@ export const ROUTE_CONFIG: RouteConfig[] = [
 		metadata: {
 			description: 'View and manage billing information',
 			keywords: ['invoices', 'billing', 'payments'],
-			order: 6
-		}
+			order: 6,
+		},
 	},
 	{
 		id: 'contracts',
@@ -155,8 +154,8 @@ export const ROUTE_CONFIG: RouteConfig[] = [
 		metadata: {
 			description: 'View contracts and agreements',
 			keywords: ['contracts', 'agreements', 'legal'],
-			order: 7
-		}
+			order: 7,
+		},
 	},
 	{
 		id: 'usage-tracking',
@@ -168,8 +167,8 @@ export const ROUTE_CONFIG: RouteConfig[] = [
 		metadata: {
 			description: 'Monitor property usage and analytics',
 			keywords: ['usage', 'analytics', 'tracking'],
-			order: 8
-		}
+			order: 8,
+		},
 	},
 	{
 		id: 'community-resources',
@@ -181,8 +180,8 @@ export const ROUTE_CONFIG: RouteConfig[] = [
 		metadata: {
 			description: 'Community guides and resources',
 			keywords: ['community', 'resources', 'guides'],
-			order: 9
-		}
+			order: 9,
+		},
 	},
 	{
 		id: 'announcements',
@@ -194,8 +193,8 @@ export const ROUTE_CONFIG: RouteConfig[] = [
 		metadata: {
 			description: 'Community announcements and updates',
 			keywords: ['announcements', 'news', 'updates'],
-			order: 10
-		}
+			order: 10,
+		},
 	},
 
 	// Account Navigation Routes
@@ -209,8 +208,8 @@ export const ROUTE_CONFIG: RouteConfig[] = [
 		metadata: {
 			description: 'Manage your property portfolio',
 			keywords: ['properties', 'account', 'portfolio'],
-			order: 1
-		}
+			order: 1,
+		},
 	},
 	{
 		id: 'account-settings',
@@ -222,11 +221,11 @@ export const ROUTE_CONFIG: RouteConfig[] = [
 		metadata: {
 			description: 'Manage your account preferences',
 			keywords: ['settings', 'preferences', 'profile'],
-			order: 2
-		}
+			order: 2,
+		},
 	},
 
-	// Management Navigation Routes  
+	// Management Navigation Routes
 	{
 		id: 'management-properties',
 		name: 'All Properties',
@@ -237,8 +236,8 @@ export const ROUTE_CONFIG: RouteConfig[] = [
 		metadata: {
 			description: 'Manage all properties in the system',
 			keywords: ['management', 'all properties', 'admin'],
-			order: 1
-		}
+			order: 1,
+		},
 	},
 	{
 		id: 'user-invitations',
@@ -250,8 +249,8 @@ export const ROUTE_CONFIG: RouteConfig[] = [
 		metadata: {
 			description: 'Invite and manage user access',
 			keywords: ['invitations', 'users', 'access'],
-			order: 2
-		}
+			order: 2,
+		},
 	},
 	{
 		id: 'delegation-management',
@@ -263,18 +262,18 @@ export const ROUTE_CONFIG: RouteConfig[] = [
 		metadata: {
 			description: 'Manage permission delegations',
 			keywords: ['delegations', 'permissions', 'admin'],
-			order: 3
-		}
-	}
+			order: 3,
+		},
+	},
 ]
 
 /**
  * Get routes filtered by section
  */
 export function getRoutesBySection(section: RouteConfig['section']): RouteConfig[] {
-	return ROUTE_CONFIG
-		.filter(route => route.section === section)
-		.sort((a, b) => (a.metadata?.order || 0) - (b.metadata?.order || 0))
+	return ROUTE_CONFIG.filter(route => route.section === section).sort(
+		(a, b) => (a.metadata?.order || 0) - (b.metadata?.order || 0),
+	)
 }
 
 /**

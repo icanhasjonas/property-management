@@ -1,8 +1,8 @@
-import { ProjectQuotation } from '@/types'
+import { Building2, Calendar, DollarSign, FileText, Users } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
-import { Building2, Calendar, DollarSign, Users, FileText } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import type { ProjectQuotation } from '@/types'
 
 interface QuotationsListViewProps {
 	quotations: ProjectQuotation[]
@@ -31,12 +31,8 @@ export function QuotationsListView({ quotations, onQuotationClick }: QuotationsL
 
 	return (
 		<div className="grid gap-4">
-			{quotations.map((quotation) => (
-				<QuotationCard
-					key={quotation.id}
-					quotation={quotation}
-					onClick={() => onQuotationClick(quotation)}
-				/>
+			{quotations.map(quotation => (
+				<QuotationCard key={quotation.id} quotation={quotation} onClick={() => onQuotationClick(quotation)} />
 			))}
 		</div>
 	)
@@ -52,10 +48,7 @@ function QuotationCard({ quotation, onClick }: QuotationCardProps) {
 	const currencySymbol = quotation.currency === 'THB' ? '฿' : quotation.currency
 
 	return (
-		<Card
-			className="p-6 hover:bg-accent/50 cursor-pointer transition-colors"
-			onClick={onClick}
-		>
+		<Card className="p-6 hover:bg-accent/50 cursor-pointer transition-colors" onClick={onClick}>
 			<div className="flex items-start justify-between gap-4">
 				{/* Left side - Main info */}
 				<div className="flex-1 space-y-3">
@@ -68,9 +61,7 @@ function QuotationCard({ quotation, onClick }: QuotationCardProps) {
 							</Badge>
 						</div>
 						{quotation.description && (
-							<p className="text-sm text-muted-foreground line-clamp-2">
-								{quotation.description}
-							</p>
+							<p className="text-sm text-muted-foreground line-clamp-2">{quotation.description}</p>
 						)}
 					</div>
 
@@ -83,7 +74,9 @@ function QuotationCard({ quotation, onClick }: QuotationCardProps) {
 						{quotation.participants && quotation.participants.length > 0 && (
 							<div className="flex items-center gap-1.5 text-muted-foreground">
 								<Users className="h-3.5 w-3.5" />
-								<span>{quotation.participants.length} participant{quotation.participants.length !== 1 ? 's' : ''}</span>
+								<span>
+									{quotation.participants.length} participant{quotation.participants.length !== 1 ? 's' : ''}
+								</span>
 							</div>
 						)}
 					</div>
@@ -112,7 +105,8 @@ function QuotationCard({ quotation, onClick }: QuotationCardProps) {
 					<div className="text-right">
 						<div className="text-sm text-muted-foreground">Total Amount</div>
 						<div className="text-2xl font-bold">
-							{currencySymbol}{quotation.totalAmount.toLocaleString()}
+							{currencySymbol}
+							{quotation.totalAmount.toLocaleString()}
 						</div>
 					</div>
 				</div>

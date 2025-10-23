@@ -6,7 +6,7 @@
  */
 
 import type { GraphQLContext } from '../types'
-import { mockUsers, mockAuthMethods } from './mock-data'
+import { mockAuthMethods, mockUsers } from './mock-data'
 
 export const authQueries = {
 	// auth-query-current-user
@@ -27,9 +27,7 @@ export const authQueries = {
 			throw new Error('Unauthorized: Admin access required')
 		}
 
-		const user = mockUsers.find(u =>
-			u.id === id && u.tenantId === context.tenant?.id
-		)
+		const user = mockUsers.find(u => u.id === id && u.tenantId === context.tenant?.id)
 
 		if (!user) {
 			throw new Error('User not found')
@@ -102,9 +100,7 @@ export const authMutations = {
 		// 3. Send email with magic link
 		// 4. Track cooldown period
 
-		const user = mockUsers.find(u =>
-			u.email === email && u.tenantId === context.tenant?.id
-		)
+		const user = mockUsers.find(u => u.email === email && u.tenantId === context.tenant?.id)
 
 		if (!user) {
 			// Don't reveal if email exists
@@ -154,10 +150,8 @@ export const userFieldResolvers = {
 		return []
 	},
 
-	authMethods: (user) => {
+	authMethods: user => {
 		// auth-query-user-auth-methods
-		return mockAuthMethods
-			.filter(a => a.userId === user.id)
-			.map(a => a.method)
+		return mockAuthMethods.filter(a => a.userId === user.id).map(a => a.method)
 	},
 }

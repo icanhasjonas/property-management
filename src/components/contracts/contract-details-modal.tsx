@@ -1,23 +1,13 @@
-import { useState } from 'react'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { PDFViewer } from '@/components/contracts/pdf-viewer'
-import { Contract } from '@/types'
-import { 
-	ScrollText,
-	Calendar, 
-	Download, 
-	Users,
-	DollarSign,
-	AlertCircle,
-	FileText,
-	Repeat,
-	Clock
-} from 'lucide-react'
 import { format } from 'date-fns'
+import { AlertCircle, Calendar, Clock, DollarSign, Download, FileText, Repeat, ScrollText, Users } from 'lucide-react'
+import { useState } from 'react'
+import { PDFViewer } from '@/components/contracts/pdf-viewer'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import type { Contract } from '@/types'
 
 interface ContractDetailsModalProps {
 	contract: Contract | null
@@ -32,30 +22,40 @@ export function ContractDetailsModal({ contract, isOpen, onClose }: ContractDeta
 
 	const getContractTypeColor = (type: Contract['type']) => {
 		switch (type) {
-			case 'community': return 'bg-blue-100 text-blue-800'
-			case 'service': return 'bg-green-100 text-green-800'
-			case 'agent': return 'bg-purple-100 text-purple-800'
-			case 'insurance': return 'bg-orange-100 text-orange-800'
-			default: return 'bg-gray-100 text-gray-800'
+			case 'community':
+				return 'bg-blue-100 text-blue-800'
+			case 'service':
+				return 'bg-green-100 text-green-800'
+			case 'agent':
+				return 'bg-purple-100 text-purple-800'
+			case 'insurance':
+				return 'bg-orange-100 text-orange-800'
+			default:
+				return 'bg-gray-100 text-gray-800'
 		}
 	}
 
 	const getStatusColor = (status: Contract['status']) => {
 		switch (status) {
-			case 'active': return 'bg-green-100 text-green-800'
-			case 'expired': return 'bg-red-100 text-red-800'
-			case 'cancelled': return 'bg-gray-100 text-gray-800'
-			case 'pending': return 'bg-yellow-100 text-yellow-800'
-			default: return 'bg-gray-100 text-gray-800'
+			case 'active':
+				return 'bg-green-100 text-green-800'
+			case 'expired':
+				return 'bg-red-100 text-red-800'
+			case 'cancelled':
+				return 'bg-gray-100 text-gray-800'
+			case 'pending':
+				return 'bg-yellow-100 text-yellow-800'
+			default:
+				return 'bg-gray-100 text-gray-800'
 		}
 	}
 
 	const getExpiryStatus = (contract: Contract) => {
 		if (!contract.endDate) return null
-		
+
 		const now = new Date()
 		const daysUntilExpiry = Math.ceil((contract.endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
-		
+
 		if (daysUntilExpiry < 0) {
 			return { label: 'Expired', color: 'bg-red-100 text-red-800', urgent: true }
 		} else if (daysUntilExpiry <= 14) {
@@ -65,7 +65,7 @@ export function ContractDetailsModal({ contract, isOpen, onClose }: ContractDeta
 		} else if (daysUntilExpiry <= 60) {
 			return { label: `Expires in ${daysUntilExpiry} days`, color: 'bg-orange-100 text-orange-800', urgent: false }
 		}
-		
+
 		return null
 	}
 
@@ -78,7 +78,10 @@ export function ContractDetailsModal({ contract, isOpen, onClose }: ContractDeta
 
 	return (
 		<Dialog open={isOpen} onOpenChange={onClose}>
-			<DialogContent className="!max-w-none !w-[95vw] max-h-[95vh] overflow-hidden contract-modal" style={{ width: '95vw !important', maxWidth: 'none !important', minWidth: '95vw' }}>
+			<DialogContent
+				className="!max-w-none !w-[95vw] max-h-[95vh] overflow-hidden contract-modal"
+				style={{ width: '95vw !important', maxWidth: 'none !important', minWidth: '95vw' }}
+			>
 				<DialogHeader>
 					<div className="flex items-start justify-between">
 						<div className="space-y-1">
@@ -86,22 +89,20 @@ export function ContractDetailsModal({ contract, isOpen, onClose }: ContractDeta
 							<DialogDescription>{contract.description}</DialogDescription>
 						</div>
 						<div className="flex gap-2">
-							<Badge className={getContractTypeColor(contract.type)}>
-								{contract.type}
-							</Badge>
-							{contract.status && (
-								<Badge className={getStatusColor(contract.status)}>
-									{contract.status}
-								</Badge>
-							)}
+							<Badge className={getContractTypeColor(contract.type)}>{contract.type}</Badge>
+							{contract.status && <Badge className={getStatusColor(contract.status)}>{contract.status}</Badge>}
 						</div>
 					</div>
 				</DialogHeader>
 
 				{expiryStatus && expiryStatus.urgent && (
-					<div className={`p-3 rounded-md border ${
-						expiryStatus.color === 'bg-red-100 text-red-800' ? 'border-red-200 bg-red-50' : 'border-yellow-200 bg-yellow-50'
-					}`}>
+					<div
+						className={`p-3 rounded-md border ${
+							expiryStatus.color === 'bg-red-100 text-red-800'
+								? 'border-red-200 bg-red-50'
+								: 'border-yellow-200 bg-yellow-50'
+						}`}
+					>
 						<div className="flex items-center gap-2">
 							<AlertCircle className="h-4 w-4 text-red-600" />
 							<span className="font-medium text-sm">Contract Attention Required</span>
@@ -149,8 +150,7 @@ export function ContractDetailsModal({ contract, isOpen, onClose }: ContractDeta
 										<div>
 											<span className="font-medium text-sm text-muted-foreground">Contract Value</span>
 											<p className="flex items-center gap-1">
-												<DollarSign className="h-4 w-4" />
-												฿{contract.value.toLocaleString()}
+												<DollarSign className="h-4 w-4" />฿{contract.value.toLocaleString()}
 											</p>
 										</div>
 									)}
@@ -208,9 +208,7 @@ export function ContractDetailsModal({ contract, isOpen, onClose }: ContractDeta
 									<div>
 										<span className="font-medium text-sm text-muted-foreground">Current Status</span>
 										<div className="flex items-center gap-2">
-											<Badge className={getStatusColor(contract.status)}>
-												{contract.status || 'active'}
-											</Badge>
+											<Badge className={getStatusColor(contract.status)}>{contract.status || 'active'}</Badge>
 										</div>
 									</div>
 									{contract.value && (
@@ -222,9 +220,7 @@ export function ContractDetailsModal({ contract, isOpen, onClose }: ContractDeta
 									{expiryStatus && (
 										<div>
 											<span className="font-medium text-sm text-muted-foreground">Expiry Status</span>
-											<Badge className={expiryStatus.color}>
-												{expiryStatus.label}
-											</Badge>
+											<Badge className={expiryStatus.color}>{expiryStatus.label}</Badge>
 										</div>
 									)}
 									<div>
@@ -252,9 +248,7 @@ export function ContractDetailsModal({ contract, isOpen, onClose }: ContractDeta
 													<p className="font-medium">{party.name}</p>
 													<p className="text-sm text-muted-foreground capitalize">{party.role}</p>
 												</div>
-												{party.contactInfo && (
-													<p className="text-sm text-muted-foreground">{party.contactInfo}</p>
-												)}
+												{party.contactInfo && <p className="text-sm text-muted-foreground">{party.contactInfo}</p>}
 											</div>
 										))}
 									</div>
@@ -266,24 +260,24 @@ export function ContractDetailsModal({ contract, isOpen, onClose }: ContractDeta
 						{contract.alertBeforeExpiry && contract.alertBeforeExpiry.length > 0 && (
 							<div className="lg:col-span-2 xl:col-span-3">
 								<Card>
-								<CardHeader>
-									<CardTitle className="text-lg flex items-center gap-2">
-										<AlertCircle className="h-5 w-5" />
-										Alert Schedule
-									</CardTitle>
-								</CardHeader>
-								<CardContent>
-									<p className="text-sm text-muted-foreground mb-3">
-										Automatic alerts will be sent at the following intervals before contract expiry:
-									</p>
-									<div className="flex flex-wrap gap-2">
-										{contract.alertBeforeExpiry.map((days, index) => (
-											<Badge key={index} variant="outline">
-												{days} days before
-											</Badge>
-										))}
-									</div>
-								</CardContent>
+									<CardHeader>
+										<CardTitle className="text-lg flex items-center gap-2">
+											<AlertCircle className="h-5 w-5" />
+											Alert Schedule
+										</CardTitle>
+									</CardHeader>
+									<CardContent>
+										<p className="text-sm text-muted-foreground mb-3">
+											Automatic alerts will be sent at the following intervals before contract expiry:
+										</p>
+										<div className="flex flex-wrap gap-2">
+											{contract.alertBeforeExpiry.map((days, index) => (
+												<Badge key={index} variant="outline">
+													{days} days before
+												</Badge>
+											))}
+										</div>
+									</CardContent>
 								</Card>
 							</div>
 						)}
@@ -302,9 +296,7 @@ export function ContractDetailsModal({ contract, isOpen, onClose }: ContractDeta
 										Download
 									</Button>
 								</div>
-								<CardDescription>
-									Version {contract.documentVersion} • PDF Document
-								</CardDescription>
+								<CardDescription>Version {contract.documentVersion} • PDF Document</CardDescription>
 							</CardHeader>
 							<CardContent className="flex-1 min-h-0">
 								<div className="border rounded-lg p-2 h-[700px]">

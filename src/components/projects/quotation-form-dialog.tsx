@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
-import { ProjectQuotation } from '@/types'
+import { Button } from '@/components/ui/button'
 import {
 	Dialog,
 	DialogContent,
@@ -9,17 +9,11 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/components/ui/select'
+import type { ProjectQuotation } from '@/types'
 
 interface QuotationFormDialogProps {
 	quotation?: ProjectQuotation | null
@@ -126,12 +120,8 @@ export function QuotationFormDialog({ quotation, open, onClose, onSave }: Quotat
 					totalAmount: quotation.totalAmount,
 					currency: quotation.currency,
 					status: quotation.status,
-					submittedAt: quotation.submittedAt
-						? new Date(quotation.submittedAt).toISOString().split('T')[0]
-						: '',
-					validUntil: quotation.validUntil
-						? new Date(quotation.validUntil).toISOString().split('T')[0]
-						: '',
+					submittedAt: quotation.submittedAt ? new Date(quotation.submittedAt).toISOString().split('T')[0] : '',
+					validUntil: quotation.validUntil ? new Date(quotation.validUntil).toISOString().split('T')[0] : '',
 				})
 			} else {
 				// Create mode
@@ -219,13 +209,13 @@ export function QuotationFormDialog({ quotation, open, onClose, onSave }: Quotat
 								<Label htmlFor="providerType">Provider Type</Label>
 								<Select
 									value={providerType}
-									onValueChange={(value) => setValue('providerType', value as QuotationFormData['providerType'])}
+									onValueChange={value => setValue('providerType', value as QuotationFormData['providerType'])}
 								>
 									<SelectTrigger>
 										<SelectValue />
 									</SelectTrigger>
 									<SelectContent>
-										{providerTypeOptions.map((option) => (
+										{providerTypeOptions.map(option => (
 											<SelectItem key={option.value} value={option.value}>
 												{option.label}
 											</SelectItem>
@@ -318,13 +308,13 @@ export function QuotationFormDialog({ quotation, open, onClose, onSave }: Quotat
 							<Label htmlFor="currency">Currency</Label>
 							<Select
 								value={currency}
-								onValueChange={(value) => setValue('currency', value as QuotationFormData['currency'])}
+								onValueChange={value => setValue('currency', value as QuotationFormData['currency'])}
 							>
 								<SelectTrigger>
 									<SelectValue />
 								</SelectTrigger>
 								<SelectContent>
-									{currencyOptions.map((option) => (
+									{currencyOptions.map(option => (
 										<SelectItem key={option.value} value={option.value}>
 											{option.label}
 										</SelectItem>
@@ -338,15 +328,12 @@ export function QuotationFormDialog({ quotation, open, onClose, onSave }: Quotat
 					<div className="grid grid-cols-3 gap-4">
 						<div className="space-y-2">
 							<Label htmlFor="status">Status</Label>
-							<Select
-								value={status}
-								onValueChange={(value) => setValue('status', value as QuotationFormData['status'])}
-							>
+							<Select value={status} onValueChange={value => setValue('status', value as QuotationFormData['status'])}>
 								<SelectTrigger>
 									<SelectValue />
 								</SelectTrigger>
 								<SelectContent>
-									{statusOptions.map((option) => (
+									{statusOptions.map(option => (
 										<SelectItem key={option.value} value={option.value}>
 											{option.label}
 										</SelectItem>

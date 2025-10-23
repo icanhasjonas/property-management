@@ -1,40 +1,23 @@
-
-
+import { AlertTriangle, Calendar, Eye, Plus, ScrollText, Settings, Shield, User } from 'lucide-react'
 import { useState } from 'react'
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from '@/components/ui/card'
+import { AdminGate } from '@/components/permissions/permission-gate'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { 
-	Shield,
-	User,
-	ScrollText,
-	Calendar,
-	AlertTriangle,
-	Eye,
-	Plus,
-	Settings
-} from 'lucide-react'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
-import { AdminGate } from '@/components/permissions/permission-gate'
-import { PermissionType, UserPermission } from '@/types'
+import type { PermissionType, UserPermission } from '@/types'
 
 // Mock data - in real app this would come from API
 const mockUsers = [
 	{ id: 'user-1', name: 'John Doe', email: 'john@example.com', role: 'owner' },
 	{ id: 'user-2', name: 'Jane Smith', email: 'jane@example.com', role: 'agent' },
-	{ id: 'admin-1', name: 'Admin User', email: 'admin@malee.com', role: 'admin' }
+	{ id: 'admin-1', name: 'Admin User', email: 'admin@malee.com', role: 'admin' },
 ]
 
 const mockProperties = [
 	{ id: 'E9', name: 'Villa E9' },
 	{ id: 'A12', name: 'Apartment A12' },
-	{ id: 'R5', name: 'Row House R5' }
+	{ id: 'R5', name: 'Row House R5' },
 ]
 
 const mockPermissions: UserPermission[] = [
@@ -46,7 +29,7 @@ const mockPermissions: UserPermission[] = [
 		grantedBy: 'admin-1',
 		grantedAt: new Date('2024-01-01'),
 		createdAt: new Date('2024-01-01'),
-		updatedAt: new Date('2024-01-01')
+		updatedAt: new Date('2024-01-01'),
 	},
 	{
 		id: 'perm-2',
@@ -56,7 +39,7 @@ const mockPermissions: UserPermission[] = [
 		grantedBy: 'admin-1',
 		grantedAt: new Date('2024-01-01'),
 		createdAt: new Date('2024-01-01'),
-		updatedAt: new Date('2024-01-01')
+		updatedAt: new Date('2024-01-01'),
 	},
 	{
 		id: 'perm-3',
@@ -66,7 +49,7 @@ const mockPermissions: UserPermission[] = [
 		grantedBy: 'admin-1',
 		grantedAt: new Date('2024-01-01'),
 		createdAt: new Date('2024-01-01'),
-		updatedAt: new Date('2024-01-01')
+		updatedAt: new Date('2024-01-01'),
 	},
 	{
 		id: 'perm-4',
@@ -78,7 +61,7 @@ const mockPermissions: UserPermission[] = [
 		grantedBy: 'admin-1',
 		grantedAt: new Date('2024-01-01'),
 		createdAt: new Date('2024-01-01'),
-		updatedAt: new Date('2024-01-01')
+		updatedAt: new Date('2024-01-01'),
 	},
 	{
 		id: 'perm-5',
@@ -88,68 +71,75 @@ const mockPermissions: UserPermission[] = [
 		grantedBy: 'admin-1',
 		grantedAt: new Date('2024-01-01'),
 		createdAt: new Date('2024-01-01'),
-		updatedAt: new Date('2024-01-01')
-	}
+		updatedAt: new Date('2024-01-01'),
+	},
 ]
 
 const permissionLabels: Record<PermissionType, { label: string; description: string; category: string }> = {
-	view_property: { 
-		label: 'View Property', 
+	view_property: {
+		label: 'View Property',
 		description: 'Access property details and information',
-		category: 'Basic'
+		category: 'Basic',
 	},
-	view_invoices: { 
-		label: 'View Invoices', 
+	view_invoices: {
+		label: 'View Invoices',
 		description: 'Access billing and invoice information',
-		category: 'Financial'
+		category: 'Financial',
 	},
-	view_contracts: { 
-		label: 'View Contracts', 
+	view_contracts: {
+		label: 'View Contracts',
 		description: 'Access contract documents and agreements',
-		category: 'Legal'
+		category: 'Legal',
 	},
-	submit_work_orders: { 
-		label: 'Submit Work Orders', 
+	submit_work_orders: {
+		label: 'Submit Work Orders',
 		description: 'Create and submit maintenance requests',
-		category: 'Maintenance'
+		category: 'Maintenance',
 	},
-	modify_services: { 
-		label: 'Modify Services', 
+	modify_services: {
+		label: 'Modify Services',
 		description: 'Add, remove, or change property services',
-		category: 'Management'
+		category: 'Management',
 	},
-	manage_permissions: { 
-		label: 'Manage Permissions', 
+	manage_permissions: {
+		label: 'Manage Permissions',
 		description: 'Grant and revoke user permissions',
-		category: 'Admin'
+		category: 'Admin',
 	},
-	approve_service_changes: { 
-		label: 'Approve Service Changes', 
+	approve_service_changes: {
+		label: 'Approve Service Changes',
 		description: 'Review and approve service modification requests',
-		category: 'Admin'
+		category: 'Admin',
 	},
-	manage_contracts: { 
-		label: 'Manage Contracts', 
+	manage_contracts: {
+		label: 'Manage Contracts',
 		description: 'Create, edit, and manage contract documents',
-		category: 'Legal'
+		category: 'Legal',
 	},
-	export_reports: { 
-		label: 'Export Reports', 
+	export_reports: {
+		label: 'Export Reports',
 		description: 'Generate and download system reports',
-		category: 'Admin'
-	}
+		category: 'Admin',
+	},
 }
 
 function getPermissionBadgeColor(permission: PermissionType) {
 	const category = permissionLabels[permission]?.category
 	switch (category) {
-		case 'Basic': return 'bg-blue-100 text-blue-700'
-		case 'Financial': return 'bg-green-100 text-green-700'
-		case 'Legal': return 'bg-purple-100 text-purple-700'
-		case 'Maintenance': return 'bg-orange-100 text-orange-700'
-		case 'Management': return 'bg-yellow-100 text-yellow-700'
-		case 'Admin': return 'bg-red-100 text-red-700'
-		default: return 'bg-gray-100 text-gray-700'
+		case 'Basic':
+			return 'bg-blue-100 text-blue-700'
+		case 'Financial':
+			return 'bg-green-100 text-green-700'
+		case 'Legal':
+			return 'bg-purple-100 text-purple-700'
+		case 'Maintenance':
+			return 'bg-orange-100 text-orange-700'
+		case 'Management':
+			return 'bg-yellow-100 text-yellow-700'
+		case 'Admin':
+			return 'bg-red-100 text-red-700'
+		default:
+			return 'bg-gray-100 text-gray-700'
 	}
 }
 
@@ -169,9 +159,7 @@ export default function PermissionsManagementPage() {
 				{/* Header */}
 				<div>
 					<h1 className="text-3xl font-bold tracking-tight">Permission Management</h1>
-					<p className="text-muted-foreground">
-						Manage user permissions and access controls
-					</p>
+					<p className="text-muted-foreground">Manage user permissions and access controls</p>
 				</div>
 
 				{/* Summary Cards */}
@@ -187,7 +175,7 @@ export default function PermissionsManagementPage() {
 							</div>
 						</CardContent>
 					</Card>
-					
+
 					<Card>
 						<CardContent className="p-6">
 							<div className="flex items-center space-x-2">
@@ -199,7 +187,7 @@ export default function PermissionsManagementPage() {
 							</div>
 						</CardContent>
 					</Card>
-					
+
 					<Card>
 						<CardContent className="p-6">
 							<div className="flex items-center space-x-2">
@@ -211,7 +199,7 @@ export default function PermissionsManagementPage() {
 							</div>
 						</CardContent>
 					</Card>
-					
+
 					<Card>
 						<CardContent className="p-6">
 							<div className="flex items-center space-x-2">
@@ -219,11 +207,13 @@ export default function PermissionsManagementPage() {
 								<div className="space-y-1">
 									<p className="text-sm font-medium leading-none">Expiring Soon</p>
 									<p className="text-2xl font-bold">
-										{mockPermissions.filter(p => {
-											if (!p.notAfter) return false
-											const days = Math.ceil((p.notAfter.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
-											return days <= 30 && days > 0
-										}).length}
+										{
+											mockPermissions.filter(p => {
+												if (!p.notAfter) return false
+												const days = Math.ceil((p.notAfter.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+												return days <= 30 && days > 0
+											}).length
+										}
 									</p>
 								</div>
 							</div>
@@ -241,10 +231,10 @@ export default function PermissionsManagementPage() {
 							{/* User Filter */}
 							<div className="space-y-1">
 								<label className="text-sm font-medium">User</label>
-								<select 
+								<select
 									className="px-3 py-2 border rounded-md text-sm"
 									value={selectedUser || ''}
-									onChange={(e) => setSelectedUser(e.target.value || null)}
+									onChange={e => setSelectedUser(e.target.value || null)}
 								>
 									<option value="">All Users</option>
 									{mockUsers.map(user => (
@@ -258,10 +248,10 @@ export default function PermissionsManagementPage() {
 							{/* Property Filter */}
 							<div className="space-y-1">
 								<label className="text-sm font-medium">Property</label>
-								<select 
+								<select
 									className="px-3 py-2 border rounded-md text-sm"
 									value={selectedProperty || ''}
-									onChange={(e) => setSelectedProperty(e.target.value || null)}
+									onChange={e => setSelectedProperty(e.target.value || null)}
 								>
 									<option value="">All Properties</option>
 									{mockProperties.map(property => (
@@ -291,26 +281,28 @@ export default function PermissionsManagementPage() {
 				<Card>
 					<CardHeader>
 						<CardTitle>Active Permissions</CardTitle>
-						<CardDescription>
-							{filteredPermissions.length} permissions found
-						</CardDescription>
+						<CardDescription>{filteredPermissions.length} permissions found</CardDescription>
 					</CardHeader>
 					<CardContent>
 						<div className="space-y-4">
-							{filteredPermissions.map((permission) => {
+							{filteredPermissions.map(permission => {
 								const user = mockUsers.find(u => u.id === permission.userId)
 								const property = mockProperties.find(p => p.id === permission.propertyId)
 								const permInfo = permissionLabels[permission.permission]
-								const isExpiring = permission.notAfter && 
+								const isExpiring =
+									permission.notAfter &&
 									Math.ceil((permission.notAfter.getTime() - Date.now()) / (1000 * 60 * 60 * 24)) <= 30
 
 								return (
-									<div key={permission.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50">
+									<div
+										key={permission.id}
+										className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50"
+									>
 										<div className="flex items-center space-x-4">
 											<div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
 												<User className="w-5 h-5 text-blue-600" />
 											</div>
-											
+
 											<div className="space-y-1">
 												<div className="flex items-center space-x-3">
 													<p className="font-medium">{user?.name}</p>
@@ -320,7 +312,7 @@ export default function PermissionsManagementPage() {
 													<span className="text-muted-foreground">•</span>
 													<p className="text-sm text-muted-foreground">{property?.name}</p>
 												</div>
-												
+
 												<div className="flex items-center space-x-2 text-xs text-muted-foreground">
 													<Calendar className="w-3 h-3" />
 													<span>Granted {permission.grantedAt.toLocaleDateString()}</span>
@@ -335,24 +327,24 @@ export default function PermissionsManagementPage() {
 										</div>
 
 										<div className="flex items-center space-x-3">
-											<Badge className={cn("text-xs", getPermissionBadgeColor(permission.permission))}>
+											<Badge className={cn('text-xs', getPermissionBadgeColor(permission.permission))}>
 												{permInfo?.label || permission.permission}
 											</Badge>
-											
+
 											{permission.contractId && (
 												<Badge variant="secondary" className="text-xs">
 													<ScrollText className="w-3 h-3 mr-1" />
 													Contract
 												</Badge>
 											)}
-											
+
 											{isExpiring && (
 												<Badge variant="destructive" className="text-xs">
 													<AlertTriangle className="w-3 h-3 mr-1" />
 													Expiring Soon
 												</Badge>
 											)}
-											
+
 											<div className="flex items-center space-x-1">
 												<Button variant="ghost" size="sm">
 													<Eye className="w-4 h-4" />
@@ -373,16 +365,14 @@ export default function PermissionsManagementPage() {
 				<Card>
 					<CardHeader>
 						<CardTitle>Permission Types</CardTitle>
-						<CardDescription>
-							Available permission types and their descriptions
-						</CardDescription>
+						<CardDescription>Available permission types and their descriptions</CardDescription>
 					</CardHeader>
 					<CardContent>
 						<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
 							{Object.entries(permissionLabels).map(([key, info]) => (
 								<div key={key} className="p-3 border rounded-lg">
 									<div className="flex items-start justify-between mb-2">
-										<Badge className={cn("text-xs", getPermissionBadgeColor(key as PermissionType))}>
+										<Badge className={cn('text-xs', getPermissionBadgeColor(key as PermissionType))}>
 											{info.label}
 										</Badge>
 										<Badge variant="outline" className="text-xs">

@@ -1,7 +1,7 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { renderHook, act } from '@testing-library/react'
-import { useNavigation, useMainNavigation } from '../navigation'
+import { act, renderHook } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mockNavigate, mockRouterState } from '../../test-setup'
+import { useMainNavigation, useNavigation } from '../navigation'
 
 // TanStack Router mocks are already set up in test-setup.ts
 // mockNavigate is the navigate function mock

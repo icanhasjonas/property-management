@@ -1,6 +1,6 @@
 import { useNavigate, useRouterState } from '@tanstack/react-router'
-import { useCallback } from 'react'
 import debug from 'debug'
+import { useCallback } from 'react'
 
 const logger = debug('app:lib:navigation')
 
@@ -19,17 +19,17 @@ export function useNavigation() {
 	const routerState = useRouterState()
 	const pathname = routerState.location.pathname
 
-	const navigate = useCallback((
-		path: string,
-		options: NavigationOptions = {}
-	) => {
-		logger('navigate called with path:', path, 'options:', options, 'current pathname:', pathname)
-		const { replace = false } = options
+	const navigate = useCallback(
+		(path: string, options: NavigationOptions = {}) => {
+			logger('navigate called with path:', path, 'options:', options, 'current pathname:', pathname)
+			const { replace = false } = options
 
-		logger('calling navigateFunction with path:', path, 'replace:', replace)
-		navigateFunction({ to: path, replace })
-		logger('navigateFunction called successfully')
-	}, [navigateFunction, pathname])
+			logger('calling navigateFunction with path:', path, 'replace:', replace)
+			navigateFunction({ to: path, replace })
+			logger('navigateFunction called successfully')
+		},
+		[navigateFunction, pathname],
+	)
 
 	const navigateBack = useCallback(() => {
 		window.history.back()
@@ -44,13 +44,19 @@ export function useNavigation() {
 		// This is a no-op for compatibility
 	}, [])
 
-	const isCurrentPath = useCallback((path: string) => {
-		return pathname === path
-	}, [pathname])
+	const isCurrentPath = useCallback(
+		(path: string) => {
+			return pathname === path
+		},
+		[pathname],
+	)
 
-	const isPathActive = useCallback((path: string) => {
-		return pathname.startsWith(path)
-	}, [pathname])
+	const isPathActive = useCallback(
+		(path: string) => {
+			return pathname.startsWith(path)
+		},
+		[pathname],
+	)
 
 	return {
 		navigate,
@@ -59,7 +65,7 @@ export function useNavigation() {
 		prefetch,
 		isCurrentPath,
 		isPathActive,
-		currentPath: pathname
+		currentPath: pathname,
 	}
 }
 
@@ -69,33 +75,49 @@ export function useNavigation() {
 export function usePropertyNavigation() {
 	const { navigate, isPathActive } = useNavigation()
 
-	const goToPropertyDashboard = useCallback((propertyId?: string) => {
-		// Pure client-side routing - no dynamic routes needed
-		const path = propertyId
-			? `/properties?id=${propertyId}`
-			: '/properties'
-		navigate(path)
-	}, [navigate])
+	const goToPropertyDashboard = useCallback(
+		(propertyId?: string) => {
+			// Pure client-side routing - no dynamic routes needed
+			const path = propertyId ? `/properties?id=${propertyId}` : '/properties'
+			navigate(path)
+		},
+		[navigate],
+	)
 
-	const goToPropertyServices = useCallback((propertyId: string) => {
-		navigate(`/properties/${propertyId}/services`)
-	}, [navigate])
+	const goToPropertyServices = useCallback(
+		(propertyId: string) => {
+			navigate(`/properties/${propertyId}/services`)
+		},
+		[navigate],
+	)
 
-	const goToPropertyWorkOrders = useCallback((propertyId: string) => {
-		navigate(`/properties/${propertyId}/work-orders`)
-	}, [navigate])
+	const goToPropertyWorkOrders = useCallback(
+		(propertyId: string) => {
+			navigate(`/properties/${propertyId}/work-orders`)
+		},
+		[navigate],
+	)
 
-	const goToPropertyInvoices = useCallback((propertyId: string) => {
-		navigate(`/properties/${propertyId}/invoices`)
-	}, [navigate])
+	const goToPropertyInvoices = useCallback(
+		(propertyId: string) => {
+			navigate(`/properties/${propertyId}/invoices`)
+		},
+		[navigate],
+	)
 
-	const goToPropertySettings = useCallback((propertyId: string) => {
-		navigate(`/properties/${propertyId}/settings`)
-	}, [navigate])
+	const goToPropertySettings = useCallback(
+		(propertyId: string) => {
+			navigate(`/properties/${propertyId}/settings`)
+		},
+		[navigate],
+	)
 
-	const isPropertySection = useCallback((section: string) => {
-		return isPathActive(`/properties`) && isPathActive(`/${section}`)
-	}, [isPathActive])
+	const isPropertySection = useCallback(
+		(section: string) => {
+			return isPathActive(`/properties`) && isPathActive(`/${section}`)
+		},
+		[isPathActive],
+	)
 
 	return {
 		goToPropertyDashboard,
@@ -103,7 +125,7 @@ export function usePropertyNavigation() {
 		goToPropertyWorkOrders,
 		goToPropertyInvoices,
 		goToPropertySettings,
-		isPropertySection
+		isPropertySection,
 	}
 }
 
@@ -183,6 +205,6 @@ export function useMainNavigation() {
 		isWorkOrdersActive,
 		isInvoicesActive,
 		isSettingsActive,
-		isAdminActive
+		isAdminActive,
 	}
 }

@@ -1,4 +1,4 @@
-import { UserInvitation, InvitationAcceptance, InvitationStatus, InvitationRole } from '@/types'
+import type { InvitationAcceptance, InvitationRole, InvitationStatus, UserInvitation } from '@/types'
 
 // Mock data for invitations
 const mockInvitations: UserInvitation[] = [
@@ -55,20 +55,24 @@ function getStoredInvitations(): UserInvitation[] {
 		if (stored) {
 			const parsed = JSON.parse(stored)
 			// Convert date strings back to Date objects
-			return parsed.map((inv: UserInvitation & { 
-				expiresAt: string; 
-				sentAt: string; 
-				acceptedAt?: string; 
-				createdAt: string; 
-				updatedAt: string 
-			}) => ({
-				...inv,
-				expiresAt: new Date(inv.expiresAt),
-				sentAt: new Date(inv.sentAt),
-				acceptedAt: inv.acceptedAt ? new Date(inv.acceptedAt) : undefined,
-				createdAt: new Date(inv.createdAt),
-				updatedAt: new Date(inv.updatedAt),
-			}))
+			return parsed.map(
+				(
+					inv: UserInvitation & {
+						expiresAt: string
+						sentAt: string
+						acceptedAt?: string
+						createdAt: string
+						updatedAt: string
+					},
+				) => ({
+					...inv,
+					expiresAt: new Date(inv.expiresAt),
+					sentAt: new Date(inv.sentAt),
+					acceptedAt: inv.acceptedAt ? new Date(inv.acceptedAt) : undefined,
+					createdAt: new Date(inv.createdAt),
+					updatedAt: new Date(inv.updatedAt),
+				}),
+			)
 		}
 		return mockInvitations
 	} catch {
@@ -94,7 +98,7 @@ export class InvitationsAPI {
 	static async getAllInvitations(): Promise<UserInvitation[]> {
 		await new Promise(resolve => setTimeout(resolve, 300)) // Simulate API delay
 		const invitations = getStoredInvitations()
-		
+
 		// Update expired invitations
 		const now = new Date()
 		const updatedInvitations = invitations.map(inv => {
@@ -103,7 +107,7 @@ export class InvitationsAPI {
 			}
 			return inv
 		})
-		
+
 		storeInvitations(updatedInvitations)
 		return updatedInvitations
 	}
@@ -116,14 +120,12 @@ export class InvitationsAPI {
 		message?: string
 	}): Promise<UserInvitation> {
 		await new Promise(resolve => setTimeout(resolve, 500)) // Simulate API delay
-		
+
 		const invitations = getStoredInvitations()
-		
+
 		// Check if there's already a pending invitation for this email
-		const existingInvitation = invitations.find(
-			inv => inv.email === data.email && inv.status === 'sent'
-		)
-		
+		const existingInvitation = invitations.find(inv => inv.email === data.email && inv.status === 'sent')
+
 		if (existingInvitation) {
 			throw new Error('An active invitation already exists for this email address')
 		}
@@ -157,10 +159,10 @@ export class InvitationsAPI {
 	// Get invitation by token (for acceptance page)
 	static async getInvitationByToken(token: string): Promise<UserInvitation | null> {
 		await new Promise(resolve => setTimeout(resolve, 300))
-		
+
 		const invitations = getStoredInvitations()
 		const invitation = invitations.find(inv => inv.token === token)
-		
+
 		if (!invitation) {
 			return null
 		}
@@ -179,26 +181,25 @@ export class InvitationsAPI {
 	}
 
 	// Accept invitation
-	static async acceptInvitation(acceptance: InvitationAcceptance): Promise<{ 
-		success: boolean; 
-		userId?: string; 
-		error?: string 
+	static async acceptInvitation(acceptance: InvitationAcceptance): Promise<{
+		success: boolean
+		userId?: string
+		error?: string
 	}> {
 		await new Promise(resolve => setTimeout(resolve, 800))
-		
+
 		const invitations = getStoredInvitations()
 		const invitation = invitations.find(inv => inv.token === acceptance.token)
-		
+
 		if (!invitation) {
 			return { success: false, error: 'Invalid invitation token' }
 		}
 
 		if (invitation.status !== 'sent') {
-			return { 
-				success: false, 
-				error: invitation.status === 'expired' 
-					? 'This invitation has expired' 
-					: 'This invitation has already been used'
+			return {
+				success: false,
+				error:
+					invitation.status === 'expired' ? 'This invitation has expired' : 'This invitation has already been used',
 			}
 		}
 
@@ -217,7 +218,7 @@ export class InvitationsAPI {
 
 		// In real app, create the user account here
 		const newUserId = 'user-' + Date.now()
-		
+
 		storeInvitations(invitations)
 
 		console.log(`✅ Invitation accepted for ${invitation.email}`)
@@ -231,17 +232,17 @@ export class InvitationsAPI {
 	// Cancel invitation (admin only)
 	static async cancelInvitation(invitationId: string): Promise<boolean> {
 		await new Promise(resolve => setTimeout(resolve, 400))
-		
+
 		const invitations = getStoredInvitations()
 		const invitation = invitations.find(inv => inv.id === invitationId)
-		
+
 		if (!invitation || invitation.status !== 'sent') {
 			return false
 		}
 
 		invitation.status = 'cancelled'
 		invitation.updatedAt = new Date()
-		
+
 		storeInvitations(invitations)
 		return true
 	}
@@ -249,10 +250,10 @@ export class InvitationsAPI {
 	// Resend invitation (creates new token and extends expiry)
 	static async resendInvitation(invitationId: string): Promise<UserInvitation | null> {
 		await new Promise(resolve => setTimeout(resolve, 500))
-		
+
 		const invitations = getStoredInvitations()
 		const invitation = invitations.find(inv => inv.id === invitationId)
-		
+
 		if (!invitation) {
 			return null
 		}

@@ -16,7 +16,7 @@ export const AREA_CURRENT_VERSION = 1
  * All Area migrations in chronological order
  */
 export const areaMigrations: Migration[] = [
-	createMigration(1, 'Initial Area schema setup', async (storage) => {
+	createMigration(1, 'Initial Area schema setup', async storage => {
 		/**
 		 * STORAGE SCHEMA V1
 		 * ──────────────────────────────────────────

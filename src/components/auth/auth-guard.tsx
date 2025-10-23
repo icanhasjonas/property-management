@@ -1,7 +1,8 @@
-import React, { useEffect } from 'react'
 import { useNavigate, useRouterState } from '@tanstack/react-router'
-import { getCurrentUser } from '@/lib/actions/client-auth-actions'
 import debug from 'debug'
+import type React from 'react'
+import { useEffect } from 'react'
+import { getCurrentUser } from '@/lib/actions/client-auth-actions'
 
 const logger = debug('app:component:auth-guard')
 

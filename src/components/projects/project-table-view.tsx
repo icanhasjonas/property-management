@@ -1,34 +1,21 @@
-import { useMemo } from 'react'
 import {
-	useReactTable,
-	getCoreRowModel,
-	getSortedRowModel,
-	getFilteredRowModel,
-	flexRender,
-	createColumnHelper,
-	type SortingState,
 	type ColumnFiltersState,
+	createColumnHelper,
+	flexRender,
+	getCoreRowModel,
+	getFilteredRowModel,
+	getSortedRowModel,
+	type SortingState,
+	useReactTable,
 } from '@tanstack/react-table'
-import { useState } from 'react'
-import { Project } from '@/types'
+import { ArrowUpDown, Building2, FileText, MoreVertical, Users } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from '@/components/ui/table'
-import { ArrowUpDown, Building2, Users, FileText, MoreVertical } from 'lucide-react'
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
+import type { Project } from '@/types'
 
 interface ProjectTableViewProps {
 	projects: Project[]
@@ -39,12 +26,7 @@ interface ProjectTableViewProps {
 
 const columnHelper = createColumnHelper<Project>()
 
-export function ProjectTableView({
-	projects,
-	onProjectClick,
-	onProjectEdit,
-	onProjectDelete,
-}: ProjectTableViewProps) {
+export function ProjectTableView({ projects, onProjectClick, onProjectEdit, onProjectDelete }: ProjectTableViewProps) {
 	const [sorting, setSorting] = useState<SortingState>([])
 	const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
 
@@ -67,16 +49,11 @@ export function ProjectTableView({
 					const project = row.original
 					return (
 						<div className="flex flex-col gap-1">
-							<button
-								onClick={() => onProjectClick?.(project)}
-								className="font-medium text-left hover:underline"
-							>
+							<button onClick={() => onProjectClick?.(project)} className="font-medium text-left hover:underline">
 								{project.title}
 							</button>
 							{project.description && (
-								<p className="text-xs text-muted-foreground line-clamp-1">
-									{project.description}
-								</p>
+								<p className="text-xs text-muted-foreground line-clamp-1">{project.description}</p>
 							)}
 						</div>
 					)
@@ -215,11 +192,13 @@ export function ProjectTableView({
 					return (
 						<div className="flex flex-col gap-0.5">
 							<span className="text-sm font-medium">
-								{currency === 'THB' ? '฿' : currency}{estimatedCost.toLocaleString()}
+								{currency === 'THB' ? '฿' : currency}
+								{estimatedCost.toLocaleString()}
 							</span>
 							{actualCost && actualCost !== estimatedCost && (
 								<span className="text-xs text-orange-600">
-									Actual: {currency === 'THB' ? '฿' : currency}{actualCost.toLocaleString()}
+									Actual: {currency === 'THB' ? '฿' : currency}
+									{actualCost.toLocaleString()}
 								</span>
 							)}
 						</div>
@@ -238,16 +217,9 @@ export function ProjectTableView({
 								</Button>
 							</DropdownMenuTrigger>
 							<DropdownMenuContent align="end">
-								<DropdownMenuItem onClick={() => onProjectClick?.(project)}>
-									View Details
-								</DropdownMenuItem>
-								<DropdownMenuItem onClick={() => onProjectEdit?.(project)}>
-									Edit
-								</DropdownMenuItem>
-								<DropdownMenuItem
-									onClick={() => onProjectDelete?.(project)}
-									className="text-destructive"
-								>
+								<DropdownMenuItem onClick={() => onProjectClick?.(project)}>View Details</DropdownMenuItem>
+								<DropdownMenuItem onClick={() => onProjectEdit?.(project)}>Edit</DropdownMenuItem>
+								<DropdownMenuItem onClick={() => onProjectDelete?.(project)} className="text-destructive">
 									Delete
 								</DropdownMenuItem>
 							</DropdownMenuContent>
@@ -256,7 +228,7 @@ export function ProjectTableView({
 				},
 			}),
 		],
-		[onProjectClick, onProjectEdit, onProjectDelete]
+		[onProjectClick, onProjectEdit, onProjectDelete],
 	)
 
 	const table = useReactTable({
@@ -277,13 +249,11 @@ export function ProjectTableView({
 		<div className="rounded-md border overflow-x-auto">
 			<Table>
 				<TableHeader>
-					{table.getHeaderGroups().map((headerGroup) => (
+					{table.getHeaderGroups().map(headerGroup => (
 						<TableRow key={headerGroup.id}>
-							{headerGroup.headers.map((header) => (
+							{headerGroup.headers.map(header => (
 								<TableHead key={header.id}>
-									{header.isPlaceholder
-										? null
-										: flexRender(header.column.columnDef.header, header.getContext())}
+									{header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
 								</TableHead>
 							))}
 						</TableRow>
@@ -291,12 +261,10 @@ export function ProjectTableView({
 				</TableHeader>
 				<TableBody>
 					{table.getRowModel().rows?.length ? (
-						table.getRowModel().rows.map((row) => (
+						table.getRowModel().rows.map(row => (
 							<TableRow key={row.id} data-state={row.getIsSelected() && 'selected'}>
-								{row.getVisibleCells().map((cell) => (
-									<TableCell key={cell.id}>
-										{flexRender(cell.column.columnDef.cell, cell.getContext())}
-									</TableCell>
+								{row.getVisibleCells().map(cell => (
+									<TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
 								))}
 							</TableRow>
 						))

@@ -1,27 +1,25 @@
-
-
-import { useState } from 'react'
 import { useParams } from '@tanstack/react-router'
+import {
+	AlertTriangle,
+	Bath,
+	Building,
+	Camera,
+	Car,
+	Grid3X3,
+	MapPin,
+	Ruler,
+	Settings,
+	Users,
+	Waves,
+} from 'lucide-react'
+import { useState } from 'react'
+import { PropertyImageGallery } from '@/components/properties/property-image-gallery'
+import { PropertyMap } from '@/components/properties/property-map'
+import { PropertyOwnerInfo } from '@/components/properties/property-owner-info'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { 
-	Building, 
-	MapPin, 
-	Users, 
-	Ruler, 
-	Bath, 
-	Car,
-	Waves,
-	AlertTriangle,
-	Grid3X3,
-	Camera,
-	Settings
-} from 'lucide-react'
-import { PropertyImageGallery } from '@/components/properties/property-image-gallery'
-import { PropertyMap } from '@/components/properties/property-map'
-import { PropertyOwnerInfo } from '@/components/properties/property-owner-info'
 import { useProperties } from '@/lib/stores/app-store'
 
 // Extended mock property data with all required fields from the user story
@@ -35,7 +33,7 @@ const mockPropertiesExtended = [
 		status: 'active' as const,
 		coordinates: {
 			lat: 7.9519,
-			lng: 98.3381
+			lng: 98.3381,
 		},
 		specifications: {
 			bedrooms: 3,
@@ -46,17 +44,17 @@ const mockPropertiesExtended = [
 			parking: 2,
 			balconies: 2,
 			airConditioning: true,
-			wifi: true
+			wifi: true,
 		},
 		pool: {
 			size: 32,
 			tileMaterial: 'ceramic' as const,
 			heating: true,
-			lighting: true
+			lighting: true,
 		},
 		rental: {
 			enabled: true,
-			platforms: ['Airbnb', 'Booking.com']
+			platforms: ['Airbnb', 'Booking.com'],
 		},
 		owner: {
 			id: 'owner_1',
@@ -66,8 +64,8 @@ const mockPropertiesExtended = [
 			emergencyContact: {
 				name: 'Robert Mitchell',
 				phone: '+1 555-123-4567',
-				relationship: 'Brother'
-			}
+				relationship: 'Brother',
+			},
 		},
 		rooms: [
 			{
@@ -75,8 +73,16 @@ const mockPropertiesExtended = [
 				name: 'Master Bedroom',
 				type: 'bedroom',
 				size: 25,
-				description: 'Spacious master bedroom with king-size bed, walk-in closet, and en-suite bathroom. Ocean view from private balcony.',
-				features: ['King bed', 'En-suite bathroom', 'Walk-in closet', 'Ocean view', 'Private balcony', 'Air conditioning']
+				description:
+					'Spacious master bedroom with king-size bed, walk-in closet, and en-suite bathroom. Ocean view from private balcony.',
+				features: [
+					'King bed',
+					'En-suite bathroom',
+					'Walk-in closet',
+					'Ocean view',
+					'Private balcony',
+					'Air conditioning',
+				],
 			},
 			{
 				id: 'bedroom_2',
@@ -84,7 +90,7 @@ const mockPropertiesExtended = [
 				type: 'bedroom',
 				size: 18,
 				description: 'Comfortable guest bedroom with twin beds, built-in wardrobe, and garden view.',
-				features: ['Twin beds', 'Built-in wardrobe', 'Garden view', 'Air conditioning']
+				features: ['Twin beds', 'Built-in wardrobe', 'Garden view', 'Air conditioning'],
 			},
 			{
 				id: 'bedroom_3',
@@ -92,7 +98,7 @@ const mockPropertiesExtended = [
 				type: 'bedroom',
 				size: 16,
 				description: 'Cozy bedroom with double bed and pool view.',
-				features: ['Double bed', 'Pool view', 'Air conditioning']
+				features: ['Double bed', 'Pool view', 'Air conditioning'],
 			},
 			{
 				id: 'living_room',
@@ -100,7 +106,7 @@ const mockPropertiesExtended = [
 				type: 'common',
 				size: 35,
 				description: 'Open-plan living area with comfortable seating, entertainment center, and direct pool access.',
-				features: ['Open plan', 'Entertainment center', 'Pool access', 'Ceiling fan']
+				features: ['Open plan', 'Entertainment center', 'Pool access', 'Ceiling fan'],
 			},
 			{
 				id: 'kitchen',
@@ -108,8 +114,8 @@ const mockPropertiesExtended = [
 				type: 'common',
 				size: 15,
 				description: 'Fully equipped modern kitchen with all appliances and dining area.',
-				features: ['Full appliances', 'Dining area', 'Modern fixtures']
-			}
+				features: ['Full appliances', 'Dining area', 'Modern fixtures'],
+			},
 		],
 		images: [
 			{
@@ -117,38 +123,38 @@ const mockPropertiesExtended = [
 				url: '/images/properties/E9/hero-1.jpg',
 				category: 'exterior' as const,
 				title: 'Villa Front View',
-				isPrimary: true
+				isPrimary: true,
 			},
 			{
 				id: 'pool_1',
 				url: '/images/properties/E9/pool-1.jpg',
 				category: 'pool' as const,
-				title: 'Private Pool Area'
+				title: 'Private Pool Area',
 			},
 			{
 				id: 'living_1',
 				url: '/images/properties/E9/living-1.jpg',
 				category: 'interior' as const,
 				title: 'Living Room',
-				roomId: 'living_room'
+				roomId: 'living_room',
 			},
 			{
 				id: 'master_1',
 				url: '/images/properties/E9/master-1.jpg',
 				category: 'interior' as const,
 				title: 'Master Bedroom',
-				roomId: 'master_bedroom'
+				roomId: 'master_bedroom',
 			},
 			{
 				id: 'kitchen_1',
 				url: '/images/properties/E9/kitchen-1.jpg',
 				category: 'interior' as const,
 				title: 'Kitchen',
-				roomId: 'kitchen'
-			}
+				roomId: 'kitchen',
+			},
 		],
 		monthlyCost: 8881,
-		lastUpdated: '2024-01-15'
+		lastUpdated: '2024-01-15',
 	},
 	{
 		id: 'A12',
@@ -158,8 +164,8 @@ const mockPropertiesExtended = [
 		type: 'APARTMENT' as const,
 		status: 'active' as const,
 		coordinates: {
-			lat: 7.9520,
-			lng: 98.3385
+			lat: 7.952,
+			lng: 98.3385,
 		},
 		specifications: {
 			bedrooms: 2,
@@ -170,10 +176,10 @@ const mockPropertiesExtended = [
 			parking: 1,
 			balconies: 1,
 			airConditioning: true,
-			wifi: true
+			wifi: true,
 		},
 		rental: {
-			enabled: false
+			enabled: false,
 		},
 		owner: {
 			id: 'owner_2',
@@ -183,8 +189,8 @@ const mockPropertiesExtended = [
 			emergencyContact: {
 				name: 'Michael Thompson',
 				phone: '+44 20 7123 4568',
-				relationship: 'Husband'
-			}
+				relationship: 'Husband',
+			},
 		},
 		rooms: [
 			{
@@ -193,7 +199,7 @@ const mockPropertiesExtended = [
 				type: 'bedroom',
 				size: 20,
 				description: 'Master bedroom with queen bed and sea glimpse.',
-				features: ['Queen bed', 'Sea glimpse', 'Built-in wardrobe', 'Air conditioning']
+				features: ['Queen bed', 'Sea glimpse', 'Built-in wardrobe', 'Air conditioning'],
 			},
 			{
 				id: 'bedroom2_a12',
@@ -201,7 +207,7 @@ const mockPropertiesExtended = [
 				type: 'bedroom',
 				size: 15,
 				description: 'Second bedroom with twin beds.',
-				features: ['Twin beds', 'Garden view', 'Air conditioning']
+				features: ['Twin beds', 'Garden view', 'Air conditioning'],
 			},
 			{
 				id: 'living_a12',
@@ -209,8 +215,8 @@ const mockPropertiesExtended = [
 				type: 'common',
 				size: 30,
 				description: 'Open living and dining area with kitchen.',
-				features: ['Open plan', 'Modern kitchen', 'Balcony access']
-			}
+				features: ['Open plan', 'Modern kitchen', 'Balcony access'],
+			},
 		],
 		images: [
 			{
@@ -218,18 +224,18 @@ const mockPropertiesExtended = [
 				url: '/images/properties/A12/hero-1.jpg',
 				category: 'exterior' as const,
 				title: 'Apartment Building',
-				isPrimary: true
+				isPrimary: true,
 			},
 			{
 				id: 'a12_living',
 				url: '/images/properties/A12/living-1.jpg',
 				category: 'interior' as const,
 				title: 'Living Area',
-				roomId: 'living_a12'
-			}
+				roomId: 'living_a12',
+			},
 		],
 		monthlyCost: 4700,
-		lastUpdated: '2024-01-10'
+		lastUpdated: '2024-01-10',
 	},
 	{
 		id: 'R5',
@@ -240,7 +246,7 @@ const mockPropertiesExtended = [
 		status: 'active' as const,
 		coordinates: {
 			lat: 7.9518,
-			lng: 98.3378
+			lng: 98.3378,
 		},
 		specifications: {
 			bedrooms: 2,
@@ -251,11 +257,11 @@ const mockPropertiesExtended = [
 			parking: 1,
 			balconies: 1,
 			airConditioning: true,
-			wifi: true
+			wifi: true,
 		},
 		rental: {
 			enabled: true,
-			platforms: ['Airbnb']
+			platforms: ['Airbnb'],
 		},
 		owner: {
 			id: 'owner_3',
@@ -265,8 +271,8 @@ const mockPropertiesExtended = [
 			emergencyContact: {
 				name: 'Lisa Lee',
 				phone: '+1 415-555-0124',
-				relationship: 'Wife'
-			}
+				relationship: 'Wife',
+			},
 		},
 		rooms: [
 			{
@@ -275,7 +281,7 @@ const mockPropertiesExtended = [
 				type: 'bedroom',
 				size: 18,
 				description: 'Master bedroom with double bed and en-suite.',
-				features: ['Double bed', 'En-suite bathroom', 'Built-in storage', 'Air conditioning']
+				features: ['Double bed', 'En-suite bathroom', 'Built-in storage', 'Air conditioning'],
 			},
 			{
 				id: 'bedroom2_r5',
@@ -283,7 +289,7 @@ const mockPropertiesExtended = [
 				type: 'bedroom',
 				size: 12,
 				description: 'Guest bedroom with single bed.',
-				features: ['Single bed', 'Garden view', 'Air conditioning']
+				features: ['Single bed', 'Garden view', 'Air conditioning'],
 			},
 			{
 				id: 'living_r5',
@@ -291,8 +297,8 @@ const mockPropertiesExtended = [
 				type: 'common',
 				size: 25,
 				description: 'Compact living area with kitchenette.',
-				features: ['Kitchenette', 'Dining space', 'Balcony access']
-			}
+				features: ['Kitchenette', 'Dining space', 'Balcony access'],
+			},
 		],
 		images: [
 			{
@@ -300,12 +306,12 @@ const mockPropertiesExtended = [
 				url: '/images/properties/R5/hero-1.jpg',
 				category: 'exterior' as const,
 				title: 'Row House Front',
-				isPrimary: true
-			}
+				isPrimary: true,
+			},
 		],
 		monthlyCost: 6200,
-		lastUpdated: '2024-01-12'
-	}
+		lastUpdated: '2024-01-12',
+	},
 ]
 
 export default function PropertyDetailsPage() {
@@ -346,11 +352,9 @@ export default function PropertyDetailsPage() {
 								<div>
 									<h1 className="text-2xl font-bold">{property.fullName}</h1>
 									<div className="flex items-center space-x-2">
-										<Badge variant="secondary">
-											{property.code}
-										</Badge>
-										<Badge variant={property.rental.enabled ? "default" : "outline"}>
-											{property.rental.enabled ? "Rental Property" : "Personal Use"}
+										<Badge variant="secondary">{property.code}</Badge>
+										<Badge variant={property.rental.enabled ? 'default' : 'outline'}>
+											{property.rental.enabled ? 'Rental Property' : 'Personal Use'}
 										</Badge>
 									</div>
 								</div>
@@ -386,9 +390,7 @@ export default function PropertyDetailsPage() {
 											<div className="absolute inset-0 flex items-center justify-center">
 												<Camera className="w-12 h-12 text-muted-foreground" />
 											</div>
-											<Badge className="absolute top-4 left-4">
-												Primary Photo
-											</Badge>
+											<Badge className="absolute top-4 left-4">Primary Photo</Badge>
 										</div>
 									</CardContent>
 								</Card>
@@ -541,9 +543,7 @@ export default function PropertyDetailsPage() {
 									</CardHeader>
 									<CardContent>
 										<p className="text-2xl font-bold">₿{property.monthlyCost.toLocaleString()}</p>
-										<p className="text-sm text-muted-foreground">
-											Includes maintenance and association fees
-										</p>
+										<p className="text-sm text-muted-foreground">Includes maintenance and association fees</p>
 									</CardContent>
 								</Card>
 							</div>
@@ -554,9 +554,7 @@ export default function PropertyDetailsPage() {
 						<Card>
 							<CardHeader>
 								<CardTitle>Room Details & Layout</CardTitle>
-								<p className="text-sm text-muted-foreground">
-									Detailed information about each room in the property
-								</p>
+								<p className="text-sm text-muted-foreground">Detailed information about each room in the property</p>
 							</CardHeader>
 							<CardContent>
 								<div className="grid gap-6">
@@ -609,10 +607,7 @@ export default function PropertyDetailsPage() {
 											{property.coordinates.lat}, {property.coordinates.lng}
 										</p>
 									</div>
-									<PropertyMap 
-										coordinates={property.coordinates} 
-										propertyName={property.fullName}
-									/>
+									<PropertyMap coordinates={property.coordinates} propertyName={property.fullName} />
 								</div>
 							</CardContent>
 						</Card>

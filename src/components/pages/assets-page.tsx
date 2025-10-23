@@ -1,28 +1,28 @@
-import { useState } from 'react'
-import { PageWrapper } from '@/components/layout/page-wrapper'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { useAppStore } from '@/lib/stores/app-store'
-import { loginDemoUser, isDemoMode } from '@/lib/demo-utils'
-import { mockAssets, mockWarranties } from '@/lib/api/mock-data'
-import { Asset } from '@/types'
+import { format } from 'date-fns'
 import {
-	Box,
-	Wrench,
 	AlertTriangle,
-	Eye,
-	User,
-	LogIn,
-	Plus,
-	Filter,
-	Shield,
+	Box,
 	Calendar,
 	DollarSign,
-	ExternalLink
+	ExternalLink,
+	Eye,
+	Filter,
+	LogIn,
+	Plus,
+	Shield,
+	User,
+	Wrench,
 } from 'lucide-react'
-import { format } from 'date-fns'
+import { useState } from 'react'
+import { PageWrapper } from '@/components/layout/page-wrapper'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { mockAssets, mockWarranties } from '@/lib/api/mock-data'
+import { isDemoMode, loginDemoUser } from '@/lib/demo-utils'
+import { useAppStore } from '@/lib/stores/app-store'
+import type { Asset } from '@/types'
 
 export default function AssetsPage() {
 	const { currentProperty, isAuthenticated, user } = useAppStore()
@@ -48,9 +48,7 @@ export default function AssetsPage() {
 								<User className="h-6 w-6" />
 								Authentication Required
 							</CardTitle>
-							<CardDescription>
-								You need to be logged in to access asset management.
-							</CardDescription>
+							<CardDescription>You need to be logged in to access asset management.</CardDescription>
 						</CardHeader>
 						<CardContent className="space-y-4">
 							{isDemoMode() && (
@@ -58,10 +56,7 @@ export default function AssetsPage() {
 									<p className="text-sm text-muted-foreground">
 										For demo purposes, you can login with demo credentials:
 									</p>
-									<Button
-										onClick={handleDemoLogin}
-										className="w-full"
-									>
+									<Button onClick={handleDemoLogin} className="w-full">
 										<LogIn className="h-4 w-4 mr-2" />
 										Demo Login (John Smith)
 									</Button>
@@ -80,9 +75,7 @@ export default function AssetsPage() {
 	}
 
 	// Filter assets based on current property
-	const propertyAssets = currentProperty
-		? mockAssets.filter(asset => asset.propertyId === currentProperty.id)
-		: []
+	const propertyAssets = currentProperty ? mockAssets.filter(asset => asset.propertyId === currentProperty.id) : []
 
 	// Categorize assets by operational status
 	const operationalAssets = propertyAssets.filter(asset => asset.operationalStatus === 'operational')
@@ -109,26 +102,41 @@ export default function AssetsPage() {
 
 	const getCategoryColor = (category: Asset['category']) => {
 		switch (category) {
-			case 'hvac': return 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-300'
-			case 'appliance': return 'bg-blue-500/10 text-blue-700 dark:text-blue-300'
-			case 'plumbing': return 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300'
-			case 'electrical': return 'bg-yellow-500/10 text-yellow-700 dark:text-yellow-300'
-			case 'pool': return 'bg-blue-500/10 text-blue-700 dark:text-blue-300'
-			case 'structural': return 'bg-stone-500/10 text-stone-700 dark:text-stone-300'
-			case 'security': return 'bg-red-500/10 text-red-700 dark:text-red-300'
-			case 'furniture': return 'bg-amber-500/10 text-amber-700 dark:text-amber-300'
-			case 'electronics': return 'bg-violet-500/10 text-violet-700 dark:text-violet-300'
-			default: return 'bg-muted text-muted-foreground'
+			case 'hvac':
+				return 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-300'
+			case 'appliance':
+				return 'bg-blue-500/10 text-blue-700 dark:text-blue-300'
+			case 'plumbing':
+				return 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300'
+			case 'electrical':
+				return 'bg-yellow-500/10 text-yellow-700 dark:text-yellow-300'
+			case 'pool':
+				return 'bg-blue-500/10 text-blue-700 dark:text-blue-300'
+			case 'structural':
+				return 'bg-stone-500/10 text-stone-700 dark:text-stone-300'
+			case 'security':
+				return 'bg-red-500/10 text-red-700 dark:text-red-300'
+			case 'furniture':
+				return 'bg-amber-500/10 text-amber-700 dark:text-amber-300'
+			case 'electronics':
+				return 'bg-violet-500/10 text-violet-700 dark:text-violet-300'
+			default:
+				return 'bg-muted text-muted-foreground'
 		}
 	}
 
 	const getOperationalStatusColor = (status: Asset['operationalStatus']) => {
 		switch (status) {
-			case 'operational': return 'bg-green-500/10 text-green-700 dark:text-green-300'
-			case 'maintenance': return 'bg-yellow-500/10 text-yellow-700 dark:text-yellow-300'
-			case 'broken': return 'bg-red-500/10 text-red-700 dark:text-red-300'
-			case 'retired': return 'bg-gray-500/10 text-gray-700 dark:text-gray-300'
-			default: return 'bg-muted text-muted-foreground'
+			case 'operational':
+				return 'bg-green-500/10 text-green-700 dark:text-green-300'
+			case 'maintenance':
+				return 'bg-yellow-500/10 text-yellow-700 dark:text-yellow-300'
+			case 'broken':
+				return 'bg-red-500/10 text-red-700 dark:text-red-300'
+			case 'retired':
+				return 'bg-gray-500/10 text-gray-700 dark:text-gray-300'
+			default:
+				return 'bg-muted text-muted-foreground'
 		}
 	}
 
@@ -208,12 +216,8 @@ export default function AssetsPage() {
 						</CardDescription>
 					</div>
 					<div className="flex gap-2">
-						<Badge className={getCategoryColor(asset.category)}>
-							{asset.category}
-						</Badge>
-						<Badge className={getOperationalStatusColor(asset.operationalStatus)}>
-							{asset.operationalStatus}
-						</Badge>
+						<Badge className={getCategoryColor(asset.category)}>{asset.category}</Badge>
+						<Badge className={getOperationalStatusColor(asset.operationalStatus)}>{asset.operationalStatus}</Badge>
 					</div>
 				</div>
 			</CardHeader>
@@ -257,11 +261,7 @@ export default function AssetsPage() {
 					)}
 
 					<div className="flex gap-2">
-						<Button
-							variant="outline"
-							size="sm"
-							onClick={() => setSelectedAsset(asset)}
-						>
+						<Button variant="outline" size="sm" onClick={() => setSelectedAsset(asset)}>
 							<Eye className="h-4 w-4 mr-2" />
 							View Details
 						</Button>
@@ -303,8 +303,7 @@ export default function AssetsPage() {
 						<p className="text-muted-foreground mt-2">
 							{currentProperty
 								? `Track and manage assets for ${currentProperty.displayName}`
-								: 'Select a property to view assets'
-							}
+								: 'Select a property to view assets'}
 						</p>
 					</div>
 					<div className="flex gap-2">
@@ -328,7 +327,8 @@ export default function AssetsPage() {
 								Assets Requiring Attention
 							</CardTitle>
 							<CardDescription className="text-orange-600 dark:text-orange-500">
-								{overdueServiceAssets.length} overdue service{overdueServiceAssets.length !== 1 ? 's' : ''} • {assetsNeedingService.length} upcoming service{assetsNeedingService.length !== 1 ? 's' : ''}
+								{overdueServiceAssets.length} overdue service{overdueServiceAssets.length !== 1 ? 's' : ''} •{' '}
+								{assetsNeedingService.length} upcoming service{assetsNeedingService.length !== 1 ? 's' : ''}
 							</CardDescription>
 						</CardHeader>
 						<CardContent>
@@ -336,9 +336,7 @@ export default function AssetsPage() {
 								{overdueServiceAssets.map(asset => (
 									<div key={asset.id} className="flex items-center justify-between text-sm">
 										<span className="font-medium">{asset.name}</span>
-										<Badge variant="destructive">
-											Service Overdue
-										</Badge>
+										<Badge variant="destructive">Service Overdue</Badge>
 									</div>
 								))}
 								{assetsNeedingService.map(asset => (
@@ -417,16 +415,12 @@ export default function AssetsPage() {
 								</CardContent>
 							</Card>
 						) : (
-							<div className="grid gap-4">
-								{propertyAssets.map(renderAssetCard)}
-							</div>
+							<div className="grid gap-4">{propertyAssets.map(renderAssetCard)}</div>
 						)}
 					</TabsContent>
 
 					<TabsContent value="operational" className="space-y-4">
-						<div className="grid gap-4">
-							{operationalAssets.map(renderAssetCard)}
-						</div>
+						<div className="grid gap-4">{operationalAssets.map(renderAssetCard)}</div>
 					</TabsContent>
 
 					<TabsContent value="maintenance" className="space-y-4">
@@ -442,17 +436,13 @@ export default function AssetsPage() {
 								{maintenanceAssets.length > 0 && (
 									<div>
 										<h3 className="text-lg font-semibold mb-3">Under Maintenance</h3>
-										<div className="grid gap-4">
-											{maintenanceAssets.map(renderAssetCard)}
-										</div>
+										<div className="grid gap-4">{maintenanceAssets.map(renderAssetCard)}</div>
 									</div>
 								)}
 								{brokenAssets.length > 0 && (
 									<div>
 										<h3 className="text-lg font-semibold mb-3 text-red-700 dark:text-red-400">Broken</h3>
-										<div className="grid gap-4">
-											{brokenAssets.map(renderAssetCard)}
-										</div>
+										<div className="grid gap-4">{brokenAssets.map(renderAssetCard)}</div>
 									</div>
 								)}
 							</div>
@@ -460,9 +450,7 @@ export default function AssetsPage() {
 					</TabsContent>
 
 					<TabsContent value="warranty" className="space-y-4">
-						<div className="grid gap-4">
-							{inWarrantyAssets.map(renderAssetCard)}
-						</div>
+						<div className="grid gap-4">{inWarrantyAssets.map(renderAssetCard)}</div>
 					</TabsContent>
 
 					<TabsContent value="service" className="space-y-4">
@@ -480,9 +468,7 @@ export default function AssetsPage() {
 										<h3 className="text-lg font-semibold mb-3 text-red-700 dark:text-red-400">
 											Overdue ({overdueServiceAssets.length})
 										</h3>
-										<div className="grid gap-4">
-											{overdueServiceAssets.map(renderAssetCard)}
-										</div>
+										<div className="grid gap-4">{overdueServiceAssets.map(renderAssetCard)}</div>
 									</div>
 								)}
 								{assetsNeedingService.length > 0 && (
@@ -490,9 +476,7 @@ export default function AssetsPage() {
 										<h3 className="text-lg font-semibold mb-3 text-orange-700 dark:text-orange-400">
 											Due Soon ({assetsNeedingService.length})
 										</h3>
-										<div className="grid gap-4">
-											{assetsNeedingService.map(renderAssetCard)}
-										</div>
+										<div className="grid gap-4">{assetsNeedingService.map(renderAssetCard)}</div>
 									</div>
 								)}
 							</div>
@@ -512,10 +496,7 @@ export default function AssetsPage() {
 						<CardContent>
 							<div className="text-sm">
 								<p>Detailed view coming soon...</p>
-								<Button
-									className="mt-4"
-									onClick={() => setSelectedAsset(null)}
-								>
+								<Button className="mt-4" onClick={() => setSelectedAsset(null)}>
 									Close
 								</Button>
 							</div>

@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom'
-import { vi } from 'vitest'
 import * as React from 'react'
+import { vi } from 'vitest'
 
 // Mock TanStack Router
 const mockNavigate = vi.fn()
@@ -24,10 +24,8 @@ vi.mock('@tanstack/react-router', async () => {
 		useLocation: () => mockRouterState.location,
 		useParams: () => ({}),
 		useMatchRoute: () => vi.fn(),
-		Link: ({ children, to, ...props }: any) =>
-			React.createElement('a', { href: to, ...props }, children),
-		Outlet: ({ children }: any) =>
-			React.createElement('div', {}, children),
+		Link: ({ children, to, ...props }: any) => React.createElement('a', { href: to, ...props }, children),
+		Outlet: ({ children }: any) => React.createElement('div', {}, children),
 	}
 })
 

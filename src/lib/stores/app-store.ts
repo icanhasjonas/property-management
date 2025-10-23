@@ -1,7 +1,7 @@
-import { create } from 'zustand'
-import { persist, createJSONStorage } from 'zustand/middleware'
-import { User, Property, UserAuthentication } from '@/types'
 import debug from 'debug'
+import { create } from 'zustand'
+import { createJSONStorage, persist } from 'zustand/middleware'
+import type { Property, User, UserAuthentication } from '@/types'
 
 const logger = debug('app:lib:store')
 
@@ -10,23 +10,23 @@ interface AppState {
 	user: User | null
 	isAuthenticated: boolean
 	authMethods: UserAuthentication[]
-	
-	// Properties  
+
+	// Properties
 	currentProperty: Property | null
 	properties: Property[]
-	
+
 	// UI State
 	sidebarCollapsed: boolean
 	theme: 'light' | 'dark' | 'system'
-	
+
 	// Work Order Dialog
 	workOrderDialogOpen: boolean
 	workOrderDialogPropertyId: string | null
-	
+
 	// Loading & Error States
 	isLoading: boolean
 	error: string | null
-	
+
 	// Actions
 	setUser: (user: User | null) => void
 	setAuthMethods: (methods: UserAuthentication[]) => void
@@ -37,20 +37,20 @@ interface AppState {
 	setTheme: (theme: 'light' | 'dark' | 'system') => void
 	setLoading: (loading: boolean) => void
 	setError: (error: string | null) => void
-	
+
 	// Work Order Dialog Actions
 	openWorkOrderDialog: (propertyId?: string) => void
 	closeWorkOrderDialog: () => void
-	
+
 	// Auth actions
 	login: (user: User, authMethods: UserAuthentication[]) => void
 	logout: () => void
-	
+
 	// Property actions
 	switchProperty: (propertyId: string) => void
 	updateProperty: (property: Property) => void
 	initializePropertyContext: () => void
-	
+
 	// Reset state
 	reset: () => void
 }
@@ -73,61 +73,62 @@ export const useAppStore = create<AppState>()(
 	persist(
 		(set, get) => ({
 			...initialState,
-			
+
 			// Basic setters
-			setUser: (user) => set({ user, isAuthenticated: !!user }),
-			setAuthMethods: (authMethods) => set({ authMethods }),
-			setCurrentProperty: (currentProperty) => set({ currentProperty }),
-			setProperties: (properties) => set({ properties }),
-			toggleSidebar: () => set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
-			setSidebarCollapsed: (collapsed) => set({ sidebarCollapsed: collapsed }),
-			setTheme: (theme) => set({ theme }),
-			setLoading: (isLoading) => set({ isLoading }),
-			setError: (error) => set({ error }),
-			
+			setUser: user => set({ user, isAuthenticated: !!user }),
+			setAuthMethods: authMethods => set({ authMethods }),
+			setCurrentProperty: currentProperty => set({ currentProperty }),
+			setProperties: properties => set({ properties }),
+			toggleSidebar: () => set(state => ({ sidebarCollapsed: !state.sidebarCollapsed })),
+			setSidebarCollapsed: collapsed => set({ sidebarCollapsed: collapsed }),
+			setTheme: theme => set({ theme }),
+			setLoading: isLoading => set({ isLoading }),
+			setError: error => set({ error }),
+
 			// Work Order Dialog actions
-			openWorkOrderDialog: (propertyId) => {
+			openWorkOrderDialog: propertyId => {
 				const { currentProperty } = get()
-				set({ 
+				set({
 					workOrderDialogOpen: true,
-					workOrderDialogPropertyId: propertyId || currentProperty?.id || null
+					workOrderDialogPropertyId: propertyId || currentProperty?.id || null,
 				})
 			},
-			closeWorkOrderDialog: () => set({ 
-				workOrderDialogOpen: false,
-				workOrderDialogPropertyId: null
-			}),
-			
+			closeWorkOrderDialog: () =>
+				set({
+					workOrderDialogOpen: false,
+					workOrderDialogPropertyId: null,
+				}),
+
 			// Auth actions
 			login: (user, authMethods) => {
 				logger('Login called with user:', user, 'authMethods:', authMethods)
-				set({ 
-					user, 
-					isAuthenticated: true, 
+				set({
+					user,
+					isAuthenticated: true,
 					authMethods,
-					error: null 
+					error: null,
 				})
 				logger('Login state updated, isAuthenticated: true')
 			},
-			
+
 			logout: () => {
 				logger('Logout called, clearing store state...')
-				set({ 
-					user: null, 
-					isAuthenticated: false, 
+				set({
+					user: null,
+					isAuthenticated: false,
 					authMethods: [],
 					currentProperty: null,
 					properties: [],
-					error: null 
+					error: null,
 				})
 				logger('Store state cleared, isAuthenticated: false')
 			},
-			
+
 			// Property actions
-			switchProperty: (propertyId) => {
+			switchProperty: propertyId => {
 				const { properties, user } = get()
 				const property = properties.find(p => p.id === propertyId)
-				
+
 				// Validate that the user has access to this property
 				if (property && user) {
 					// Additional access validation could go here
@@ -137,17 +138,17 @@ export const useAppStore = create<AppState>()(
 					console.warn(`Property ${propertyId} not found or user not authenticated`)
 				}
 			},
-			
+
 			// Initialize property context with validation
 			initializePropertyContext: () => {
 				const { currentProperty, properties, user } = get()
-				
+
 				if (!user || !properties.length) {
 					// User not authenticated or no properties - clear current property
 					set({ currentProperty: null })
 					return
 				}
-				
+
 				// If we have a persisted currentProperty, validate it's still accessible
 				if (currentProperty) {
 					const isValidProperty = properties.some(p => p.id === currentProperty.id)
@@ -155,28 +156,26 @@ export const useAppStore = create<AppState>()(
 						// Current property is no longer valid, switch to first available property
 						const firstProperty = properties[0]
 						set({ currentProperty: firstProperty })
-						console.warn(`Previous property ${currentProperty.id} no longer accessible, switched to ${firstProperty.id}`)
+						console.warn(
+							`Previous property ${currentProperty.id} no longer accessible, switched to ${firstProperty.id}`,
+						)
 					}
 				} else if (properties.length > 0) {
 					// No current property set, select the first one
 					set({ currentProperty: properties[0] })
 				}
 			},
-			
-			updateProperty: (updatedProperty) => {
+
+			updateProperty: updatedProperty => {
 				const { properties, currentProperty } = get()
-				const updatedProperties = properties.map(p => 
-					p.id === updatedProperty.id ? updatedProperty : p
-				)
-				
-				set({ 
+				const updatedProperties = properties.map(p => (p.id === updatedProperty.id ? updatedProperty : p))
+
+				set({
 					properties: updatedProperties,
-					currentProperty: currentProperty?.id === updatedProperty.id 
-						? updatedProperty 
-						: currentProperty
+					currentProperty: currentProperty?.id === updatedProperty.id ? updatedProperty : currentProperty,
 				})
 			},
-			
+
 			// Reset state
 			reset: () => set(initialState),
 		}),
@@ -184,7 +183,7 @@ export const useAppStore = create<AppState>()(
 			name: 'malee-app-store',
 			storage: createJSONStorage(() => localStorage),
 			// Only persist certain fields
-			partialize: (state) => ({
+			partialize: state => ({
 				user: state.user,
 				isAuthenticated: state.isAuthenticated,
 				authMethods: state.authMethods,
@@ -193,8 +192,8 @@ export const useAppStore = create<AppState>()(
 				sidebarCollapsed: state.sidebarCollapsed,
 				theme: state.theme,
 			}),
-		}
-	)
+		},
+	),
 )
 
 // Selectors for easy access
@@ -204,62 +203,62 @@ export const useAuth = () => {
 }
 
 export const useProperties = () => {
-	const { 
-		currentProperty, 
-		properties, 
-		setCurrentProperty, 
-		setProperties, 
-		switchProperty, 
+	const {
+		currentProperty,
+		properties,
+		setCurrentProperty,
+		setProperties,
+		switchProperty,
 		updateProperty,
-		initializePropertyContext
+		initializePropertyContext,
 	} = useAppStore()
-	return { 
-		currentProperty, 
-		properties, 
-		setCurrentProperty, 
-		setProperties, 
-		switchProperty, 
+	return {
+		currentProperty,
+		properties,
+		setCurrentProperty,
+		setProperties,
+		switchProperty,
 		updateProperty,
-		initializePropertyContext
+		initializePropertyContext,
 	}
 }
 
 export const useUI = () => {
-	const { 
-		sidebarCollapsed, 
-		theme, 
-		isLoading, 
+	const {
+		sidebarCollapsed,
+		theme,
+		isLoading,
 		error,
-		toggleSidebar, 
-		setSidebarCollapsed, 
-		setTheme, 
-		setLoading, 
-		setError 
+		toggleSidebar,
+		setSidebarCollapsed,
+		setTheme,
+		setLoading,
+		setError,
 	} = useAppStore()
-	return { 
-		sidebarCollapsed, 
-		theme, 
-		isLoading, 
+	return {
+		sidebarCollapsed,
+		theme,
+		isLoading,
 		error,
-		toggleSidebar, 
-		setSidebarCollapsed, 
-		setTheme, 
-		setLoading, 
-		setError 
+		toggleSidebar,
+		setSidebarCollapsed,
+		setTheme,
+		setLoading,
+		setError,
 	}
 }
 
 export const useWorkOrderDialog = () => {
-	const { 
-		workOrderDialogOpen, 
-		workOrderDialogPropertyId, 
-		openWorkOrderDialog, 
+	const {
+		workOrderDialogOpen,
+		workOrderDialogPropertyId,
+		openWorkOrderDialog,
 		closeWorkOrderDialog,
 		isAuthenticated,
 		currentProperty,
-		properties
+		properties,
 	} = useAppStore()
-	
+
 	// Enhanced open function with authentication and property validation
 	const openDialog = (propertyId?: string) => {
 		// Check authentication
@@ -267,29 +266,29 @@ export const useWorkOrderDialog = () => {
 			console.warn('Cannot open work order dialog: User not authenticated')
 			return false
 		}
-		
+
 		// Determine target property
 		const targetPropertyId = propertyId || currentProperty?.id
 		if (!targetPropertyId) {
 			console.warn('Cannot open work order dialog: No property specified or selected')
 			return false
 		}
-		
+
 		// Validate property access
 		const hasPropertyAccess = properties.some(p => p.id === targetPropertyId)
 		if (!hasPropertyAccess) {
 			console.warn(`Cannot open work order dialog: No access to property ${targetPropertyId}`)
 			return false
 		}
-		
+
 		openWorkOrderDialog(targetPropertyId)
 		return true
 	}
-	
-	return { 
-		workOrderDialogOpen, 
-		workOrderDialogPropertyId, 
-		openDialog, 
-		closeDialog: closeWorkOrderDialog
+
+	return {
+		workOrderDialogOpen,
+		workOrderDialogPropertyId,
+		openDialog,
+		closeDialog: closeWorkOrderDialog,
 	}
 }

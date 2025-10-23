@@ -40,13 +40,13 @@ export class MigrationManager {
 
 		if (currentVersion > targetVersion) {
 			throw new Error(
-				`Current version ${currentVersion} is higher than target ${targetVersion}. Rollback not supported automatically.`
+				`Current version ${currentVersion} is higher than target ${targetVersion}. Rollback not supported automatically.`,
 			)
 		}
 
 		// Get pending migrations
 		const pendingMigrations = this.config.migrations
-			.filter((m) => m.version > currentVersion && m.version <= targetVersion)
+			.filter(m => m.version > currentVersion && m.version <= targetVersion)
 			.sort((a, b) => a.version - b.version)
 
 		if (pendingMigrations.length === 0) {
@@ -55,9 +55,7 @@ export class MigrationManager {
 			return
 		}
 
-		console.log(
-			`Running ${pendingMigrations.length} migrations from v${currentVersion} to v${targetVersion}`
-		)
+		console.log(`Running ${pendingMigrations.length} migrations from v${currentVersion} to v${targetVersion}`)
 
 		// Run each migration in sequence
 		for (const migration of pendingMigrations) {
@@ -68,7 +66,7 @@ export class MigrationManager {
 			} catch (error) {
 				console.error(`  Failed to apply v${migration.version}:`, error)
 				throw new Error(
-					`Migration v${migration.version} failed: ${error instanceof Error ? error.message : 'Unknown error'}`
+					`Migration v${migration.version} failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
 				)
 			}
 		}
@@ -103,12 +101,10 @@ export class MigrationManager {
 		}
 
 		const rollbackMigrations = this.config.migrations
-			.filter((m) => m.version > targetVersion && m.version <= currentVersion)
+			.filter(m => m.version > targetVersion && m.version <= currentVersion)
 			.sort((a, b) => b.version - a.version) // Reverse order
 
-		console.log(
-			`Rolling back ${rollbackMigrations.length} migrations from v${currentVersion} to v${targetVersion}`
-		)
+		console.log(`Rolling back ${rollbackMigrations.length} migrations from v${currentVersion} to v${targetVersion}`)
 
 		for (const migration of rollbackMigrations) {
 			if (!migration.down) {
@@ -140,7 +136,7 @@ export class MigrationManager {
 		const currentVersion = await this.getCurrentVersion()
 		const targetVersion = this.config.currentVersion
 		const pendingMigrations = this.config.migrations.filter(
-			(m) => m.version > currentVersion && m.version <= targetVersion
+			m => m.version > currentVersion && m.version <= targetVersion,
 		).length
 
 		return {
@@ -159,7 +155,7 @@ export function createMigration(
 	version: number,
 	description: string,
 	up: (storage: DurableObjectStorage) => Promise<void>,
-	down?: (storage: DurableObjectStorage) => Promise<void>
+	down?: (storage: DurableObjectStorage) => Promise<void>,
 ): Migration {
 	return { version, description, up, down }
 }

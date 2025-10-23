@@ -6,9 +6,9 @@
 
 import type { Env, GraphQLContext } from '../types'
 import type { Area } from './area'
-import type { User as UserDO } from './user'
-import type { ManagementTeam } from './management-team'
 import type { Global } from './global'
+import type { ManagementTeam } from './management-team'
+import type { User as UserDO } from './user'
 
 /**
  * Get Area Durable Object by ID
@@ -91,7 +91,7 @@ export function getManagementTeamFromContext(context: GraphQLContext): Managemen
 export async function initializeArea(
 	env: Env,
 	areaId: string,
-	metadata: Parameters<Area['initialize']>[0]
+	metadata: Parameters<Area['initialize']>[0],
 ): Promise<void> {
 	const area = getAreaDO(env, areaId)
 	await area.initialize(metadata)
@@ -103,7 +103,7 @@ export async function initializeArea(
 export async function initializeUser(
 	env: Env,
 	userId: string,
-	profile: Parameters<UserDO['initialize']>[0]
+	profile: Parameters<UserDO['initialize']>[0],
 ): Promise<void> {
 	const user = getUserDO(env, userId)
 	await user.initialize(profile)
@@ -115,7 +115,7 @@ export async function initializeUser(
 export async function initializeManagementTeam(
 	env: Env,
 	teamId: string,
-	metadata: Parameters<ManagementTeam['initialize']>[0]
+	metadata: Parameters<ManagementTeam['initialize']>[0],
 ): Promise<void> {
 	const team = getManagementTeamDO(env, teamId)
 	await team.initialize(metadata)

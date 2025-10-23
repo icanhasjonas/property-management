@@ -1,14 +1,14 @@
-import React, { useState, useMemo } from 'react'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { format } from 'date-fns'
+import { Camera, Clock, Download, Filter, History, Search, Star } from 'lucide-react'
+import React, { useMemo, useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { History, Clock, Star, Camera, Search, Filter, Download } from 'lucide-react'
-import { ServiceEvent } from '@/types'
 import { mockServiceEvents } from '@/data/mock-service-schedules'
-import { format } from 'date-fns'
+import type { ServiceEvent } from '@/types'
 
 interface ServiceHistoryProps {
 	propertyId: string
@@ -30,35 +30,48 @@ export function ServiceHistory({ propertyId, className }: ServiceHistoryProps) {
 	// Apply search and status filters
 	const filteredEvents = useMemo(() => {
 		return propertyEvents.filter(event => {
-			const matchesSearch = searchTerm === '' || 
+			const matchesSearch =
+				searchTerm === '' ||
 				event.serviceName.toLowerCase().includes(searchTerm.toLowerCase()) ||
 				event.technicianNotes?.toLowerCase().includes(searchTerm.toLowerCase())
-			
+
 			const matchesStatus = statusFilter === 'all' || event.status === statusFilter
-			
+
 			return matchesSearch && matchesStatus
 		})
 	}, [propertyEvents, searchTerm, statusFilter])
 
 	const getEventBadgeVariant = (status: ServiceEvent['status']) => {
 		switch (status) {
-			case 'completed': return 'default'
-			case 'scheduled': return 'secondary'
-			case 'in_progress': return 'destructive'
-			case 'cancelled': return 'outline'
-			case 'rescheduled': return 'secondary'
-			default: return 'secondary'
+			case 'completed':
+				return 'default'
+			case 'scheduled':
+				return 'secondary'
+			case 'in_progress':
+				return 'destructive'
+			case 'cancelled':
+				return 'outline'
+			case 'rescheduled':
+				return 'secondary'
+			default:
+				return 'secondary'
 		}
 	}
 
 	const getStatusIcon = (status: ServiceEvent['status']) => {
 		switch (status) {
-			case 'completed': return '✓'
-			case 'scheduled': return '📅'
-			case 'in_progress': return '⚙️'
-			case 'cancelled': return '✗'
-			case 'rescheduled': return '↻'
-			default: return '•'
+			case 'completed':
+				return '✓'
+			case 'scheduled':
+				return '📅'
+			case 'in_progress':
+				return '⚙️'
+			case 'cancelled':
+				return '✗'
+			case 'rescheduled':
+				return '↻'
+			default:
+				return '•'
 		}
 	}
 
@@ -66,14 +79,16 @@ export function ServiceHistory({ propertyId, className }: ServiceHistoryProps) {
 		// Create CSV content
 		const csvContent = [
 			['Date', 'Service', 'Status', 'Duration (mins)', 'Rating', 'Notes'].join(','),
-			...filteredEvents.map(event => [
-				format(new Date(event.scheduledDate), 'yyyy-MM-dd HH:mm'),
-				`"${event.serviceName}"`,
-				event.status,
-				event.duration || '',
-				event.userRating || '',
-				`"${event.technicianNotes || ''}"`
-			].join(','))
+			...filteredEvents.map(event =>
+				[
+					format(new Date(event.scheduledDate), 'yyyy-MM-dd HH:mm'),
+					`"${event.serviceName}"`,
+					event.status,
+					event.duration || '',
+					event.userRating || '',
+					`"${event.technicianNotes || ''}"`,
+				].join(','),
+			),
 		].join('\n')
 
 		const blob = new Blob([csvContent], { type: 'text/csv' })
@@ -91,13 +106,13 @@ export function ServiceHistory({ propertyId, className }: ServiceHistoryProps) {
 	const stats = useMemo(() => {
 		const completed = propertyEvents.filter(event => event.status === 'completed')
 		const averageRating = completed.reduce((sum, event) => sum + (event.userRating || 0), 0) / completed.length
-		
+
 		return {
 			total: propertyEvents.length,
 			completed: completed.length,
 			scheduled: propertyEvents.filter(event => event.status === 'scheduled').length,
 			cancelled: propertyEvents.filter(event => event.status === 'cancelled').length,
-			averageRating: isNaN(averageRating) ? 0 : averageRating
+			averageRating: isNaN(averageRating) ? 0 : averageRating,
 		}
 	}, [propertyEvents])
 
@@ -109,9 +124,7 @@ export function ServiceHistory({ propertyId, className }: ServiceHistoryProps) {
 						<History className="h-6 w-6" />
 						Service History
 					</h2>
-					<p className="text-muted-foreground">
-						Complete history of all service activities for your property
-					</p>
+					<p className="text-muted-foreground">Complete history of all service activities for your property</p>
 				</div>
 				<Button variant="outline" size="sm" onClick={exportHistory}>
 					<Download className="h-4 w-4 mr-2" />
@@ -159,7 +172,7 @@ export function ServiceHistory({ propertyId, className }: ServiceHistoryProps) {
 							<Input
 								placeholder="Search services or notes..."
 								value={searchTerm}
-								onChange={(e) => setSearchTerm(e.target.value)}
+								onChange={e => setSearchTerm(e.target.value)}
 								className="pl-10"
 							/>
 						</div>
@@ -197,10 +210,9 @@ export function ServiceHistory({ propertyId, className }: ServiceHistoryProps) {
 							<div className="text-center py-8">
 								<History className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
 								<p className="text-muted-foreground">
-									{searchTerm || statusFilter !== 'all' 
-										? 'No services match your filters' 
-										: 'No service history available'
-									}
+									{searchTerm || statusFilter !== 'all'
+										? 'No services match your filters'
+										: 'No service history available'}
 								</p>
 							</div>
 						) : (
@@ -210,17 +222,13 @@ export function ServiceHistory({ propertyId, className }: ServiceHistoryProps) {
 									className="flex items-start gap-4 p-4 border rounded-lg hover:bg-accent cursor-pointer transition-colors"
 									onClick={() => setSelectedEvent(event)}
 								>
-									<div className="text-2xl mt-1">
-										{getStatusIcon(event.status)}
-									</div>
+									<div className="text-2xl mt-1">{getStatusIcon(event.status)}</div>
 									<div className="flex-1">
 										<div className="flex items-start justify-between mb-2">
 											<div>
 												<h4 className="font-medium">{event.serviceName}</h4>
 												<div className="flex items-center gap-2 mt-1">
-													<Badge variant={getEventBadgeVariant(event.status)}>
-														{event.status}
-													</Badge>
+													<Badge variant={getEventBadgeVariant(event.status)}>{event.status}</Badge>
 													{event.userRating && (
 														<div className="flex items-center gap-1">
 															<Star className="h-4 w-4 text-yellow-500 fill-current" />
@@ -234,7 +242,7 @@ export function ServiceHistory({ propertyId, className }: ServiceHistoryProps) {
 												<div>{format(new Date(event.scheduledDate), 'h:mm a')}</div>
 											</div>
 										</div>
-										
+
 										<div className="flex items-center gap-4 text-sm text-muted-foreground mb-2">
 											{event.duration && (
 												<div className="flex items-center gap-1">
@@ -256,9 +264,7 @@ export function ServiceHistory({ propertyId, className }: ServiceHistoryProps) {
 										</div>
 
 										{event.technicianNotes && (
-											<p className="text-sm text-muted-foreground bg-muted p-2 rounded">
-												{event.technicianNotes}
-											</p>
+											<p className="text-sm text-muted-foreground bg-muted p-2 rounded">{event.technicianNotes}</p>
 										)}
 									</div>
 								</div>
@@ -283,20 +289,14 @@ export function ServiceHistory({ propertyId, className }: ServiceHistoryProps) {
 						</DialogHeader>
 						<div className="space-y-4">
 							<div className="flex items-center gap-2">
-								<Badge variant={getEventBadgeVariant(selectedEvent.status)}>
-									{selectedEvent.status}
-								</Badge>
-								<span className="text-sm text-muted-foreground">
-									Property {selectedEvent.propertyId}
-								</span>
+								<Badge variant={getEventBadgeVariant(selectedEvent.status)}>{selectedEvent.status}</Badge>
+								<span className="text-sm text-muted-foreground">Property {selectedEvent.propertyId}</span>
 							</div>
-							
+
 							<div className="grid grid-cols-2 gap-4 text-sm">
 								<div>
 									<div className="font-medium mb-1">Scheduled Time</div>
-									<div className="text-muted-foreground">
-										{format(new Date(selectedEvent.scheduledDate), 'h:mm a')}
-									</div>
+									<div className="text-muted-foreground">{format(new Date(selectedEvent.scheduledDate), 'h:mm a')}</div>
 								</div>
 								{selectedEvent.duration && (
 									<div>
@@ -323,15 +323,11 @@ export function ServiceHistory({ propertyId, className }: ServiceHistoryProps) {
 											<Star
 												key={i}
 												className={`h-5 w-5 ${
-													i < selectedEvent.userRating! 
-														? 'text-yellow-500 fill-current' 
-														: 'text-gray-300'
+													i < selectedEvent.userRating! ? 'text-yellow-500 fill-current' : 'text-gray-300'
 												}`}
 											/>
 										))}
-										<span className="text-sm text-muted-foreground ml-2">
-											{selectedEvent.userRating}/5
-										</span>
+										<span className="text-sm text-muted-foreground ml-2">{selectedEvent.userRating}/5</span>
 									</div>
 								</div>
 							)}
@@ -366,9 +362,7 @@ export function ServiceHistory({ propertyId, className }: ServiceHistoryProps) {
 										<div className="font-medium text-orange-800 mb-1">
 											Originally scheduled: {format(new Date(selectedEvent.originalDate), 'MMM d, yyyy h:mm a')}
 										</div>
-										<div className="text-orange-700">
-											Reason: {selectedEvent.rescheduleReason}
-										</div>
+										<div className="text-orange-700">Reason: {selectedEvent.rescheduleReason}</div>
 									</div>
 								</div>
 							)}

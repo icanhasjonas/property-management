@@ -7,7 +7,7 @@ import { createMigration, type Migration } from './base-migration'
 export const USER_CURRENT_VERSION = 1
 
 export const userMigrations: Migration[] = [
-	createMigration(1, 'Initial User schema setup', async (storage) => {
+	createMigration(1, 'Initial User schema setup', async storage => {
 		/**
 		 * STORAGE SCHEMA V1
 		 * ──────────────────────────────────────────

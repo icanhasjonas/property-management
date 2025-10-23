@@ -1,18 +1,18 @@
-'use client';
+'use client'
 
-import React from 'react';
-import { Card, CardContent } from '@/components/ui/card';
-import { ChartConfig, ChartContainer, ChartTooltip } from '@/components/ui/line-charts-9';
-import { Zap, TrendingUp, Droplets } from 'lucide-react';
-import { CartesianGrid, ComposedChart, Line, ReferenceLine, XAxis, YAxis } from 'recharts';
-import type { MeterType } from '../../lib/api/usage';
+import { Droplets, TrendingUp, Zap } from 'lucide-react'
+import React from 'react'
+import { CartesianGrid, ComposedChart, Line, ReferenceLine, XAxis, YAxis } from 'recharts'
+import { Card, CardContent } from '@/components/ui/card'
+import { type ChartConfig, ChartContainer, ChartTooltip } from '@/components/ui/line-charts-9'
+import type { MeterType } from '../../lib/api/usage'
 
 interface AdvancedUsageChartProps {
-	data: Array<Record<string, any>>;
-	selectedMeterTypes: MeterType[];
-	chartConfig: ChartConfig;
-	title?: string;
-	description?: string;
+	data: Array<Record<string, any>>
+	selectedMeterTypes: MeterType[]
+	chartConfig: ChartConfig
+	title?: string
+	description?: string
 }
 
 // Helper function to get units for meter types
@@ -61,56 +61,59 @@ function getMeterDisplayName(meterType: MeterType): string {
 
 // Calculate usage statistics from data
 function calculateStats(data: Array<Record<string, any>>, selectedMeterTypes: MeterType[]) {
-	if (data.length === 0) return null;
+	if (data.length === 0) return null
 
-	const stats: Record<string, { current: number; total: number; high: number; low: number; avg: number }> = {};
+	const stats: Record<string, { current: number; total: number; high: number; low: number; avg: number }> = {}
 
 	selectedMeterTypes.forEach(meterType => {
-		const values = data.map(d => d[meterType]).filter(v => typeof v === 'number' && !isNaN(v));
+		const values = data.map(d => d[meterType]).filter(v => typeof v === 'number' && !isNaN(v))
 		if (values.length > 0) {
 			stats[meterType] = {
 				current: values[values.length - 1] || 0,
 				total: values.reduce((sum, val) => sum + val, 0),
 				high: Math.max(...values),
 				low: Math.min(...values),
-				avg: values.reduce((sum, val) => sum + val, 0) / values.length
-			};
+				avg: values.reduce((sum, val) => sum + val, 0) / values.length,
+			}
 		}
-	});
+	})
 
-	return stats;
+	return stats
 }
 
 // Custom Tooltip
 interface TooltipProps {
-	active?: boolean;
+	active?: boolean
 	payload?: Array<{
-		payload: Record<string, any>;
-		dataKey: string;
-		value: number;
-		color: string;
-	}>;
-	label?: string;
+		payload: Record<string, any>
+		dataKey: string
+		value: number
+		color: string
+	}>
+	label?: string
 }
 
-const CustomTooltip = ({ active, payload, label, chartConfig, selectedMeterTypes }: TooltipProps & { chartConfig: ChartConfig; selectedMeterTypes: MeterType[] }) => {
+const CustomTooltip = ({
+	active,
+	payload,
+	label,
+	chartConfig,
+	selectedMeterTypes,
+}: TooltipProps & { chartConfig: ChartConfig; selectedMeterTypes: MeterType[] }) => {
 	if (active && payload && payload.length) {
 		return (
 			<div className="bg-popover border border-border rounded-lg p-3 shadow-lg min-w-[200px]">
 				<div className="text-sm text-muted-foreground mb-2">{label}</div>
 				<div className="space-y-1">
 					{payload.map((entry, index) => {
-						const meterType = entry.dataKey as MeterType;
-						const unit = getMeterUnit(meterType);
-						const value = typeof entry.value === 'number' ? entry.value.toLocaleString() : entry.value;
-						
+						const meterType = entry.dataKey as MeterType
+						const unit = getMeterUnit(meterType)
+						const value = typeof entry.value === 'number' ? entry.value.toLocaleString() : entry.value
+
 						return (
 							<div key={index} className="flex items-center justify-between gap-8 text-sm">
 								<div className="flex items-center gap-2">
-									<div 
-										className="w-3 h-3 rounded-full" 
-										style={{ backgroundColor: entry.color }}
-									/>
+									<div className="w-3 h-3 rounded-full" style={{ backgroundColor: entry.color }} />
 									<span className="text-popover-foreground">
 										{chartConfig[meterType]?.label || getMeterDisplayName(meterType)}
 									</span>
@@ -120,35 +123,35 @@ const CustomTooltip = ({ active, payload, label, chartConfig, selectedMeterTypes
 									<span className="text-muted-foreground text-xs">{unit}</span>
 								</div>
 							</div>
-						);
+						)
 					})}
 				</div>
 			</div>
-		);
+		)
 	}
-	return null;
-};
+	return null
+}
 
-export default function AdvancedUsageChart({ 
-	data, 
-	selectedMeterTypes, 
-	chartConfig, 
-	title = "Usage Analysis",
-	description = "Advanced utility usage tracking with detailed metrics"
+export default function AdvancedUsageChart({
+	data,
+	selectedMeterTypes,
+	chartConfig,
+	title = 'Usage Analysis',
+	description = 'Advanced utility usage tracking with detailed metrics',
 }: AdvancedUsageChartProps) {
-	const stats = calculateStats(data, selectedMeterTypes);
-	
+	const stats = calculateStats(data, selectedMeterTypes)
+
 	// Get primary meter type for main display
-	const primaryMeterType = selectedMeterTypes[0];
-	const primaryStats = stats?.[primaryMeterType];
-	const primaryUnit = primaryMeterType ? getMeterUnit(primaryMeterType) : '';
-	const primaryIcon = primaryMeterType ? getMeterIcon(primaryMeterType) : <Zap className="w-4 h-4" />;
+	const primaryMeterType = selectedMeterTypes[0]
+	const primaryStats = stats?.[primaryMeterType]
+	const primaryUnit = primaryMeterType ? getMeterUnit(primaryMeterType) : ''
+	const primaryIcon = primaryMeterType ? getMeterIcon(primaryMeterType) : <Zap className="w-4 h-4" />
 
 	// Find peak usage point for reference line
-	let peakPoint = null;
+	let peakPoint = null
 	if (primaryStats && data.length > 0) {
-		const peakValue = primaryStats.high;
-		peakPoint = data.find(d => d[primaryMeterType] === peakValue);
+		const peakValue = primaryStats.high
+		peakPoint = data.find(d => d[primaryMeterType] === peakValue)
 	}
 
 	if (!stats || selectedMeterTypes.length === 0) {
@@ -158,7 +161,7 @@ export default function AdvancedUsageChart({
 					<p className="text-muted-foreground">Select meter types to view usage analytics</p>
 				</CardContent>
 			</Card>
-		);
+		)
 	}
 
 	return (
@@ -169,7 +172,9 @@ export default function AdvancedUsageChart({
 					<h1 className="text-base text-muted-foreground font-medium mb-1">{title}</h1>
 					{primaryStats && (
 						<div className="flex flex-wrap items-baseline gap-1.5 sm:gap-3.5">
-							<span className="text-4xl font-bold">{primaryStats.total.toLocaleString()} {primaryUnit}</span>
+							<span className="text-4xl font-bold">
+								{primaryStats.total.toLocaleString()} {primaryUnit}
+							</span>
 							<div className="flex items-center gap-1 text-blue-600">
 								{primaryIcon}
 								<span className="font-medium">Total Usage</span>
@@ -187,7 +192,9 @@ export default function AdvancedUsageChart({
 							<div className="flex items-center gap-6">
 								<div className="flex items-center gap-2">
 									<span className="text-muted-foreground">Latest Reading:</span>
-									<span className="font-semibold">{primaryStats.current} {primaryUnit}</span>
+									<span className="font-semibold">
+										{primaryStats.current} {primaryUnit}
+									</span>
 									<div className="flex items-center gap-1 text-blue-600">
 										<TrendingUp className="w-3 h-3" />
 										<span>Current</span>
@@ -200,13 +207,22 @@ export default function AdvancedUsageChart({
 						{primaryStats && (
 							<div className="flex items-center gap-6 text-muted-foreground">
 								<span>
-									Peak: <span className="text-orange-600 font-medium">{primaryStats.high.toFixed(1)} {primaryUnit}</span>
+									Peak:{' '}
+									<span className="text-orange-600 font-medium">
+										{primaryStats.high.toFixed(1)} {primaryUnit}
+									</span>
 								</span>
 								<span>
-									Low: <span className="text-green-600 font-medium">{primaryStats.low.toFixed(1)} {primaryUnit}</span>
+									Low:{' '}
+									<span className="text-green-600 font-medium">
+										{primaryStats.low.toFixed(1)} {primaryUnit}
+									</span>
 								</span>
 								<span>
-									Avg: <span className="text-blue-600 font-medium">{primaryStats.avg.toFixed(1)} {primaryUnit}</span>
+									Avg:{' '}
+									<span className="text-blue-600 font-medium">
+										{primaryStats.avg.toFixed(1)} {primaryUnit}
+									</span>
 								</span>
 							</div>
 						)}
@@ -228,7 +244,14 @@ export default function AdvancedUsageChart({
 						>
 							<defs>
 								{selectedMeterTypes.map(meterType => (
-									<linearGradient key={`gradient-${meterType}`} id={`gradient-${meterType}`} x1="0" y1="0" x2="0" y2="1">
+									<linearGradient
+										key={`gradient-${meterType}`}
+										id={`gradient-${meterType}`}
+										x1="0"
+										y1="0"
+										x2="0"
+										y2="1"
+									>
 										<stop offset="0%" stopColor={chartConfig[meterType]?.color || '#3b82f6'} stopOpacity={0.1} />
 										<stop offset="100%" stopColor={chartConfig[meterType]?.color || '#3b82f6'} stopOpacity={0} />
 									</linearGradient>
@@ -256,11 +279,11 @@ export default function AdvancedUsageChart({
 
 							{/* Highlight peak usage point */}
 							{peakPoint && (
-								<ReferenceLine 
-									x={peakPoint.date} 
-									stroke={chartConfig[primaryMeterType]?.color || '#3b82f6'} 
-									strokeDasharray="4 4" 
-									strokeWidth={1} 
+								<ReferenceLine
+									x={peakPoint.date}
+									stroke={chartConfig[primaryMeterType]?.color || '#3b82f6'}
+									strokeDasharray="4 4"
+									strokeWidth={1}
 								/>
 							)}
 
@@ -272,19 +295,21 @@ export default function AdvancedUsageChart({
 								tickMargin={15}
 								interval="preserveStartEnd"
 								tickCount={5}
-								tickFormatter={(value) => value?.toString().slice(0, 3) || value}
+								tickFormatter={value => value?.toString().slice(0, 3) || value}
 							/>
 
 							<YAxis
 								axisLine={false}
 								tickLine={false}
 								tick={{ fontSize: 12, fill: 'var(--muted-foreground)' }}
-								tickFormatter={(value) => `${Number(value).toFixed(0)}`}
+								tickFormatter={value => `${Number(value).toFixed(0)}`}
 								tickMargin={15}
 							/>
 
 							<ChartTooltip
-								content={(props) => <CustomTooltip {...props} chartConfig={chartConfig} selectedMeterTypes={selectedMeterTypes} />}
+								content={props => (
+									<CustomTooltip {...props} chartConfig={chartConfig} selectedMeterTypes={selectedMeterTypes} />
+								)}
 								cursor={{ strokeDasharray: '3 3', stroke: 'var(--muted-foreground)', strokeOpacity: 0.5 }}
 							/>
 
@@ -295,19 +320,20 @@ export default function AdvancedUsageChart({
 									dataKey={meterType}
 									stroke={chartConfig[meterType]?.color || '#3b82f6'}
 									strokeWidth={index === 0 ? 3 : 2}
-									filter={index === 0 ? "url(#lineShadow)" : undefined}
-									strokeDasharray={index > 0 ? "5 5" : undefined}
-									dot={(props) => {
-										const { cx, cy, payload } = props;
-										const value = payload?.[meterType];
-										const meterStats = stats[meterType];
-										
+									filter={index === 0 ? 'url(#lineShadow)' : undefined}
+									strokeDasharray={index > 0 ? '5 5' : undefined}
+									dot={props => {
+										const { cx, cy, payload } = props
+										const value = payload?.[meterType]
+										const meterStats = stats[meterType]
+
 										// Highlight peak, low, or unusual readings
-										if (meterStats && (
-											value === meterStats.high || 
-											value === meterStats.low || 
-											Math.abs(value - meterStats.avg) > meterStats.avg * 0.3
-										)) {
+										if (
+											meterStats &&
+											(value === meterStats.high ||
+												value === meterStats.low ||
+												Math.abs(value - meterStats.avg) > meterStats.avg * 0.3)
+										) {
 											return (
 												<circle
 													key={`dot-${meterType}-${payload?.date}`}
@@ -319,10 +345,10 @@ export default function AdvancedUsageChart({
 													strokeWidth={2}
 													filter="url(#dotShadow)"
 												/>
-											);
+											)
 										}
 
-										return <g key={`dot-${meterType}-${payload?.date}`} />; // Return empty group for other points
+										return <g key={`dot-${meterType}-${payload?.date}`} /> // Return empty group for other points
 									}}
 									activeDot={{
 										r: 6,
@@ -338,5 +364,5 @@ export default function AdvancedUsageChart({
 				</div>
 			</CardContent>
 		</Card>
-	);
+	)
 }

@@ -1,19 +1,8 @@
-
-
+import { AlertTriangle, Contact, Eye, EyeOff, Mail, Phone, Shield, User } from 'lucide-react'
 import { useState } from 'react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { 
-	User, 
-	Phone, 
-	Mail, 
-	AlertTriangle,
-	Eye,
-	EyeOff,
-	Shield,
-	Contact
-} from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 
 interface PropertyOwner {
@@ -51,9 +40,8 @@ export function PropertyOwnerInfo({ owner, propertyId }: PropertyOwnerInfoProps)
 	const maskEmail = (email: string) => {
 		const [local, domain] = email.split('@')
 		if (local && domain) {
-			const maskedLocal = local.length > 2 
-				? local.charAt(0) + '*'.repeat(local.length - 2) + local.charAt(local.length - 1)
-				: '**'
+			const maskedLocal =
+				local.length > 2 ? local.charAt(0) + '*'.repeat(local.length - 2) + local.charAt(local.length - 1) : '**'
 			return `${maskedLocal}@${domain}`
 		}
 		return '***@***.com'
@@ -69,9 +57,7 @@ export function PropertyOwnerInfo({ owner, propertyId }: PropertyOwnerInfoProps)
 						<p className="text-muted-foreground mb-4">
 							You don&apos;t have permission to view owner information for this property.
 						</p>
-						<Badge variant="outline">
-							Contact administrator for access
-						</Badge>
+						<Badge variant="outline">Contact administrator for access</Badge>
 					</div>
 				</CardContent>
 			</Card>
@@ -86,9 +72,7 @@ export function PropertyOwnerInfo({ owner, propertyId }: PropertyOwnerInfoProps)
 					<div className="flex items-start space-x-3">
 						<AlertTriangle className="w-5 h-5 text-amber-600 mt-0.5" />
 						<div>
-							<p className="text-sm font-medium text-amber-800">
-								Sensitive Information
-							</p>
+							<p className="text-sm font-medium text-amber-800">Sensitive Information</p>
 							<p className="text-xs text-amber-700 mt-1">
 								Owner contact information is confidential and should only be used for property-related matters.
 							</p>
@@ -105,11 +89,7 @@ export function PropertyOwnerInfo({ owner, propertyId }: PropertyOwnerInfoProps)
 							<User className="w-5 h-5" />
 							<span>Property Owner</span>
 						</CardTitle>
-						<Button
-							variant="outline"
-							size="sm"
-							onClick={() => setShowSensitiveInfo(!showSensitiveInfo)}
-						>
+						<Button variant="outline" size="sm" onClick={() => setShowSensitiveInfo(!showSensitiveInfo)}>
 							{showSensitiveInfo ? (
 								<>
 									<EyeOff className="w-4 h-4 mr-2" />
@@ -137,10 +117,7 @@ export function PropertyOwnerInfo({ owner, propertyId }: PropertyOwnerInfoProps)
 							<p className="text-sm font-medium mb-2">Phone Number</p>
 							<div className="flex items-center space-x-2">
 								<Phone className="w-4 h-4 text-muted-foreground" />
-								<span className={cn(
-									"font-mono text-sm",
-									!showSensitiveInfo && "select-none"
-								)}>
+								<span className={cn('font-mono text-sm', !showSensitiveInfo && 'select-none')}>
 									{showSensitiveInfo ? owner.phone : maskPhone(owner.phone)}
 								</span>
 							</div>
@@ -150,10 +127,7 @@ export function PropertyOwnerInfo({ owner, propertyId }: PropertyOwnerInfoProps)
 							<p className="text-sm font-medium mb-2">Email Address</p>
 							<div className="flex items-center space-x-2">
 								<Mail className="w-4 h-4 text-muted-foreground" />
-								<span className={cn(
-									"text-sm",
-									!showSensitiveInfo && "select-none"
-								)}>
+								<span className={cn('text-sm', !showSensitiveInfo && 'select-none')}>
 									{showSensitiveInfo ? owner.email : maskEmail(owner.email)}
 								</span>
 							</div>
@@ -197,14 +171,8 @@ export function PropertyOwnerInfo({ owner, propertyId }: PropertyOwnerInfoProps)
 						<p className="text-sm font-medium mb-2">Phone Number</p>
 						<div className="flex items-center space-x-2">
 							<Phone className="w-4 h-4 text-muted-foreground" />
-							<span className={cn(
-								"font-mono text-sm",
-								!showSensitiveInfo && "select-none"
-							)}>
-								{showSensitiveInfo 
-									? owner.emergencyContact.phone 
-									: maskPhone(owner.emergencyContact.phone)
-								}
+							<span className={cn('font-mono text-sm', !showSensitiveInfo && 'select-none')}>
+								{showSensitiveInfo ? owner.emergencyContact.phone : maskPhone(owner.emergencyContact.phone)}
 							</span>
 						</div>
 					</div>

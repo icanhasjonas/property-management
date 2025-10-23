@@ -173,7 +173,8 @@ class CommunityAPI {
 			id: '2',
 			title: 'Pool Usage Guidelines',
 			category: 'property',
-			content: 'Pool hours are 6:00 AM to 10:00 PM. Children must be supervised at all times. No glass containers in pool area.',
+			content:
+				'Pool hours are 6:00 AM to 10:00 PM. Children must be supervised at all times. No glass containers in pool area.',
 			lastUpdated: new Date('2024-11-15'),
 			createdBy: 'Community Management',
 		},
@@ -181,7 +182,8 @@ class CommunityAPI {
 			id: '3',
 			title: 'Rental Property Requirements',
 			category: 'rental',
-			content: 'All rental properties must be registered with community management. Maximum occupancy limits must be observed.',
+			content:
+				'All rental properties must be registered with community management. Maximum occupancy limits must be observed.',
 			lastUpdated: new Date('2024-10-20'),
 			createdBy: 'Community Management',
 		},
@@ -189,7 +191,8 @@ class CommunityAPI {
 			id: '4',
 			title: 'Waste Management',
 			category: 'maintenance',
-			content: 'Garbage collection is on Tuesday and Friday mornings. Please separate recyclables. No dumping in common areas.',
+			content:
+				'Garbage collection is on Tuesday and Friday mornings. Please separate recyclables. No dumping in common areas.',
 			lastUpdated: new Date('2024-11-30'),
 			createdBy: 'Community Management',
 		},
@@ -199,7 +202,8 @@ class CommunityAPI {
 		{
 			id: '1',
 			title: 'Scheduled Maintenance - Water System',
-			content: 'The community water system will undergo routine maintenance on January 15, 2025, from 9:00 AM to 2:00 PM. Please store water in advance.',
+			content:
+				'The community water system will undergo routine maintenance on January 15, 2025, from 9:00 AM to 2:00 PM. Please store water in advance.',
 			priority: 'high',
 			targetAudience: 'all',
 			publishDate: new Date('2025-01-08'),
@@ -228,7 +232,8 @@ class CommunityAPI {
 		{
 			id: '3',
 			title: 'Annual Community Meeting',
-			content: 'The annual community meeting will be held on February 1, 2025, at 7:00 PM in the community center. All property owners are invited.',
+			content:
+				'The annual community meeting will be held on February 1, 2025, at 7:00 PM in the community center. All property owners are invited.',
 			priority: 'normal',
 			targetAudience: 'owners',
 			publishDate: new Date('2025-01-01'),
@@ -279,22 +284,18 @@ class CommunityAPI {
 		await new Promise(resolve => setTimeout(resolve, 300))
 		// Filter announcements based on user permissions and target audience
 		// For now, return all announcements
-		return this.mockAnnouncements.sort((a, b) => 
-			b.publishDate.getTime() - a.publishDate.getTime()
-		)
+		return this.mockAnnouncements.sort((a, b) => b.publishDate.getTime() - a.publishDate.getTime())
 	}
 
 	async getActiveAnnouncements(userId: string): Promise<Announcement[]> {
 		const now = new Date()
 		const announcements = await this.getAnnouncements(userId)
-		return announcements.filter(announcement => 
-			!announcement.expiryDate || announcement.expiryDate > now
-		)
+		return announcements.filter(announcement => !announcement.expiryDate || announcement.expiryDate > now)
 	}
 
 	async markAnnouncementAsRead(announcementId: string, userId: string): Promise<void> {
 		await new Promise(resolve => setTimeout(resolve, 200))
-		
+
 		const announcement = this.mockAnnouncements.find(a => a.id === announcementId)
 		if (announcement) {
 			// Remove existing read receipt for this user
@@ -302,7 +303,7 @@ class CommunityAPI {
 			// Add new read receipt
 			announcement.readBy.push({
 				userId,
-				readAt: new Date()
+				readAt: new Date(),
 			})
 		}
 	}
@@ -313,7 +314,7 @@ class CommunityAPI {
 		priority: Announcement['priority'],
 		targetAudience: Announcement['targetAudience'],
 		expiryDate?: Date,
-		targetProperties?: string[]
+		targetProperties?: string[],
 	): Promise<Announcement> {
 		await new Promise(resolve => setTimeout(resolve, 500))
 
@@ -343,21 +344,20 @@ class CommunityAPI {
 		rules: CommunityRule[]
 	}> {
 		await new Promise(resolve => setTimeout(resolve, 300))
-		
+
 		const searchTerm = query.toLowerCase()
-		
+
 		return {
-			contacts: this.mockContacts.filter(contact =>
-				contact.name.toLowerCase().includes(searchTerm) ||
-				contact.description?.toLowerCase().includes(searchTerm)
+			contacts: this.mockContacts.filter(
+				contact =>
+					contact.name.toLowerCase().includes(searchTerm) || contact.description?.toLowerCase().includes(searchTerm),
 			),
-			businesses: this.mockBusinesses.filter(business =>
-				business.name.toLowerCase().includes(searchTerm) ||
-				business.description?.toLowerCase().includes(searchTerm)
+			businesses: this.mockBusinesses.filter(
+				business =>
+					business.name.toLowerCase().includes(searchTerm) || business.description?.toLowerCase().includes(searchTerm),
 			),
-			rules: this.mockRules.filter(rule =>
-				rule.title.toLowerCase().includes(searchTerm) ||
-				rule.content.toLowerCase().includes(searchTerm)
+			rules: this.mockRules.filter(
+				rule => rule.title.toLowerCase().includes(searchTerm) || rule.content.toLowerCase().includes(searchTerm),
 			),
 		}
 	}

@@ -14,9 +14,7 @@ export const propertyQueries = {
 			throw new Error('Not authenticated')
 		}
 
-		const property = mockProperties.find(p =>
-			p.id === id && p.tenantId === context.tenant?.id
-		)
+		const property = mockProperties.find(p => p.id === id && p.tenantId === context.tenant?.id)
 
 		if (!property) {
 			throw new Error('Property not found')
@@ -24,9 +22,7 @@ export const propertyQueries = {
 
 		// Check user has access to this property
 		const hasAccess =
-			context.user.role === 'ADMIN' ||
-			property.ownerId === context.user.id ||
-			context.user.role === 'AGENT'
+			context.user.role === 'ADMIN' || property.ownerId === context.user.id || context.user.role === 'AGENT'
 
 		if (!hasAccess) {
 			throw new Error('Unauthorized: You do not have access to this property')
@@ -41,9 +37,7 @@ export const propertyQueries = {
 			throw new Error('Not authenticated')
 		}
 
-		let properties = mockProperties.filter(p =>
-			p.tenantId === context.tenant?.id
-		)
+		let properties = mockProperties.filter(p => p.tenantId === context.tenant?.id)
 
 		// Filter by user role
 		if (context.user.role === 'OWNER') {
@@ -60,14 +54,10 @@ export const propertyQueries = {
 				properties = properties.filter(p => p.status === filter.status)
 			}
 			if (filter.hasPool !== undefined) {
-				properties = properties.filter(p =>
-					filter.hasPool ? p.pool !== null : p.pool === null
-				)
+				properties = properties.filter(p => (filter.hasPool ? p.pool !== null : p.pool === null))
 			}
 			if (filter.rentalEnabled !== undefined) {
-				properties = properties.filter(p =>
-					p.rental.enabled === filter.rentalEnabled
-				)
+				properties = properties.filter(p => p.rental.enabled === filter.rentalEnabled)
 			}
 		}
 
@@ -82,18 +72,14 @@ export const propertyMutations = {
 			throw new Error('Not authenticated')
 		}
 
-		const property = mockProperties.find(p =>
-			p.id === id && p.tenantId === context.tenant?.id
-		)
+		const property = mockProperties.find(p => p.id === id && p.tenantId === context.tenant?.id)
 
 		if (!property) {
 			throw new Error('Property not found')
 		}
 
 		// Check permissions
-		const hasAccess =
-			context.user.role === 'ADMIN' ||
-			property.ownerId === context.user.id
+		const hasAccess = context.user.role === 'ADMIN' || property.ownerId === context.user.id
 
 		if (!hasAccess) {
 			throw new Error('Unauthorized: You do not have permission to update this property')
@@ -124,18 +110,14 @@ export const propertyMutations = {
 			throw new Error('Not authenticated')
 		}
 
-		const property = mockProperties.find(p =>
-			p.id === input.propertyId && p.tenantId === context.tenant?.id
-		)
+		const property = mockProperties.find(p => p.id === input.propertyId && p.tenantId === context.tenant?.id)
 
 		if (!property) {
 			throw new Error('Property not found')
 		}
 
 		// Check permissions
-		const hasAccess =
-			context.user.role === 'ADMIN' ||
-			property.ownerId === context.user.id
+		const hasAccess = context.user.role === 'ADMIN' || property.ownerId === context.user.id
 
 		if (!hasAccess) {
 			throw new Error('Unauthorized: You do not have permission to upload images')
@@ -164,11 +146,11 @@ export const propertyMutations = {
 
 // Field resolvers for Property type
 export const propertyFieldResolvers = {
-	owner: (property) => {
+	owner: property => {
 		return mockUsers.find(u => u.id === property.ownerId) || null
 	},
 
-	agents: (property) => {
+	agents: property => {
 		// In production, query property_agents join table
 		// For now, return agent if rental is enabled and agentId is set
 		if (property.rental?.enabled && property.rental.agentId) {
@@ -178,12 +160,12 @@ export const propertyFieldResolvers = {
 		return []
 	},
 
-	services: (property) => {
+	services: property => {
 		const { mockPropertyServices } = require('./mock-data')
 		return mockPropertyServices.filter(ps => ps.propertyId === property.id)
 	},
 
-	workOrders: (property) => {
+	workOrders: property => {
 		const { mockWorkOrders } = require('./mock-data')
 		return mockWorkOrders.filter(wo => wo.propertyId === property.id)
 	},
@@ -196,22 +178,22 @@ export const propertyFieldResolvers = {
 			.slice(0, limit)
 	},
 
-	invoices: (property) => {
+	invoices: property => {
 		const { mockInvoices } = require('./mock-data')
 		return mockInvoices.filter(inv => inv.propertyId === property.id)
 	},
 
-	contracts: (property) => {
+	contracts: property => {
 		const { mockContracts } = require('./mock-data')
 		return mockContracts.filter(c => c.propertyId === property.id)
 	},
 
-	warranties: (property) => {
+	warranties: property => {
 		const { mockWarranties } = require('./mock-data')
 		return mockWarranties.filter(w => w.propertyId === property.id)
 	},
 
-	assets: (property) => {
+	assets: property => {
 		const { mockAssets } = require('./mock-data')
 		return mockAssets.filter(a => a.propertyId === property.id)
 	},

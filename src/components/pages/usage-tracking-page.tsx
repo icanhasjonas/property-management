@@ -1,26 +1,28 @@
-import { useState, useEffect, useCallback } from 'react'
-import { Plus, Download, TrendingUp, TrendingDown, Activity, Droplets, Zap, AlertTriangle, Sun } from 'lucide-react'
+import { Activity, AlertTriangle, Download, Droplets, Plus, Sun, TrendingDown, TrendingUp, Zap } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
 import { CartesianGrid, Line, LineChart, XAxis } from 'recharts'
+import { toast } from 'sonner'
+import {
+	type MeterInfo,
+	type MeterType,
+	type UsageChartData,
+	type UsageStatistics,
+	usageAPI,
+} from '../../lib/api/usage'
+import { useProperties } from '../../lib/stores/app-store'
 import { PageWrapper } from '../layout/page-wrapper'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '../ui/card'
-import { Button } from '../ui/button'
+import AdvancedUsageChart from '../ui/advanced-usage-chart'
 import { Badge } from '../ui/badge'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs'
+import { Button } from '../ui/button'
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../ui/card'
+import { type ChartConfig, ChartContainer, ChartTooltip } from '../ui/chart'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '../ui/dialog'
 import { Input } from '../ui/input'
 import { Label } from '../ui/label'
-import { Textarea } from '../ui/textarea'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select'
-import { toast } from 'sonner'
-import {
-	ChartConfig,
-	ChartContainer,
-	ChartTooltip,
-} from '../ui/chart'
-import { usageAPI, type MeterType, type UsageStatistics, type UsageChartData, type MeterInfo } from '../../lib/api/usage'
-import { useProperties } from '../../lib/stores/app-store'
-import AdvancedUsageChart from '../ui/advanced-usage-chart'
 import MultiCardUsageChart from '../ui/multi-card-usage-chart'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs'
+import { Textarea } from '../ui/textarea'
 
 interface AddReadingData {
 	meterType: MeterType
@@ -45,10 +47,14 @@ function getMeterUnit(meterType: MeterType): string {
 }
 
 // Custom tooltip component with proper alignment
-function CustomChartTooltip({ active, payload, label }: { 
-	active?: boolean; 
-	payload?: Array<{ dataKey: MeterType; value: number; color: string }>; 
-	label?: string 
+function CustomChartTooltip({
+	active,
+	payload,
+	label,
+}: {
+	active?: boolean
+	payload?: Array<{ dataKey: MeterType; value: number; color: string }>
+	label?: string
 }) {
 	if (active && payload && payload.length) {
 		return (
@@ -59,17 +65,12 @@ function CustomChartTooltip({ active, payload, label }: {
 						const meterType = entry.dataKey
 						const unit = getMeterUnit(meterType)
 						const value = typeof entry.value === 'number' ? entry.value.toLocaleString() : entry.value
-						
+
 						return (
 							<div key={index} className="flex items-center justify-between gap-8 text-sm">
 								<div className="flex items-center gap-2">
-									<div 
-										className="w-3 h-3 rounded-full" 
-										style={{ backgroundColor: entry.color }}
-									/>
-									<span className="text-popover-foreground">
-										{chartConfig[meterType]?.label || meterType}
-									</span>
+									<div className="w-3 h-3 rounded-full" style={{ backgroundColor: entry.color }} />
+									<span className="text-popover-foreground">{chartConfig[meterType]?.label || meterType}</span>
 								</div>
 								<div className="flex items-center gap-1 font-mono">
 									<span className="font-medium">{value}</span>
@@ -91,7 +92,7 @@ const chartConfig = {
 		color: '#3b82f6', // Blue for water
 	},
 	water_pool: {
-		label: 'Pool Water', 
+		label: 'Pool Water',
 		color: '#06b6d4', // Cyan for pool water
 	},
 	electricity_main: {
@@ -116,7 +117,13 @@ export default function UsageTrackingPage() {
 	const [, setMeters] = useState<MeterInfo[]>([])
 	const [statistics, setStatistics] = useState<Record<string, UsageStatistics>>({})
 	const [chartData, setChartData] = useState<UsageChartData[]>([])
-	const [selectedMeterTypes, setSelectedMeterTypes] = useState<MeterType[]>(['water_main', 'water_pool', 'electricity_main', 'electricity_pool', 'solar'])
+	const [selectedMeterTypes, setSelectedMeterTypes] = useState<MeterType[]>([
+		'water_main',
+		'water_pool',
+		'electricity_main',
+		'electricity_pool',
+		'solar',
+	])
 	const [loading, setLoading] = useState(true)
 	const [showAddReadingDialog, setShowAddReadingDialog] = useState(false)
 	const [isSubmitting, setIsSubmitting] = useState(false)
@@ -132,7 +139,7 @@ export default function UsageTrackingPage() {
 
 	const loadUsageData = useCallback(async () => {
 		if (!currentProperty) return
-		
+
 		try {
 			setLoading(true)
 			const [metersData, statsData] = await Promise.all([
@@ -141,11 +148,11 @@ export default function UsageTrackingPage() {
 					usageAPI.getUsageStatistics(currentProperty.id, 'water_main'),
 					usageAPI.getUsageStatistics(currentProperty.id, 'electricity_main'),
 					usageAPI.getUsageStatistics(currentProperty.id, 'water_pool'),
-				])
+				]),
 			])
 
 			setMeters(metersData)
-			
+
 			const statsRecord: Record<string, UsageStatistics> = {}
 			statsData.forEach(stat => {
 				statsRecord[stat.meterType] = stat
@@ -162,11 +169,7 @@ export default function UsageTrackingPage() {
 		if (!currentProperty) return
 
 		try {
-			const data = await usageAPI.getUsageChartData(
-				currentProperty.id, 
-				selectedMeterTypes, 
-				12
-			)
+			const data = await usageAPI.getUsageChartData(currentProperty.id, selectedMeterTypes, 12)
 			setChartData(data)
 		} catch (err) {
 			console.error('Failed to load chart data:', err)
@@ -187,7 +190,7 @@ export default function UsageTrackingPage() {
 
 	async function handleAddReading() {
 		if (!currentProperty) return
-		
+
 		if (formData.reading <= 0) {
 			toast.error('Please enter a positive meter reading.')
 			return
@@ -195,14 +198,14 @@ export default function UsageTrackingPage() {
 
 		try {
 			setIsSubmitting(true)
-			
+
 			await usageAPI.addMeterReading(
 				currentProperty.id,
 				formData.meterType,
 				formData.reading,
 				formData.readingDate,
 				formData.notes,
-				formData.photoUrl
+				formData.photoUrl,
 			)
 
 			toast.success('The meter reading has been recorded.')
@@ -232,11 +235,11 @@ export default function UsageTrackingPage() {
 				currentProperty.id,
 				selectedMeterTypes,
 				new Date(Date.now() - 365 * 24 * 60 * 60 * 1000), // 1 year ago
-				new Date()
+				new Date(),
 			)
-			
+
 			toast.success('Your usage data export is being prepared.')
-			
+
 			// In a real implementation, would trigger download or email
 			console.log('Export URL:', exportUrl)
 		} catch {
@@ -291,8 +294,8 @@ export default function UsageTrackingPage() {
 	}
 
 	function StatCard({ meterType, stats }: { meterType: MeterType; stats: UsageStatistics }) {
-		const TrendIcon = stats.trend.direction === 'up' ? TrendingUp : 
-						  stats.trend.direction === 'down' ? TrendingDown : Activity
+		const TrendIcon =
+			stats.trend.direction === 'up' ? TrendingUp : stats.trend.direction === 'down' ? TrendingDown : Activity
 
 		return (
 			<Card>
@@ -303,26 +306,33 @@ export default function UsageTrackingPage() {
 						</span>
 						{stats.meterType.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
 					</CardTitle>
-					<TrendIcon className={`h-4 w-4 ${
-						stats.trend.direction === 'up' ? 'text-red-500' : 
-						stats.trend.direction === 'down' ? 'text-green-500' : 'text-gray-500'
-					}`} />
+					<TrendIcon
+						className={`h-4 w-4 ${
+							stats.trend.direction === 'up'
+								? 'text-red-500'
+								: stats.trend.direction === 'down'
+									? 'text-green-500'
+									: 'text-gray-500'
+						}`}
+					/>
 				</CardHeader>
 				<CardContent>
 					<div className="text-2xl font-bold">
 						{stats.currentMonth.consumption} {getMeterUnit(meterType)}
 					</div>
-					<p className="text-xs text-muted-foreground">
-						{stats.trend.description}
-					</p>
+					<p className="text-xs text-muted-foreground">{stats.trend.description}</p>
 					<div className="mt-4 grid grid-cols-2 gap-4 text-sm">
 						<div>
 							<p className="text-muted-foreground">Daily Avg</p>
-							<p className="font-medium">{stats.currentMonth.averageDaily} {getMeterUnit(meterType)}</p>
+							<p className="font-medium">
+								{stats.currentMonth.averageDaily} {getMeterUnit(meterType)}
+							</p>
 						</div>
 						<div>
 							<p className="text-muted-foreground">YTD Total</p>
-							<p className="font-medium">{stats.yearToDate.consumption} {getMeterUnit(meterType)}</p>
+							<p className="font-medium">
+								{stats.yearToDate.consumption} {getMeterUnit(meterType)}
+							</p>
 						</div>
 					</div>
 				</CardContent>
@@ -339,18 +349,21 @@ export default function UsageTrackingPage() {
 	}
 
 	// Transform chart data for recharts
-	const chartDataByMonth = chartData.reduce((acc, item) => {
-		const existing = acc.find(d => d.date === item.date)
-		if (existing) {
-			existing[item.meterType] = item.consumption
-		} else {
-			acc.push({
-				date: item.date,
-				[item.meterType]: item.consumption
-			})
-		}
-		return acc
-	}, [] as Record<string, unknown>[])
+	const chartDataByMonth = chartData.reduce(
+		(acc, item) => {
+			const existing = acc.find(d => d.date === item.date)
+			if (existing) {
+				existing[item.meterType] = item.consumption
+			} else {
+				acc.push({
+					date: item.date,
+					[item.meterType]: item.consumption,
+				})
+			}
+			return acc
+		},
+		[] as Record<string, unknown>[],
+	)
 
 	// Debug logging
 	console.log('Chart data:', chartDataByMonth)
@@ -374,26 +387,28 @@ export default function UsageTrackingPage() {
 				{/* Header with actions */}
 				<div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
 					<div className="flex flex-wrap gap-2">
-						{(['water_main', 'water_pool', 'electricity_main', 'electricity_pool', 'solar'] as MeterType[]).map((meterType) => {
-							const isSelected = selectedMeterTypes.includes(meterType)
-							return (
-								<Badge
-									key={meterType}
-									variant={isSelected ? 'default' : 'outline'}
-									className="cursor-pointer"
-									onClick={() => {
-										if (isSelected) {
-											setSelectedMeterTypes(prev => prev.filter(t => t !== meterType))
-										} else {
-											setSelectedMeterTypes(prev => [...prev, meterType])
-										}
-									}}
-								>
-									{getMeterIcon(meterType)}
-									<span className="ml-1">{meterType.replace('_', ' ')}</span>
-								</Badge>
-							)
-						})}
+						{(['water_main', 'water_pool', 'electricity_main', 'electricity_pool', 'solar'] as MeterType[]).map(
+							meterType => {
+								const isSelected = selectedMeterTypes.includes(meterType)
+								return (
+									<Badge
+										key={meterType}
+										variant={isSelected ? 'default' : 'outline'}
+										className="cursor-pointer"
+										onClick={() => {
+											if (isSelected) {
+												setSelectedMeterTypes(prev => prev.filter(t => t !== meterType))
+											} else {
+												setSelectedMeterTypes(prev => [...prev, meterType])
+											}
+										}}
+									>
+										{getMeterIcon(meterType)}
+										<span className="ml-1">{meterType.replace('_', ' ')}</span>
+									</Badge>
+								)
+							},
+						)}
 					</div>
 
 					<div className="flex gap-2">
@@ -401,7 +416,7 @@ export default function UsageTrackingPage() {
 							<Download className="h-4 w-4 mr-2" />
 							Export CSV
 						</Button>
-						
+
 						<Dialog open={showAddReadingDialog} onOpenChange={setShowAddReadingDialog}>
 							<DialogTrigger asChild>
 								<Button size="sm">
@@ -412,18 +427,14 @@ export default function UsageTrackingPage() {
 							<DialogContent>
 								<DialogHeader>
 									<DialogTitle>Add Meter Reading</DialogTitle>
-									<DialogDescription>
-										Record a new meter reading for your property.
-									</DialogDescription>
+									<DialogDescription>Record a new meter reading for your property.</DialogDescription>
 								</DialogHeader>
 								<div className="space-y-4">
 									<div className="space-y-2">
 										<Label htmlFor="meterType">Meter Type</Label>
-										<Select 
+										<Select
 											value={formData.meterType}
-											onValueChange={(value: MeterType) => 
-												setFormData(prev => ({ ...prev, meterType: value }))
-											}
+											onValueChange={(value: MeterType) => setFormData(prev => ({ ...prev, meterType: value }))}
 										>
 											<SelectTrigger>
 												<SelectValue />
@@ -445,10 +456,12 @@ export default function UsageTrackingPage() {
 											type="number"
 											step="0.01"
 											value={formData.reading || ''}
-											onChange={(e) => setFormData(prev => ({ 
-												...prev, 
-												reading: parseFloat(e.target.value) || 0 
-											}))}
+											onChange={e =>
+												setFormData(prev => ({
+													...prev,
+													reading: parseFloat(e.target.value) || 0,
+												}))
+											}
 											placeholder={`Enter reading in ${getMeterUnit(formData.meterType)}`}
 										/>
 									</div>
@@ -459,10 +472,12 @@ export default function UsageTrackingPage() {
 											id="readingDate"
 											type="date"
 											value={formData.readingDate.toISOString().split('T')[0]}
-											onChange={(e) => setFormData(prev => ({ 
-												...prev, 
-												readingDate: new Date(e.target.value) 
-											}))}
+											onChange={e =>
+												setFormData(prev => ({
+													...prev,
+													readingDate: new Date(e.target.value),
+												}))
+											}
 										/>
 									</div>
 
@@ -471,18 +486,14 @@ export default function UsageTrackingPage() {
 										<Textarea
 											id="notes"
 											value={formData.notes || ''}
-											onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
+											onChange={e => setFormData(prev => ({ ...prev, notes: e.target.value }))}
 											placeholder="Any observations or issues..."
 											rows={2}
 										/>
 									</div>
 
 									<div className="flex justify-end gap-3">
-										<Button 
-											variant="outline" 
-											onClick={() => setShowAddReadingDialog(false)}
-											disabled={isSubmitting}
-										>
+										<Button variant="outline" onClick={() => setShowAddReadingDialog(false)} disabled={isSubmitting}>
 											Cancel
 										</Button>
 										<Button onClick={handleAddReading} disabled={isSubmitting}>
@@ -509,11 +520,7 @@ export default function UsageTrackingPage() {
 							{/* Statistics Cards */}
 							<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
 								{Object.entries(statistics).map(([meterType, stats]) => (
-									<StatCard 
-										key={meterType} 
-										meterType={meterType as MeterType} 
-										stats={stats} 
-									/>
+									<StatCard key={meterType} meterType={meterType as MeterType} stats={stats} />
 								))}
 							</div>
 
@@ -541,7 +548,9 @@ export default function UsageTrackingPage() {
 							) : (
 								<Card>
 									<CardContent className="text-center py-8">
-										<p className="text-muted-foreground">No chart data available. Select meter types above to view usage trends.</p>
+										<p className="text-muted-foreground">
+											No chart data available. Select meter types above to view usage trends.
+										</p>
 									</CardContent>
 								</Card>
 							)}
@@ -551,9 +560,7 @@ export default function UsageTrackingPage() {
 							<Card>
 								<CardHeader>
 									<CardTitle>Reading History</CardTitle>
-									<CardDescription>
-										Recent meter readings and consumption data
-									</CardDescription>
+									<CardDescription>Recent meter readings and consumption data</CardDescription>
 								</CardHeader>
 								<CardContent>
 									<div className="text-center py-8 text-muted-foreground">

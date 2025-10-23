@@ -1,42 +1,36 @@
-import { useState, useMemo } from 'react'
-import { PageWrapper } from '@/components/layout/page-wrapper'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Input } from '@/components/ui/input'
 import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/components/ui/select'
-import { useAppStore } from '@/lib/stores/app-store'
-import { loginDemoUser, isDemoMode } from '@/lib/demo-utils'
-import { mockVendors } from '@/lib/api/mock-data'
-import { Vendor, VendorCategory } from '@/types'
-import { RFQDialog } from '@/components/vendors/rfq-dialog'
-import {
-	Store,
-	Search,
-	Filter,
-	Star,
-	MapPin,
-	Phone,
-	Mail,
-	Globe,
+	AlertCircle,
+	Award,
+	Building,
+	CheckCircle,
 	FileText,
-	Shield,
+	Filter,
+	Globe,
 	Grid3x3,
 	List,
-	User,
 	LogIn,
+	Mail,
+	MapPin,
+	Phone,
 	Plus,
-	CheckCircle,
-	AlertCircle,
-	Building,
-	Award
+	Search,
+	Shield,
+	Star,
+	Store,
+	User,
 } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { PageWrapper } from '@/components/layout/page-wrapper'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { RFQDialog } from '@/components/vendors/rfq-dialog'
+import { mockVendors } from '@/lib/api/mock-data'
+import { isDemoMode, loginDemoUser } from '@/lib/demo-utils'
+import { useAppStore } from '@/lib/stores/app-store'
+import type { Vendor, VendorCategory } from '@/types'
 
 export default function VendorsPage() {
 	const { isAuthenticated, user } = useAppStore()
@@ -68,9 +62,7 @@ export default function VendorsPage() {
 								<User className="h-6 w-6" />
 								Authentication Required
 							</CardTitle>
-							<CardDescription>
-								You need to be logged in to access the vendor directory.
-							</CardDescription>
+							<CardDescription>You need to be logged in to access the vendor directory.</CardDescription>
 						</CardHeader>
 						<CardContent className="space-y-4">
 							{isDemoMode() && (
@@ -137,11 +129,7 @@ export default function VendorsPage() {
 		return Array.from({ length: 5 }, (_, i) => (
 			<Star
 				key={i}
-				className={`h-4 w-4 ${
-					i < Math.floor(rating)
-						? 'fill-yellow-400 text-yellow-400'
-						: 'text-gray-300'
-				}`}
+				className={`h-4 w-4 ${i < Math.floor(rating) ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}`}
 			/>
 		))
 	}
@@ -166,7 +154,7 @@ export default function VendorsPage() {
 			accounting: 'bg-emerald-500/10 text-emerald-700',
 			insurance: 'bg-rose-500/10 text-rose-700',
 			supplies: 'bg-lime-500/10 text-lime-700',
-			other: 'bg-gray-500/10 text-gray-700'
+			other: 'bg-gray-500/10 text-gray-700',
 		}
 		return colors[category] || 'bg-gray-500/10 text-gray-700'
 	}
@@ -184,12 +172,8 @@ export default function VendorsPage() {
 						<div className="flex-1">
 							<div className="flex items-center gap-2">
 								<CardTitle className="text-lg">{vendor.name}</CardTitle>
-								{vendor.verified && (
-									<CheckCircle className="h-4 w-4 text-green-600" title="Verified Vendor" />
-								)}
-								{vendor.featured && (
-									<Award className="h-4 w-4 text-yellow-600" title="Featured Vendor" />
-								)}
+								{vendor.verified && <CheckCircle className="h-4 w-4 text-green-600" title="Verified Vendor" />}
+								{vendor.featured && <Award className="h-4 w-4 text-yellow-600" title="Featured Vendor" />}
 							</div>
 							{vendor.rating && (
 								<div className="flex items-center gap-2 mt-1">
@@ -207,15 +191,13 @@ export default function VendorsPage() {
 						</Badge>
 					</div>
 				</div>
-				{vendor.description && (
-					<CardDescription className="mt-2">{vendor.description}</CardDescription>
-				)}
+				{vendor.description && <CardDescription className="mt-2">{vendor.description}</CardDescription>}
 			</CardHeader>
 			<CardContent>
 				<div className="space-y-4">
 					{/* Categories */}
 					<div className="flex flex-wrap gap-1">
-						{vendor.categories.map((category) => (
+						{vendor.categories.map(category => (
 							<Badge key={category} className={getCategoryColor(category)} variant="secondary">
 								{category.replace('_', ' ')}
 							</Badge>
@@ -296,12 +278,7 @@ export default function VendorsPage() {
 
 					{/* Actions */}
 					<div className="flex gap-2 pt-2">
-						<Button
-							variant="outline"
-							size="sm"
-							className="flex-1"
-							onClick={() => setSelectedVendor(vendor)}
-						>
+						<Button variant="outline" size="sm" className="flex-1" onClick={() => setSelectedVendor(vendor)}>
 							<Building className="h-4 w-4 mr-2" />
 							View Details
 						</Button>
@@ -331,9 +308,7 @@ export default function VendorsPage() {
 				<div className="flex items-center justify-between">
 					<div>
 						<h1 className="text-3xl font-bold">Vendor Directory</h1>
-						<p className="text-muted-foreground mt-2">
-							Browse and connect with verified service providers
-						</p>
+						<p className="text-muted-foreground mt-2">Browse and connect with verified service providers</p>
 					</div>
 					<Button>
 						<Plus className="h-4 w-4 mr-2" />
@@ -380,7 +355,7 @@ export default function VendorsPage() {
 									<Input
 										placeholder="Search vendors, services..."
 										value={searchQuery}
-										onChange={(e) => setSearchQuery(e.target.value)}
+										onChange={e => setSearchQuery(e.target.value)}
 										className="pl-9"
 									/>
 								</div>
@@ -388,7 +363,10 @@ export default function VendorsPage() {
 
 							{/* Category Filter */}
 							<div className="md:col-span-3">
-								<Select value={selectedCategory} onValueChange={(value) => setSelectedCategory(value as VendorCategory | 'all')}>
+								<Select
+									value={selectedCategory}
+									onValueChange={value => setSelectedCategory(value as VendorCategory | 'all')}
+								>
 									<SelectTrigger>
 										<SelectValue placeholder="All Categories" />
 									</SelectTrigger>
@@ -410,7 +388,10 @@ export default function VendorsPage() {
 
 							{/* Registration Filter */}
 							<div className="md:col-span-2">
-								<Select value={filterRegistered} onValueChange={(value) => setFilterRegistered(value as 'all' | 'registered' | 'unregistered')}>
+								<Select
+									value={filterRegistered}
+									onValueChange={value => setFilterRegistered(value as 'all' | 'registered' | 'unregistered')}
+								>
 									<SelectTrigger>
 										<SelectValue placeholder="All Vendors" />
 									</SelectTrigger>
@@ -424,7 +405,7 @@ export default function VendorsPage() {
 
 							{/* Rating Filter */}
 							<div className="md:col-span-2">
-								<Select value={minRating.toString()} onValueChange={(value) => setMinRating(Number(value))}>
+								<Select value={minRating.toString()} onValueChange={value => setMinRating(Number(value))}>
 									<SelectTrigger>
 										<SelectValue placeholder="Min Rating" />
 									</SelectTrigger>
@@ -468,9 +449,7 @@ export default function VendorsPage() {
 							<CardContent className="text-center py-12">
 								<Store className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
 								<p className="text-lg font-medium">No vendors found</p>
-								<p className="text-sm text-muted-foreground mt-2">
-									Try adjusting your search or filters
-								</p>
+								<p className="text-sm text-muted-foreground mt-2">Try adjusting your search or filters</p>
 							</CardContent>
 						</Card>
 					) : (
@@ -491,10 +470,7 @@ export default function VendorsPage() {
 						</CardHeader>
 						<CardContent>
 							<p className="text-sm">Detailed vendor view coming soon...</p>
-							<Button
-								className="mt-4"
-								onClick={() => setSelectedVendor(null)}
-							>
+							<Button className="mt-4" onClick={() => setSelectedVendor(null)}>
 								Close
 							</Button>
 						</CardContent>

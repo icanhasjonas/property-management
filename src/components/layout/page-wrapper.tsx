@@ -1,6 +1,4 @@
-
-
-import { ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { usePageTransition } from '@/hooks/use-page-transition'
 import { cn } from '@/lib/utils'
 
@@ -25,22 +23,11 @@ export function PageWrapper({ children, className, title }: PageWrapperProps) {
 	}, [title])
 
 	if (!mounted) {
-		return (
-			<div className={cn(
-				'page-transition-enter opacity-0',
-				className
-			)}>
-				{children}
-			</div>
-		)
+		return <div className={cn('page-transition-enter opacity-0', className)}>{children}</div>
 	}
 
 	return (
-		<div className={cn(
-			'page-transition-enter-active',
-			isTransitioning && 'page-transition-exit-active',
-			className
-		)}>
+		<div className={cn('page-transition-enter-active', isTransitioning && 'page-transition-exit-active', className)}>
 			{children}
 		</div>
 	)
@@ -59,17 +46,9 @@ export function PageHeader({ title, description, children, className }: PageHead
 			<div className="flex items-center justify-between">
 				<div>
 					<h1 className="text-3xl font-bold tracking-tight">{title}</h1>
-					{description && (
-						<p className="text-muted-foreground mt-1">
-							{description}
-						</p>
-					)}
+					{description && <p className="text-muted-foreground mt-1">{description}</p>}
 				</div>
-				{children && (
-					<div className="flex items-center space-x-4">
-						{children}
-					</div>
-				)}
+				{children && <div className="flex items-center space-x-4">{children}</div>}
 			</div>
 		</div>
 	)
@@ -82,13 +61,5 @@ interface LoadingWrapperProps {
 }
 
 export function LoadingWrapper({ children, isLoading, className }: LoadingWrapperProps) {
-	return (
-		<div className={cn(
-			'loading-transition',
-			isLoading && 'loading',
-			className
-		)}>
-			{children}
-		</div>
-	)
+	return <div className={cn('loading-transition', isLoading && 'loading', className)}>{children}</div>
 }

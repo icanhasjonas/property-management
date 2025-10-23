@@ -1,16 +1,8 @@
-import React, { useState, useEffect } from 'react'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/components/ui/select'
+import { AlertTriangle, ArrowDown, Clock, Upload, X, Zap } from 'lucide-react'
+import type React from 'react'
+import { useEffect, useState } from 'react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
 import {
 	Dialog,
 	DialogContent,
@@ -19,23 +11,19 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from '@/components/ui/dialog'
-import { 
-	Upload,
-	X,
-	AlertTriangle,
-	ArrowDown,
-	Clock,
-	Zap
-} from 'lucide-react'
-// import { cn } from '@/lib/utils' // Removed unused import
-import { WorkOrderPriority } from '@/types'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
 import { useProperties } from '@/lib/stores/app-store'
+// import { cn } from '@/lib/utils' // Removed unused import
+import type { WorkOrderPriority } from '@/types'
 
 const priorityConfig = {
 	LOW: { label: 'Low', color: 'bg-gray-500/10 text-gray-700 dark:text-gray-300', icon: ArrowDown },
 	NORMAL: { label: 'Normal', color: 'bg-blue-500/10 text-blue-700 dark:text-blue-300', icon: Clock },
 	URGENT: { label: 'Urgent', color: 'bg-orange-500/10 text-orange-700 dark:text-orange-300', icon: Zap },
-	CRITICAL: { label: 'Critical', color: 'bg-red-500/10 text-red-700 dark:text-red-300', icon: AlertTriangle }
+	CRITICAL: { label: 'Critical', color: 'bg-red-500/10 text-red-700 dark:text-red-300', icon: AlertTriangle },
 }
 
 interface GlobalWorkOrderDialogProps {
@@ -54,7 +42,7 @@ export function GlobalWorkOrderDialog({ isOpen, onClose, defaultPropertyId }: Gl
 		priority: 'NORMAL' as WorkOrderPriority,
 		preferredDate: '',
 		photos: [] as File[],
-		propertyId: defaultPropertyId || currentProperty?.id || ''
+		propertyId: defaultPropertyId || currentProperty?.id || '',
 	})
 
 	// Load draft on open and sync propertyId
@@ -63,7 +51,7 @@ export function GlobalWorkOrderDialog({ isOpen, onClose, defaultPropertyId }: Gl
 			// Update propertyId when dialog opens
 			setNewWorkOrder(prev => ({
 				...prev,
-				propertyId: defaultPropertyId || currentProperty?.id || prev.propertyId
+				propertyId: defaultPropertyId || currentProperty?.id || prev.propertyId,
 			}))
 
 			// Load draft if exists
@@ -71,13 +59,17 @@ export function GlobalWorkOrderDialog({ isOpen, onClose, defaultPropertyId }: Gl
 			if (savedDraft) {
 				try {
 					const draft = JSON.parse(savedDraft)
-					const shouldLoad = confirm('Found a saved draft from ' + new Date(draft.savedAt).toLocaleString() + '. Would you like to continue editing?')
+					const shouldLoad = confirm(
+						'Found a saved draft from ' +
+							new Date(draft.savedAt).toLocaleString() +
+							'. Would you like to continue editing?',
+					)
 					if (shouldLoad) {
 						setNewWorkOrder(prev => ({
 							...prev,
 							...draft,
 							photos: [], // Photos aren't saved in drafts
-							propertyId: defaultPropertyId || currentProperty?.id || draft.propertyId
+							propertyId: defaultPropertyId || currentProperty?.id || draft.propertyId,
 						}))
 					} else {
 						localStorage.removeItem('work_order_draft')
@@ -111,14 +103,14 @@ export function GlobalWorkOrderDialog({ isOpen, onClose, defaultPropertyId }: Gl
 
 		setNewWorkOrder(prev => ({
 			...prev,
-			photos: [...prev.photos, ...validFiles]
+			photos: [...prev.photos, ...validFiles],
 		}))
 	}
 
 	const removePhoto = (index: number) => {
 		setNewWorkOrder(prev => ({
 			...prev,
-			photos: prev.photos.filter((_, i) => i !== index)
+			photos: prev.photos.filter((_, i) => i !== index),
 		}))
 	}
 
@@ -127,7 +119,7 @@ export function GlobalWorkOrderDialog({ isOpen, onClose, defaultPropertyId }: Gl
 			setShowCriticalConfirm(true)
 			return
 		}
-		
+
 		submitWorkOrder()
 	}
 
@@ -136,12 +128,12 @@ export function GlobalWorkOrderDialog({ isOpen, onClose, defaultPropertyId }: Gl
 		console.log('Submitting work order:', {
 			...newWorkOrder,
 			photoCount: newWorkOrder.photos.length,
-			referenceNumber: `WO-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 1000)).padStart(3, '0')}`
+			referenceNumber: `WO-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 1000)).padStart(3, '0')}`,
 		})
-		
+
 		// Clear any existing draft
 		localStorage.removeItem('work_order_draft')
-		
+
 		// Reset form
 		setNewWorkOrder({
 			title: '',
@@ -150,9 +142,9 @@ export function GlobalWorkOrderDialog({ isOpen, onClose, defaultPropertyId }: Gl
 			priority: 'NORMAL',
 			preferredDate: '',
 			photos: [],
-			propertyId: currentProperty?.id || ''
+			propertyId: currentProperty?.id || '',
 		})
-		
+
 		setShowCriticalConfirm(false)
 		onClose()
 
@@ -164,7 +156,7 @@ export function GlobalWorkOrderDialog({ isOpen, onClose, defaultPropertyId }: Gl
 		const draft = {
 			...newWorkOrder,
 			photos: [], // Don't save photos in draft (too large for localStorage)
-			savedAt: new Date().toISOString()
+			savedAt: new Date().toISOString(),
 		}
 		localStorage.setItem('work_order_draft', JSON.stringify(draft))
 		alert('Draft saved! You can continue editing later.')
@@ -182,11 +174,9 @@ export function GlobalWorkOrderDialog({ isOpen, onClose, defaultPropertyId }: Gl
 				<DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
 					<DialogHeader>
 						<DialogTitle>Submit New Work Order</DialogTitle>
-						<DialogDescription>
-							Describe the issue and we&apos;ll assign it to our maintenance team
-						</DialogDescription>
+						<DialogDescription>Describe the issue and we&apos;ll assign it to our maintenance team</DialogDescription>
 					</DialogHeader>
-					
+
 					<div className="space-y-4">
 						<div className="grid grid-cols-2 gap-4">
 							<div className="space-y-2">
@@ -195,12 +185,15 @@ export function GlobalWorkOrderDialog({ isOpen, onClose, defaultPropertyId }: Gl
 									id="title"
 									placeholder="Brief description of the issue"
 									value={newWorkOrder.title}
-									onChange={(e) => setNewWorkOrder({ ...newWorkOrder, title: e.target.value })}
+									onChange={e => setNewWorkOrder({ ...newWorkOrder, title: e.target.value })}
 								/>
 							</div>
 							<div className="space-y-2">
 								<Label htmlFor="category">Category</Label>
-								<Select value={newWorkOrder.category} onValueChange={(value) => setNewWorkOrder({ ...newWorkOrder, category: value })}>
+								<Select
+									value={newWorkOrder.category}
+									onValueChange={value => setNewWorkOrder({ ...newWorkOrder, category: value })}
+								>
 									<SelectTrigger>
 										<SelectValue placeholder="Select category" />
 									</SelectTrigger>
@@ -223,7 +216,7 @@ export function GlobalWorkOrderDialog({ isOpen, onClose, defaultPropertyId }: Gl
 								id="description"
 								placeholder="Provide detailed information about the issue"
 								value={newWorkOrder.description}
-								onChange={(e) => setNewWorkOrder({ ...newWorkOrder, description: e.target.value })}
+								onChange={e => setNewWorkOrder({ ...newWorkOrder, description: e.target.value })}
 								rows={4}
 							/>
 						</div>
@@ -231,7 +224,10 @@ export function GlobalWorkOrderDialog({ isOpen, onClose, defaultPropertyId }: Gl
 						<div className="grid grid-cols-2 gap-4">
 							<div className="space-y-2">
 								<Label htmlFor="priority">Priority</Label>
-								<Select value={newWorkOrder.priority} onValueChange={(value: WorkOrderPriority) => setNewWorkOrder({ ...newWorkOrder, priority: value })}>
+								<Select
+									value={newWorkOrder.priority}
+									onValueChange={(value: WorkOrderPriority) => setNewWorkOrder({ ...newWorkOrder, priority: value })}
+								>
 									<SelectTrigger>
 										<SelectValue placeholder="Select priority">
 											{newWorkOrder.priority && (
@@ -271,7 +267,7 @@ export function GlobalWorkOrderDialog({ isOpen, onClose, defaultPropertyId }: Gl
 									id="preferred-date"
 									type="date"
 									value={newWorkOrder.preferredDate}
-									onChange={(e) => setNewWorkOrder({ ...newWorkOrder, preferredDate: e.target.value })}
+									onChange={e => setNewWorkOrder({ ...newWorkOrder, preferredDate: e.target.value })}
 								/>
 							</div>
 						</div>
@@ -302,9 +298,7 @@ export function GlobalWorkOrderDialog({ isOpen, onClose, defaultPropertyId }: Gl
 										</Button>
 									</div>
 									{newWorkOrder.photos.length > 0 && (
-										<span className="text-sm text-muted-foreground">
-											{newWorkOrder.photos.length}/5 photos
-										</span>
+										<span className="text-sm text-muted-foreground">{newWorkOrder.photos.length}/5 photos</span>
 									)}
 								</div>
 
@@ -355,8 +349,8 @@ export function GlobalWorkOrderDialog({ isOpen, onClose, defaultPropertyId }: Gl
 					</div>
 
 					<DialogFooter className="flex justify-between">
-						<Button 
-							variant="ghost" 
+						<Button
+							variant="ghost"
 							onClick={handleSaveDraft}
 							disabled={!newWorkOrder.title && !newWorkOrder.description}
 						>
@@ -383,16 +377,21 @@ export function GlobalWorkOrderDialog({ isOpen, onClose, defaultPropertyId }: Gl
 							<span>Critical Priority Confirmation</span>
 						</DialogTitle>
 						<DialogDescription>
-							You have selected &quot;Critical&quot; priority for this work order. This will trigger immediate notifications and require urgent response from our maintenance team.
+							You have selected &quot;Critical&quot; priority for this work order. This will trigger immediate
+							notifications and require urgent response from our maintenance team.
 						</DialogDescription>
 					</DialogHeader>
-					
+
 					<div className="space-y-4">
 						<Alert variant="destructive">
 							<AlertTriangle className="h-4 w-4" />
 							<AlertDescription>
 								<div className="space-y-2">
-									<p><strong>Critical priority is reserved for situations that pose immediate safety risks, such as:</strong></p>
+									<p>
+										<strong>
+											Critical priority is reserved for situations that pose immediate safety risks, such as:
+										</strong>
+									</p>
 									<ul className="list-disc list-inside space-y-1 text-sm">
 										<li>Electrical hazards or exposed wiring</li>
 										<li>Gas leaks or strong chemical odors</li>
@@ -403,7 +402,7 @@ export function GlobalWorkOrderDialog({ isOpen, onClose, defaultPropertyId }: Gl
 								</div>
 							</AlertDescription>
 						</Alert>
-						
+
 						<div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
 							<h4 className="font-medium text-yellow-800 mb-2">What happens next:</h4>
 							<ul className="list-disc list-inside space-y-1 text-sm text-yellow-700">
@@ -414,19 +413,12 @@ export function GlobalWorkOrderDialog({ isOpen, onClose, defaultPropertyId }: Gl
 							</ul>
 						</div>
 					</div>
-					
+
 					<DialogFooter>
-						<Button 
-							variant="outline" 
-							onClick={() => setShowCriticalConfirm(false)}
-						>
+						<Button variant="outline" onClick={() => setShowCriticalConfirm(false)}>
 							Cancel
 						</Button>
-						<Button 
-							variant="destructive"
-							onClick={submitWorkOrder}
-							className="bg-red-600 hover:bg-red-700"
-						>
+						<Button variant="destructive" onClick={submitWorkOrder} className="bg-red-600 hover:bg-red-700">
 							Confirm Critical Priority
 						</Button>
 					</DialogFooter>

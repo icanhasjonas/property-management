@@ -1,20 +1,10 @@
-
-
+import { useLocation } from '@tanstack/react-router'
+import { Building, ChevronDown } from 'lucide-react'
 import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-} from '@/components/ui/select'
-import { 
-	Building, 
-	ChevronDown
-} from 'lucide-react'
+import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select'
 import { usePropertyNavigation } from '@/lib/navigation'
 import { useProperties } from '@/lib/stores/app-store'
-import { useLocation } from '@tanstack/react-router'
 
 // Mock property data matching PRD specifications
 const mockProperties = [
@@ -28,17 +18,17 @@ const mockProperties = [
 			bathrooms: 2,
 			maxOccupancy: 6,
 			internalSqm: 180,
-			plotSizeSqm: 400
+			plotSizeSqm: 400,
 		},
 		rental: {
 			enabled: true,
-			platforms: ['Airbnb', 'Booking.com']
+			platforms: ['Airbnb', 'Booking.com'],
 		},
 		pool: {
 			size: 32,
-			tileMaterial: 'ceramic' as const
+			tileMaterial: 'ceramic' as const,
 		},
-		monthlyCost: 8881
+		monthlyCost: 8881,
 	},
 	{
 		id: 'A12',
@@ -50,12 +40,12 @@ const mockProperties = [
 			bathrooms: 1,
 			maxOccupancy: 4,
 			internalSqm: 85,
-			plotSizeSqm: 0
+			plotSizeSqm: 0,
 		},
 		rental: {
-			enabled: false
+			enabled: false,
 		},
-		monthlyCost: 4700
+		monthlyCost: 4700,
 	},
 	{
 		id: 'R5',
@@ -67,14 +57,14 @@ const mockProperties = [
 			bathrooms: 2,
 			maxOccupancy: 4,
 			internalSqm: 120,
-			plotSizeSqm: 80
+			plotSizeSqm: 80,
 		},
 		rental: {
 			enabled: true,
-			platforms: ['Airbnb']
+			platforms: ['Airbnb'],
 		},
-		monthlyCost: 6200
-	}
+		monthlyCost: 6200,
+	},
 ]
 
 export function PropertySelector() {
@@ -116,9 +106,9 @@ export function PropertySelector() {
 						</div>
 					</div>
 				</SelectTrigger>
-				
+
 				<SelectContent className="w-[280px]">
-					{mockProperties.map((property) => (
+					{mockProperties.map(property => (
 						<SelectItem key={property.id} value={property.id}>
 							<div className="flex items-center space-x-3 py-2">
 								<div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 bg-muted">
@@ -175,18 +165,20 @@ export function PropertySelectorCompact() {
 	const handlePropertyChange = (propertyId: string) => {
 		// Switch the property context first
 		switchProperty(propertyId)
-		
+
 		// Check if we're on a property-contextual page that should refresh in place
 		const contextualPages = ['/services', '/work-orders', '/invoices', '/contracts']
 		const isOnContextualPage = contextualPages.some(page => location.pathname.startsWith(page))
-		
+
 		if (isOnContextualPage) {
 			// Stay on the same page but with new property context
 			// The page components should reactively update based on currentProperty
 			// Force a re-render by triggering a small navigation update
-			window.dispatchEvent(new CustomEvent('property-context-changed', {
-				detail: { propertyId, pathname: location.pathname }
-			}))
+			window.dispatchEvent(
+				new CustomEvent('property-context-changed', {
+					detail: { propertyId, pathname: location.pathname },
+				}),
+			)
 		} else {
 			// Navigate to property dashboard for non-contextual pages
 			goToPropertyDashboard(propertyId)
@@ -212,9 +204,9 @@ export function PropertySelectorCompact() {
 					<ChevronDown className="w-3 h-3 text-muted-foreground" />
 				</div>
 			</SelectTrigger>
-			
+
 			<SelectContent>
-				{availableProperties.map((property) => (
+				{availableProperties.map(property => (
 					<SelectItem key={property.id} value={property.id}>
 						<div className="flex items-center space-x-2">
 							<Building className="w-4 h-4 text-muted-foreground" />

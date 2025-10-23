@@ -49,7 +49,7 @@ export const mockUsers = [
 		createdAt: new Date('2022-01-01'),
 		updatedAt: new Date('2024-09-07'),
 		lastLoginAt: new Date('2024-09-07'),
-	}
+	},
 ]
 
 // Mock Authentication Methods
@@ -71,7 +71,7 @@ export const mockAuthMethods = [
 		deviceName: 'MacBook Pro',
 		lastUsedAt: new Date('2024-09-05'),
 		createdAt: new Date('2024-01-20'),
-	}
+	},
 ]
 
 // Mock Properties
@@ -114,7 +114,7 @@ export const mockProperties = [
 		description: 'Beautiful 3-bedroom villa with private pool',
 		roomDescriptions: {
 			'Master Bedroom': 'Large master suite with en-suite bathroom',
-			'Kitchen': 'Fully equipped modern kitchen',
+			Kitchen: 'Fully equipped modern kitchen',
 		},
 		amenities: ['WiFi', 'Air Conditioning', 'Pool', 'Garden', 'BBQ'],
 		images: [],
@@ -137,7 +137,7 @@ export const mockProperties = [
 			yearBuilt: 2021,
 		},
 		location: {
-			geo: { lat: 7.5650, lng: 99.0310 },
+			geo: { lat: 7.565, lng: 99.031 },
 			address: 'Malee Beach Apartment A12, Ko Lanta, Thailand',
 			zone: 'Building A',
 		},
@@ -155,7 +155,7 @@ export const mockProperties = [
 		images: [],
 		createdAt: new Date('2021-05-20'),
 		updatedAt: new Date('2024-08-15'),
-	}
+	},
 ]
 
 // Mock Services
@@ -188,7 +188,7 @@ export const mockServices = [
 				description: 'Full-service property management',
 				price: 8000,
 				features: ['Weekly inspections', 'Priority maintenance', '24/7 concierge', 'Rental management'],
-			}
+			},
 		],
 		isVisible: true,
 		adminOnly: false,
@@ -215,7 +215,7 @@ export const mockServices = [
 		approvalRequired: false,
 		createdAt: new Date('2022-01-01'),
 		updatedAt: new Date('2024-01-01'),
-	}
+	},
 ]
 
 // Mock Property Services
@@ -260,7 +260,7 @@ export const mockPropertyServices = [
 		approvedAt: new Date('2023-12-15'),
 		createdAt: new Date('2024-01-01'),
 		updatedAt: new Date('2024-09-01'),
-	}
+	},
 ]
 
 // Mock Work Orders
@@ -307,7 +307,7 @@ export const mockWorkOrders = [
 		notes: 'Technician scheduled for tomorrow',
 		createdAt: new Date('2024-09-11'),
 		updatedAt: new Date('2024-09-12'),
-	}
+	},
 ]
 
 // Mock Invoices
@@ -337,7 +337,7 @@ export const mockInvoices = [
 				amount: 2000,
 				serviceId: 'service-pool',
 				metadata: {},
-			}
+			},
 		],
 		subtotal: 10000,
 		taxAmount: 700,
@@ -351,7 +351,7 @@ export const mockInvoices = [
 		notes: null,
 		createdAt: new Date('2024-09-01'),
 		updatedAt: new Date('2024-09-01'),
-	}
+	},
 ]
 
 // Mock Contracts
@@ -376,7 +376,7 @@ export const mockContracts = [
 				role: 'Management Company',
 				email: 'admin@maleebeach.com',
 				phone: '+66 81 555 0001',
-			}
+			},
 		],
 		startDate: new Date('2024-01-01'),
 		endDate: new Date('2024-12-31'),
@@ -391,12 +391,12 @@ export const mockContracts = [
 				name: 'Signed Agreement.pdf',
 				url: 'https://example.com/contracts/contract-1.pdf',
 				uploadedAt: new Date('2024-01-01'),
-			}
+			},
 		],
 		notes: null,
 		createdAt: new Date('2024-01-01'),
 		updatedAt: new Date('2024-01-01'),
-	}
+	},
 ]
 
 // Mock Warranties
@@ -426,13 +426,13 @@ export const mockWarranties = [
 				name: 'Warranty Certificate.pdf',
 				url: 'https://example.com/warranties/warranty-1.pdf',
 				uploadedAt: new Date('2023-06-01'),
-			}
+			},
 		],
 		claims: [],
 		notes: '5-year full coverage warranty',
 		createdAt: new Date('2023-06-01'),
 		updatedAt: new Date('2023-06-01'),
-	}
+	},
 ]
 
 // Mock Assets
@@ -468,7 +468,7 @@ export const mockAssets = [
 				nextServiceDue: new Date('2024-11-15'),
 				notes: 'System running optimally',
 				createdAt: new Date('2024-08-15'),
-			}
+			},
 		],
 		totalServiceCost: 2500,
 		vendorId: 'vendor-1',
@@ -486,14 +486,14 @@ export const mockAssets = [
 				type: 'manual',
 				url: 'https://example.com/manuals/daikin-vrv-iv-s.pdf',
 				uploadedAt: new Date('2023-06-15'),
-			}
+			},
 		],
 		photos: [],
 		notes: 'Regular 3-month service schedule',
 		commonIssues: [],
 		createdAt: new Date('2023-06-15'),
 		updatedAt: new Date('2024-08-15'),
-	}
+	},
 ]
 
 // Mock Vendors
@@ -521,7 +521,7 @@ export const mockVendors = [
 				issuedDate: new Date('2023-01-01'),
 				expiryDate: new Date('2028-01-01'),
 				verified: true,
-			}
+			},
 		],
 		rating: {
 			overall: 4.8,
@@ -539,7 +539,7 @@ export const mockVendors = [
 		scopeNotes: 'Specializes in Daikin and Mitsubishi systems',
 		createdAt: new Date('2023-01-01'),
 		updatedAt: new Date('2024-09-01'),
-	}
+	},
 ]
 
 // Mock Projects
@@ -560,7 +560,7 @@ export const mockProjects = [
 		notes: 'Focus on modern finishes',
 		createdAt: new Date('2024-07-15'),
 		updatedAt: new Date('2024-09-01'),
-	}
+	},
 ]
 
 // Mock Project Tasks
@@ -591,7 +591,7 @@ export const mockProjectTasks = [
 				text: 'Choose cabinet finishes',
 				completed: false,
 				order: 2,
-			}
+			},
 		],
 		alerts: [
 			{
@@ -603,13 +603,13 @@ export const mockProjectTasks = [
 				id: 'alert-2',
 				date: new Date('2024-09-18'),
 				note: 'Final approval deadline',
-			}
+			},
 		],
 		attachments: [],
 		quotationId: null,
 		createdAt: new Date('2024-08-01'),
 		updatedAt: new Date('2024-09-10'),
-	}
+	},
 ]
 
 // Mock Announcements
@@ -630,7 +630,7 @@ export const mockAnnouncements = [
 		readBy: ['user-1'],
 		createdAt: new Date('2024-09-15'),
 		updatedAt: new Date('2024-09-15'),
-	}
+	},
 ]
 
 // Mock Permissions
@@ -653,5 +653,5 @@ export const mockPermissions = [
 		grantedBy: 'admin-1',
 		grantedAt: new Date('2024-01-01'),
 		expiresAt: null,
-	}
+	},
 ]

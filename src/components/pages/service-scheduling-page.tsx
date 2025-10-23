@@ -1,14 +1,14 @@
+import { Bell, Calendar, History, LogIn, User } from 'lucide-react'
 import React from 'react'
 import { PageWrapper } from '@/components/layout/page-wrapper'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { ServiceAlerts } from '@/components/services/service-alerts'
 import { ServiceCalendar } from '@/components/services/service-calendar'
 import { ServiceHistory } from '@/components/services/service-history'
-import { ServiceAlerts } from '@/components/services/service-alerts'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { isDemoMode, loginDemoUser } from '@/lib/demo-utils'
 import { useAppStore } from '@/lib/stores/app-store'
-import { loginDemoUser, isDemoMode } from '@/lib/demo-utils'
-import { Calendar, History, Bell, User, LogIn } from 'lucide-react'
 
 export function ServiceSchedulingPage() {
 	const { currentProperty, isAuthenticated, user } = useAppStore()
@@ -34,9 +34,7 @@ export function ServiceSchedulingPage() {
 								<User className="h-6 w-6" />
 								Authentication Required
 							</CardTitle>
-							<CardDescription>
-								You need to be logged in to access service scheduling features.
-							</CardDescription>
+							<CardDescription>You need to be logged in to access service scheduling features.</CardDescription>
 						</CardHeader>
 						<CardContent className="space-y-4">
 							{isDemoMode() && (
@@ -44,10 +42,7 @@ export function ServiceSchedulingPage() {
 									<p className="text-sm text-muted-foreground">
 										For demo purposes, you can login with demo credentials:
 									</p>
-									<Button 
-										onClick={handleDemoLogin}
-										className="w-full"
-									>
+									<Button onClick={handleDemoLogin} className="w-full">
 										<LogIn className="h-4 w-4 mr-2" />
 										Demo Login (John Smith)
 									</Button>
@@ -75,9 +70,7 @@ export function ServiceSchedulingPage() {
 								<Calendar className="h-6 w-6" />
 								No Property Selected
 							</CardTitle>
-							<CardDescription>
-								Please select a property to view service scheduling.
-							</CardDescription>
+							<CardDescription>Please select a property to view service scheduling.</CardDescription>
 						</CardHeader>
 						<CardContent>
 							<p className="text-sm text-muted-foreground">
@@ -117,24 +110,15 @@ export function ServiceSchedulingPage() {
 					</TabsList>
 
 					<TabsContent value="calendar" className="space-y-6">
-						<ServiceCalendar 
-							propertyId={currentProperty.id} 
-							className="w-full"
-						/>
+						<ServiceCalendar propertyId={currentProperty.id} className="w-full" />
 					</TabsContent>
 
 					<TabsContent value="history" className="space-y-6">
-						<ServiceHistory 
-							propertyId={currentProperty.id} 
-							className="w-full"
-						/>
+						<ServiceHistory propertyId={currentProperty.id} className="w-full" />
 					</TabsContent>
 
 					<TabsContent value="alerts" className="space-y-6">
-						<ServiceAlerts 
-							propertyId={currentProperty.id} 
-							className="w-full"
-						/>
+						<ServiceAlerts propertyId={currentProperty.id} className="w-full" />
 					</TabsContent>
 				</Tabs>
 			</div>

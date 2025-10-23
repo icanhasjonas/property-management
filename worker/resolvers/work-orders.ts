@@ -4,7 +4,7 @@
  */
 
 import type { GraphQLContext } from '../types'
-import { mockWorkOrders, mockUsers, mockProperties } from './mock-data'
+import { mockProperties, mockUsers, mockWorkOrders } from './mock-data'
 
 export const workOrderQueries = {
 	// workorder-query-by-id
@@ -148,16 +148,16 @@ export const workOrderMutations = {
 
 // Field resolvers for WorkOrder type
 export const workOrderFieldResolvers = {
-	submittedBy: (workOrder) => {
+	submittedBy: workOrder => {
 		return mockUsers.find(u => u.id === workOrder.submittedById)
 	},
 
-	assignedTo: (workOrder) => {
+	assignedTo: workOrder => {
 		if (!workOrder.assignedToId) return null
 		return mockUsers.find(u => u.id === workOrder.assignedToId) || null
 	},
 
-	property: (workOrder) => {
+	property: workOrder => {
 		return mockProperties.find(p => p.id === workOrder.propertyId)
 	},
 }

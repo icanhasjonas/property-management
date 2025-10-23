@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
 import { useRouterState } from '@tanstack/react-router'
+import { useEffect, useState } from 'react'
 
 /**
  * Hook for managing page transition states and animations
@@ -29,7 +29,7 @@ export function usePageTransition() {
 	return {
 		isTransitioning,
 		currentPath: pathname,
-		previousPath
+		previousPath,
 	}
 }
 
@@ -51,7 +51,7 @@ export function useNavigationLoading() {
 	return {
 		isLoading,
 		startLoading,
-		stopLoading
+		stopLoading,
 	}
 }
 
@@ -70,7 +70,7 @@ export function useBreadcrumbs() {
 		breadcrumbs.push({
 			label: 'Dashboard',
 			href: '/dashboard',
-			isActive: pathname === '/dashboard'
+			isActive: pathname === '/dashboard',
 		})
 
 		// Generate breadcrumbs from path segments
@@ -87,7 +87,7 @@ export function useBreadcrumbs() {
 			breadcrumbs.push({
 				label,
 				href: currentPath,
-				isActive: isLast
+				isActive: isLast,
 			})
 		})
 
@@ -96,7 +96,7 @@ export function useBreadcrumbs() {
 
 	return {
 		breadcrumbs: generateBreadcrumbs(),
-		currentPath: pathname
+		currentPath: pathname,
 	}
 }
 

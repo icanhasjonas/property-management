@@ -1,25 +1,25 @@
-import { useState, useEffect } from 'react'
-import { useParams, useNavigate } from '@tanstack/react-router'
-import { ProjectQuotation, Project, ProjectTask } from '@/types'
-import { mockQuotations, mockProjects } from '@/lib/api/mock-data'
-import { PageWrapper } from '@/components/layout/page-wrapper'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { useNavigate, useParams } from '@tanstack/react-router'
 import {
+	ArrowLeft,
 	Building2,
 	Calendar,
 	DollarSign,
-	Users,
 	FileText,
+	LayoutGrid,
+	Mail,
 	MessageSquare,
 	Pencil,
-	ArrowLeft,
-	Mail,
 	Phone,
-	LayoutGrid,
+	Users,
 } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { PageWrapper } from '@/components/layout/page-wrapper'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { mockProjects, mockQuotations } from '@/lib/api/mock-data'
 import { cn } from '@/lib/utils'
+import type { Project, ProjectQuotation, ProjectTask } from '@/types'
 
 const statusConfig = {
 	draft: { label: 'Draft', color: 'bg-gray-100 text-gray-800' },
@@ -45,18 +45,18 @@ export default function QuotationDetailsPage() {
 			setIsLoading(true)
 			// Simulate API call
 			setTimeout(() => {
-				const foundQuotation = mockQuotations.find((q) => q.id === quotationId)
+				const foundQuotation = mockQuotations.find(q => q.id === quotationId)
 				setQuotation(foundQuotation || null)
 
 				// Find associated project
 				if (foundQuotation) {
-					const project = mockProjects.find((p) => p.id === foundQuotation.projectId)
+					const project = mockProjects.find(p => p.id === foundQuotation.projectId)
 					setAssociatedProject(project || null)
 
 					// Find tasks that link to this quotation
 					if (project) {
-						const tasks = project.tasks.filter((task) =>
-							task.quotationIds && task.quotationIds.includes(foundQuotation.id)
+						const tasks = project.tasks.filter(
+							task => task.quotationIds && task.quotationIds.includes(foundQuotation.id),
 						)
 						setAssociatedTasks(tasks)
 					}
@@ -65,7 +65,7 @@ export default function QuotationDetailsPage() {
 				setIsLoading(false)
 			}, 200)
 		},
-		[quotationId]
+		[quotationId],
 	)
 
 	if (isLoading) {
@@ -107,9 +107,7 @@ export default function QuotationDetailsPage() {
 							</Button>
 						</div>
 						<h1 className="text-3xl font-bold tracking-tight">{quotation.title}</h1>
-						{quotation.description && (
-							<p className="text-muted-foreground mt-2">{quotation.description}</p>
-						)}
+						{quotation.description && <p className="text-muted-foreground mt-2">{quotation.description}</p>}
 					</div>
 					<Button variant="outline" size="icon">
 						<Pencil className="h-4 w-4" />
@@ -178,7 +176,13 @@ interface QuotationDetailsTabProps {
 	onNavigate: (path: string) => void
 }
 
-function QuotationDetailsTab({ quotation, currencySymbol, associatedProject, associatedTasks, onNavigate }: QuotationDetailsTabProps) {
+function QuotationDetailsTab({
+	quotation,
+	currencySymbol,
+	associatedProject,
+	associatedTasks,
+	onNavigate,
+}: QuotationDetailsTabProps) {
 	return (
 		<div className="space-y-6">
 			{/* Associated Project and Tasks */}
@@ -207,18 +211,17 @@ function QuotationDetailsTab({ quotation, currencySymbol, associatedProject, ass
 						{/* Tasks */}
 						{associatedTasks.length > 0 && (
 							<div className="ml-4 space-y-2">
-								{associatedTasks.map((task) => (
-									<div
-										key={task.id}
-										className="p-2 border rounded-lg bg-muted/30"
-									>
+								{associatedTasks.map(task => (
+									<div key={task.id} className="p-2 border rounded-lg bg-muted/30">
 										<div className="flex items-center gap-2">
 											<FileText className="h-3.5 w-3.5 text-muted-foreground" />
 											<div className="flex-1">
 												<div className="text-sm font-medium">{task.title}</div>
 												<div className="text-xs text-muted-foreground">Task</div>
 											</div>
-											<Badge variant="outline" className="text-xs">{task.status}</Badge>
+											<Badge variant="outline" className="text-xs">
+												{task.status}
+											</Badge>
 										</div>
 									</div>
 								))}
@@ -249,9 +252,7 @@ function QuotationDetailsTab({ quotation, currencySymbol, associatedProject, ass
 								{quotation.contactInfo.phone}
 							</div>
 						)}
-						{quotation.contactInfo.company && (
-							<div className="text-xs">{quotation.contactInfo.company}</div>
-						)}
+						{quotation.contactInfo.company && <div className="text-xs">{quotation.contactInfo.company}</div>}
 					</div>
 				</div>
 			</div>
@@ -264,9 +265,7 @@ function QuotationDetailsTab({ quotation, currencySymbol, associatedProject, ass
 							<Calendar className="h-4 w-4" />
 							<span>Submitted</span>
 						</div>
-						<p className="text-base font-medium">
-							{new Date(quotation.submittedAt).toLocaleDateString()}
-						</p>
+						<p className="text-base font-medium">{new Date(quotation.submittedAt).toLocaleDateString()}</p>
 					</div>
 				)}
 				{quotation.validUntil && (
@@ -275,10 +274,7 @@ function QuotationDetailsTab({ quotation, currencySymbol, associatedProject, ass
 							<Calendar className="h-4 w-4" />
 							<span>Valid Until</span>
 						</div>
-						<p className={cn(
-							"text-base font-medium",
-							new Date(quotation.validUntil) < new Date() && "text-red-600"
-						)}>
+						<p className={cn('text-base font-medium', new Date(quotation.validUntil) < new Date() && 'text-red-600')}>
 							{new Date(quotation.validUntil).toLocaleDateString()}
 						</p>
 					</div>
@@ -300,9 +296,7 @@ function QuotationDetailsTab({ quotation, currencySymbol, associatedProject, ass
 							<Calendar className="h-4 w-4" />
 							<span>Rejected</span>
 						</div>
-						<p className="text-base font-medium text-red-600">
-							{new Date(quotation.rejectedAt).toLocaleDateString()}
-						</p>
+						<p className="text-base font-medium text-red-600">{new Date(quotation.rejectedAt).toLocaleDateString()}</p>
 					</div>
 				)}
 			</div>
@@ -324,45 +318,54 @@ function QuotationDetailsTab({ quotation, currencySymbol, associatedProject, ass
 							</tr>
 						</thead>
 						<tbody>
-							{quotation.lineItems.map((item) => (
+							{quotation.lineItems.map(item => (
 								<tr key={item.id} className="border-t">
 									<td className="px-4 py-3">
 										<div>
 											<div className="font-medium">{item.description}</div>
-											{item.notes && (
-												<div className="text-xs text-muted-foreground mt-1">{item.notes}</div>
-											)}
+											{item.notes && <div className="text-xs text-muted-foreground mt-1">{item.notes}</div>}
 										</div>
 									</td>
 									<td className="px-4 py-3 text-right">{item.quantity}</td>
 									<td className="px-4 py-3 text-right">
-										{currencySymbol}{item.unitPrice.toLocaleString()}
+										{currencySymbol}
+										{item.unitPrice.toLocaleString()}
 									</td>
 									<td className="px-4 py-3 text-right font-medium">
-										{currencySymbol}{item.amount.toLocaleString()}
+										{currencySymbol}
+										{item.amount.toLocaleString()}
 									</td>
 								</tr>
 							))}
 						</tbody>
 						<tfoot className="bg-muted/50 border-t-2">
 							<tr>
-								<td colSpan={3} className="px-4 py-3 text-right font-medium">Subtotal</td>
+								<td colSpan={3} className="px-4 py-3 text-right font-medium">
+									Subtotal
+								</td>
 								<td className="px-4 py-3 text-right font-medium">
-									{currencySymbol}{quotation.subtotal.toLocaleString()}
+									{currencySymbol}
+									{quotation.subtotal.toLocaleString()}
 								</td>
 							</tr>
 							{quotation.taxAmount && quotation.taxAmount > 0 && (
 								<tr>
-									<td colSpan={3} className="px-4 py-3 text-right">Tax</td>
+									<td colSpan={3} className="px-4 py-3 text-right">
+										Tax
+									</td>
 									<td className="px-4 py-3 text-right">
-										{currencySymbol}{quotation.taxAmount.toLocaleString()}
+										{currencySymbol}
+										{quotation.taxAmount.toLocaleString()}
 									</td>
 								</tr>
 							)}
 							<tr className="text-lg">
-								<td colSpan={3} className="px-4 py-3 text-right font-bold">Total</td>
+								<td colSpan={3} className="px-4 py-3 text-right font-bold">
+									Total
+								</td>
 								<td className="px-4 py-3 text-right font-bold">
-									{currencySymbol}{quotation.totalAmount.toLocaleString()}
+									{currencySymbol}
+									{quotation.totalAmount.toLocaleString()}
 								</td>
 							</tr>
 						</tfoot>
@@ -389,7 +392,7 @@ function QuotationHistoryTab({ quotation }: QuotationHistoryTabProps) {
 
 	return (
 		<div className="space-y-4">
-			{quotation.historyEntries.map((entry) => (
+			{quotation.historyEntries.map(entry => (
 				<div key={entry.id} className="p-4 border rounded-lg">
 					<div className="flex items-start justify-between gap-4">
 						<div className="flex-1">
@@ -408,17 +411,13 @@ function QuotationHistoryTab({ quotation }: QuotationHistoryTabProps) {
 								)}
 								{entry.type === 'comment' && entry.message}
 								{entry.type === 'message' && entry.message}
-								{entry.type === 'file_added' && (
-									<span>Added file: {entry.message}</span>
-								)}
+								{entry.type === 'file_added' && <span>Added file: {entry.message}</span>}
 							</div>
 							{entry.message && entry.type !== 'comment' && entry.type !== 'message' && (
 								<div className="text-sm mt-2">{entry.message}</div>
 							)}
 						</div>
-						<div className="text-xs text-muted-foreground">
-							{new Date(entry.timestamp).toLocaleString()}
-						</div>
+						<div className="text-xs text-muted-foreground">{new Date(entry.timestamp).toLocaleString()}</div>
 					</div>
 				</div>
 			))}
@@ -433,12 +432,10 @@ interface QuotationParticipantsTabProps {
 function QuotationParticipantsTab({ quotation }: QuotationParticipantsTabProps) {
 	return (
 		<div className="space-y-2">
-			{quotation.participants.map((participant) => (
+			{quotation.participants.map(participant => (
 				<div key={participant.id} className="flex items-center justify-between p-3 border rounded-lg">
 					<div className="space-y-1">
-						<p className="font-medium">
-							{participant.externalName || participant.userId || 'Unknown'}
-						</p>
+						<p className="font-medium">{participant.externalName || participant.userId || 'Unknown'}</p>
 						<p className="text-sm text-muted-foreground">{participant.role}</p>
 						{participant.contactInfo && (
 							<div className="text-xs text-muted-foreground flex flex-col gap-1">

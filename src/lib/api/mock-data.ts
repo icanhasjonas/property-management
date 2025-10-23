@@ -1,20 +1,20 @@
 import {
-	Property,
-	User,
-	Service,
-	WorkOrder,
-	Invoice,
-	Contract,
-	PropertyService,
-	PropertyType,
-	Announcement,
-	UserAuthentication,
-	Project,
-	ProjectTask,
+	type Announcement,
+	type Contract,
+	type Invoice,
+	type Project,
 	ProjectParticipant,
-	ProjectQuotation,
+	type ProjectQuotation,
+	ProjectTask,
+	type Property,
+	type PropertyService,
+	type PropertyType,
+	QuotationHistoryEntry,
 	QuotationLineItem,
-	QuotationHistoryEntry
+	type Service,
+	type User,
+	type UserAuthentication,
+	type WorkOrder,
 } from '@/types'
 
 // Mock Users
@@ -33,7 +33,7 @@ export const mockUsers: User[] = [
 		status: 'active',
 	},
 	{
-		id: 'user-2', 
+		id: 'user-2',
 		email: 'sarah.johnson@example.com',
 		name: 'Sarah Johnson',
 		phone: '+66 81 987 6543',
@@ -53,7 +53,7 @@ export const mockUsers: User[] = [
 		updatedAt: new Date('2024-09-07'),
 		lastLoginAt: new Date('2024-09-07'),
 		status: 'active',
-	}
+	},
 ]
 
 // Mock Authentication Methods
@@ -75,7 +75,7 @@ export const mockAuthMethods: UserAuthentication[] = [
 		deviceName: 'MacBook Pro',
 		lastUsedAt: new Date('2024-09-05'),
 		createdAt: new Date('2024-01-20'),
-	}
+	},
 ]
 
 // Mock Properties
@@ -115,12 +115,12 @@ export const mockProperties: Property[] = [
 		},
 		description: 'Beautiful 3-bedroom villa with private pool and garden. Perfect for families.',
 		roomDescriptions: {
-			'master_bedroom': 'Spacious master bedroom with king bed and en-suite bathroom',
-			'bedroom_2': 'Double bedroom with garden view',
-			'bedroom_3': 'Twin bedroom, perfect for children',
-			'living_room': 'Open-plan living area with modern furnishings',
-			'kitchen': 'Fully equipped modern kitchen with island',
-			'garden': 'Private tropical garden with outdoor dining area',
+			master_bedroom: 'Spacious master bedroom with king bed and en-suite bathroom',
+			bedroom_2: 'Double bedroom with garden view',
+			bedroom_3: 'Twin bedroom, perfect for children',
+			living_room: 'Open-plan living area with modern furnishings',
+			kitchen: 'Fully equipped modern kitchen with island',
+			garden: 'Private tropical garden with outdoor dining area',
 		},
 		amenities: ['Pool', 'Garden', 'WiFi', 'Air Conditioning', 'Kitchen', 'Parking', 'Security'],
 		createdAt: new Date('2023-01-15'),
@@ -148,9 +148,9 @@ export const mockProperties: Property[] = [
 		},
 		description: 'Cozy 2-bedroom apartment with sea view and shared pool access.',
 		roomDescriptions: {
-			'master_bedroom': 'Bedroom with double bed and sea view',
-			'bedroom_2': 'Single bedroom with garden view',
-			'living_room': 'Compact living area with kitchenette',
+			master_bedroom: 'Bedroom with double bed and sea view',
+			bedroom_2: 'Single bedroom with garden view',
+			living_room: 'Compact living area with kitchenette',
 		},
 		amenities: ['Shared Pool', 'WiFi', 'Air Conditioning', 'Sea View', 'Security'],
 		createdAt: new Date('2023-02-01'),
@@ -189,15 +189,15 @@ export const mockProperties: Property[] = [
 		},
 		description: 'Modern row house with private plunge pool and rooftop terrace.',
 		roomDescriptions: {
-			'master_bedroom': 'Master bedroom with ensuite on second floor',
-			'bedroom_2': 'Guest bedroom on ground floor',
-			'living_room': 'Open living space with high ceilings',
-			'rooftop': 'Private rooftop terrace with sunset view',
+			master_bedroom: 'Master bedroom with ensuite on second floor',
+			bedroom_2: 'Guest bedroom on ground floor',
+			living_room: 'Open living space with high ceilings',
+			rooftop: 'Private rooftop terrace with sunset view',
 		},
 		amenities: ['Private Pool', 'Rooftop Terrace', 'WiFi', 'Air Conditioning', 'Kitchen', 'Parking'],
 		createdAt: new Date('2023-03-01'),
 		updatedAt: new Date('2024-06-20'),
-	}
+	},
 ]
 
 // Mock Services
@@ -352,7 +352,8 @@ export const mockWorkOrders: WorkOrder[] = [
 		referenceNumber: 'WO-2024-0156',
 		propertyId: 'E9',
 		title: 'Pool pump making noise',
-		description: 'The pool pump has been making loud grinding noises for the past few days. It seems to be working but the noise is concerning.',
+		description:
+			'The pool pump has been making loud grinding noises for the past few days. It seems to be working but the noise is concerning.',
 		category: 'pool',
 		priority: 'NORMAL',
 		status: 'in_progress',
@@ -380,7 +381,12 @@ export const mockWorkOrders: WorkOrder[] = [
 		priority: 'URGENT',
 		status: 'submitted',
 		statusHistory: [
-			{ status: 'submitted', changedBy: 'user-1', changedAt: new Date('2024-09-06'), notes: 'Urgent - guests arriving tomorrow' },
+			{
+				status: 'submitted',
+				changedBy: 'user-1',
+				changedAt: new Date('2024-09-06'),
+				notes: 'Urgent - guests arriving tomorrow',
+			},
 		],
 		submittedBy: 'user-1',
 		preferredDate: new Date('2024-09-07'),
@@ -481,7 +487,7 @@ export const mockContracts: Contract[] = [
 		status: 'expired',
 		value: 120000,
 	},
-	// ACTIVE CONTRACT  
+	// ACTIVE CONTRACT
 	{
 		id: 'contract-2',
 		propertyId: 'E9',
@@ -591,7 +597,7 @@ export const mockContracts: Contract[] = [
 		updatedAt: new Date('2024-12-10'),
 		status: 'active',
 		value: 18000,
-	}
+	},
 ]
 
 // Mock Warranties
@@ -613,7 +619,8 @@ export const mockWarranties: Warranty[] = [
 		warrantyProvider: 'Daikin Thailand',
 		warrantyType: 'manufacturer',
 		coverageType: 'full',
-		coverageDescription: 'Full parts and labor coverage for 3 years including compressor, refrigerant leaks, and installation defects',
+		coverageDescription:
+			'Full parts and labor coverage for 3 years including compressor, refrigerant leaks, and installation defects',
 		startDate: new Date('2024-03-15'),
 		endDate: new Date('2027-03-15'),
 		warrantyPeriodMonths: 36,
@@ -626,7 +633,7 @@ export const mockWarranties: Warranty[] = [
 				name: 'Daikin Warranty Certificate.pdf',
 				url: '/documents/warranties/daikin-ac-warranty.pdf',
 				uploadedAt: new Date('2024-03-15'),
-				uploadedBy: 'user-1'
+				uploadedBy: 'user-1',
 			},
 			{
 				id: 'doc-w1-2',
@@ -634,7 +641,7 @@ export const mockWarranties: Warranty[] = [
 				name: 'Cool Air Invoice.pdf',
 				url: '/documents/warranties/cool-air-invoice.pdf',
 				uploadedAt: new Date('2024-03-15'),
-				uploadedBy: 'user-1'
+				uploadedBy: 'user-1',
 			},
 			{
 				id: 'doc-w1-3',
@@ -642,22 +649,24 @@ export const mockWarranties: Warranty[] = [
 				name: 'Daikin User Manual.pdf',
 				url: '/documents/warranties/daikin-manual.pdf',
 				uploadedAt: new Date('2024-03-15'),
-				uploadedBy: 'user-1'
-			}
+				uploadedBy: 'user-1',
+			},
 		],
-		terms: 'Warranty covers manufacturing defects, parts replacement, and labor. Regular maintenance required every 6 months to maintain warranty validity.',
-		exclusions: 'Does not cover damage from power surges, improper installation by non-authorized technicians, or lack of maintenance.',
+		terms:
+			'Warranty covers manufacturing defects, parts replacement, and labor. Regular maintenance required every 6 months to maintain warranty validity.',
+		exclusions:
+			'Does not cover damage from power surges, improper installation by non-authorized technicians, or lack of maintenance.',
 		transferable: true,
 		providerContact: {
 			name: 'Daikin Thailand Service Center',
 			phone: '+66-2-123-4567',
 			email: 'service@daikin.co.th',
-			website: 'https://www.daikin.co.th'
+			website: 'https://www.daikin.co.th',
 		},
 		notes: 'Requires service every 6 months. Next service due: September 2025',
 		createdAt: new Date('2024-03-15'),
 		updatedAt: new Date('2024-03-15'),
-		createdBy: 'user-1'
+		createdBy: 'user-1',
 	},
 	{
 		id: 'warranty-2',
@@ -696,10 +705,10 @@ export const mockWarranties: Warranty[] = [
 						name: 'Warranty Claim Form.pdf',
 						url: '/documents/warranties/pentair-claim-2024-06.pdf',
 						uploadedAt: new Date('2024-06-15'),
-						uploadedBy: 'user-1'
-					}
-				]
-			}
+						uploadedBy: 'user-1',
+					},
+				],
+			},
 		],
 		alertBeforeExpiry: [90, 60, 30],
 		documents: [
@@ -709,7 +718,7 @@ export const mockWarranties: Warranty[] = [
 				name: 'Pentair Warranty.pdf',
 				url: '/documents/warranties/pentair-warranty.pdf',
 				uploadedAt: new Date('2023-08-20'),
-				uploadedBy: 'user-1'
+				uploadedBy: 'user-1',
 			},
 			{
 				id: 'doc-w2-2',
@@ -717,22 +726,23 @@ export const mockWarranties: Warranty[] = [
 				name: 'Lanta Pool Supply Invoice.pdf',
 				url: '/documents/warranties/lps-invoice.pdf',
 				uploadedAt: new Date('2023-08-20'),
-				uploadedBy: 'user-1'
-			}
+				uploadedBy: 'user-1',
+			},
 		],
-		terms: 'Limited warranty covers defects in materials and workmanship. Motor has 3-year coverage, electronics have 1-year coverage.',
+		terms:
+			'Limited warranty covers defects in materials and workmanship. Motor has 3-year coverage, electronics have 1-year coverage.',
 		exclusions: 'Does not cover damage from improper installation, chemical damage, freezing, or lack of maintenance.',
 		transferable: false,
 		providerContact: {
 			name: 'Pentair Pool Thailand',
 			phone: '+66-76-123-456',
 			email: 'support@pentair.co.th',
-			website: 'https://www.pentair.com'
+			website: 'https://www.pentair.com',
 		},
 		notes: 'Had successful warranty claim in June 2024. Keep up regular maintenance schedule.',
 		createdAt: new Date('2023-08-20'),
 		updatedAt: new Date('2024-06-20'),
-		createdBy: 'user-1'
+		createdBy: 'user-1',
 	},
 	{
 		id: 'warranty-3',
@@ -764,7 +774,7 @@ export const mockWarranties: Warranty[] = [
 				name: 'Samsung Warranty.pdf',
 				url: '/documents/warranties/samsung-warranty.pdf',
 				uploadedAt: new Date('2021-05-10'),
-				uploadedBy: 'user-2'
+				uploadedBy: 'user-2',
 			},
 			{
 				id: 'doc-w3-2',
@@ -772,8 +782,8 @@ export const mockWarranties: Warranty[] = [
 				name: 'HomePro Receipt.pdf',
 				url: '/documents/warranties/homepro-receipt.pdf',
 				uploadedAt: new Date('2021-05-10'),
-				uploadedBy: 'user-2'
-			}
+				uploadedBy: 'user-2',
+			},
 		],
 		terms: 'Full warranty coverage for 3 years from purchase date. Covers all parts, labor, and service calls.',
 		exclusions: 'Does not cover cosmetic damage, door seals, or damage from power surges.',
@@ -782,12 +792,12 @@ export const mockWarranties: Warranty[] = [
 			name: 'Samsung Service Center Thailand',
 			phone: '+66-2-689-3232',
 			email: 'service@samsung.co.th',
-			website: 'https://www.samsung.com/th'
+			website: 'https://www.samsung.com/th',
 		},
 		notes: 'Warranty expired. Consider purchasing extended warranty or appliance insurance.',
 		createdAt: new Date('2021-05-10'),
 		updatedAt: new Date('2024-05-10'),
-		createdBy: 'user-2'
+		createdBy: 'user-2',
 	},
 	{
 		id: 'warranty-4',
@@ -805,7 +815,8 @@ export const mockWarranties: Warranty[] = [
 		warrantyProvider: 'HomeCare Extended Warranty',
 		warrantyType: 'extended',
 		coverageType: 'full',
-		coverageDescription: 'Extended warranty covering manufacturer warranty expiration. Full parts and labor coverage for 5 additional years.',
+		coverageDescription:
+			'Extended warranty covering manufacturer warranty expiration. Full parts and labor coverage for 5 additional years.',
 		startDate: new Date('2024-11-05'),
 		endDate: new Date('2030-11-05'),
 		warrantyPeriodMonths: 96,
@@ -818,7 +829,7 @@ export const mockWarranties: Warranty[] = [
 				name: 'HomeCare Extended Warranty.pdf',
 				url: '/documents/warranties/homecare-extended.pdf',
 				uploadedAt: new Date('2024-11-05'),
-				uploadedBy: 'user-1'
+				uploadedBy: 'user-1',
 			},
 			{
 				id: 'doc-w4-2',
@@ -826,22 +837,24 @@ export const mockWarranties: Warranty[] = [
 				name: 'Rheem Original Warranty.pdf',
 				url: '/documents/warranties/rheem-warranty.pdf',
 				uploadedAt: new Date('2022-11-05'),
-				uploadedBy: 'user-1'
-			}
+				uploadedBy: 'user-1',
+			},
 		],
-		terms: 'Extended warranty activates after manufacturer warranty expires. Covers all mechanical and electrical failures.',
+		terms:
+			'Extended warranty activates after manufacturer warranty expires. Covers all mechanical and electrical failures.',
 		exclusions: 'Does not cover cosmetic damage, regular maintenance, or damage from improper installation.',
 		transferable: true,
 		providerContact: {
 			name: 'HomeCare Thailand',
 			phone: '+66-2-555-1234',
 			email: 'claims@homecare.co.th',
-			website: 'https://www.homecare.co.th'
+			website: 'https://www.homecare.co.th',
 		},
-		notes: 'Extended warranty purchased to cover the unit after manufacturer warranty expired. Good value for long-term protection.',
+		notes:
+			'Extended warranty purchased to cover the unit after manufacturer warranty expired. Good value for long-term protection.',
 		createdAt: new Date('2022-11-05'),
 		updatedAt: new Date('2024-11-05'),
-		createdBy: 'user-1'
+		createdBy: 'user-1',
 	},
 	{
 		id: 'warranty-5',
@@ -871,7 +884,7 @@ export const mockWarranties: Warranty[] = [
 				name: 'Hayward Commercial Warranty.pdf',
 				url: '/documents/warranties/hayward-commercial-warranty.pdf',
 				uploadedAt: new Date('2024-02-01'),
-				uploadedBy: 'admin-1'
+				uploadedBy: 'admin-1',
 			},
 			{
 				id: 'doc-w5-2',
@@ -879,7 +892,7 @@ export const mockWarranties: Warranty[] = [
 				name: 'Professional Pool Systems Invoice.pdf',
 				url: '/documents/warranties/pps-invoice.pdf',
 				uploadedAt: new Date('2024-02-01'),
-				uploadedBy: 'admin-1'
+				uploadedBy: 'admin-1',
 			},
 			{
 				id: 'doc-w5-3',
@@ -887,23 +900,25 @@ export const mockWarranties: Warranty[] = [
 				name: 'Hayward Installation and Maintenance Manual.pdf',
 				url: '/documents/warranties/hayward-manual.pdf',
 				uploadedAt: new Date('2024-02-01'),
-				uploadedBy: 'admin-1'
-			}
+				uploadedBy: 'admin-1',
+			},
 		],
-		terms: 'Commercial warranty with priority service. Covers all parts, labor, and emergency callouts 24/7. Requires quarterly professional maintenance.',
+		terms:
+			'Commercial warranty with priority service. Covers all parts, labor, and emergency callouts 24/7. Requires quarterly professional maintenance.',
 		exclusions: 'Does not cover damage from chemical imbalance, foreign objects, or deferred maintenance.',
 		transferable: false,
 		providerContact: {
 			name: 'Hayward Commercial Thailand',
 			phone: '+66-76-456-789',
 			email: 'commercial@hayward.co.th',
-			website: 'https://www.hayward.com'
+			website: 'https://www.hayward.com',
 		},
-		notes: 'Community equipment - critical for pool operations. Quarterly maintenance contract included with warranty. Next service: May 2025',
+		notes:
+			'Community equipment - critical for pool operations. Quarterly maintenance contract included with warranty. Next service: May 2025',
 		createdAt: new Date('2024-02-01'),
 		updatedAt: new Date('2024-02-01'),
-		createdBy: 'admin-1'
-	}
+		createdBy: 'admin-1',
+	},
 ]
 
 // Mock Assets
@@ -937,8 +952,8 @@ export const mockAssets: Asset[] = [
 			invoiceNumber: 'CAT-2024-0315',
 			warrantyContact: {
 				phone: '+66-76-234-568',
-				email: 'warranty@coolairthailand.com'
-			}
+				email: 'warranty@coolairthailand.com',
+			},
 		},
 		costTracking: {
 			initialPurchase: 32000,
@@ -948,7 +963,7 @@ export const mockAssets: Asset[] = [
 			annualMaintenanceCost: 0, // Covered by service agreement
 			estimatedAnnualOperatingCost: 3600, // Estimated electricity ~฿300/month
 			totalCostOfOwnership: 64000, // Purchase + Installation
-			lastUpdated: new Date('2024-09-15')
+			lastUpdated: new Date('2024-09-15'),
 		},
 		operationalStatus: 'operational',
 		condition: 'excellent',
@@ -975,8 +990,8 @@ export const mockAssets: Asset[] = [
 				warrantyWork: false,
 				notes: 'Unit performing excellently. No issues detected.',
 				performedBy: 'user-1',
-				createdAt: new Date('2024-09-15')
-			}
+				createdAt: new Date('2024-09-15'),
+			},
 		],
 		expectedLifespanYears: 12,
 		expectedReplacementDate: new Date('2036-03-15'),
@@ -987,7 +1002,7 @@ export const mockAssets: Asset[] = [
 				name: 'Daikin User Manual.pdf',
 				url: '/documents/assets/daikin-manual.pdf',
 				uploadedAt: new Date('2024-03-15'),
-				uploadedBy: 'user-1'
+				uploadedBy: 'user-1',
 			},
 			{
 				id: 'doc-a1-2',
@@ -995,8 +1010,8 @@ export const mockAssets: Asset[] = [
 				name: 'Installation Invoice.pdf',
 				url: '/documents/assets/daikin-install-invoice.pdf',
 				uploadedAt: new Date('2024-03-15'),
-				uploadedBy: 'user-1'
-			}
+				uploadedBy: 'user-1',
+			},
 		],
 		photos: [
 			{
@@ -1005,22 +1020,22 @@ export const mockAssets: Asset[] = [
 				name: 'AC Unit Installed.jpg',
 				url: '/documents/assets/photos/ac-installed.jpg',
 				uploadedAt: new Date('2024-03-15'),
-				uploadedBy: 'user-1'
-			}
+				uploadedBy: 'user-1',
+			},
 		],
 		specifications: {
 			'Cooling Capacity': '12,000 BTU',
 			'Power Consumption': '1.2 kW',
 			'Energy Rating': '5 Star',
 			'Refrigerant Type': 'R32',
-			'Noise Level': '22 dB'
+			'Noise Level': '22 dB',
 		},
 		manufacturerLinks: {
 			website: 'https://www.daikin.co.th',
 			supportPage: 'https://www.daikin.co.th/support',
 			manualUrl: 'https://www.daikin.co.th/manuals/FTXS35LVMA',
 			warrantyUrl: 'https://www.daikin.co.th/warranty',
-			partsUrl: 'https://www.daikin.co.th/parts'
+			partsUrl: 'https://www.daikin.co.th/parts',
 		},
 		productDatasheetUrl: 'https://www.daikin.co.th/datasheets/FTXS35LVMA.pdf',
 		commonIssues: [
@@ -1035,7 +1050,7 @@ export const mockAssets: Asset[] = [
 					'Check refrigerant levels and top up if needed',
 					'Clean condenser coils',
 					'Recalibrate thermostat',
-					'Check for refrigerant leaks'
+					'Check for refrigerant leaks',
 				],
 				severity: 'medium',
 				frequency: 'occasional',
@@ -1044,40 +1059,41 @@ export const mockAssets: Asset[] = [
 				preventiveMeasures: [
 					'Clean filters monthly',
 					'Schedule bi-annual maintenance',
-					'Keep outdoor unit clear of debris'
+					'Keep outdoor unit clear of debris',
 				],
 				addedBy: 'user-1',
-				addedAt: new Date('2024-06-10')
+				addedAt: new Date('2024-06-10'),
 			},
 			{
 				id: 'issue-a1-2',
 				title: 'Water leaking from indoor unit',
 				description: 'Water dripping from the indoor AC unit',
 				symptoms: ['Water pooling below unit', 'Dripping sounds', 'Water stains on wall'],
-				possibleCauses: ['Clogged drain line', 'Dirty evaporator coil', 'Improper installation', 'Low refrigerant causing ice buildup'],
+				possibleCauses: [
+					'Clogged drain line',
+					'Dirty evaporator coil',
+					'Improper installation',
+					'Low refrigerant causing ice buildup',
+				],
 				solutions: [
 					'Clear drain line blockage',
 					'Clean evaporator coil',
 					'Check and adjust installation angle',
-					'Inspect refrigerant levels'
+					'Inspect refrigerant levels',
 				],
 				severity: 'high',
 				frequency: 'occasional',
 				estimatedCost: { min: 500, max: 2000 },
 				partsNeeded: ['Drain line cleaning solution'],
-				preventiveMeasures: [
-					'Regular drain line flushing',
-					'Annual coil cleaning',
-					'Ensure proper installation angle'
-				],
+				preventiveMeasures: ['Regular drain line flushing', 'Annual coil cleaning', 'Ensure proper installation angle'],
 				addedBy: 'user-1',
-				addedAt: new Date('2024-06-10')
-			}
+				addedAt: new Date('2024-06-10'),
+			},
 		],
 		notes: 'Main living room AC. Very quiet and efficient. Keep filters cleaned monthly.',
 		createdAt: new Date('2024-03-15'),
 		updatedAt: new Date('2024-09-15'),
-		createdBy: 'user-1'
+		createdBy: 'user-1',
 	},
 	{
 		id: 'asset-2',
@@ -1104,7 +1120,7 @@ export const mockAssets: Asset[] = [
 			website: 'https://www.lantapool.com',
 			address: '45 Beach Road, Saladan, Koh Lanta 81150',
 			purchaseOrderNumber: 'PO-2023-0820',
-			invoiceNumber: 'LPS-2023-0820'
+			invoiceNumber: 'LPS-2023-0820',
 		},
 		costTracking: {
 			initialPurchase: 45000,
@@ -1114,7 +1130,7 @@ export const mockAssets: Asset[] = [
 			annualMaintenanceCost: 4800, // ~฿1200 every 3 months
 			estimatedAnnualOperatingCost: 8400, // Electricity ~฿700/month
 			totalCostOfOwnership: 91200, // Purchase + Install + Services
-			lastUpdated: new Date('2024-08-15')
+			lastUpdated: new Date('2024-08-15'),
 		},
 		operationalStatus: 'operational',
 		condition: 'good',
@@ -1138,8 +1154,8 @@ export const mockAssets: Asset[] = [
 					{
 						part: 'Motor Bearings',
 						partNumber: 'PEN-MB-2024',
-						cost: 0 // Covered by warranty
-					}
+						cost: 0, // Covered by warranty
+					},
 				],
 				laborCost: 0,
 				totalCost: 0,
@@ -1147,7 +1163,7 @@ export const mockAssets: Asset[] = [
 				warrantyWork: true,
 				notes: 'Work completed under warranty. Motor now running smoothly.',
 				performedBy: 'user-1',
-				createdAt: new Date('2024-06-15')
+				createdAt: new Date('2024-06-15'),
 			},
 			{
 				id: 'service-2-2',
@@ -1161,8 +1177,8 @@ export const mockAssets: Asset[] = [
 				warrantyWork: false,
 				notes: 'All systems operating normally after bearing replacement.',
 				performedBy: 'user-1',
-				createdAt: new Date('2024-08-15')
-			}
+				createdAt: new Date('2024-08-15'),
+			},
 		],
 		expectedLifespanYears: 10,
 		expectedReplacementDate: new Date('2033-08-20'),
@@ -1173,7 +1189,7 @@ export const mockAssets: Asset[] = [
 				name: 'Pentair Pump Manual.pdf',
 				url: '/documents/assets/pentair-manual.pdf',
 				uploadedAt: new Date('2023-08-20'),
-				uploadedBy: 'user-1'
+				uploadedBy: 'user-1',
 			},
 			{
 				id: 'doc-a2-2',
@@ -1181,19 +1197,19 @@ export const mockAssets: Asset[] = [
 				name: 'Bearing Replacement Report.pdf',
 				url: '/documents/assets/pentair-service-2024-06.pdf',
 				uploadedAt: new Date('2024-06-20'),
-				uploadedBy: 'user-1'
-			}
+				uploadedBy: 'user-1',
+			},
 		],
 		specifications: {
 			'Flow Rate': '80 GPM',
 			'Motor Power': '2.7 HP',
-			'Voltage': '230V',
-			'Max Head': '75 ft'
+			Voltage: '230V',
+			'Max Head': '75 ft',
 		},
 		notes: 'Variable speed pump. Very efficient. Had warranty repair in June 2024 for bearings.',
 		createdAt: new Date('2023-08-20'),
 		updatedAt: new Date('2024-08-15'),
-		createdBy: 'user-1'
+		createdBy: 'user-1',
 	},
 	{
 		id: 'asset-3',
@@ -1236,8 +1252,8 @@ export const mockAssets: Asset[] = [
 				warrantyWork: false,
 				notes: 'Recommended replacing door seal within 6 months. Otherwise unit in good condition.',
 				performedBy: 'user-2',
-				createdAt: new Date('2024-03-10')
-			}
+				createdAt: new Date('2024-03-10'),
+			},
 		],
 		expectedLifespanYears: 15,
 		expectedReplacementDate: new Date('2036-05-10'),
@@ -1248,19 +1264,19 @@ export const mockAssets: Asset[] = [
 				name: 'Samsung Refrigerator Manual.pdf',
 				url: '/documents/assets/samsung-fridge-manual.pdf',
 				uploadedAt: new Date('2021-05-10'),
-				uploadedBy: 'user-2'
-			}
+				uploadedBy: 'user-2',
+			},
 		],
 		specifications: {
-			'Capacity': '620 Liters',
+			Capacity: '620 Liters',
 			'Energy Rating': '4 Star',
 			'Cooling Type': 'No Frost',
-			'Dimensions': '178 x 91 x 73 cm'
+			Dimensions: '178 x 91 x 73 cm',
 		},
 		notes: 'Warranty expired. Consider extended warranty or appliance insurance. Door seal needs replacement soon.',
 		createdAt: new Date('2021-05-10'),
 		updatedAt: new Date('2024-03-10'),
-		createdBy: 'user-2'
+		createdBy: 'user-2',
 	},
 	{
 		id: 'asset-4',
@@ -1304,8 +1320,8 @@ export const mockAssets: Asset[] = [
 				warrantyWork: false,
 				notes: 'Unit in excellent condition. No issues found.',
 				performedBy: 'user-1',
-				createdAt: new Date('2024-05-10')
-			}
+				createdAt: new Date('2024-05-10'),
+			},
 		],
 		expectedLifespanYears: 15,
 		expectedReplacementDate: new Date('2037-11-05'),
@@ -1316,19 +1332,19 @@ export const mockAssets: Asset[] = [
 				name: 'Rheem Water Heater Manual.pdf',
 				url: '/documents/assets/rheem-manual.pdf',
 				uploadedAt: new Date('2022-11-05'),
-				uploadedBy: 'user-1'
-			}
+				uploadedBy: 'user-1',
+			},
 		],
 		specifications: {
-			'Capacity': '70 Liters',
+			Capacity: '70 Liters',
 			'Gas Type': 'LPG',
 			'Max Temperature': '75°C',
-			'Recovery Rate': '65 L/hr'
+			'Recovery Rate': '65 L/hr',
 		},
 		notes: 'Extended warranty active until 2030. Excellent investment for long-term peace of mind.',
 		createdAt: new Date('2022-11-05'),
 		updatedAt: new Date('2024-05-10'),
-		createdBy: 'user-1'
+		createdBy: 'user-1',
 	},
 	{
 		id: 'asset-5',
@@ -1369,15 +1385,15 @@ export const mockAssets: Asset[] = [
 				partsReplaced: [
 					{
 						part: 'Refrigerant Top-up',
-						cost: 800
-					}
+						cost: 800,
+					},
 				],
 				laborCost: 0,
 				totalCost: 800,
 				warrantyWork: false,
 				notes: 'Small refrigerant leak repaired. Monitor for future leaks.',
 				performedBy: 'user-1',
-				createdAt: new Date('2024-03-18')
+				createdAt: new Date('2024-03-18'),
 			},
 			{
 				id: 'service-5-2',
@@ -1391,8 +1407,8 @@ export const mockAssets: Asset[] = [
 				warrantyWork: false,
 				notes: 'No refrigerant leak detected. System running well.',
 				performedBy: 'user-1',
-				createdAt: new Date('2024-09-20')
-			}
+				createdAt: new Date('2024-09-20'),
+			},
 		],
 		expectedLifespanYears: 12,
 		expectedReplacementDate: new Date('2032-06-15'),
@@ -1403,19 +1419,19 @@ export const mockAssets: Asset[] = [
 				name: 'Mitsubishi AC Manual.pdf',
 				url: '/documents/assets/mitsubishi-manual.pdf',
 				uploadedAt: new Date('2020-06-15'),
-				uploadedBy: 'user-1'
-			}
+				uploadedBy: 'user-1',
+			},
 		],
 		specifications: {
 			'Cooling Capacity': '11,900 BTU',
 			'Power Consumption': '1.1 kW',
 			'Energy Rating': '5 Star',
-			'Refrigerant Type': 'R410A'
+			'Refrigerant Type': 'R410A',
 		},
 		notes: 'Warranty expired but covered by service agreement. Had small refrigerant leak in March 2024, now resolved.',
 		createdAt: new Date('2020-06-15'),
 		updatedAt: new Date('2024-09-20'),
-		createdBy: 'user-1'
+		createdBy: 'user-1',
 	},
 	{
 		id: 'asset-6',
@@ -1453,18 +1469,19 @@ export const mockAssets: Asset[] = [
 					{
 						part: 'Drum Bearing Kit',
 						partNumber: 'LG-BEAR-2024',
-						cost: 0 // Covered by warranty
-					}
+						cost: 0, // Covered by warranty
+					},
 				],
 				laborCost: 0,
 				totalCost: 0,
 				workOrderId: 'wo-145',
 				warrantyWork: true,
 				nextServiceDate: new Date('2025-03-05'),
-				notes: 'Warranty repair completed. Machine tested and running quietly. Follow-up check recommended in 6 months.',
+				notes:
+					'Warranty repair completed. Machine tested and running quietly. Follow-up check recommended in 6 months.',
 				performedBy: 'user-1',
-				createdAt: new Date('2024-09-05')
-			}
+				createdAt: new Date('2024-09-05'),
+			},
 		],
 		expectedLifespanYears: 10,
 		expectedReplacementDate: new Date('2033-02-10'),
@@ -1475,20 +1492,21 @@ export const mockAssets: Asset[] = [
 				name: 'LG Washer Manual.pdf',
 				url: '/documents/assets/lg-washer-manual.pdf',
 				uploadedAt: new Date('2023-02-10'),
-				uploadedBy: 'user-1'
-			}
+				uploadedBy: 'user-1',
+			},
 		],
 		specifications: {
-			'Capacity': '14 kg',
+			Capacity: '14 kg',
 			'Spin Speed': '1400 RPM',
 			'Energy Rating': '5 Star',
-			'Water Consumption': '62 L/cycle'
+			'Water Consumption': '62 L/cycle',
 		},
-		notes: 'Recently had bearing replacement under warranty. Monitor for any unusual noises. Machine in maintenance status pending follow-up check.',
+		notes:
+			'Recently had bearing replacement under warranty. Monitor for any unusual noises. Machine in maintenance status pending follow-up check.',
 		createdAt: new Date('2023-02-10'),
 		updatedAt: new Date('2024-09-05'),
-		createdBy: 'user-1'
-	}
+		createdBy: 'user-1',
+	},
 ]
 
 // Mock Vendors
@@ -1501,7 +1519,8 @@ export const mockVendors: Vendor[] = [
 		name: 'Cool Air Thailand',
 		businessName: 'Cool Air Thailand Co., Ltd.',
 		logo: '/vendors/cool-air-logo.png',
-		description: 'Premier HVAC installation and maintenance services across Southern Thailand. Specializing in residential and commercial AC systems with 24/7 emergency service.',
+		description:
+			'Premier HVAC installation and maintenance services across Southern Thailand. Specializing in residential and commercial AC systems with 24/7 emergency service.',
 		vendorType: 'service_provider',
 		categories: ['hvac', 'appliance_repair'],
 		contactInfo: {
@@ -1514,8 +1533,8 @@ export const mockVendors: Vendor[] = [
 				city: 'Krabi Town',
 				province: 'Krabi',
 				postalCode: '81000',
-				country: 'Thailand'
-			}
+				country: 'Thailand',
+			},
 		},
 		businessDetails: {
 			businessRegistrationNumber: 'TH-HVAC-2015-4567',
@@ -1523,7 +1542,7 @@ export const mockVendors: Vendor[] = [
 			numberOfEmployees: 25,
 			operatingHours: 'Mon-Sat 8:00-18:00',
 			emergencyService: true,
-			emergencyPhone: '+66-76-234-999'
+			emergencyPhone: '+66-76-234-999',
 		},
 		servicesOffered: [
 			'AC Installation',
@@ -1531,7 +1550,7 @@ export const mockVendors: Vendor[] = [
 			'AC Maintenance',
 			'Duct Cleaning',
 			'Refrigerant Services',
-			'Emergency HVAC Services'
+			'Emergency HVAC Services',
 		],
 		specializations: ['Daikin Systems', 'Mitsubishi Electric', 'Variable Refrigerant Flow (VRF)'],
 		serviceAreas: ['Krabi', 'Phuket', 'Phang Nga', 'Trang'],
@@ -1541,15 +1560,15 @@ export const mockVendors: Vendor[] = [
 				issuingBody: 'Daikin Thailand',
 				number: 'DAI-2015-TH-567',
 				issueDate: new Date('2015-03-01'),
-				verified: true
+				verified: true,
 			},
 			{
 				name: 'Thai HVAC Technician Certification',
 				issuingBody: 'Department of Skill Development',
 				number: 'HVAC-TH-2015-123',
 				issueDate: new Date('2015-01-15'),
-				verified: true
-			}
+				verified: true,
+			},
 		],
 		licenses: [
 			{
@@ -1557,8 +1576,8 @@ export const mockVendors: Vendor[] = [
 				number: 'KRB-HVAC-2015-045',
 				issueDate: new Date('2015-02-01'),
 				expiryDate: new Date('2026-02-01'),
-				verified: true
-			}
+				verified: true,
+			},
 		],
 		insurance: [
 			{
@@ -1567,7 +1586,7 @@ export const mockVendors: Vendor[] = [
 				policyNumber: 'BKK-LI-2024-8876',
 				coverage: 5000000,
 				expiryDate: new Date('2025-12-31'),
-				verified: true
+				verified: true,
 			},
 			{
 				type: 'workers_comp',
@@ -1575,8 +1594,8 @@ export const mockVendors: Vendor[] = [
 				policyNumber: 'TLI-WC-2024-3321',
 				coverage: 2000000,
 				expiryDate: new Date('2025-12-31'),
-				verified: true
-			}
+				verified: true,
+			},
 		],
 		rating: {
 			average: 4.7,
@@ -1585,8 +1604,8 @@ export const mockVendors: Vendor[] = [
 				quality: 4.8,
 				timeliness: 4.6,
 				communication: 4.7,
-				value: 4.7
-			}
+				value: 4.7,
+			},
 		},
 		paymentTerms: 'Net 30',
 		preferredPaymentMethods: ['Bank Transfer', 'Cash', 'Credit Card'],
@@ -1602,7 +1621,7 @@ export const mockVendors: Vendor[] = [
 		minimumJobValue: 5000,
 		createdAt: new Date('2023-01-15'),
 		updatedAt: new Date('2024-10-10'),
-		createdBy: 'admin-1'
+		createdBy: 'admin-1',
 	},
 	{
 		id: 'vendor-2',
@@ -1610,7 +1629,8 @@ export const mockVendors: Vendor[] = [
 		name: 'Lanta Pool Supply',
 		businessName: 'Lanta Pool Supply and Services Ltd.',
 		logo: '/vendors/lanta-pool-logo.png',
-		description: 'Complete pool solutions for residential and commercial properties. From installation to maintenance, we keep your pool crystal clear year-round.',
+		description:
+			'Complete pool solutions for residential and commercial properties. From installation to maintenance, we keep your pool crystal clear year-round.',
 		vendorType: 'service_provider',
 		categories: ['pool_maintenance', 'supplies'],
 		contactInfo: {
@@ -1623,8 +1643,8 @@ export const mockVendors: Vendor[] = [
 				city: 'Saladan',
 				province: 'Krabi',
 				postalCode: '81150',
-				country: 'Thailand'
-			}
+				country: 'Thailand',
+			},
 		},
 		businessDetails: {
 			businessRegistrationNumber: 'TH-POOL-2018-8899',
@@ -1632,7 +1652,7 @@ export const mockVendors: Vendor[] = [
 			numberOfEmployees: 15,
 			operatingHours: 'Mon-Sun 8:00-17:00',
 			emergencyService: true,
-			emergencyPhone: '+66-75-555-999'
+			emergencyPhone: '+66-75-555-999',
 		},
 		servicesOffered: [
 			'Pool Installation',
@@ -1640,7 +1660,7 @@ export const mockVendors: Vendor[] = [
 			'Pool Cleaning',
 			'Chemical Balancing',
 			'Equipment Installation',
-			'Pool Renovation'
+			'Pool Renovation',
 		],
 		specializations: ['Saltwater Systems', 'Pentair Equipment', 'Hayward Systems'],
 		serviceAreas: ['Koh Lanta', 'Krabi', 'Ao Nang'],
@@ -1651,8 +1671,8 @@ export const mockVendors: Vendor[] = [
 				number: 'CPO-TH-2018-445',
 				issueDate: new Date('2018-06-01'),
 				expiryDate: new Date('2025-06-01'),
-				verified: true
-			}
+				verified: true,
+			},
 		],
 		licenses: [
 			{
@@ -1660,8 +1680,8 @@ export const mockVendors: Vendor[] = [
 				number: 'KRB-POOL-2018-087',
 				issueDate: new Date('2018-05-15'),
 				expiryDate: new Date('2025-05-15'),
-				verified: true
-			}
+				verified: true,
+			},
 		],
 		insurance: [
 			{
@@ -1670,8 +1690,8 @@ export const mockVendors: Vendor[] = [
 				policyNumber: 'AXA-LI-2024-5543',
 				coverage: 3000000,
 				expiryDate: new Date('2025-06-30'),
-				verified: true
-			}
+				verified: true,
+			},
 		],
 		rating: {
 			average: 4.5,
@@ -1680,8 +1700,8 @@ export const mockVendors: Vendor[] = [
 				quality: 4.6,
 				timeliness: 4.4,
 				communication: 4.5,
-				value: 4.5
-			}
+				value: 4.5,
+			},
 		},
 		paymentTerms: 'Net 15',
 		preferredPaymentMethods: ['Bank Transfer', 'Cash'],
@@ -1697,7 +1717,7 @@ export const mockVendors: Vendor[] = [
 		minimumJobValue: 3000,
 		createdAt: new Date('2023-03-20'),
 		updatedAt: new Date('2024-10-08'),
-		createdBy: 'admin-1'
+		createdBy: 'admin-1',
 	},
 	{
 		id: 'vendor-3',
@@ -1705,7 +1725,8 @@ export const mockVendors: Vendor[] = [
 		name: 'Krabi Electrical Services',
 		businessName: 'Krabi Electrical Services Co., Ltd.',
 		logo: '/vendors/krabi-electrical-logo.png',
-		description: 'Licensed electricians providing safe and reliable electrical services for homes and businesses throughout Krabi province.',
+		description:
+			'Licensed electricians providing safe and reliable electrical services for homes and businesses throughout Krabi province.',
 		vendorType: 'contractor',
 		categories: ['electrical', 'security'],
 		contactInfo: {
@@ -1718,8 +1739,8 @@ export const mockVendors: Vendor[] = [
 				city: 'Krabi Town',
 				province: 'Krabi',
 				postalCode: '81000',
-				country: 'Thailand'
-			}
+				country: 'Thailand',
+			},
 		},
 		businessDetails: {
 			businessRegistrationNumber: 'TH-ELEC-2012-3344',
@@ -1727,7 +1748,7 @@ export const mockVendors: Vendor[] = [
 			numberOfEmployees: 32,
 			operatingHours: 'Mon-Sat 7:00-19:00',
 			emergencyService: true,
-			emergencyPhone: '+66-75-888-911'
+			emergencyPhone: '+66-75-888-911',
 		},
 		servicesOffered: [
 			'Electrical Installation',
@@ -1736,7 +1757,7 @@ export const mockVendors: Vendor[] = [
 			'Lighting Installation',
 			'Security System Wiring',
 			'Generator Installation',
-			'Solar Panel Installation'
+			'Solar Panel Installation',
 		],
 		specializations: ['Smart Home Systems', 'Solar Energy', 'Emergency Power Systems'],
 		serviceAreas: ['Krabi', 'Ao Nang', 'Koh Lanta', 'Railay'],
@@ -1746,7 +1767,7 @@ export const mockVendors: Vendor[] = [
 				issuingBody: 'Department of Energy Business',
 				number: 'ME-TH-2012-789',
 				issueDate: new Date('2012-04-10'),
-				verified: true
+				verified: true,
 			},
 			{
 				name: 'Solar Installation Certification',
@@ -1754,8 +1775,8 @@ export const mockVendors: Vendor[] = [
 				number: 'SOLAR-TH-2020-334',
 				issueDate: new Date('2020-08-15'),
 				expiryDate: new Date('2025-08-15'),
-				verified: true
-			}
+				verified: true,
+			},
 		],
 		licenses: [
 			{
@@ -1763,8 +1784,8 @@ export const mockVendors: Vendor[] = [
 				number: 'KRB-ELEC-2012-023',
 				issueDate: new Date('2012-03-01'),
 				expiryDate: new Date('2026-03-01'),
-				verified: true
-			}
+				verified: true,
+			},
 		],
 		insurance: [
 			{
@@ -1773,7 +1794,7 @@ export const mockVendors: Vendor[] = [
 				policyNumber: 'MTI-LI-2024-7788',
 				coverage: 10000000,
 				expiryDate: new Date('2025-12-31'),
-				verified: true
+				verified: true,
 			},
 			{
 				type: 'professional',
@@ -1781,8 +1802,8 @@ export const mockVendors: Vendor[] = [
 				policyNumber: 'MTI-PR-2024-7789',
 				coverage: 5000000,
 				expiryDate: new Date('2025-12-31'),
-				verified: true
-			}
+				verified: true,
+			},
 		],
 		rating: {
 			average: 4.8,
@@ -1791,8 +1812,8 @@ export const mockVendors: Vendor[] = [
 				quality: 4.9,
 				timeliness: 4.7,
 				communication: 4.8,
-				value: 4.8
-			}
+				value: 4.8,
+			},
 		},
 		paymentTerms: 'Net 30',
 		preferredPaymentMethods: ['Bank Transfer', 'Cash', 'Credit Card'],
@@ -1808,7 +1829,7 @@ export const mockVendors: Vendor[] = [
 		minimumJobValue: 8000,
 		createdAt: new Date('2022-11-10'),
 		updatedAt: new Date('2024-10-12'),
-		createdBy: 'admin-1'
+		createdBy: 'admin-1',
 	},
 	{
 		id: 'vendor-4',
@@ -1816,7 +1837,8 @@ export const mockVendors: Vendor[] = [
 		name: 'Green Thumbs Landscaping',
 		businessName: 'Green Thumbs Landscaping & Garden Design',
 		logo: '/vendors/green-thumbs-logo.png',
-		description: 'Professional landscaping and garden maintenance services creating beautiful outdoor spaces for homes and resorts.',
+		description:
+			'Professional landscaping and garden maintenance services creating beautiful outdoor spaces for homes and resorts.',
 		vendorType: 'service_provider',
 		categories: ['landscaping', 'pest_control'],
 		contactInfo: {
@@ -1829,13 +1851,13 @@ export const mockVendors: Vendor[] = [
 				city: 'Ao Nang',
 				province: 'Krabi',
 				postalCode: '81180',
-				country: 'Thailand'
-			}
+				country: 'Thailand',
+			},
 		},
 		businessDetails: {
 			yearEstablished: 2016,
 			numberOfEmployees: 18,
-			operatingHours: 'Mon-Sat 6:00-16:00'
+			operatingHours: 'Mon-Sat 6:00-16:00',
 		},
 		servicesOffered: [
 			'Garden Design',
@@ -1843,7 +1865,7 @@ export const mockVendors: Vendor[] = [
 			'Tree Care',
 			'Irrigation Systems',
 			'Pest Control',
-			'Landscape Lighting'
+			'Landscape Lighting',
 		],
 		specializations: ['Tropical Gardens', 'Resort Landscaping', 'Organic Pest Management'],
 		serviceAreas: ['Ao Nang', 'Krabi', 'Koh Lanta'],
@@ -1854,8 +1876,8 @@ export const mockVendors: Vendor[] = [
 				quality: 4.7,
 				timeliness: 4.5,
 				communication: 4.6,
-				value: 4.6
-			}
+				value: 4.6,
+			},
 		},
 		paymentTerms: 'Net 15',
 		preferredPaymentMethods: ['Bank Transfer', 'Cash'],
@@ -1870,7 +1892,7 @@ export const mockVendors: Vendor[] = [
 		minimumJobValue: 5000,
 		createdAt: new Date('2023-05-18'),
 		updatedAt: new Date('2024-10-05'),
-		createdBy: 'admin-1'
+		createdBy: 'admin-1',
 	},
 
 	// UNREGISTERED VENDORS (Management Company Scoped)
@@ -1886,8 +1908,8 @@ export const mockVendors: Vendor[] = [
 			phone: '+66-89-123-4567',
 			address: {
 				city: 'Koh Lanta',
-				country: 'Thailand'
-			}
+				country: 'Thailand',
+			},
 		},
 		servicesOffered: ['Plumbing Repairs', 'Pipe Installation', 'Leak Repairs'],
 		status: 'active',
@@ -1896,7 +1918,7 @@ export const mockVendors: Vendor[] = [
 		createdAt: new Date('2024-03-15'),
 		updatedAt: new Date('2024-08-20'),
 		createdBy: 'user-1',
-		internalNotes: 'Reliable local plumber. Good for small jobs. Cash only.'
+		internalNotes: 'Reliable local plumber. Good for small jobs. Cash only.',
 	},
 	{
 		id: 'vendor-u2',
@@ -1910,8 +1932,8 @@ export const mockVendors: Vendor[] = [
 			phone: '+66-81-555-7788',
 			address: {
 				city: 'Saladan',
-				country: 'Thailand'
-			}
+				country: 'Thailand',
+			},
 		},
 		servicesOffered: ['House Cleaning', 'Deep Cleaning', 'Laundry'],
 		status: 'active',
@@ -1921,7 +1943,7 @@ export const mockVendors: Vendor[] = [
 		createdAt: new Date('2023-11-10'),
 		updatedAt: new Date('2024-09-30'),
 		createdBy: 'user-1',
-		internalNotes: 'Excellent cleaning service. Very thorough and reliable. Prefers cash payment.'
+		internalNotes: 'Excellent cleaning service. Very thorough and reliable. Prefers cash payment.',
 	},
 	{
 		id: 'vendor-u3',
@@ -1936,8 +1958,8 @@ export const mockVendors: Vendor[] = [
 			email: 'benz.pest@gmail.com',
 			address: {
 				city: 'Koh Lanta',
-				country: 'Thailand'
-			}
+				country: 'Thailand',
+			},
 		},
 		servicesOffered: ['Termite Treatment', 'Mosquito Control', 'Ant Control', 'General Pest Management'],
 		status: 'active',
@@ -1947,8 +1969,8 @@ export const mockVendors: Vendor[] = [
 		createdAt: new Date('2024-06-22'),
 		updatedAt: new Date('2024-09-15'),
 		createdBy: 'user-1',
-		internalNotes: 'Used twice for termite issues. Decent work but need to verify credentials.'
-	}
+		internalNotes: 'Used twice for termite issues. Decent work but need to verify credentials.',
+	},
 ]
 
 // Mock Announcements
@@ -1957,14 +1979,13 @@ export const mockAnnouncements: Announcement[] = [
 	{
 		id: 'ann-1',
 		title: 'Pool Maintenance Schedule Update',
-		content: '<p>Dear residents,</p><p>Please note that pool maintenance will be conducted every Wednesday from 9 AM to 11 AM starting next week. Pools will be temporarily unavailable during this time.</p><p>Thank you for your understanding.</p>',
+		content:
+			'<p>Dear residents,</p><p>Please note that pool maintenance will be conducted every Wednesday from 9 AM to 11 AM starting next week. Pools will be temporarily unavailable during this time.</p><p>Thank you for your understanding.</p>',
 		priority: 'normal',
 		targetAudience: 'all',
 		publishDate: new Date('2024-09-01'),
 		expiryDate: new Date('2024-12-31'),
-		readBy: [
-			{ userId: 'user-1', readAt: new Date('2024-09-02') },
-		],
+		readBy: [{ userId: 'user-1', readAt: new Date('2024-09-02') }],
 		createdBy: 'admin-1',
 		createdAt: new Date('2024-09-01'),
 		updatedAt: new Date('2024-09-01'),
@@ -1972,7 +1993,8 @@ export const mockAnnouncements: Announcement[] = [
 	{
 		id: 'ann-2',
 		title: 'New Security Measures',
-		content: '<p>We are implementing enhanced security measures including:</p><ul><li>24/7 CCTV monitoring</li><li>Key card access for common areas</li><li>Regular security patrols</li></ul><p>Key cards will be distributed next week.</p>',
+		content:
+			'<p>We are implementing enhanced security measures including:</p><ul><li>24/7 CCTV monitoring</li><li>Key card access for common areas</li><li>Regular security patrols</li></ul><p>Key cards will be distributed next week.</p>',
 		priority: 'high',
 		targetAudience: 'all',
 		publishDate: new Date('2024-09-05'),
@@ -1989,7 +2011,8 @@ export const mockProjects: Project[] = [
 	{
 		id: 'proj-1',
 		title: 'Pool Renovation - Villa E9',
-		description: 'Complete pool tile replacement, pump upgrade, and chemical system modernization. The current tiles are cracking and the pump is 8 years old.',
+		description:
+			'Complete pool tile replacement, pump upgrade, and chemical system modernization. The current tiles are cracking and the pump is 8 years old.',
 		status: 'in_progress',
 		propertyId: 'E9',
 		participants: [
@@ -2759,7 +2782,8 @@ export const mockQuotations: ProjectQuotation[] = [
 				type: 'comment',
 				userId: 'user-1',
 				userName: 'John Smith',
-				message: 'This is quite expensive compared to the other quote. Can you provide more details on the warranty coverage?',
+				message:
+					'This is quite expensive compared to the other quote. Can you provide more details on the warranty coverage?',
 				timestamp: new Date('2025-01-13T09:00:00'),
 			},
 			{

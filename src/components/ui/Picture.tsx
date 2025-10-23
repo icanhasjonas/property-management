@@ -1,5 +1,5 @@
-import { forwardRef, type HTMLAttributes, type ImgHTMLAttributes } from 'react'
 import { ResponsiveImage } from '@responsive-image/react'
+import { forwardRef, type HTMLAttributes, type ImgHTMLAttributes } from 'react'
 import { cn } from '@/lib/utils'
 
 interface PictureProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'src'> {
@@ -29,7 +29,7 @@ const Picture = forwardRef<HTMLImageElement, PictureProps>(
 			className,
 			...props
 		},
-		ref
+		ref,
 	) => {
 		// ResponsiveImage handles all the responsive logic automatically
 		// We just need to pass through the relevant props
@@ -47,7 +47,7 @@ const Picture = forwardRef<HTMLImageElement, PictureProps>(
 				// ResponsiveImage automatically generates formats and widths based on Vite config
 			/>
 		)
-	}
+	},
 )
 
 Picture.displayName = 'Picture'

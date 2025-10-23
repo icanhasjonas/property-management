@@ -1,15 +1,15 @@
-import { Project, ProjectStatus, ProjectStatusConfig } from '@/types'
-import {
-	KanbanProvider,
-	KanbanBoard,
-	KanbanHeader,
-	KanbanCards,
-	KanbanCard,
-	DragEndEvent,
-} from '@/components/ui/shadcn-io/kanban'
+import { AlertCircle, Building2, Clock, FileText, Users } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { Building2, Users, FileText, Clock, AlertCircle } from 'lucide-react'
+import {
+	type DragEndEvent,
+	KanbanBoard,
+	KanbanCard,
+	KanbanCards,
+	KanbanHeader,
+	KanbanProvider,
+} from '@/components/ui/shadcn-io/kanban'
 import { cn } from '@/lib/utils'
+import type { Project, ProjectStatus, ProjectStatusConfig } from '@/types'
 
 // Default status configuration
 const DEFAULT_STATUS_CONFIG: ProjectStatusConfig[] = [
@@ -48,7 +48,7 @@ export function ProjectKanbanView({
 	statusConfig = DEFAULT_STATUS_CONFIG,
 }: ProjectKanbanViewProps) {
 	// Transform projects to kanban items
-	const kanbanItems: KanbanItem[] = projects.map((project) => ({
+	const kanbanItems: KanbanItem[] = projects.map(project => ({
 		id: project.id,
 		name: project.title,
 		column: project.status,
@@ -58,7 +58,7 @@ export function ProjectKanbanView({
 	// Transform status config to kanban columns
 	const kanbanColumns: KanbanColumn[] = statusConfig
 		.sort((a, b) => a.order - b.order)
-		.map((config) => ({
+		.map(config => ({
 			id: config.id,
 			name: config.label,
 			config,
@@ -68,8 +68,8 @@ export function ProjectKanbanView({
 		if (!onProjectMove) return
 
 		// Find the item that changed column
-		newData.forEach((item) => {
-			const originalItem = kanbanItems.find((i) => i.id === item.id)
+		newData.forEach(item => {
+			const originalItem = kanbanItems.find(i => i.id === item.id)
 			if (originalItem && originalItem.column !== item.column) {
 				onProjectMove(item.id, item.column as ProjectStatus)
 			}
@@ -83,7 +83,7 @@ export function ProjectKanbanView({
 
 	// Get count for each column
 	function getColumnCount(columnId: string): number {
-		return kanbanItems.filter((item) => item.column === columnId).length
+		return kanbanItems.filter(item => item.column === columnId).length
 	}
 
 	return (
@@ -94,13 +94,11 @@ export function ProjectKanbanView({
 				onDataChange={handleDataChange}
 				onDragEnd={handleDragEnd}
 			>
-				{(column) => (
+				{column => (
 					<KanbanBoard id={column.id} key={column.id}>
 						<KanbanHeader className="flex items-center justify-between bg-muted/50">
 							<div className="flex items-center gap-2">
-								<div
-									className={cn('h-2 w-2 rounded-full', column.config.color)}
-								/>
+								<div className={cn('h-2 w-2 rounded-full', column.config.color)} />
 								<span className="font-semibold">{column.name}</span>
 								<Badge variant="secondary" className="ml-auto">
 									{getColumnCount(column.id)}
@@ -110,16 +108,8 @@ export function ProjectKanbanView({
 
 						<KanbanCards id={column.id}>
 							{(item: KanbanItem) => (
-								<KanbanCard
-									key={item.id}
-									id={item.id}
-									name={item.name}
-									column={item.column}
-								>
-									<ProjectKanbanCard
-										project={item.project}
-										onClick={() => onProjectClick?.(item.project)}
-									/>
+								<KanbanCard key={item.id} id={item.id} name={item.name} column={item.column}>
+									<ProjectKanbanCard project={item.project} onClick={() => onProjectClick?.(item.project)} />
 								</KanbanCard>
 							)}
 						</KanbanCards>
@@ -150,9 +140,7 @@ function ProjectKanbanCard({ project, onClick }: ProjectKanbanCardProps) {
 		>
 			{/* Title */}
 			<div className="flex items-start justify-between gap-2">
-				<h4 className="font-semibold text-sm line-clamp-2 flex-1">
-					{project.title}
-				</h4>
+				<h4 className="font-semibold text-sm line-clamp-2 flex-1">{project.title}</h4>
 				<div
 					className={cn('h-2 w-2 rounded-full flex-shrink-0 mt-1', priorityColors[project.priority])}
 					title={`Priority: ${project.priority}`}
@@ -160,11 +148,7 @@ function ProjectKanbanCard({ project, onClick }: ProjectKanbanCardProps) {
 			</div>
 
 			{/* Description */}
-			{project.description && (
-				<p className="text-xs text-muted-foreground line-clamp-2">
-					{project.description}
-				</p>
-			)}
+			{project.description && <p className="text-xs text-muted-foreground line-clamp-2">{project.description}</p>}
 
 			{/* Metadata */}
 			<div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
@@ -204,12 +188,8 @@ function ProjectKanbanCard({ project, onClick }: ProjectKanbanCardProps) {
 			{/* Tags */}
 			{project.tags && project.tags.length > 0 && (
 				<div className="flex flex-wrap gap-1">
-					{project.tags.slice(0, 3).map((tag) => (
-						<Badge
-							key={tag}
-							variant="outline"
-							className="text-xs px-1.5 py-0 h-5"
-						>
+					{project.tags.slice(0, 3).map(tag => (
+						<Badge key={tag} variant="outline" className="text-xs px-1.5 py-0 h-5">
 							{tag}
 						</Badge>
 					))}
@@ -226,9 +206,7 @@ function ProjectKanbanCard({ project, onClick }: ProjectKanbanCardProps) {
 				<div className="text-xs font-medium text-muted-foreground">
 					฿{project.estimatedCost.toLocaleString()}
 					{project.actualCost && project.actualCost !== project.estimatedCost && (
-						<span className="ml-1 text-orange-600">
-							(฿{project.actualCost.toLocaleString()})
-						</span>
+						<span className="ml-1 text-orange-600">(฿{project.actualCost.toLocaleString()})</span>
 					)}
 				</div>
 			)}

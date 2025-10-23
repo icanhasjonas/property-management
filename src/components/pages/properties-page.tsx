@@ -1,27 +1,25 @@
-
-
-import React, { useState, useEffect, Suspense } from 'react'
-import { useParams, useNavigate } from '@tanstack/react-router'
-import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { 
-	Building, 
-	MapPin, 
-	Users, 
-	Bed,
+import { useNavigate, useParams } from '@tanstack/react-router'
+import {
 	Bath,
+	Bed,
+	Building,
 	Car,
-	Waves,
-	TreePine,
-	Wifi,
-	Shield,
-	MoreVertical,
 	Edit,
 	Eye,
-	Loader2
+	Loader2,
+	MapPin,
+	MoreVertical,
+	Shield,
+	TreePine,
+	Users,
+	Waves,
+	Wifi,
 } from 'lucide-react'
+import type React from 'react'
+import { Suspense, useEffect, useState } from 'react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -30,19 +28,20 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { getProperties } from '@/lib/api/client-properties'
-import { Property } from '@/types'
+import type { Property } from '@/types'
 // Using regular img tags for now, can enhance with lazy loading later
 import PropertyDetailsPage from './property-details-page'
 
 function PropertyCard({ property }: { property: Property }) {
 	const navigate = useNavigate()
 	const amenityIcons: Record<string, React.ComponentType<{ className?: string }>> = {
-		'Pool': Waves,
-		'Garden': TreePine,
-		'WiFi': Wifi,
-		'Security': Shield,
-		'Parking': Car,
+		Pool: Waves,
+		Garden: TreePine,
+		WiFi: Wifi,
+		Security: Shield,
+		Parking: Car,
 	}
 
 	return (
@@ -55,10 +54,7 @@ function PropertyCard({ property }: { property: Property }) {
 					loading="lazy"
 				/>
 				<div className="absolute top-4 left-4">
-					<Badge 
-						variant={property.rental.enabled ? "default" : "secondary"}
-						className="text-xs"
-					>
+					<Badge variant={property.rental.enabled ? 'default' : 'secondary'} className="text-xs">
 						{property.rental.enabled ? 'Rental' : 'Personal'}
 					</Badge>
 				</div>
@@ -72,9 +68,7 @@ function PropertyCard({ property }: { property: Property }) {
 						<DropdownMenuContent align="end">
 							<DropdownMenuLabel>Actions</DropdownMenuLabel>
 							<DropdownMenuSeparator />
-							<DropdownMenuItem 
-								onClick={() => navigate(`/properties/${property.id}`)}
-							>
+							<DropdownMenuItem onClick={() => navigate(`/properties/${property.id}`)}>
 								<Eye className="w-4 h-4 mr-2" />
 								View Details
 							</DropdownMenuItem>
@@ -140,18 +134,12 @@ function PropertyCard({ property }: { property: Property }) {
 					{/* Area & Pool */}
 					<div className="flex justify-between text-sm text-muted-foreground">
 						<span>{property.specifications.internalSqm} m² internal</span>
-						{property.pool && (
-							<span>{property.pool.size} m² pool</span>
-						)}
+						{property.pool && <span>{property.pool.size} m² pool</span>}
 					</div>
 
 					{/* Actions */}
 					<div className="pt-2">
-						<Button 
-							className="w-full" 
-							size="sm"
-							onClick={() => navigate(`/properties/${property.id}`)}
-						>
+						<Button className="w-full" size="sm" onClick={() => navigate(`/properties/${property.id}`)}>
 							View Property Details
 						</Button>
 					</div>
@@ -203,7 +191,7 @@ function PropertiesList() {
 
 	return (
 		<div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-			{properties.map((property) => (
+			{properties.map(property => (
 				<PropertyCard key={property.id} property={property} />
 			))}
 		</div>
@@ -254,7 +242,7 @@ function PropertyStats() {
 
 function PropertiesContent() {
 	const { id } = useParams()
-	
+
 	// If property ID is in URL, show property details instead of list
 	if (id) {
 		return <PropertyDetailsPage />
@@ -264,9 +252,7 @@ function PropertiesContent() {
 		<div className="p-6">
 			<div className="mb-6">
 				<h1 className="text-3xl font-bold tracking-tight mb-2">Properties</h1>
-				<p className="text-muted-foreground">
-					Manage and view details for all your properties at Malee Beach.
-				</p>
+				<p className="text-muted-foreground">Manage and view details for all your properties at Malee Beach.</p>
 			</div>
 
 			{/* Stats */}
@@ -302,7 +288,13 @@ function PropertiesContent() {
 
 export default function PropertiesPage() {
 	return (
-		<Suspense fallback={<div className="p-6"><p>Loading...</p></div>}>
+		<Suspense
+			fallback={
+				<div className="p-6">
+					<p>Loading...</p>
+				</div>
+			}
+		>
 			<PropertiesContent />
 		</Suspense>
 	)

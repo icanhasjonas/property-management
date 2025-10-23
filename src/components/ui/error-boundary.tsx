@@ -1,5 +1,6 @@
-import React, { Component, ErrorInfo, ReactNode } from 'react'
-import { Copy, Check } from 'lucide-react'
+import { Check, Copy } from 'lucide-react'
+import type React from 'react'
+import { Component, type ErrorInfo, type ReactNode } from 'react'
 import ErrorPage from '@/components/pages/error-page'
 
 interface Props {
@@ -27,7 +28,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
 	public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
 		const { level = 'component' } = this.props
-		
+
 		console.group(`🚨 ErrorBoundary (${level} level)`)
 		console.error('Error:', error)
 		console.error('Error Info:', errorInfo)
@@ -45,7 +46,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
 	private copyErrorDetails = async () => {
 		if (!this.state.error) return
-		
+
 		const errorDetails = `Error Details:
 Message: ${this.state.error.message}
 Stack: ${this.state.error.stack || 'No stack trace available'}
@@ -90,7 +91,7 @@ User Agent: ${navigator.userAgent}`
 			if (level === 'app') {
 				// Full page error for app-level errors
 				return (
-					<ErrorPage 
+					<ErrorPage
 						error={this.state.error}
 						resetError={this.resetError}
 						title="Application Error"
@@ -102,7 +103,7 @@ User Agent: ${navigator.userAgent}`
 			if (level === 'page') {
 				// Page-level error
 				return (
-					<ErrorPage 
+					<ErrorPage
 						error={this.state.error}
 						resetError={this.resetError}
 						title="Page Error"
@@ -126,14 +127,14 @@ User Agent: ${navigator.userAgent}`
 						</details>
 					)}
 					<div className="mt-2 flex gap-2">
-						<button 
+						<button
 							onClick={this.resetError}
 							className="text-xs text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 underline"
 						>
 							Try again
 						</button>
 						{showDetails && (
-							<button 
+							<button
 								onClick={this.copyErrorDetails}
 								className="text-xs text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 underline flex items-center gap-1"
 							>
@@ -169,25 +170,17 @@ export function AppErrorBoundary({ children }: { children: ReactNode }) {
 }
 
 export function PageErrorBoundary({ children }: { children: ReactNode }) {
-	return (
-		<ErrorBoundary level="page">
-			{children}
-		</ErrorBoundary>
-	)
+	return <ErrorBoundary level="page">{children}</ErrorBoundary>
 }
 
 export function ComponentErrorBoundary({ children }: { children: ReactNode }) {
-	return (
-		<ErrorBoundary level="component">
-			{children}
-		</ErrorBoundary>
-	)
+	return <ErrorBoundary level="component">{children}</ErrorBoundary>
 }
 
 // Hook version for functional components
 export function withErrorBoundary<P extends object>(
 	Component: React.ComponentType<P>,
-	level: 'app' | 'page' | 'component' = 'component'
+	level: 'app' | 'page' | 'component' = 'component',
 ) {
 	return function WithErrorBoundaryWrapper(props: P) {
 		return (

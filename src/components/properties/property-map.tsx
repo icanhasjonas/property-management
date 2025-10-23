@@ -1,10 +1,8 @@
-
-
+import { Check, Copy, ExternalLink, MapPin } from 'lucide-react'
 import { useState } from 'react'
-import { Card, CardContent } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { MapPin, ExternalLink, Copy, Check } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
 
 interface PropertyMapProps {
 	coordinates: {
@@ -64,8 +62,12 @@ export function PropertyMap({ coordinates, propertyName }: PropertyMapProps) {
 
 						{/* Zoom controls placeholder */}
 						<div className="absolute top-4 right-4 space-y-2">
-							<Button size="sm" variant="secondary" className="w-8 h-8 p-0">+</Button>
-							<Button size="sm" variant="secondary" className="w-8 h-8 p-0">-</Button>
+							<Button size="sm" variant="secondary" className="w-8 h-8 p-0">
+								+
+							</Button>
+							<Button size="sm" variant="secondary" className="w-8 h-8 p-0">
+								-
+							</Button>
 						</div>
 					</div>
 				</CardContent>
@@ -74,19 +76,15 @@ export function PropertyMap({ coordinates, propertyName }: PropertyMapProps) {
 			{/* Map actions */}
 			<div className="flex flex-wrap gap-3">
 				<Button variant="outline" size="sm" onClick={copyCoordinates}>
-					{copied ? (
-						<Check className="w-4 h-4 mr-2" />
-					) : (
-						<Copy className="w-4 h-4 mr-2" />
-					)}
+					{copied ? <Check className="w-4 h-4 mr-2" /> : <Copy className="w-4 h-4 mr-2" />}
 					{copied ? 'Copied!' : 'Copy Coordinates'}
 				</Button>
-				
+
 				<Button variant="outline" size="sm" onClick={openInGoogleMaps}>
 					<ExternalLink className="w-4 h-4 mr-2" />
 					Google Maps
 				</Button>
-				
+
 				<Button variant="outline" size="sm" onClick={openInAppleMaps}>
 					<ExternalLink className="w-4 h-4 mr-2" />
 					Apple Maps

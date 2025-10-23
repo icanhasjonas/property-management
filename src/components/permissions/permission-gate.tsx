@@ -1,11 +1,9 @@
-
-
-import { ReactNode } from 'react'
-import { PermissionType } from '@/types'
-import { usePermissions } from '@/lib/hooks/use-permissions'
-import { Card, CardContent } from '@/components/ui/card'
+import { Lock, Shield } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { Badge } from '@/components/ui/badge'
-import { Shield, Lock } from 'lucide-react'
+import { Card, CardContent } from '@/components/ui/card'
+import { usePermissions } from '@/lib/hooks/use-permissions'
+import type { PermissionType } from '@/types'
 
 interface PermissionGateProps {
 	permission: PermissionType
@@ -15,12 +13,12 @@ interface PermissionGateProps {
 	showFallback?: boolean
 }
 
-export function PermissionGate({ 
-	permission, 
-	propertyId, 
-	children, 
+export function PermissionGate({
+	permission,
+	propertyId,
+	children,
 	fallback,
-	showFallback = true
+	showFallback = true,
 }: PermissionGateProps) {
 	const { hasPermission: checkPermission } = usePermissions()
 	const hasAccess = checkPermission(permission, propertyId)
@@ -43,9 +41,7 @@ export function PermissionGate({
 			<CardContent className="flex items-center justify-center py-8">
 				<div className="text-center">
 					<Shield className="w-8 h-8 text-gray-400 mx-auto mb-3" />
-					<p className="text-sm font-medium text-gray-900 mb-1">
-						Permission Required
-					</p>
+					<p className="text-sm font-medium text-gray-900 mb-1">Permission Required</p>
 					<p className="text-xs text-gray-500 mb-3">
 						You need &quot;{permission.replace('_', ' ')}&quot; permission to view this content
 					</p>
@@ -79,12 +75,8 @@ export function AdminGate({ children, fallback }: AdminGateProps) {
 			<CardContent className="flex items-center justify-center py-8">
 				<div className="text-center">
 					<Lock className="w-8 h-8 text-yellow-600 mx-auto mb-3" />
-					<p className="text-sm font-medium text-yellow-800 mb-1">
-						Administrator Access Required
-					</p>
-					<p className="text-xs text-yellow-700">
-						This section is only available to administrators
-					</p>
+					<p className="text-sm font-medium text-yellow-800 mb-1">Administrator Access Required</p>
+					<p className="text-xs text-yellow-700">This section is only available to administrators</p>
 				</div>
 			</CardContent>
 		</Card>
@@ -114,11 +106,7 @@ export function PermissionBadge({ permission, propertyId }: PermissionBadgeProps
 			<Badge variant="secondary" className="text-xs">
 				<Shield className="w-3 h-3 mr-1" />
 				Contract-based
-				{details.expiresAt && (
-					<span className="ml-1">
-						(expires {details.expiresAt.toLocaleDateString()})
-					</span>
-				)}
+				{details.expiresAt && <span className="ml-1">(expires {details.expiresAt.toLocaleDateString()})</span>}
 			</Badge>
 		)
 	}
@@ -139,7 +127,7 @@ interface ConditionalRenderProps {
 
 export function ConditionalRender({ permission, propertyId, children }: ConditionalRenderProps) {
 	const { hasPermission } = usePermissions()
-	
+
 	if (!hasPermission(permission, propertyId)) {
 		return null
 	}

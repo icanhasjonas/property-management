@@ -39,14 +39,10 @@ export const invoiceQueries = {
 				invoices = invoices.filter(inv => inv.status === filter.status)
 			}
 			if (filter.dateFrom) {
-				invoices = invoices.filter(inv =>
-					inv.issuedDate >= filter.dateFrom
-				)
+				invoices = invoices.filter(inv => inv.issuedDate >= filter.dateFrom)
 			}
 			if (filter.dateTo) {
-				invoices = invoices.filter(inv =>
-					inv.issuedDate <= filter.dateTo
-				)
+				invoices = invoices.filter(inv => inv.issuedDate <= filter.dateTo)
 			}
 		}
 
@@ -102,7 +98,7 @@ export const invoiceMutations = {
 
 // Field resolvers for Invoice type
 export const invoiceFieldResolvers = {
-	property: (invoice) => {
+	property: invoice => {
 		return mockProperties.find(p => p.id === invoice.propertyId)
 	},
 }

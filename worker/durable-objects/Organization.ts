@@ -1,10 +1,10 @@
 import { DurableObject } from 'cloudflare:workers'
-import type { GraphQLContext } from '../types'
-import { resolvers } from '../resolvers'
 import { createSchema, createYoga } from 'graphql-yoga'
-import { typeDefs } from '../schema'
-import { TypedStorage } from './typed-storage'
 import type { WorkOrder } from '../../src/types'
+import { resolvers } from '../resolvers'
+import { typeDefs } from '../schema'
+import type { GraphQLContext } from '../types'
+import { TypedStorage } from './typed-storage'
 
 export interface OrganizationEnv {
 	D1_MAIN: D1Database
@@ -13,11 +13,11 @@ export interface OrganizationEnv {
 
 /**
  * Organization Durable Object - Per-tenant business logic and data storage
- * 
+ *
  * Each tenant gets their own Organization instance for:
  * - Tenant-specific data storage (properties, work orders, invoices)
  * - GraphQL API endpoints with tenant context
- * - Real-time WebSocket subscriptions 
+ * - Real-time WebSocket subscriptions
  * - Per-tenant caching and performance optimization
  */
 export class Organization extends DurableObject {
@@ -32,15 +32,15 @@ export class Organization extends DurableObject {
 		this.storage = ctx.storage
 		this.typedStorage = new TypedStorage(ctx.storage)
 		this.env = env
-		
+
 		// Extract organization ID from Durable Object ID
 		this.organizationId = ctx.id.toString()
-		
+
 		// Initialize GraphQL Yoga for this organization
 		this.yoga = createYoga({
 			schema: createSchema({
 				typeDefs,
-				resolvers: this.createOrganizationResolvers()
+				resolvers: this.createOrganizationResolvers(),
 			}),
 			context: async ({ request }): Promise<GraphQLContext> => {
 				return {
@@ -50,13 +50,13 @@ export class Organization extends DurableObject {
 					db: this.env.D1_MAIN,
 					// User will be populated by authentication middleware
 					user: undefined,
-					tenant: undefined
+					tenant: undefined,
 				}
 			},
 			cors: {
 				origin: ['http://localhost:3001', 'https://app.maleebeach.com'],
-				credentials: true
-			}
+				credentials: true,
+			},
 		})
 	}
 
@@ -65,7 +65,7 @@ export class Organization extends DurableObject {
 	 */
 	async fetch(request: Request): Promise<Response> {
 		const url = new URL(request.url)
-		
+
 		// GraphQL endpoint
 		if (url.pathname === '/graphql' || url.pathname.startsWith('/graphql')) {
 			return this.yoga.handleRequest(request)
@@ -78,13 +78,16 @@ export class Organization extends DurableObject {
 
 		// Organization health check
 		if (url.pathname === '/health') {
-			return new Response(JSON.stringify({
-				status: 'healthy',
-				organizationId: this.organizationId,
-				timestamp: new Date().toISOString()
-			}), {
-				headers: { 'Content-Type': 'application/json' }
-			})
+			return new Response(
+				JSON.stringify({
+					status: 'healthy',
+					organizationId: this.organizationId,
+					timestamp: new Date().toISOString(),
+				}),
+				{
+					headers: { 'Content-Type': 'application/json' },
+				},
+			)
 		}
 
 		return new Response('Not Found', { status: 404 })
@@ -98,7 +101,7 @@ export class Organization extends DurableObject {
 			...resolvers,
 			Query: {
 				...resolvers.Query,
-				
+
 				// Override property queries to use Durable Object storage
 				properties: async (_, __, context) => {
 					if (!context.user) {
@@ -115,7 +118,7 @@ export class Organization extends DurableObject {
 
 					const properties = await this.typedStorage.getProperties()
 					const property = properties.find(p => p.id === id)
-					
+
 					if (!property) {
 						throw new Error('Property not found')
 					}
@@ -129,7 +132,7 @@ export class Organization extends DurableObject {
 					}
 
 					const { properties, workOrders } = await this.typedStorage.getMultiple(['properties', 'workOrders'])
-					
+
 					const property = properties.find(p => p.id === propertyId)
 					if (!property) {
 						throw new Error('Property not found')
@@ -137,18 +140,18 @@ export class Organization extends DurableObject {
 
 					const propertyWorkOrders = workOrders.filter(wo => wo.propertyId === propertyId)
 					const recentWorkOrders = propertyWorkOrders.slice(0, 5)
-					
+
 					return {
 						property,
 						recentWorkOrders,
 						workOrdersCount: propertyWorkOrders.length,
 						stats: {
 							totalWorkOrders: propertyWorkOrders.length,
-							openWorkOrders: propertyWorkOrders.filter(wo => 
-								['SUBMITTED', 'ACKNOWLEDGED', 'IN_PROGRESS'].includes(wo.status)
+							openWorkOrders: propertyWorkOrders.filter(wo =>
+								['SUBMITTED', 'ACKNOWLEDGED', 'IN_PROGRESS'].includes(wo.status),
 							).length,
-							completedWorkOrders: propertyWorkOrders.filter(wo => wo.status === 'COMPLETED').length
-						}
+							completedWorkOrders: propertyWorkOrders.filter(wo => wo.status === 'COMPLETED').length,
+						},
 					}
 				},
 
@@ -158,7 +161,7 @@ export class Organization extends DurableObject {
 					}
 
 					const workOrders = await this.typedStorage.getWorkOrders()
-					
+
 					if (propertyId) {
 						return workOrders.filter(wo => wo.propertyId === propertyId)
 					}
@@ -173,13 +176,13 @@ export class Organization extends DurableObject {
 
 					const workOrders = await this.typedStorage.getWorkOrders()
 					const workOrder = workOrders.find(wo => wo.id === id)
-					
+
 					if (!workOrder) {
 						throw new Error('Work order not found')
 					}
 
 					return workOrder
-				}
+				},
 			},
 
 			Mutation: {
@@ -211,7 +214,7 @@ export class Organization extends DurableObject {
 						status: 'SUBMITTED' as const,
 						submittedById: context.user.id,
 						createdAt: new Date().toISOString(),
-						updatedAt: new Date().toISOString()
+						updatedAt: new Date().toISOString(),
 					}
 
 					// Save to storage
@@ -231,7 +234,7 @@ export class Organization extends DurableObject {
 
 					const workOrders = await this.typedStorage.getWorkOrders()
 					const workOrderIndex = workOrders.findIndex(wo => wo.id === id)
-					
+
 					if (workOrderIndex === -1) {
 						throw new Error('Work order not found')
 					}
@@ -240,7 +243,7 @@ export class Organization extends DurableObject {
 					const updatedWorkOrder = {
 						...workOrders[workOrderIndex],
 						status,
-						updatedAt: new Date().toISOString()
+						updatedAt: new Date().toISOString(),
 					}
 
 					workOrders[workOrderIndex] = updatedWorkOrder
@@ -250,8 +253,8 @@ export class Organization extends DurableObject {
 					await this.broadcastWorkOrderUpdate(updatedWorkOrder, 'updated')
 
 					return updatedWorkOrder
-				}
-			}
+				},
+			},
 		}
 	}
 
@@ -273,10 +276,10 @@ export class Organization extends DurableObject {
 		const connectionId = crypto.randomUUID()
 		await this.storage.put(`ws:${connectionId}`, {
 			connected: true,
-			connectedAt: new Date().toISOString()
+			connectedAt: new Date().toISOString(),
 		})
 
-		server.addEventListener('message', async (event) => {
+		server.addEventListener('message', async event => {
 			try {
 				const message = JSON.parse(event.data as string)
 				await this.handleWebSocketMessage(connectionId, message, server)
@@ -291,7 +294,7 @@ export class Organization extends DurableObject {
 
 		return new Response(null, {
 			status: 101,
-			webSocket: client
+			webSocket: client,
 		})
 	}
 
@@ -302,21 +305,25 @@ export class Organization extends DurableObject {
 		switch (message.type) {
 			case 'subscribe':
 				// Handle GraphQL subscriptions
-				ws.send(JSON.stringify({
-					type: 'subscription_ack',
-					id: message.id
-				}))
+				ws.send(
+					JSON.stringify({
+						type: 'subscription_ack',
+						id: message.id,
+					}),
+				)
 				break
-				
+
 			case 'ping':
 				ws.send(JSON.stringify({ type: 'pong' }))
 				break
-				
+
 			default:
-				ws.send(JSON.stringify({
-					type: 'error',
-					message: 'Unknown message type'
-				}))
+				ws.send(
+					JSON.stringify({
+						type: 'error',
+						message: 'Unknown message type',
+					}),
+				)
 		}
 	}
 
@@ -325,7 +332,7 @@ export class Organization extends DurableObject {
 	 */
 	private async broadcastWorkOrderUpdate(workOrder: WorkOrder, action: 'created' | 'updated' | 'deleted') {
 		const connections = await this.storage.list({ prefix: 'ws:' })
-		
+
 		for (const [key] of connections) {
 			try {
 				// In a real implementation, we'd maintain WebSocket references
@@ -354,11 +361,11 @@ export class Organization extends DurableObject {
 			services: [],
 			contracts: [],
 			announcements: [],
-			tenantInfo: tenantData
+			tenantInfo: tenantData,
 		})
-		
+
 		await this.typedStorage.markInitialized()
-		
+
 		console.log(`Organization ${this.organizationId} initialized`)
 	}
 
@@ -366,13 +373,17 @@ export class Organization extends DurableObject {
 	 * Get organization statistics
 	 */
 	async getStats() {
-		const { properties, workOrders, invoices } = await this.typedStorage.getMultiple(['properties', 'workOrders', 'invoices'])
-		
+		const { properties, workOrders, invoices } = await this.typedStorage.getMultiple([
+			'properties',
+			'workOrders',
+			'invoices',
+		])
+
 		return {
 			properties: properties.length,
 			workOrders: workOrders.length,
 			invoices: invoices.length,
-			lastActivity: new Date().toISOString()
+			lastActivity: new Date().toISOString(),
 		}
 	}
 }

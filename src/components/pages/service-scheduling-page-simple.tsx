@@ -14,14 +14,10 @@ export function ServiceSchedulingPageSimple() {
 					<Card className="w-full max-w-md">
 						<CardHeader>
 							<CardTitle>Authentication Required</CardTitle>
-							<CardDescription>
-								You need to be logged in to access service scheduling features.
-							</CardDescription>
+							<CardDescription>You need to be logged in to access service scheduling features.</CardDescription>
 						</CardHeader>
 						<CardContent>
-							<p className="text-sm text-muted-foreground">
-								Please login to access this feature.
-							</p>
+							<p className="text-sm text-muted-foreground">Please login to access this feature.</p>
 						</CardContent>
 					</Card>
 				</div>
@@ -43,14 +39,10 @@ export function ServiceSchedulingPageSimple() {
 				<Card>
 					<CardHeader>
 						<CardTitle>Service Scheduling</CardTitle>
-						<CardDescription>
-							Calendar view and service management coming soon.
-						</CardDescription>
+						<CardDescription>Calendar view and service management coming soon.</CardDescription>
 					</CardHeader>
 					<CardContent>
-						<p className="text-muted-foreground">
-							This feature is currently under development. Check back soon for:
-						</p>
+						<p className="text-muted-foreground">This feature is currently under development. Check back soon for:</p>
 						<ul className="mt-2 list-disc list-inside space-y-1 text-sm text-muted-foreground">
 							<li>Calendar view of scheduled services</li>
 							<li>Service history tracking</li>

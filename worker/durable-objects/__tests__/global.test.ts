@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { GlobalAreaIndex, GlobalUserCredential, GlobalUserIndex } from '../global'
 import { Global } from '../global'
-import type { GlobalUserIndex, GlobalAreaIndex, GlobalUserCredential } from '../global'
 
 /**
  * Mock DurableObjectState for testing

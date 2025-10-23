@@ -1,7 +1,7 @@
 // Common Interfaces
 export interface GeoLocation {
-	lat: number  // Latitude (-90 to 90)
-	lng: number  // Longitude (-180 to 180)
+	lat: number // Latitude (-90 to 90)
+	lng: number // Longitude (-180 to 180)
 }
 
 // User and Authentication
@@ -109,9 +109,9 @@ export interface LandscapingConfiguration {
 	plantTypes?: string[]
 }
 
-export type ServiceConfiguration = 
+export type ServiceConfiguration =
 	| PoolConfiguration
-	| SecurityConfiguration 
+	| SecurityConfiguration
 	| MaintenanceConfiguration
 	| UtilityConfiguration
 	| LandscapingConfiguration
@@ -153,7 +153,7 @@ export interface UtilitySpecs {
 	efficiency?: string
 }
 
-export type TechnicalSpecifications = 
+export type TechnicalSpecifications =
 	| PoolEquipmentSpecs
 	| InternetSpecs
 	| SecuritySpecs
@@ -194,7 +194,7 @@ export interface Property {
 	displayName: string // e.g., "Villa E9"
 	type: PropertyType
 	status: 'active' | 'inactive' | 'maintenance'
-	
+
 	// Specifications
 	specifications: {
 		bedrooms: number
@@ -205,14 +205,14 @@ export interface Property {
 		yearBuilt?: number
 		lastRenovation?: Date
 	}
-	
+
 	// Location
 	location: {
 		geo: GeoLocation
 		address?: string
 		zone?: string
 	}
-	
+
 	// Pool (optional)
 	pool?: {
 		size: number // in sqm
@@ -220,7 +220,7 @@ export interface Property {
 		tileMaterial: 'ceramic' | 'mosaic' | 'natural_stone' | 'glass'
 		type: 'private' | 'shared'
 	}
-	
+
 	// Rental
 	rental: {
 		enabled: boolean
@@ -229,11 +229,11 @@ export interface Property {
 		averageOccupancy?: number
 		conversionDate?: Date
 	}
-	
+
 	description: string
 	roomDescriptions: Record<string, string>
 	amenities: string[]
-	
+
 	createdAt: Date
 	updatedAt: Date
 }
@@ -277,12 +277,12 @@ export interface Service {
 	}
 	tiers?: ServiceTier[]
 	prerequisites?: string[] // Service IDs
-	
+
 	// Admin management fields
-	isVisible: boolean        // Controls catalog visibility to users
-	adminOnly: boolean       // Restricts to admin assignment only
+	isVisible: boolean // Controls catalog visibility to users
+	adminOnly: boolean // Restricts to admin assignment only
 	approvalRequired: boolean // Requires admin approval for subscription
-	maxSubscribers?: number  // Limit total subscribers
+	maxSubscribers?: number // Limit total subscribers
 	geographicRestrictions?: string[] // Limit by location/property
 }
 
@@ -301,27 +301,27 @@ export interface PropertyService {
 	tierId?: string
 	status: 'active' | 'pending_approval' | 'pending_cancellation' | 'cancelled'
 	customConfiguration?: ServiceConfiguration
-	
+
 	// Dates
 	startDate: Date
 	endDate?: Date
 	nextBillingDate?: Date
 	cancellationRequestDate?: Date
 	cancellationEffectiveDate?: Date
-	
+
 	// Billing
 	currentRate: number
 	billingFrequency: string
 	lastBilledAmount?: number
 	lastBilledDate?: Date
-	
+
 	notes?: string
 	approvedBy?: string
 	approvedAt?: Date
-	
+
 	// Technical asset information
 	technicalAssets?: TechnicalAsset[]
-	
+
 	// Scheduling information
 	schedule?: ServiceSchedule
 }
@@ -336,7 +336,7 @@ export interface ServiceSchedule {
 	preferredTimeSlot?: 'morning' | 'afternoon' | 'evening'
 	specialInstructions?: string
 	isActive: boolean
-	
+
 	// Recurring pattern
 	recurringPattern?: {
 		interval: number // e.g., every 2 weeks
@@ -359,7 +359,7 @@ export interface ServiceEvent {
 	technicianNotes?: string
 	userRating?: number
 	completionPhotos?: string[]
-	
+
 	// Rescheduling
 	originalDate?: Date
 	rescheduleReason?: string
@@ -382,34 +382,34 @@ export interface TechnicalAsset {
 	propertyServiceId: string
 	propertyId: string
 	serviceId: string
-	
+
 	// Asset identification
 	name: string
 	type: 'equipment' | 'infrastructure' | 'system' | 'software'
 	category: string // e.g., 'pool_equipment', 'internet_router', 'security_camera'
-	
+
 	// Provider information
 	provider: string
 	contractNumber?: string
 	installationDate: Date
 	warrantyEndDate?: Date
-	
+
 	// Technical specifications
 	model?: string
 	serialNumber?: string
 	specifications: TechnicalSpecifications
-	
+
 	// Maintenance information
 	lastServiceDate?: Date
 	nextServiceDate?: Date
 	maintenanceSchedule?: 'weekly' | 'monthly' | 'quarterly' | 'annually' | 'as_needed'
 	condition: 'excellent' | 'good' | 'fair' | 'poor' | 'needs_replacement'
-	
+
 	// Documentation
 	notes?: string
 	manualUrl?: string
 	photos?: string[]
-	
+
 	// Status tracking
 	status: 'active' | 'inactive' | 'maintenance' | 'decommissioned'
 	createdAt: Date
@@ -424,34 +424,34 @@ export interface WorkOrder {
 	id: string
 	referenceNumber: string // Human-readable
 	propertyId: string
-	
+
 	// Request details
 	title: string
 	description: string
 	category: 'plumbing' | 'electrical' | 'structural' | 'appliance' | 'pool' | 'garden' | 'other'
 	priority: WorkOrderPriority
-	
+
 	// Status tracking
 	status: WorkOrderStatus
 	statusHistory: StatusChange[]
-	
+
 	// People
 	submittedBy: string
 	assignedTo?: string
-	
+
 	// Scheduling
 	preferredDate?: Date
 	scheduledDate?: Date
 	completedDate?: Date
-	
+
 	// Cost
 	estimatedCost?: number
 	actualCost?: number
-	
+
 	// External
 	externalId?: string // UpKeep ID
 	externalStatus?: string
-	
+
 	// Metadata
 	images?: string[] // R2 URLs
 	dangerConfirmedAt?: Date
@@ -472,9 +472,9 @@ export type ProjectViewMode = 'kanban' | 'gantt' | 'table' | 'list'
 
 export interface ProjectStatusConfig {
 	id: ProjectStatus
-	label: string           // User-friendly display name
-	color: string          // Tailwind color class
-	order: number          // Column order in Kanban
+	label: string // User-friendly display name
+	color: string // Tailwind color class
+	order: number // Column order in Kanban
 }
 
 // Task/Work Item within a project (for project's Kanban board)
@@ -497,21 +497,21 @@ export interface ProjectTask {
 	projectId: string
 	title: string
 	description?: string
-	body?: string  // Markdown content for detailed task description
-	status: ProjectStatus  // Uses same statuses as project
-	assignedTo?: string[]  // Participant IDs
+	body?: string // Markdown content for detailed task description
+	status: ProjectStatus // Uses same statuses as project
+	assignedTo?: string[] // Participant IDs
 	priority: 'low' | 'medium' | 'high' | 'urgent'
 	estimatedHours?: number
 	actualHours?: number
 	dueDate?: Date
-	alerts?: TaskAlert[]  // List of alerts/reminders for this task
+	alerts?: TaskAlert[] // List of alerts/reminders for this task
 	completedDate?: Date
 	tags: string[]
-	attachments?: string[]  // R2 URLs or file paths
-	dependencies?: string[]  // IDs of other tasks this depends on
-	quotationIds?: string[]  // Quotations attached to this task
-	checklist?: ChecklistItem[]  // Task checklist items
-	order: number  // For maintaining order within a status column
+	attachments?: string[] // R2 URLs or file paths
+	dependencies?: string[] // IDs of other tasks this depends on
+	quotationIds?: string[] // Quotations attached to this task
+	checklist?: ChecklistItem[] // Task checklist items
+	order: number // For maintaining order within a status column
 	createdAt: Date
 	updatedAt: Date
 }
@@ -531,7 +531,7 @@ export interface Project {
 
 	// Timeline (for Gantt view)
 	startDate?: Date
-	targetDate?: Date        // Due date
+	targetDate?: Date // Due date
 	completedDate?: Date
 
 	// Cost tracking
@@ -541,13 +541,13 @@ export interface Project {
 
 	// Associated data
 	quotationIds: string[]
-	workOrderIds?: string[]  // Can link to existing work orders
-	tasks: ProjectTask[]     // Work items/tasks within this project
+	workOrderIds?: string[] // Can link to existing work orders
+	tasks: ProjectTask[] // Work items/tasks within this project
 
 	// Metadata
 	priority: 'low' | 'medium' | 'high' | 'urgent'
 	tags: string[]
-	attachments?: string[]   // R2 URLs
+	attachments?: string[] // R2 URLs
 
 	createdAt: Date
 	updatedAt: Date
@@ -556,9 +556,9 @@ export interface Project {
 export interface ProjectParticipant {
 	id: string
 	type: 'me' | 'contractor' | 'management' | 'vendor' | 'other'
-	userId?: string          // If system user
-	externalName?: string    // If external contractor
-	role: string            // e.g., "Plumber", "Project Manager", "Owner"
+	userId?: string // If system user
+	externalName?: string // If external contractor
+	role: string // e.g., "Plumber", "Project Manager", "Owner"
 	contactInfo?: {
 		email?: string
 		phone?: string
@@ -570,7 +570,7 @@ export interface ProjectParticipant {
 export interface ProjectQuotation {
 	id: string
 	projectId: string
-	quotationNumber: string  // "Q-2025-001"
+	quotationNumber: string // "Q-2025-001"
 
 	// Provider
 	providerId: string
@@ -607,7 +607,7 @@ export interface ProjectQuotation {
 	historyEntries: QuotationHistoryEntry[]
 
 	// Files
-	attachments?: string[]   // R2 URLs
+	attachments?: string[] // R2 URLs
 
 	createdAt: Date
 	updatedAt: Date
@@ -631,7 +631,7 @@ export interface QuotationHistoryEntry {
 	// Price changes
 	oldValue?: number
 	newValue?: number
-	field?: string           // e.g., "totalAmount", "lineItem.unitPrice"
+	field?: string // e.g., "totalAmount", "lineItem.unitPrice"
 
 	// Status changes
 	oldStatus?: string
@@ -651,11 +651,11 @@ export interface Invoice {
 	id: string
 	invoiceNumber: string
 	propertyId: string
-	
+
 	// Billing period
 	periodStart: Date
 	periodEnd: Date
-	
+
 	// Amounts
 	lineItems: InvoiceLineItem[]
 	subtotal: number
@@ -663,26 +663,26 @@ export interface Invoice {
 	totalAmount: number
 	currency: 'THB' | 'USD' | 'EUR'
 	exchangeRate?: number
-	
+
 	// Status
 	status: 'draft' | 'issued' | 'sent' | 'paid' | 'overdue' | 'cancelled'
-	
+
 	// Dates
 	issuedDate: Date
 	dueDate: Date
 	paidDate?: Date
-	
+
 	// Payment
 	paymentInstructions: string
 	paymentReference?: string
 	paymentMethod?: string
-	
+
 	// Files
 	pdfUrl?: string // R2 URL
-	
+
 	// External
 	externalId?: string // PeakAccounting ID
-	
+
 	createdAt: Date
 	updatedAt: Date
 }
@@ -702,44 +702,44 @@ export interface InvoiceLineItem {
 export interface Contract {
 	id: string
 	propertyId?: string // null for community contracts
-	
+
 	// Contract details
 	type: 'community' | 'service' | 'agent' | 'insurance' | 'other'
 	title: string
 	description?: string
 	contractNumber?: string
-	
+
 	// Parties
 	parties: ContractParty[]
-	
+
 	// Dates
 	startDate: Date
 	endDate?: Date
 	signedDate?: Date
-	
+
 	// Renewal
 	autoRenew: boolean
 	renewalNoticeDays?: number
 	renewalTerms?: string
-	
+
 	// Alerts
 	alertBeforeExpiry?: number[] // Days before expiry to alert
 	lastAlertSent?: Date
-	
+
 	// Financial
 	value?: number // Contract value in Thai Baht
-	
+
 	// Status
 	status?: 'active' | 'expired' | 'cancelled' | 'pending'
-	
+
 	// Files
 	documentUrl: string // R2 URL
 	documentVersion: number
-	
+
 	// Sharing
 	visibility: 'private' | 'owners' | 'community'
 	sharedWith: string[] // User IDs
-	
+
 	// Metadata
 	tags?: string[]
 	uploadedBy: string
@@ -760,7 +760,17 @@ export interface Warranty {
 
 	// Item details
 	itemName: string
-	itemCategory: 'appliance' | 'hvac' | 'plumbing' | 'electrical' | 'structural' | 'pool' | 'security' | 'furniture' | 'electronics' | 'other'
+	itemCategory:
+		| 'appliance'
+		| 'hvac'
+		| 'plumbing'
+		| 'electrical'
+		| 'structural'
+		| 'pool'
+		| 'security'
+		| 'furniture'
+		| 'electronics'
+		| 'other'
 	manufacturer: string
 	model?: string
 	serialNumber?: string
@@ -845,7 +855,18 @@ export interface Asset {
 
 	// Basic info
 	name: string
-	category: 'hvac' | 'appliance' | 'plumbing' | 'electrical' | 'pool' | 'security' | 'furniture' | 'electronics' | 'structural' | 'landscaping' | 'other'
+	category:
+		| 'hvac'
+		| 'appliance'
+		| 'plumbing'
+		| 'electrical'
+		| 'pool'
+		| 'security'
+		| 'furniture'
+		| 'electronics'
+		| 'structural'
+		| 'landscaping'
+		| 'other'
 	subcategory?: string // e.g., "Split AC", "Washer", "Pool Pump"
 
 	// Asset details
@@ -1297,7 +1318,7 @@ export interface RFQDocument {
 }
 
 // Permissions
-export type PermissionType = 
+export type PermissionType =
 	| 'view_property'
 	| 'view_invoices'
 	| 'view_contracts'
@@ -1306,30 +1327,30 @@ export type PermissionType =
 	| 'manage_permissions'
 	| 'approve_service_changes'
 	| 'manage_contracts'
-	| 'export_reports';
+	| 'export_reports'
 
 export interface UserPermission {
 	id: string
 	propertyId: string
 	userId: string
-	
+
 	// Single permission
 	permission: PermissionType
-	
+
 	// Time-based validity
-	notBefore?: Date  // Permission becomes active (null = immediate or contract-based)
-	notAfter?: Date   // Permission expires (null = permanent or contract-based)
-	
+	notBefore?: Date // Permission becomes active (null = immediate or contract-based)
+	notAfter?: Date // Permission expires (null = permanent or contract-based)
+
 	// Contract-based permissions
-	contractId?: string  // If set, permission follows contract start/end dates
-	                     // notBefore/notAfter override contract dates if provided
-	
+	contractId?: string // If set, permission follows contract start/end dates
+	// notBefore/notAfter override contract dates if provided
+
 	// Audit trail
 	grantedBy: string
 	grantedAt: Date
 	revokedBy?: string
 	revokedAt?: Date
-	
+
 	// Metadata
 	notes?: string
 	createdAt: Date
@@ -1342,21 +1363,21 @@ export interface Announcement {
 	title: string
 	content: string // Rich text/HTML
 	priority: 'low' | 'normal' | 'high' | 'urgent'
-	
+
 	// Targeting
 	targetAudience: 'all' | 'owners' | 'agents' | 'specific'
 	targetProperties?: string[] // If specific
-	
+
 	// Dates
 	publishDate: Date
 	expiryDate?: Date
-	
+
 	// Tracking
 	readBy: ReadReceipt[]
-	
+
 	// Files
 	attachments?: string[] // R2 URLs
-	
+
 	createdBy: string
 	createdAt: Date
 	updatedAt: Date
@@ -1386,15 +1407,15 @@ export interface AppState {
 	user: User | null
 	isAuthenticated: boolean
 	authMethods: UserAuthentication[]
-	
+
 	// Properties
 	currentProperty: Property | null
 	properties: Property[]
-	
+
 	// UI State
 	sidebarCollapsed: boolean
 	theme: 'light' | 'dark' | 'system'
-	
+
 	// Loading states
 	isLoading: boolean
 	error: string | null
@@ -1508,7 +1529,7 @@ export interface RentalConversionRequest {
 	currentStatus: 'rental' | 'non-rental'
 	targetStatus: 'rental' | 'non-rental'
 	status: RentalConversionStatus
-	
+
 	// Required information
 	agentDetails: {
 		agentId?: string
@@ -1525,7 +1546,7 @@ export interface RentalConversionRequest {
 	}[]
 	rentalPlatforms: string[] // Airbnb, Booking.com, etc.
 	expectedOccupancyRate: number // percentage
-	
+
 	// Documents
 	documents: {
 		id: string
@@ -1534,13 +1555,13 @@ export interface RentalConversionRequest {
 		uploadedAt: Date
 		url: string
 	}[]
-	
+
 	// Admin fields
 	adminNotes?: string
 	reviewedBy?: string
 	effectiveDate?: Date
 	proRatedFee?: number
-	
+
 	createdAt: Date
 	updatedAt: Date
 	submittedAt?: Date
@@ -1550,16 +1571,16 @@ export interface RentalConversionRequest {
 
 // Calendar & Scheduling
 export type CalendarEventCategory =
-	| 'task_due'           // Task due dates
-	| 'task_alert'         // Task alert reminders
-	| 'warranty_expiry'    // Warranty expiration dates
-	| 'service_renewal'    // Service agreement renewals
-	| 'asset_maintenance'  // Asset scheduled maintenance
-	| 'contract_renewal'   // Contract renewal dates
-	| 'contract_expiry'    // Contract expiration dates
-	| 'community_event'    // Community scheduled events
-	| 'inspection'         // Property inspections
-	| 'payment_due'        // Payment due dates
+	| 'task_due' // Task due dates
+	| 'task_alert' // Task alert reminders
+	| 'warranty_expiry' // Warranty expiration dates
+	| 'service_renewal' // Service agreement renewals
+	| 'asset_maintenance' // Asset scheduled maintenance
+	| 'contract_renewal' // Contract renewal dates
+	| 'contract_expiry' // Contract expiration dates
+	| 'community_event' // Community scheduled events
+	| 'inspection' // Property inspections
+	| 'payment_due' // Payment due dates
 
 export interface CalendarEvent {
 	id: string
@@ -1567,24 +1588,24 @@ export interface CalendarEvent {
 	title: string
 	description?: string
 	date: Date
-	endDate?: Date  // For multi-day events
+	endDate?: Date // For multi-day events
 	allDay?: boolean
 
 	// Urgency
 	priority?: 'low' | 'medium' | 'high' | 'urgent'
-	daysUntil?: number  // Computed field
+	daysUntil?: number // Computed field
 
 	// Related entities
 	propertyId?: string
-	relatedId: string  // ID of task, warranty, asset, contract, etc.
+	relatedId: string // ID of task, warranty, asset, contract, etc.
 	relatedType: 'task' | 'warranty' | 'asset' | 'contract' | 'service' | 'community'
 
 	// Status
 	status?: 'upcoming' | 'today' | 'overdue' | 'completed' | 'cancelled'
 
 	// Actions
-	actionUrl?: string  // Navigate to related item
-	actionLabel?: string  // "View Task", "Renew Contract", etc.
+	actionUrl?: string // Navigate to related item
+	actionLabel?: string // "View Task", "Renew Contract", etc.
 
 	// Metadata
 	createdAt: Date

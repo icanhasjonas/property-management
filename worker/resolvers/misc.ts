@@ -6,13 +6,13 @@
 import type { GraphQLContext } from '../types'
 import {
 	mockAnnouncements,
-	mockPermissions,
-	mockUsers,
-	mockProperties,
-	mockWorkOrders,
-	mockInvoices,
-	mockPropertyServices,
 	mockAssets,
+	mockInvoices,
+	mockPermissions,
+	mockProperties,
+	mockPropertyServices,
+	mockUsers,
+	mockWorkOrders,
 } from './mock-data'
 
 // ============================================
@@ -106,7 +106,7 @@ export const announcementMutations = {
 
 // Field resolvers for Announcement type
 export const announcementFieldResolvers = {
-	author: (announcement) => {
+	author: announcement => {
 		return mockUsers.find(u => u.id === announcement.authorId)
 	},
 }
@@ -220,22 +220,16 @@ export const calendarQueries = {
 		})
 
 		// Filter events by date range
-		let filteredEvents = events.filter(e =>
-			e.date >= dateFrom && e.date <= dateTo
-		)
+		let filteredEvents = events.filter(e => e.date >= dateFrom && e.date <= dateTo)
 
 		// Filter by property
 		if (propertyId) {
-			filteredEvents = filteredEvents.filter(e =>
-				e.propertyId === propertyId || e.propertyId === null
-			)
+			filteredEvents = filteredEvents.filter(e => e.propertyId === propertyId || e.propertyId === null)
 		}
 
 		// Filter by types
 		if (types && types.length > 0) {
-			filteredEvents = filteredEvents.filter(e =>
-				types.includes(e.type)
-			)
+			filteredEvents = filteredEvents.filter(e => types.includes(e.type))
 		}
 
 		// Sort by date
@@ -275,11 +269,12 @@ export const permissionQueries = {
 		}
 
 		// Check if user has the permission
-		const hasPermission = mockPermissions.some(p =>
-			p.userId === context.user.id &&
-			p.permission === permission &&
-			(p.propertyId === propertyId || p.propertyId === null) &&
-			(p.expiresAt === null || p.expiresAt > new Date())
+		const hasPermission = mockPermissions.some(
+			p =>
+				p.userId === context.user.id &&
+				p.permission === permission &&
+				(p.propertyId === propertyId || p.propertyId === null) &&
+				(p.expiresAt === null || p.expiresAt > new Date()),
 		)
 
 		return {
@@ -357,15 +352,11 @@ export const dashboardQueries = {
 
 		// Get work orders
 		const workOrders = mockWorkOrders.filter(wo => wo.propertyId === propertyId)
-		const recentWorkOrders = workOrders
-			.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-			.slice(0, 5)
+		const recentWorkOrders = workOrders.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()).slice(0, 5)
 
 		// Get invoices
 		const invoices = mockInvoices.filter(inv => inv.propertyId === propertyId)
-		const overdueInvoices = invoices.filter(inv =>
-			inv.status !== 'PAID' && inv.dueDate < new Date()
-		)
+		const overdueInvoices = invoices.filter(inv => inv.status !== 'PAID' && inv.dueDate < new Date())
 
 		// Get services
 		const services = mockPropertyServices.filter(ps => ps.propertyId === propertyId)
@@ -384,12 +375,9 @@ export const dashboardQueries = {
 			workOrdersCount: workOrders.length,
 			stats: {
 				totalWorkOrders: workOrders.length,
-				openWorkOrders: workOrders.filter(wo =>
-					['SUBMITTED', 'ACKNOWLEDGED', 'IN_PROGRESS'].includes(wo.status)
-				).length,
-				completedWorkOrders: workOrders.filter(wo =>
-					wo.status === 'COMPLETED'
-				).length,
+				openWorkOrders: workOrders.filter(wo => ['SUBMITTED', 'ACKNOWLEDGED', 'IN_PROGRESS'].includes(wo.status))
+					.length,
+				completedWorkOrders: workOrders.filter(wo => wo.status === 'COMPLETED').length,
 				totalInvoices: invoices.length,
 				paidInvoices: invoices.filter(inv => inv.status === 'PAID').length,
 				overdueInvoices: overdueInvoices.length,

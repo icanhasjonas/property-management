@@ -1,6 +1,8 @@
+import { X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Project, ProjectStatus } from '@/types'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import {
 	Dialog,
 	DialogContent,
@@ -9,19 +11,11 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/components/ui/select'
-import { Badge } from '@/components/ui/badge'
-import { X } from 'lucide-react'
+import type { Project, ProjectStatus } from '@/types'
 
 interface ProjectFormDialogProps {
 	project?: Project | null
@@ -138,7 +132,7 @@ export function ProjectFormDialog({ project, open, onClose, onSave }: ProjectFor
 	}
 
 	function handleRemoveTag(tagToRemove: string) {
-		const newTags = tags.filter((tag) => tag !== tagToRemove)
+		const newTags = tags.filter(tag => tag !== tagToRemove)
 		setTags(newTags)
 		setValue('tags', newTags)
 	}
@@ -197,12 +191,12 @@ export function ProjectFormDialog({ project, open, onClose, onSave }: ProjectFor
 					<div className="grid grid-cols-2 gap-4">
 						<div className="space-y-2">
 							<Label htmlFor="status">Status</Label>
-							<Select value={status} onValueChange={(value) => setValue('status', value as ProjectStatus)}>
+							<Select value={status} onValueChange={value => setValue('status', value as ProjectStatus)}>
 								<SelectTrigger>
 									<SelectValue />
 								</SelectTrigger>
 								<SelectContent>
-									{statusOptions.map((option) => (
+									{statusOptions.map(option => (
 										<SelectItem key={option.value} value={option.value}>
 											{option.label}
 										</SelectItem>
@@ -215,13 +209,13 @@ export function ProjectFormDialog({ project, open, onClose, onSave }: ProjectFor
 							<Label htmlFor="priority">Priority</Label>
 							<Select
 								value={priority}
-								onValueChange={(value) => setValue('priority', value as ProjectFormData['priority'])}
+								onValueChange={value => setValue('priority', value as ProjectFormData['priority'])}
 							>
 								<SelectTrigger>
 									<SelectValue />
 								</SelectTrigger>
 								<SelectContent>
-									{priorityOptions.map((option) => (
+									{priorityOptions.map(option => (
 										<SelectItem key={option.value} value={option.value}>
 											{option.label}
 										</SelectItem>
@@ -268,13 +262,13 @@ export function ProjectFormDialog({ project, open, onClose, onSave }: ProjectFor
 							<Label htmlFor="currency">Currency</Label>
 							<Select
 								value={currency}
-								onValueChange={(value) => setValue('currency', value as ProjectFormData['currency'])}
+								onValueChange={value => setValue('currency', value as ProjectFormData['currency'])}
 							>
 								<SelectTrigger>
 									<SelectValue />
 								</SelectTrigger>
 								<SelectContent>
-									{currencyOptions.map((option) => (
+									{currencyOptions.map(option => (
 										<SelectItem key={option.value} value={option.value}>
 											{option.label}
 										</SelectItem>
@@ -291,7 +285,7 @@ export function ProjectFormDialog({ project, open, onClose, onSave }: ProjectFor
 							<Input
 								id="tags"
 								value={tagInput}
-								onChange={(e) => setTagInput(e.target.value)}
+								onChange={e => setTagInput(e.target.value)}
 								onKeyDown={handleTagInputKeyDown}
 								placeholder="Add tags (press Enter)"
 							/>
@@ -301,14 +295,10 @@ export function ProjectFormDialog({ project, open, onClose, onSave }: ProjectFor
 						</div>
 						{tags.length > 0 && (
 							<div className="flex flex-wrap gap-2 mt-2">
-								{tags.map((tag) => (
+								{tags.map(tag => (
 									<Badge key={tag} variant="secondary" className="gap-1">
 										{tag}
-										<button
-											type="button"
-											onClick={() => handleRemoveTag(tag)}
-											className="hover:bg-muted rounded-full"
-										>
+										<button type="button" onClick={() => handleRemoveTag(tag)} className="hover:bg-muted rounded-full">
 											<X className="h-3 w-3" />
 										</button>
 									</Badge>

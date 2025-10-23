@@ -1,23 +1,11 @@
 import { useState } from 'react'
-import { ProjectTask, ProjectStatus } from '@/types'
-import {
-	Dialog,
-	DialogContent,
-	DialogHeader,
-	DialogTitle,
-	DialogFooter,
-} from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/components/ui/select'
+import type { ProjectStatus, ProjectTask } from '@/types'
 
 interface AddTaskDialogProps {
 	open: boolean
@@ -87,7 +75,7 @@ export function AddTaskDialog({ open, onClose, projectId, onAddTask }: AddTaskDi
 						<Input
 							id="title"
 							value={title}
-							onChange={(e) => setTitle(e.target.value)}
+							onChange={e => setTitle(e.target.value)}
 							placeholder="Enter task title..."
 							autoFocus
 						/>
@@ -99,7 +87,7 @@ export function AddTaskDialog({ open, onClose, projectId, onAddTask }: AddTaskDi
 						<Textarea
 							id="description"
 							value={description}
-							onChange={(e) => setDescription(e.target.value)}
+							onChange={e => setDescription(e.target.value)}
 							placeholder="Enter task description..."
 							rows={3}
 						/>
@@ -114,7 +102,7 @@ export function AddTaskDialog({ open, onClose, projectId, onAddTask }: AddTaskDi
 									<SelectValue />
 								</SelectTrigger>
 								<SelectContent>
-									{priorityOptions.map((option) => (
+									{priorityOptions.map(option => (
 										<SelectItem key={option.value} value={option.value}>
 											{option.label}
 										</SelectItem>
@@ -131,7 +119,7 @@ export function AddTaskDialog({ open, onClose, projectId, onAddTask }: AddTaskDi
 								min="0"
 								step="0.5"
 								value={estimatedHours}
-								onChange={(e) => setEstimatedHours(e.target.value)}
+								onChange={e => setEstimatedHours(e.target.value)}
 								placeholder="8"
 							/>
 						</div>
@@ -140,12 +128,7 @@ export function AddTaskDialog({ open, onClose, projectId, onAddTask }: AddTaskDi
 					{/* Due Date */}
 					<div className="space-y-2">
 						<Label htmlFor="dueDate">Due Date</Label>
-						<Input
-							id="dueDate"
-							type="date"
-							value={dueDate}
-							onChange={(e) => setDueDate(e.target.value)}
-						/>
+						<Input id="dueDate" type="date" value={dueDate} onChange={e => setDueDate(e.target.value)} />
 					</div>
 				</div>
 

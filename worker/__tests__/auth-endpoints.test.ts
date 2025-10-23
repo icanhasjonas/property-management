@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Env } from '../types'
 
 /**
@@ -68,14 +68,8 @@ async function createTestApp() {
 	const { Hono } = await import('hono')
 	const app = new Hono<{ Bindings: Env }>()
 
-	const {
-		generateJWT,
-		verifyJWT,
-		refreshUserToken,
-		loginWithEmail,
-		authenticateWithPasskey,
-		extractBearerToken,
-	} = await import('../auth')
+	const { generateJWT, verifyJWT, refreshUserToken, loginWithEmail, authenticateWithPasskey, extractBearerToken } =
+		await import('../auth')
 
 	// Mock env
 	const mockEnv: Env = {
@@ -84,7 +78,7 @@ async function createTestApp() {
 	} as any
 
 	// POST /api/auth/login
-	app.post('/api/auth/login', async (c) => {
+	app.post('/api/auth/login', async c => {
 		try {
 			const body = await c.req.json()
 			const { email, password } = body
@@ -110,7 +104,7 @@ async function createTestApp() {
 	})
 
 	// POST /api/auth/passkey
-	app.post('/api/auth/passkey', async (c) => {
+	app.post('/api/auth/passkey', async c => {
 		try {
 			const body = await c.req.json()
 			const { credentialId } = body
@@ -136,7 +130,7 @@ async function createTestApp() {
 	})
 
 	// POST /api/auth/refresh
-	app.post('/api/auth/refresh', async (c) => {
+	app.post('/api/auth/refresh', async c => {
 		try {
 			const token = extractBearerToken(c.req.raw)
 			if (!token) {
@@ -163,7 +157,7 @@ async function createTestApp() {
 	})
 
 	// GET /api/auth/me
-	app.get('/api/auth/me', async (c) => {
+	app.get('/api/auth/me', async c => {
 		try {
 			const token = extractBearerToken(c.req.raw)
 			if (!token) {
@@ -348,9 +342,7 @@ describe('REST Auth Endpoints', () => {
 			const { refreshUserToken } = await import('../auth')
 
 			// Mock rate limit error
-			vi.mocked(refreshUserToken).mockRejectedValueOnce(
-				new Error('Rate limit exceeded. Try again in 120 seconds.')
-			)
+			vi.mocked(refreshUserToken).mockRejectedValueOnce(new Error('Rate limit exceeded. Try again in 120 seconds.'))
 
 			const res = await app.request('/api/auth/refresh', {
 				method: 'POST',

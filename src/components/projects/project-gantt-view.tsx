@@ -1,22 +1,22 @@
+import { Building2, FileText, Users, ZoomIn, ZoomOut } from 'lucide-react'
 import { useState } from 'react'
-import { Project, ProjectStatus } from '@/types'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import {
+	type GanttFeature,
+	GanttFeatureItem,
+	GanttFeatureList,
+	GanttHeader,
 	GanttProvider,
 	GanttSidebar,
 	GanttSidebarHeader,
 	GanttSidebarItem,
-	GanttTimeline,
-	GanttHeader,
-	GanttFeatureList,
-	GanttFeatureItem,
-	type GanttFeature,
 	type GanttStatus,
+	GanttTimeline,
 	type Range,
 } from '@/components/ui/shadcn-io/gantt'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Building2, Users, FileText, ZoomIn, ZoomOut } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import type { Project, ProjectStatus } from '@/types'
 
 interface ProjectGanttViewProps {
 	projects: Project[]
@@ -68,11 +68,11 @@ export function ProjectGanttView({ projects, onProjectClick }: ProjectGanttViewP
 	// For now, we'll keep them all in separate rows
 
 	function handleZoomIn() {
-		setZoom((prev) => Math.min(prev + 20, 200))
+		setZoom(prev => Math.min(prev + 20, 200))
 	}
 
 	function handleZoomOut() {
-		setZoom((prev) => Math.max(prev - 20, 50))
+		setZoom(prev => Math.max(prev - 20, 50))
 	}
 
 	return (
@@ -122,14 +122,10 @@ export function ProjectGanttView({ projects, onProjectClick }: ProjectGanttViewP
 				<GanttProvider range={range} zoom={zoom}>
 					<GanttSidebar>
 						<GanttSidebarHeader />
-						{ganttFeatures.map((feature) => {
-							const project = projects.find((p) => p.id === feature.id)!
+						{ganttFeatures.map(feature => {
+							const project = projects.find(p => p.id === feature.id)!
 							return (
-								<GanttSidebarItem
-									key={feature.id}
-									feature={feature}
-									onSelectItem={() => onProjectClick?.(project)}
-								>
+								<GanttSidebarItem key={feature.id} feature={feature} onSelectItem={() => onProjectClick?.(project)}>
 									<ProjectGanttSidebarItem project={project} />
 								</GanttSidebarItem>
 							)
@@ -139,8 +135,8 @@ export function ProjectGanttView({ projects, onProjectClick }: ProjectGanttViewP
 					<GanttTimeline>
 						<GanttHeader />
 						<GanttFeatureList>
-							{ganttFeatures.map((feature) => {
-								const project = projects.find((p) => p.id === feature.id)!
+							{ganttFeatures.map(feature => {
+								const project = projects.find(p => p.id === feature.id)!
 								return (
 									<GanttFeatureItem
 										key={feature.id}
@@ -212,10 +208,7 @@ function ProjectGanttSidebarItem({ project }: ProjectGanttSidebarItemProps) {
 
 			{/* Status badge */}
 			<div className="ml-4">
-				<Badge
-					variant="outline"
-					className={cn('text-xs px-1.5 py-0 h-5', statusToGanttStatus[project.status].color)}
-				>
+				<Badge variant="outline" className={cn('text-xs px-1.5 py-0 h-5', statusToGanttStatus[project.status].color)}>
 					{statusToGanttStatus[project.status].name}
 				</Badge>
 			</div>

@@ -1,9 +1,9 @@
+import { useNavigate } from '@tanstack/react-router'
+import { AlertTriangle, ArrowLeft, Bug, Check, ChevronDown, ChevronUp, Copy, Home, RefreshCw } from 'lucide-react'
 import { useState } from 'react'
-import { AlertTriangle, Home, RefreshCw, ArrowLeft, Bug, ChevronDown, ChevronUp, Copy, Check } from 'lucide-react'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { useNavigate } from '@tanstack/react-router'
 
 interface ErrorPageProps {
 	error?: Error
@@ -12,11 +12,11 @@ interface ErrorPageProps {
 	showDetails?: boolean
 }
 
-export default function ErrorPage({ 
-	error, 
-	resetError, 
-	title = "Something went wrong",
-	showDetails = false 
+export default function ErrorPage({
+	error,
+	resetError,
+	title = 'Something went wrong',
+	showDetails = false,
 }: ErrorPageProps) {
 	const navigate = useNavigate()
 	const [showFullDetails, setShowFullDetails] = useState(false)
@@ -43,7 +43,7 @@ export default function ErrorPage({
 
 	const handleCopyError = async () => {
 		if (!error) return
-		
+
 		const errorDetails = `Error Details:
 Message: ${error.message}
 Stack: ${error.stack || 'No stack trace available'}
@@ -75,13 +75,13 @@ User Agent: ${navigator.userAgent}`
 			stack: error?.stack,
 			timestamp: new Date().toISOString(),
 			userAgent: navigator.userAgent,
-			url: window.location.href
+			url: window.location.href,
 		}
-		
+
 		console.group('🐛 Error Report')
 		console.error('Error details:', errorDetails)
 		console.groupEnd()
-		
+
 		// Could integrate with Sentry, LogRocket, etc.
 		alert('Error details have been logged. Please check the browser console or contact support if the issue persists.')
 	}
@@ -95,11 +95,9 @@ User Agent: ${navigator.userAgent}`
 						<div className="mx-auto w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mb-4">
 							<AlertTriangle className="w-8 h-8 text-red-600 dark:text-red-400" />
 						</div>
-						<CardTitle className="text-xl">
-							{title}
-						</CardTitle>
+						<CardTitle className="text-xl">{title}</CardTitle>
 						<CardDescription>
-							{error?.message || "An unexpected error occurred while loading this page."}
+							{error?.message || 'An unexpected error occurred while loading this page.'}
 						</CardDescription>
 					</CardHeader>
 					<CardContent className="space-y-4">
@@ -132,17 +130,13 @@ User Agent: ${navigator.userAgent}`
 									<Bug className="w-4 h-4 mr-2" />
 									Error Details
 								</div>
-								<Button 
-									variant="ghost" 
+								<Button
+									variant="ghost"
 									size="sm"
 									onClick={() => setShowFullDetails(!showFullDetails)}
 									className="h-auto p-1"
 								>
-									{showFullDetails ? (
-										<ChevronUp className="w-4 h-4" />
-									) : (
-										<ChevronDown className="w-4 h-4" />
-									)}
+									{showFullDetails ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
 								</Button>
 							</CardTitle>
 						</CardHeader>
@@ -178,12 +172,7 @@ User Agent: ${navigator.userAgent}`
 								</AlertDescription>
 							</Alert>
 							<div className="grid grid-cols-2 gap-2 mt-2">
-								<Button 
-									variant="ghost" 
-									size="sm" 
-									onClick={handleCopyError}
-									className="flex items-center"
-								>
+								<Button variant="ghost" size="sm" onClick={handleCopyError} className="flex items-center">
 									{copied ? (
 										<>
 											<Check className="w-4 h-4 mr-2" />
@@ -196,11 +185,7 @@ User Agent: ${navigator.userAgent}`
 										</>
 									)}
 								</Button>
-								<Button 
-									variant="ghost" 
-									size="sm" 
-									onClick={handleReportError}
-								>
+								<Button variant="ghost" size="sm" onClick={handleReportError}>
 									Report Error
 								</Button>
 							</div>

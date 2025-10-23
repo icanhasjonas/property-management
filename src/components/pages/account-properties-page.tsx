@@ -1,23 +1,25 @@
-import React, { useState, useEffect } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+	Bath,
+	Bed,
+	Building,
+	Car,
+	Edit,
+	Eye,
+	MapPin,
+	MoreVertical,
+	Shield,
+	TreePine,
+	Users,
+	Waves,
+	Wifi,
+} from 'lucide-react'
+import type React from 'react'
+import { useEffect, useState } from 'react'
+import { PageHeader, PageWrapper } from '@/components/layout/page-wrapper'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { 
-	Building, 
-	MapPin, 
-	Users, 
-	Bed,
-	Bath,
-	Car,
-	Waves,
-	TreePine,
-	Wifi,
-	Shield,
-	MoreVertical,
-	Edit,
-	Eye
-} from 'lucide-react'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -26,18 +28,17 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { PageWrapper, PageHeader } from '@/components/layout/page-wrapper'
 import { getProperties } from '@/lib/api/client-properties'
-import { Property } from '@/types'
+import type { Property } from '@/types'
 
 function PropertyCard({ property }: { property: Property }) {
 	const navigate = useNavigate()
 	const amenityIcons: Record<string, React.ComponentType<{ className?: string }>> = {
-		'Pool': Waves,
-		'Garden': TreePine,
-		'WiFi': Wifi,
-		'Security': Shield,
-		'Parking': Car,
+		Pool: Waves,
+		Garden: TreePine,
+		WiFi: Wifi,
+		Security: Shield,
+		Parking: Car,
 	}
 
 	return (
@@ -50,10 +51,7 @@ function PropertyCard({ property }: { property: Property }) {
 					loading="lazy"
 				/>
 				<div className="absolute top-4 left-4">
-					<Badge 
-						variant={property.rental.enabled ? "default" : "secondary"}
-						className="text-xs"
-					>
+					<Badge variant={property.rental.enabled ? 'default' : 'secondary'} className="text-xs">
 						{property.rental.enabled ? 'Rental' : 'Personal'}
 					</Badge>
 				</div>
@@ -67,9 +65,7 @@ function PropertyCard({ property }: { property: Property }) {
 						<DropdownMenuContent align="end">
 							<DropdownMenuLabel>Actions</DropdownMenuLabel>
 							<DropdownMenuSeparator />
-							<DropdownMenuItem 
-								onClick={() => navigate(`/properties/${property.id}`)}
-							>
+							<DropdownMenuItem onClick={() => navigate(`/properties/${property.id}`)}>
 								<Eye className="w-4 h-4 mr-2" />
 								View Details
 							</DropdownMenuItem>
@@ -116,7 +112,7 @@ function PropertyCard({ property }: { property: Property }) {
 
 					{/* Amenities */}
 					<div className="flex flex-wrap gap-2">
-						{property.amenities.slice(0, 4).map((amenity) => {
+						{property.amenities.slice(0, 4).map(amenity => {
 							const Icon = amenityIcons[amenity] || Shield
 							return (
 								<div key={amenity} className="flex items-center space-x-1 text-xs text-muted-foreground">
@@ -126,9 +122,7 @@ function PropertyCard({ property }: { property: Property }) {
 							)
 						})}
 						{property.amenities.length > 4 && (
-							<span className="text-xs text-muted-foreground">
-								+{property.amenities.length - 4} more
-							</span>
+							<span className="text-xs text-muted-foreground">+{property.amenities.length - 4} more</span>
 						)}
 					</div>
 
@@ -136,9 +130,7 @@ function PropertyCard({ property }: { property: Property }) {
 					<div className="pt-2 border-t">
 						<div className="flex justify-between items-center">
 							<span className="text-sm text-muted-foreground">Internal Size</span>
-							<span className="font-semibold">
-								{property.specifications.internalSqm} sqm
-							</span>
+							<span className="font-semibold">{property.specifications.internalSqm} sqm</span>
 						</div>
 					</div>
 				</div>
@@ -182,10 +174,7 @@ export default function AccountPropertiesPage() {
 
 	return (
 		<PageWrapper title="My Properties" className="p-6">
-			<PageHeader
-				title="My Properties"
-				description="Manage and view all your properties in one place."
-			/>
+			<PageHeader title="My Properties" description="Manage and view all your properties in one place." />
 
 			{/* Summary Cards */}
 			<div className="grid gap-4 md:grid-cols-3 mb-8">
@@ -201,7 +190,7 @@ export default function AccountPropertiesPage() {
 						</p>
 					</CardContent>
 				</Card>
-				
+
 				<Card>
 					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
 						<CardTitle className="text-sm font-medium">Total Floor Area</CardTitle>
@@ -209,9 +198,7 @@ export default function AccountPropertiesPage() {
 					</CardHeader>
 					<CardContent>
 						<div className="text-2xl font-bold">{totalSqm.toLocaleString()} sqm</div>
-						<p className="text-xs text-muted-foreground">
-							Across all properties
-						</p>
+						<p className="text-xs text-muted-foreground">Across all properties</p>
 					</CardContent>
 				</Card>
 
@@ -222,20 +209,22 @@ export default function AccountPropertiesPage() {
 					</CardHeader>
 					<CardContent>
 						<div className="text-2xl font-bold">
-							{rentalProperties.length > 0 
-								? Math.round(rentalProperties.reduce((sum, p) => sum + (p.rental.averageOccupancy || 0), 0) / rentalProperties.length)
-								: 0}%
+							{rentalProperties.length > 0
+								? Math.round(
+										rentalProperties.reduce((sum, p) => sum + (p.rental.averageOccupancy || 0), 0) /
+											rentalProperties.length,
+									)
+								: 0}
+							%
 						</div>
-						<p className="text-xs text-muted-foreground">
-							From {rentalProperties.length} rental properties
-						</p>
+						<p className="text-xs text-muted-foreground">From {rentalProperties.length} rental properties</p>
 					</CardContent>
 				</Card>
 			</div>
 
 			{/* Properties Grid */}
 			<div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-				{properties.map((property) => (
+				{properties.map(property => (
 					<PropertyCard key={property.id} property={property} />
 				))}
 			</div>

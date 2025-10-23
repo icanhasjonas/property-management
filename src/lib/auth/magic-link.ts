@@ -31,10 +31,7 @@ export interface MagicLinkVerifyResult {
 /**
  * Request a magic link to be sent to the user's email
  */
-export async function requestMagicLink(
-	email: string, 
-	redirectUrl?: string
-): Promise<MagicLinkResponse> {
+export async function requestMagicLink(email: string, redirectUrl?: string): Promise<MagicLinkResponse> {
 	try {
 		const response = await fetch('/api/auth/magic-link/request', {
 			method: 'POST',
@@ -44,8 +41,8 @@ export async function requestMagicLink(
 			body: JSON.stringify({
 				email,
 				redirectUrl: redirectUrl || `${window.location.origin}/auth/magic-link/verify`,
-				expiresIn: 15 * 60 // 15 minutes
-			} as MagicLinkRequest)
+				expiresIn: 15 * 60, // 15 minutes
+			} as MagicLinkRequest),
 		})
 
 		const result = await response.json()
@@ -71,7 +68,7 @@ export async function verifyMagicLink(token: string): Promise<MagicLinkVerifyRes
 			headers: {
 				'Content-Type': 'application/json',
 			},
-			body: JSON.stringify({ token })
+			body: JSON.stringify({ token }),
 		})
 
 		const result = await response.json()
@@ -110,7 +107,7 @@ export function isValidEmail(email: string): boolean {
 export function checkMagicLinkRateLimit(email: string): number {
 	const key = `magic_link_${email}`
 	const lastRequest = localStorage.getItem(key)
-	
+
 	if (!lastRequest) {
 		return 0 // No previous request, can send immediately
 	}
@@ -119,7 +116,7 @@ export function checkMagicLinkRateLimit(email: string): number {
 	const now = Date.now()
 	const timeDiff = (now - lastRequestTime) / 1000 // Convert to seconds
 	const rateLimit = 60 // 1 minute between requests
-	
+
 	return Math.max(0, rateLimit - timeDiff)
 }
 
@@ -136,7 +133,7 @@ export function recordMagicLinkRequest(email: string): void {
  */
 export function getMagicLinkErrorMessage(error: Error): string {
 	const message = error.message.toLowerCase()
-	
+
 	if (message.includes('rate limit') || message.includes('too many requests')) {
 		return 'Too many magic link requests. Please wait before trying again.'
 	} else if (message.includes('invalid email')) {
@@ -146,7 +143,7 @@ export function getMagicLinkErrorMessage(error: Error): string {
 	} else if (message.includes('not found')) {
 		return 'This email address is not registered. Please sign up first.'
 	}
-	
+
 	return 'Something went wrong. Please try again.'
 }
 
@@ -157,40 +154,40 @@ export const mockMagicLink = {
 	async request(email: string): Promise<MagicLinkResponse> {
 		// Simulate API delay
 		await new Promise(resolve => setTimeout(resolve, 1000))
-		
+
 		// Simulate rate limiting
 		const remainingTime = checkMagicLinkRateLimit(email)
 		if (remainingTime > 0) {
 			throw new Error(`Rate limit exceeded. Please wait ${Math.ceil(remainingTime)} seconds.`)
 		}
-		
+
 		recordMagicLinkRequest(email)
-		
+
 		return {
 			success: true,
 			message: `Magic link sent to ${email}`,
-			requestId: `mock_request_${Date.now()}`
+			requestId: `mock_request_${Date.now()}`,
 		}
 	},
 
 	async verify(token: string): Promise<MagicLinkVerifyResult> {
 		// Simulate API delay
 		await new Promise(resolve => setTimeout(resolve, 800))
-		
+
 		// Mock verification - in real implementation, this would validate the token
 		if (!token || token.length < 10) {
 			throw new Error('Invalid or expired magic link')
 		}
-		
+
 		return {
 			success: true,
 			user: {
 				id: 'user_magic_123',
 				email: 'demo@maleebeach.com',
-				name: 'Magic Link User'
+				name: 'Magic Link User',
 			},
 			token: `session_${Date.now()}`,
-			expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() // 24 hours
+			expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(), // 24 hours
 		}
 	},
 
@@ -202,5 +199,5 @@ export const mockMagicLink = {
 			token += characters.charAt(Math.floor(Math.random() * characters.length))
 		}
 		return token
-	}
+	},
 }

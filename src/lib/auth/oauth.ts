@@ -28,14 +28,14 @@ function getOAuthConfigs(): Record<OAuthProvider, Omit<OAuthConfig, 'state'>> {
 			clientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || 'demo-google-client-id',
 			redirectUri: `${window.location.origin}/auth/callback/google`,
 			scope: 'openid email profile',
-			responseType: 'code'
+			responseType: 'code',
 		},
 		microsoft: {
 			clientId: process.env.NEXT_PUBLIC_MICROSOFT_CLIENT_ID || 'demo-microsoft-client-id',
 			redirectUri: `${window.location.origin}/auth/callback/microsoft`,
 			scope: 'openid email profile User.Read',
-			responseType: 'code'
-		}
+			responseType: 'code',
+		},
 	}
 }
 
@@ -45,25 +45,26 @@ function getOAuthConfigs(): Record<OAuthProvider, Omit<OAuthConfig, 'state'>> {
 export function getOAuthAuthorizationUrl(provider: OAuthProvider): string {
 	const config = getOAuthConfigs()[provider]
 	const state = generateRandomState()
-	
+
 	// Store state in localStorage for CSRF protection
 	localStorage.setItem(`oauth_state_${provider}`, state)
-	
+
 	const params = new URLSearchParams({
 		client_id: config.clientId,
 		redirect_uri: config.redirectUri,
 		scope: config.scope,
 		response_type: config.responseType,
 		state,
-		...(provider === 'microsoft' && { 
+		...(provider === 'microsoft' && {
 			response_mode: 'query',
-			prompt: 'select_account'
-		})
+			prompt: 'select_account',
+		}),
 	})
 
-	const authUrl = provider === 'google' 
-		? 'https://accounts.google.com/o/oauth2/v2/auth'
-		: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize'
+	const authUrl =
+		provider === 'google'
+			? 'https://accounts.google.com/o/oauth2/v2/auth'
+			: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize'
 
 	return `${authUrl}?${params.toString()}`
 }
@@ -82,11 +83,7 @@ export function initiateOAuthFlow(provider: OAuthProvider): void {
 /**
  * Handle OAuth callback and exchange code for tokens
  */
-export async function handleOAuthCallback(
-	provider: OAuthProvider, 
-	code: string, 
-	state: string
-): Promise<OAuthUser> {
+export async function handleOAuthCallback(provider: OAuthProvider, code: string, state: string): Promise<OAuthUser> {
 	// Verify state parameter for CSRF protection
 	const storedState = localStorage.getItem(`oauth_state_${provider}`)
 	if (!storedState || storedState !== state) {
@@ -105,8 +102,8 @@ export async function handleOAuthCallback(
 		body: JSON.stringify({
 			provider,
 			code,
-			redirectUri: getOAuthConfigs()[provider].redirectUri
-		})
+			redirectUri: getOAuthConfigs()[provider].redirectUri,
+		}),
 	})
 
 	if (!response.ok) {
@@ -114,7 +111,7 @@ export async function handleOAuthCallback(
 	}
 
 	const result = await response.json()
-	
+
 	if (!result.success) {
 		throw new Error(result.error || 'OAuth authentication failed')
 	}
@@ -138,7 +135,7 @@ export function isOAuthCallback(): { provider: OAuthProvider; code: string; stat
 	const urlParams = new URLSearchParams(window.location.search)
 	const code = urlParams.get('code')
 	const state = urlParams.get('state')
-	
+
 	if (!code || !state) {
 		return null
 	}
@@ -164,21 +161,21 @@ export function getProviderInfo(provider: OAuthProvider) {
 				name: 'Google',
 				color: '#4285f4',
 				icon: '🔵',
-				buttonText: 'Continue with Google'
+				buttonText: 'Continue with Google',
 			}
 		case 'microsoft':
 			return {
 				name: 'Microsoft',
 				color: '#0078d4',
 				icon: '🔷',
-				buttonText: 'Continue with Microsoft'
+				buttonText: 'Continue with Microsoft',
 			}
 		default:
 			return {
 				name: 'OAuth Provider',
 				color: '#6b7280',
 				icon: '🔑',
-				buttonText: 'Continue with OAuth'
+				buttonText: 'Continue with OAuth',
 			}
 	}
 }
@@ -190,20 +187,19 @@ export const mockOAuth = {
 	async authenticate(provider: OAuthProvider): Promise<OAuthUser> {
 		// Simulate OAuth flow delay
 		await new Promise(resolve => setTimeout(resolve, 2000))
-		
+
 		const providerInfo = getProviderInfo(provider)
-		
+
 		return {
 			id: `${provider}_user_123`,
 			email: `demo@${provider}.com`,
 			name: `Demo ${providerInfo.name} User`,
 			picture: `https://ui-avatars.com/api/?name=${providerInfo.name}+User&background=random`,
-			provider
+			provider,
 		}
 	},
 
 	isCallback: (): boolean => {
-		return window.location.search.includes('code=') && 
-			   window.location.search.includes('state=')
-	}
+		return window.location.search.includes('code=') && window.location.search.includes('state=')
+	},
 }

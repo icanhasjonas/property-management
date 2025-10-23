@@ -7,7 +7,7 @@
 
 import { DurableObject } from 'cloudflare:workers'
 import { MigrationManager } from './base-migration'
-import { managementTeamMigrations, MANAGEMENT_TEAM_CURRENT_VERSION } from './management-team-migrations'
+import { MANAGEMENT_TEAM_CURRENT_VERSION, managementTeamMigrations } from './management-team-migrations'
 
 export interface TeamMetadata {
 	id: string
@@ -102,9 +102,7 @@ export class ManagementTeam extends DurableObject {
 		return await this.ctx.storage.get<TeamMetadata>('team:metadata')
 	}
 
-	async updateMetadata(
-		updates: Partial<Omit<TeamMetadata, 'id' | 'createdAt'>>
-	): Promise<TeamMetadata> {
+	async updateMetadata(updates: Partial<Omit<TeamMetadata, 'id' | 'createdAt'>>): Promise<TeamMetadata> {
 		const metadata = await this.getMetadata()
 		if (!metadata) {
 			throw new Error('ManagementTeam not initialized')
@@ -132,7 +130,7 @@ export class ManagementTeam extends DurableObject {
 		const members = await this.getMembers()
 
 		// Check if already exists
-		const existing = members.find((m) => m.userId === member.userId)
+		const existing = members.find(m => m.userId === member.userId)
 		if (existing) {
 			throw new Error(`User ${member.userId} is already a team member`)
 		}
@@ -147,14 +145,11 @@ export class ManagementTeam extends DurableObject {
 
 		// Notify user (cross-DO communication)
 		const user = this.env.USER.get(this.env.USER.idFromName(member.userId))
-		await user.addTeamMembership(
-			(await this.getMetadata())?.id || 'unknown',
-			{
-				teamName: (await this.getMetadata())?.name || 'Management Team',
-				role: member.role,
-				joinedAt: fullMember.joinedAt,
-			}
-		)
+		await user.addTeamMembership((await this.getMetadata())?.id || 'unknown', {
+			teamName: (await this.getMetadata())?.name || 'Management Team',
+			role: member.role,
+			joinedAt: fullMember.joinedAt,
+		})
 		await user.broadcastEvent({
 			type: 'TEAM_JOINED',
 			payload: { member: fullMember },
@@ -165,7 +160,7 @@ export class ManagementTeam extends DurableObject {
 
 	async removeMember(userId: string): Promise<boolean> {
 		const members = await this.getMembers()
-		const filtered = members.filter((m) => m.userId !== userId)
+		const filtered = members.filter(m => m.userId !== userId)
 
 		if (filtered.length === members.length) {
 			return false // Not found
@@ -184,13 +179,9 @@ export class ManagementTeam extends DurableObject {
 		return true
 	}
 
-	async updateMemberRole(
-		userId: string,
-		role: TeamMember['role'],
-		permissions?: string[]
-	): Promise<TeamMember> {
+	async updateMemberRole(userId: string, role: TeamMember['role'], permissions?: string[]): Promise<TeamMember> {
 		const members = await this.getMembers()
-		const member = members.find((m) => m.userId === userId)
+		const member = members.find(m => m.userId === userId)
 
 		if (!member) {
 			throw new Error(`User ${userId} is not a team member`)
@@ -223,7 +214,7 @@ export class ManagementTeam extends DurableObject {
 
 	async removeArea(areaId: string): Promise<boolean> {
 		const areas = await this.getAreas()
-		const filtered = areas.filter((a) => a !== areaId)
+		const filtered = areas.filter(a => a !== areaId)
 
 		if (filtered.length === areas.length) {
 			return false // Not found
@@ -242,7 +233,7 @@ export class ManagementTeam extends DurableObject {
 	}
 
 	async addVendorRelationship(
-		input: Omit<VendorRelationship, 'id' | 'createdAt' | 'updatedAt'>
+		input: Omit<VendorRelationship, 'id' | 'createdAt' | 'updatedAt'>,
 	): Promise<VendorRelationship> {
 		const relationships = await this.getVendorRelationships()
 
@@ -262,10 +253,10 @@ export class ManagementTeam extends DurableObject {
 
 	async updateVendorRelationship(
 		id: string,
-		updates: Partial<Omit<VendorRelationship, 'id' | 'createdAt'>>
+		updates: Partial<Omit<VendorRelationship, 'id' | 'createdAt'>>,
 	): Promise<VendorRelationship> {
 		const relationships = await this.getVendorRelationships()
-		const relationship = relationships.find((r) => r.id === id)
+		const relationship = relationships.find(r => r.id === id)
 
 		if (!relationship) {
 			throw new Error(`Vendor relationship ${id} not found`)
@@ -279,7 +270,7 @@ export class ManagementTeam extends DurableObject {
 
 	async removeVendorRelationship(id: string): Promise<boolean> {
 		const relationships = await this.getVendorRelationships()
-		const filtered = relationships.filter((r) => r.id !== id)
+		const filtered = relationships.filter(r => r.id !== id)
 
 		if (filtered.length === relationships.length) {
 			return false // Not found
@@ -301,14 +292,10 @@ export class ManagementTeam extends DurableObject {
 		}
 
 		// Filter for announcements targeting this area or all areas
-		return all.filter(
-			(a) => a.targetAreas.length === 0 || a.targetAreas.includes(areaId)
-		)
+		return all.filter(a => a.targetAreas.length === 0 || a.targetAreas.includes(areaId))
 	}
 
-	async createAnnouncement(
-		input: Omit<Announcement, 'id' | 'createdAt'>
-	): Promise<Announcement> {
+	async createAnnouncement(input: Omit<Announcement, 'id' | 'createdAt'>): Promise<Announcement> {
 		const announcements = await this.getAnnouncements()
 
 		const announcement: Announcement = {
@@ -325,7 +312,7 @@ export class ManagementTeam extends DurableObject {
 
 	async deleteAnnouncement(id: string): Promise<boolean> {
 		const announcements = await this.getAnnouncements()
-		const filtered = announcements.filter((a) => a.id !== id)
+		const filtered = announcements.filter(a => a.id !== id)
 
 		if (filtered.length === announcements.length) {
 			return false // Not found

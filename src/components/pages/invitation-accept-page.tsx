@@ -1,34 +1,24 @@
-import React, { useState, useEffect, useCallback } from 'react'
-import { useParams, useNavigate } from '@tanstack/react-router'
+import { useNavigate, useParams } from '@tanstack/react-router'
+import { Building, CheckCircle, Clock, Loader2, Mail, Shield, User, XCircle } from 'lucide-react'
+import type React from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { toast } from 'sonner'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/components/ui/select'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import {
-	CheckCircle,
-	Clock,
-	XCircle,
-	User,
-	Mail,
-	Building,
-	Shield,
-	Loader2,
-} from 'lucide-react'
-import { UserInvitation, InvitationAcceptance } from '@/types'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { InvitationsAPI } from '@/lib/api/invitations'
 import { registerDemoPasskey } from '@/lib/auth/demo-passkey'
-import { toast } from 'sonner'
+import type { InvitationAcceptance, UserInvitation } from '@/types'
 
 const roleConfig = {
-	owner: { label: 'Property Owner', color: 'bg-purple-100 text-purple-700', description: 'Full access to manage properties' },
+	owner: {
+		label: 'Property Owner',
+		color: 'bg-purple-100 text-purple-700',
+		description: 'Full access to manage properties',
+	},
 	agent: { label: 'Agent', color: 'bg-blue-100 text-blue-700', description: 'Manage properties on behalf of owners' },
 	family: { label: 'Family Member', color: 'bg-green-100 text-green-700', description: 'Access to family properties' },
 	guest: { label: 'Guest', color: 'bg-gray-100 text-gray-700', description: 'Limited access to specific properties' },
@@ -106,9 +96,7 @@ function AcceptanceSuccess() {
 					<p className="text-muted-foreground mb-6">
 						Your account has been created successfully. You&apos;ll be redirected to the dashboard shortly.
 					</p>
-					<Button onClick={() => navigate('/dashboard')}>
-						Go to Dashboard
-					</Button>
+					<Button onClick={() => navigate('/dashboard')}>Go to Dashboard</Button>
 				</CardContent>
 			</Card>
 		</div>
@@ -137,7 +125,7 @@ export function InvitationAcceptPage() {
 	const loadInvitation = useCallback(async () => {
 		try {
 			const data = await InvitationsAPI.getInvitationByToken(token!)
-			
+
 			if (!data) {
 				setError('This invitation link is invalid or has been used already.')
 				return
@@ -161,7 +149,6 @@ export function InvitationAcceptPage() {
 
 		loadInvitation()
 	}, [token, loadInvitation])
-
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault()
@@ -191,14 +178,14 @@ export function InvitationAcceptPage() {
 		setSubmitting(true)
 
 		try {
-			let credential = undefined
+			let credential
 
 			// Handle authentication method setup
 			if (formData.authMethod === 'passkey') {
 				const passkeyResult = await registerDemoPasskey(
 					invitation.email, // Use as user ID
 					invitation.email,
-					formData.name
+					formData.name,
 				)
 
 				if (!passkeyResult.success) {
@@ -207,17 +194,17 @@ export function InvitationAcceptPage() {
 					return
 				}
 
-				credential = { 
+				credential = {
 					type: 'passkey' as const,
 					id: passkeyResult.credentialId || '',
 					publicKey: '', // Would be set from passkeyResult
-					transports: []
+					transports: [],
 				}
 			} else if (formData.authMethod === 'password') {
-				credential = { 
+				credential = {
 					type: 'password' as const,
 					hashedPassword: formData.password, // Would be hashed in real implementation
-					salt: ''
+					salt: '',
 				}
 			}
 			// OAuth methods would redirect to provider here
@@ -286,12 +273,8 @@ export function InvitationAcceptPage() {
 				{/* Header */}
 				<div className="text-center">
 					<Shield className="w-12 h-12 text-primary mx-auto mb-4" />
-					<h2 className="text-2xl font-bold text-gray-900">
-						Welcome to Malee Beach Community
-					</h2>
-					<p className="text-sm text-muted-foreground mt-2">
-						Complete your profile to get started
-					</p>
+					<h2 className="text-2xl font-bold text-gray-900">Welcome to Malee Beach Community</h2>
+					<p className="text-sm text-muted-foreground mt-2">Complete your profile to get started</p>
 				</div>
 
 				{/* Invitation Details */}
@@ -308,17 +291,13 @@ export function InvitationAcceptPage() {
 						<div className="flex items-center space-x-3">
 							<User className="w-5 h-5 text-gray-400" />
 							<Badge className={roleInfo.color}>{roleInfo.label}</Badge>
-							<span className="text-sm text-muted-foreground">
-								{roleInfo.description}
-							</span>
+							<span className="text-sm text-muted-foreground">{roleInfo.description}</span>
 						</div>
 						<div className="flex items-start space-x-3">
 							<Building className="w-5 h-5 text-gray-400 mt-0.5" />
 							<div>
 								<div className="font-medium text-sm">Property Access:</div>
-								<div className="text-sm text-muted-foreground">
-									{invitation.propertyIds.join(', ')}
-								</div>
+								<div className="text-sm text-muted-foreground">{invitation.propertyIds.join(', ')}</div>
 							</div>
 						</div>
 						{invitation.message && (
@@ -346,7 +325,7 @@ export function InvitationAcceptPage() {
 									type="text"
 									placeholder="Enter your full name"
 									value={formData.name}
-									onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+									onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))}
 									required
 								/>
 							</div>
@@ -358,15 +337,15 @@ export function InvitationAcceptPage() {
 									type="tel"
 									placeholder="+66 xxx xxx xxxx"
 									value={formData.phone}
-									onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
+									onChange={e => setFormData(prev => ({ ...prev, phone: e.target.value }))}
 								/>
 							</div>
 
 							<div className="space-y-2">
 								<Label htmlFor="language">Preferred Language</Label>
-								<Select 
-									value={formData.preferredLanguage} 
-									onValueChange={(value) => setFormData(prev => ({ ...prev, preferredLanguage: value as 'en' | 'th' }))}
+								<Select
+									value={formData.preferredLanguage}
+									onValueChange={value => setFormData(prev => ({ ...prev, preferredLanguage: value as 'en' | 'th' }))}
 								>
 									<SelectTrigger>
 										<SelectValue />
@@ -380,9 +359,14 @@ export function InvitationAcceptPage() {
 
 							<div className="space-y-2">
 								<Label htmlFor="authMethod">Authentication Method</Label>
-								<Select 
-									value={formData.authMethod} 
-									onValueChange={(value) => setFormData(prev => ({ ...prev, authMethod: value as 'passkey' | 'google' | 'microsoft' | 'password' }))}
+								<Select
+									value={formData.authMethod}
+									onValueChange={value =>
+										setFormData(prev => ({
+											...prev,
+											authMethod: value as 'passkey' | 'google' | 'microsoft' | 'password',
+										}))
+									}
 								>
 									<SelectTrigger>
 										<SelectValue />
@@ -410,7 +394,7 @@ export function InvitationAcceptPage() {
 											type="password"
 											placeholder="Enter a secure password"
 											value={formData.password}
-											onChange={(e) => setFormData(prev => ({ ...prev, password: e.target.value }))}
+											onChange={e => setFormData(prev => ({ ...prev, password: e.target.value }))}
 											required
 										/>
 									</div>
@@ -421,7 +405,7 @@ export function InvitationAcceptPage() {
 											type="password"
 											placeholder="Confirm your password"
 											value={formData.confirmPassword}
-											onChange={(e) => setFormData(prev => ({ ...prev, confirmPassword: e.target.value }))}
+											onChange={e => setFormData(prev => ({ ...prev, confirmPassword: e.target.value }))}
 											required
 										/>
 									</div>

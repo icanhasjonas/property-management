@@ -31,7 +31,7 @@ const nextConfig: NextConfig = {
 					}
 				}
 				return []
-		  },
+			},
 
 	images: {
 		unoptimized: true, // Required for static export

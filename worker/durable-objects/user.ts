@@ -7,7 +7,7 @@
 
 import { DurableObject } from 'cloudflare:workers'
 import { MigrationManager } from './base-migration'
-import { userMigrations, USER_CURRENT_VERSION } from './user-migrations'
+import { USER_CURRENT_VERSION, userMigrations } from './user-migrations'
 
 export interface UserProfile {
 	id: string
@@ -82,7 +82,7 @@ export class User extends DurableObject {
 	 * Route map for fetch() - only WebSocket upgrades need HTTP routing
 	 */
 	private routes: Record<string, (request: Request) => Promise<Response>> = {
-		'/subscriptions': (req) => this.handleWebSocket(req),
+		'/subscriptions': req => this.handleWebSocket(req),
 	}
 
 	async fetch(request: Request): Promise<Response> {
@@ -126,9 +126,7 @@ export class User extends DurableObject {
 		return await this.ctx.storage.get<UserProfile>('user:profile')
 	}
 
-	async updateProfile(
-		updates: Partial<Omit<UserProfile, 'id' | 'createdAt'>>
-	): Promise<UserProfile> {
+	async updateProfile(updates: Partial<Omit<UserProfile, 'id' | 'createdAt'>>): Promise<UserProfile> {
 		const profile = await this.getProfile()
 		if (!profile) {
 			throw new Error('User not initialized')
@@ -165,7 +163,7 @@ export class User extends DurableObject {
 
 	async revokeUnitAccess(unitId: string): Promise<void> {
 		const unitAccess = (await this.ctx.storage.get<UserUnitAccess[]>('user:unit-access')) || []
-		const filtered = unitAccess.filter((ua) => ua.unitId !== unitId)
+		const filtered = unitAccess.filter(ua => ua.unitId !== unitId)
 		await this.ctx.storage.put('user:unit-access', filtered)
 	}
 
@@ -175,7 +173,7 @@ export class User extends DurableObject {
 
 	async hasUnitAccess(unitId: string): Promise<boolean> {
 		const access = await this.getUnitAccess()
-		const unitAccess = access.find((ua) => ua.unitId === unitId)
+		const unitAccess = access.find(ua => ua.unitId === unitId)
 
 		if (!unitAccess) return false
 
@@ -192,8 +190,7 @@ export class User extends DurableObject {
 	// ═══════════════════════════════════════════
 
 	async addTeamMembership(teamId: string, membership: Omit<TeamMembership, 'teamId'>): Promise<void> {
-		const memberships =
-			(await this.ctx.storage.get<TeamMembership[]>('user:team-memberships')) || []
+		const memberships = (await this.ctx.storage.get<TeamMembership[]>('user:team-memberships')) || []
 
 		memberships.push({
 			teamId,
@@ -204,9 +201,8 @@ export class User extends DurableObject {
 	}
 
 	async removeTeamMembership(teamId: string): Promise<void> {
-		const memberships =
-			(await this.ctx.storage.get<TeamMembership[]>('user:team-memberships')) || []
-		const filtered = memberships.filter((m) => m.teamId !== teamId)
+		const memberships = (await this.ctx.storage.get<TeamMembership[]>('user:team-memberships')) || []
+		const filtered = memberships.filter(m => m.teamId !== teamId)
 		await this.ctx.storage.put('user:team-memberships', filtered)
 	}
 
@@ -254,7 +250,7 @@ export class User extends DurableObject {
 
 		server.accept()
 
-		server.addEventListener('message', (event) => {
+		server.addEventListener('message', event => {
 			// Handle subscription requests
 			const data = JSON.parse(event.data as string)
 			// GraphQL subscription protocol handling could go here
@@ -312,10 +308,7 @@ export class User extends DurableObject {
 	 * Register a credential with the Global DO
 	 * Called when user adds passkey, OAuth, etc.
 	 */
-	async registerCredential(
-		credentialId: string,
-		credentialType: 'PASSKEY' | 'OAUTH' | 'MAGIC_LINK'
-	): Promise<void> {
+	async registerCredential(credentialId: string, credentialType: 'PASSKEY' | 'OAUTH' | 'MAGIC_LINK'): Promise<void> {
 		const profile = await this.getProfile()
 		if (!profile) {
 			throw new Error('User not initialized')

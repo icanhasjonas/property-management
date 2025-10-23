@@ -1,56 +1,56 @@
-import { describe, it, expect } from 'vitest'
-import { Hono } from 'hono'
-import { createYoga } from 'graphql-yoga'
 import { makeExecutableSchema } from '@graphql-tools/schema'
-import { typeDefs } from '../schema'
-import { resolvers } from '../resolvers'
+import { createYoga } from 'graphql-yoga'
+import { Hono } from 'hono'
+import { describe, expect, it } from 'vitest'
 import { createDemoJWT } from '../auth'
+import { resolvers } from '../resolvers'
+import { typeDefs } from '../schema'
 import type { Env, User } from '../types'
 
 // Create test app similar to main worker
 const createTestApp = () => {
 	const app = new Hono<{ Bindings: Env }>()
-	
+
 	// Simple tenant middleware for testing
 	app.use('*', async (c, next) => {
 		const tenant = {
 			id: 'test-tenant',
 			domain: 'test.malee.com',
 			name: 'Test Beach Community',
-			createdAt: new Date('2024-01-01')
+			createdAt: new Date('2024-01-01'),
 		}
 		c.set('tenant', tenant)
 		await next()
 	})
-	
+
 	// Create GraphQL schema
 	const schema = makeExecutableSchema({
 		typeDefs,
-		resolvers
+		resolvers,
 	})
-	
+
 	// Create GraphQL Yoga instance
 	const yoga = createYoga({
 		schema,
-		context: (context) => context,
+		context: context => context,
 		graphiQL: false, // Disable for testing
 		multipart: false,
 	})
-	
+
 	// GraphQL endpoint
-	app.use('/graphql', async (c) => {
+	app.use('/graphql', async c => {
 		const tenant = c.get('tenant')
 		const user = c.get('user')
-		
+
 		return yoga.fetch(c.req.raw, {
 			tenant,
 			user,
-			db: undefined // Mock D1 database
+			db: undefined, // Mock D1 database
 		})
 	})
-	
+
 	// Mock auth endpoint
-	app.post('/auth/login', async (c) => {
+	app.post('/auth/login', async c => {
 		const mockUser: User = {
 			id: '1',
 			email: 'test@example.com',
@@ -58,46 +58,49 @@ const createTestApp = () => {
 			role: 'OWNER',
 			tenantId: 'test-tenant',
 			createdAt: new Date(),
-			updatedAt: new Date()
+			updatedAt: new Date(),
 		}
-		
+
 		const token = createDemoJWT(mockUser)
-		
+
 		return c.json({
 			token,
 			user: mockUser,
-			tenant: c.get('tenant')
+			tenant: c.get('tenant'),
 		})
 	})
-	
+
 	return app
 }
 
 // Helper to make GraphQL requests
-async function makeGraphQLRequest(app: Hono, options: {
-	query: string
-	variables?: Record<string, any>
-	token?: string
-}) {
+async function makeGraphQLRequest(
+	app: Hono,
+	options: {
+		query: string
+		variables?: Record<string, any>
+		token?: string
+	},
+) {
 	const { query, variables, token } = options
-	
+
 	const headers: Record<string, string> = {
-		'Content-Type': 'application/json'
+		'Content-Type': 'application/json',
 	}
-	
+
 	if (token) {
 		headers.Authorization = `Bearer ${token}`
 	}
-	
+
 	const response = await app.request('/graphql', {
 		method: 'POST',
 		headers,
 		body: JSON.stringify({
 			query,
-			variables
-		})
+			variables,
+		}),
 	})
-	
+
 	return response.json()
 }
 
@@ -111,16 +114,16 @@ describe('GraphQL Integration Tests', () => {
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({
 				email: 'test@example.com',
-				password: 'demo'
-			})
+				password: 'demo',
+			}),
 		})
-		
+
 		expect(response.status).toBe(200)
 		const data = await response.json()
-		
+
 		expect(data.token).toBeDefined()
 		expect(data.user.email).toBe('test@example.com')
-		
+
 		authToken = data.token
 	})
 
@@ -134,9 +137,9 @@ describe('GraphQL Integration Tests', () => {
 						}
 					}
 				}
-			`
+			`,
 		})
-		
+
 		expect(result.errors).toBeUndefined()
 		expect(result.data.__schema.queryType.name).toBe('Query')
 	})
@@ -150,9 +153,9 @@ describe('GraphQL Integration Tests', () => {
 						name
 					}
 				}
-			`
+			`,
 		})
-		
+
 		expect(result.errors).toBeDefined()
 		expect(result.errors[0].message).toContain('Not authenticated')
 	})
@@ -169,15 +172,15 @@ describe('GraphQL Integration Tests', () => {
 					}
 				}
 			`,
-			token: authToken
+			token: authToken,
 		})
-		
+
 		expect(result.errors).toBeUndefined()
 		expect(result.data.me).toMatchObject({
 			id: '1',
 			name: 'Integration Test User',
 			email: 'test@example.com',
-			role: 'OWNER'
+			role: 'OWNER',
 		})
 	})
 
@@ -192,11 +195,11 @@ describe('GraphQL Integration Tests', () => {
 					}
 				}
 			`,
-			token: authToken
+			token: authToken,
 		})
-		
+
 		expect(propertiesResult.errors).toBeUndefined()
-		
+
 		// Since we're using test tenant, properties array will likely be empty
 		// This tests the query structure is valid
 		expect(propertiesResult.data.properties).toBeInstanceOf(Array)
@@ -213,11 +216,11 @@ describe('GraphQL Integration Tests', () => {
 				}
 			`,
 			variables: {
-				id: 'TEST_PROPERTY'
+				id: 'TEST_PROPERTY',
 			},
-			token: authToken
+			token: authToken,
 		})
-		
+
 		// Should execute without syntax errors
 		// May return "Property not found" error, which is expected
 		expect(result.errors?.[0]?.message).toBeDefined()
@@ -241,12 +244,12 @@ describe('GraphQL Integration Tests', () => {
 					propertyId: 'TEST_PROPERTY',
 					title: 'Integration test work order',
 					description: 'This is a test work order created during integration testing',
-					priority: 'NORMAL'
-				}
+					priority: 'NORMAL',
+				},
 			},
-			token: authToken
+			token: authToken,
 		})
-		
+
 		// Should execute without syntax errors
 		// May return "Property not found" error for non-existent property
 		expect(result).toBeDefined()
@@ -261,9 +264,9 @@ describe('GraphQL Integration Tests', () => {
 					}
 				}
 			`,
-			token: authToken
+			token: authToken,
 		})
-		
+
 		expect(result.errors).toBeDefined()
 		expect(result.errors[0].message).toContain('Cannot query field')
 	})
@@ -277,17 +280,17 @@ describe('GraphQL Integration Tests', () => {
 						name
 					} // Missing closing brace
 			`,
-			token: authToken
+			token: authToken,
 		})
-		
+
 		expect(result.errors).toBeDefined()
 	})
 
 	it('should handle CORS properly', async () => {
 		const response = await app.request('/graphql', {
-			method: 'OPTIONS'
+			method: 'OPTIONS',
 		})
-		
+
 		expect(response.status).toBe(200)
 		expect(response.headers.get('Access-Control-Allow-Origin')).toBeTruthy()
 		expect(response.headers.get('Access-Control-Allow-Methods')).toBeTruthy()
@@ -295,7 +298,7 @@ describe('GraphQL Integration Tests', () => {
 
 	it('should maintain performance under load', async () => {
 		const startTime = Date.now()
-		
+
 		// Execute multiple queries concurrently
 		const promises = Array.from({ length: 10 }, () =>
 			makeGraphQLRequest(app, {
@@ -308,19 +311,19 @@ describe('GraphQL Integration Tests', () => {
 						}
 					}
 				`,
-				token: authToken
-			})
+				token: authToken,
+			}),
 		)
-		
+
 		const results = await Promise.all(promises)
 		const endTime = Date.now()
-		
+
 		// All queries should succeed
 		results.forEach(result => {
 			expect(result.errors).toBeUndefined()
 			expect(result.data.me.id).toBe('1')
 		})
-		
+
 		// Should complete within reasonable time (adjust threshold as needed)
 		const totalTime = endTime - startTime
 		expect(totalTime).toBeLessThan(1000) // Less than 1 second for 10 queries

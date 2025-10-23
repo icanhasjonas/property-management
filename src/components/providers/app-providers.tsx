@@ -1,7 +1,8 @@
-import React, { useEffect } from 'react'
+import type React from 'react'
+import { useEffect } from 'react'
 import { Toaster } from '@/components/ui/sonner'
-import { useAuth, useProperties } from '@/lib/stores/app-store'
 import { getUserProperties } from '@/lib/api/client-properties'
+import { useAuth, useProperties } from '@/lib/stores/app-store'
 
 function AppInitializer({ children }: { children: React.ReactNode }) {
 	const { user, isAuthenticated, login } = useAuth()
@@ -14,7 +15,7 @@ function AppInitializer({ children }: { children: React.ReactNode }) {
 				// Get user from cookie (set by server action)
 				const userInfo = document.cookie
 					.split('; ')
-					.find((row) => row.startsWith('user-info='))
+					.find(row => row.startsWith('user-info='))
 					?.split('=')[1]
 
 				if (userInfo && !isAuthenticated) {

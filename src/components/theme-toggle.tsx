@@ -1,14 +1,8 @@
+import { Monitor, Moon, Sun } from 'lucide-react'
 import * as React from 'react'
-import { Moon, Sun, Monitor } from 'lucide-react'
-
-import { Button } from './ui/button'
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from './ui/dropdown-menu'
 import { useTheme } from '../hooks/useTheme'
+import { Button } from './ui/button'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu'
 
 export function ThemeToggle() {
 	const { setTheme } = useTheme()

@@ -1,5 +1,5 @@
-import { useEffect } from 'react'
 import { useNavigate, useRouterState } from '@tanstack/react-router'
+import { useEffect } from 'react'
 
 export default function GoogleCallbackPage() {
 	const navigate = useNavigate()

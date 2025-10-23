@@ -1,37 +1,37 @@
-import React, { useState, useEffect } from 'react'
-import { Link } from '@tanstack/react-router'
-import { useLocation } from '@tanstack/react-router'
-import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
+import { Link, useLocation } from '@tanstack/react-router'
 import {
-	Home,
+	Activity,
+	Bell,
+	BookOpen,
+	Box,
+	Briefcase,
 	Building,
-	Wrench,
 	Calendar,
-	ClipboardList,
-	FileText,
-	ScrollText,
-	Settings,
-	Users,
 	ChevronLeft,
 	ChevronRight,
+	ClipboardList,
+	FileText,
+	Home,
 	Info,
 	List,
 	MapPin,
-	BookOpen,
-	Bell,
-	Activity,
+	ScrollText,
+	Settings,
 	Shield,
-	Briefcase,
-	Box,
 	Store,
+	Users,
+	Wrench,
 } from 'lucide-react'
-import { useUI, useProperties } from '@/lib/stores/app-store'
+import type React from 'react'
+import { useEffect, useState } from 'react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { useProperties, useUI } from '@/lib/stores/app-store'
+import { cn } from '@/lib/utils'
 
 interface NavigationItem {
 	name: string
-	href: string | (() => string)  // Allow dynamic href function
+	href: string | (() => string) // Allow dynamic href function
 	icon: React.ComponentType<{ className?: string }>
 	badge?: string | number
 	adminOnly?: boolean
@@ -238,23 +238,21 @@ export function Sidebar() {
 			<div className="mb-4">
 				{title && !sidebarCollapsed && (
 					<div className="px-3 mb-2">
-						<h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-							{title}
-						</h3>
+						<h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{title}</h3>
 					</div>
 				)}
 				<div className="space-y-1">
-					{items.map((item) => {
+					{items.map(item => {
 						const href = resolveHref(item)
 						// Precise active state logic for nested property routes
-						const isActive = pathname === href || (
+						const isActive =
+							pathname === href ||
 							// Allow sub-routes but not when a more specific route exists
-							pathname?.startsWith(href + '/') && 
-							!items.some(otherItem => {
-								const otherHref = resolveHref(otherItem)
-								return otherItem !== item && pathname === otherHref
-							})
-						)
+							(pathname?.startsWith(href + '/') &&
+								!items.some(otherItem => {
+									const otherHref = resolveHref(otherItem)
+									return otherItem !== item && pathname === otherHref
+								}))
 						const Icon = item.icon
 
 						return (
@@ -266,22 +264,23 @@ export function Sidebar() {
 									isActive
 										? 'bg-sidebar-accent text-sidebar-accent-foreground border-r-2 border-sidebar-primary'
 										: 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
-									sidebarCollapsed && 'justify-center px-2'
+									sidebarCollapsed && 'justify-center px-2',
 								)}
 							>
-								<Icon className={cn(
-									'flex-shrink-0 w-5 h-5',
-									isActive ? 'text-sidebar-primary' : 'text-muted-foreground group-hover:text-sidebar-accent-foreground',
-									!sidebarCollapsed && 'mr-3'
-								)} />
+								<Icon
+									className={cn(
+										'flex-shrink-0 w-5 h-5',
+										isActive
+											? 'text-sidebar-primary'
+											: 'text-muted-foreground group-hover:text-sidebar-accent-foreground',
+										!sidebarCollapsed && 'mr-3',
+									)}
+								/>
 								{!sidebarCollapsed && (
 									<>
 										<span className="truncate">{item.name}</span>
 										{item.badge && (
-											<Badge 
-												variant="secondary" 
-												className="ml-auto text-xs"
-											>
+											<Badge variant="secondary" className="ml-auto text-xs">
 												{item.badge}
 											</Badge>
 										)}
@@ -299,7 +298,7 @@ export function Sidebar() {
 		const handleResize = () => {
 			const mobile = window.innerWidth < 768
 			setIsMobile(mobile)
-			
+
 			// Auto-collapse on mobile
 			if (mobile) {
 				setSidebarCollapsed(true)
@@ -315,20 +314,19 @@ export function Sidebar() {
 		<>
 			{/* Mobile Overlay */}
 			{isMobile && !sidebarCollapsed && (
-				<div 
-					className="fixed inset-0 bg-black/50 z-40 md:hidden"
-					onClick={() => setSidebarCollapsed(true)}
-				/>
+				<div className="fixed inset-0 bg-black/50 z-40 md:hidden" onClick={() => setSidebarCollapsed(true)} />
 			)}
 
 			{/* Sidebar */}
-			<nav className={cn(
-				'fixed top-0 left-0 h-full bg-sidebar border-r border-sidebar-border transition-all duration-300 ease-in-out md:relative md:z-0 z-50',
-				sidebarCollapsed ? 'w-16' : 'w-64',
-				// Mobile positioning
-				isMobile && sidebarCollapsed && '-translate-x-full',
-				isMobile && !sidebarCollapsed && 'w-64'
-			)}>
+			<nav
+				className={cn(
+					'fixed top-0 left-0 h-full bg-sidebar border-r border-sidebar-border transition-all duration-300 ease-in-out md:relative md:z-0 z-50',
+					sidebarCollapsed ? 'w-16' : 'w-64',
+					// Mobile positioning
+					isMobile && sidebarCollapsed && '-translate-x-full',
+					isMobile && !sidebarCollapsed && 'w-64',
+				)}
+			>
 				<div className="flex flex-col h-full">
 					{/* Header */}
 					<div className="flex items-center justify-between p-4 border-b border-sidebar-border flex-shrink-0">
@@ -340,21 +338,14 @@ export function Sidebar() {
 								<span className="font-semibold text-lg text-sidebar-foreground">Malee Beach</span>
 							</div>
 						)}
-						
+
 						<Button
 							variant="ghost"
 							size="sm"
 							onClick={toggleSidebar}
-							className={cn(
-								'p-1.5 h-auto',
-								sidebarCollapsed && 'w-full justify-center'
-							)}
+							className={cn('p-1.5 h-auto', sidebarCollapsed && 'w-full justify-center')}
 						>
-							{sidebarCollapsed ? (
-								<ChevronRight className="w-4 h-4" />
-							) : (
-								<ChevronLeft className="w-4 h-4" />
-							)}
+							{sidebarCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
 						</Button>
 					</div>
 
@@ -364,10 +355,10 @@ export function Sidebar() {
 						<div className="p-2">
 							{/* Main Navigation */}
 							{renderNavigationSection(mainNavigation)}
-							
+
 							{/* Account Section */}
 							{renderNavigationSection(accountNavigation, 'Account')}
-							
+
 							{/* Management Section - Only for admins */}
 							{renderNavigationSection(managementNavigation, 'Management')}
 						</div>

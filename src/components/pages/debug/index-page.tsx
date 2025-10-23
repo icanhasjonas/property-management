@@ -1,16 +1,10 @@
+import { Bug, Code, FileCode, Loader2, Wrench } from 'lucide-react'
 import React, { useEffect, useState } from 'react'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { SmoothLink } from '@/components/navigation/smooth-link'
-import { getDebugPageInfo } from '@/lib/navigation/debug-router'
+import { Badge } from '@/components/ui/badge'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import type { DebugPageInfo } from '@/lib/navigation/debug-router'
-import {
-	Bug,
-	Code,
-	Wrench,
-	FileCode,
-	Loader2
-} from 'lucide-react'
+import { getDebugPageInfo } from '@/lib/navigation/debug-router'
 
 // Get descriptions for debug pages (fallback for legacy pages)
 const pageDescriptions: Record<string, string> = {}
@@ -69,9 +63,7 @@ export default function DebugIndexPage() {
 				<Bug className="w-8 h-8 text-orange-600" />
 				<div>
 					<h1 className="text-3xl font-bold">Debug Center</h1>
-					<p className="text-muted-foreground">
-						Development tools and debugging utilities
-					</p>
+					<p className="text-muted-foreground">Development tools and debugging utilities</p>
 				</div>
 			</div>
 
@@ -82,9 +74,7 @@ export default function DebugIndexPage() {
 						<Wrench className="w-5 h-5 text-orange-600" />
 						<span>Development Mode</span>
 					</CardTitle>
-					<CardDescription>
-						These tools are only available in development mode
-					</CardDescription>
+					<CardDescription>These tools are only available in development mode</CardDescription>
 				</CardHeader>
 				<CardContent>
 					<div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
@@ -110,7 +100,7 @@ export default function DebugIndexPage() {
 
 			{/* Debug Pages Grid */}
 			<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-				{debugPages.map((page) => {
+				{debugPages.map(page => {
 					const Icon = page.icon || FileCode
 					const description = page.description || pageDescriptions[page.name] || `Debug tools for ${page.displayName}`
 
@@ -122,9 +112,7 @@ export default function DebugIndexPage() {
 										<Icon className="w-5 h-5" />
 										<CardTitle className="text-lg">{page.displayName}</CardTitle>
 									</div>
-									<CardDescription>
-										{description}
-									</CardDescription>
+									<CardDescription>{description}</CardDescription>
 								</CardHeader>
 								<CardContent>
 									<p className="text-xs text-muted-foreground">
@@ -144,16 +132,11 @@ export default function DebugIndexPage() {
 						<Code className="w-5 h-5" />
 						<span>Quick Actions</span>
 					</CardTitle>
-					<CardDescription>
-						Common debugging tasks and utilities
-					</CardDescription>
+					<CardDescription>Common debugging tasks and utilities</CardDescription>
 				</CardHeader>
 				<CardContent>
 					<div className="space-y-2">
-						<button
-							onClick={() => console.clear()}
-							className="text-sm text-blue-600 hover:underline"
-						>
+						<button onClick={() => console.clear()} className="text-sm text-blue-600 hover:underline">
 							Clear Console
 						</button>
 						<button
@@ -180,8 +163,12 @@ export default function DebugIndexPage() {
 
 			{/* Footer */}
 			<div className="text-center text-xs text-muted-foreground pt-4 border-t">
-				<p>Debug tools are automatically discovered from <code>src/components/pages/debug/</code></p>
-				<p>Add new debug pages following the <code>*-page.tsx</code> naming convention</p>
+				<p>
+					Debug tools are automatically discovered from <code>src/components/pages/debug/</code>
+				</p>
+				<p>
+					Add new debug pages following the <code>*-page.tsx</code> naming convention
+				</p>
 			</div>
 		</div>
 	)

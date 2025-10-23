@@ -1,23 +1,10 @@
-import { Project, ProjectStatus } from '@/types'
-import { Card } from '@/components/ui/card'
+import { AlertCircle, Building2, Calendar, Clock, FileText, MoreVertical, Users } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-	Building2,
-	Users,
-	FileText,
-	Clock,
-	Calendar,
-	MoreVertical,
-	AlertCircle,
-} from 'lucide-react'
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+import { Card } from '@/components/ui/card'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
+import type { Project, ProjectStatus } from '@/types'
 
 interface ProjectListViewProps {
 	projects: Project[]
@@ -59,13 +46,13 @@ export function ProjectListView({
 			completed: [],
 		}
 
-		projects.forEach((project) => {
+		projects.forEach(project => {
 			groupedProjects[project.status].push(project)
 		})
 
 		return (
 			<div className="flex flex-col gap-8">
-				{(Object.keys(groupedProjects) as ProjectStatus[]).map((status) => {
+				{(Object.keys(groupedProjects) as ProjectStatus[]).map(status => {
 					const statusProjects = groupedProjects[status]
 					if (statusProjects.length === 0) return null
 
@@ -76,7 +63,7 @@ export function ProjectListView({
 								<Badge variant="secondary">{statusProjects.length}</Badge>
 							</div>
 							<div className="flex flex-col gap-2">
-								{statusProjects.map((project) => (
+								{statusProjects.map(project => (
 									<ProjectListItem
 										key={project.id}
 										project={project}
@@ -95,7 +82,7 @@ export function ProjectListView({
 
 	return (
 		<div className="flex flex-col gap-2">
-			{projects.map((project) => (
+			{projects.map(project => (
 				<ProjectListItem
 					key={project.id}
 					project={project}
@@ -115,17 +102,9 @@ interface ProjectListItemProps {
 	onProjectDelete?: (project: Project) => void
 }
 
-function ProjectListItem({
-	project,
-	onProjectClick,
-	onProjectEdit,
-	onProjectDelete,
-}: ProjectListItemProps) {
+function ProjectListItem({ project, onProjectClick, onProjectEdit, onProjectDelete }: ProjectListItemProps) {
 	return (
-		<Card
-			className="p-4 hover:bg-accent/50 transition-colors cursor-pointer"
-			onClick={() => onProjectClick?.(project)}
-		>
+		<Card className="p-4 hover:bg-accent/50 transition-colors cursor-pointer" onClick={() => onProjectClick?.(project)}>
 			<div className="flex items-start justify-between gap-4">
 				{/* Main content */}
 				<div className="flex-1 flex flex-col gap-3">
@@ -138,9 +117,7 @@ function ProjectListItem({
 						<div className="flex-1">
 							<h4 className="font-semibold text-base">{project.title}</h4>
 							{project.description && (
-								<p className="text-sm text-muted-foreground mt-1 line-clamp-2">
-									{project.description}
-								</p>
+								<p className="text-sm text-muted-foreground mt-1 line-clamp-2">{project.description}</p>
 							)}
 						</div>
 					</div>
@@ -150,17 +127,14 @@ function ProjectListItem({
 						{/* Property */}
 						<div className="flex items-center gap-2">
 							<Building2 className="h-4 w-4 text-muted-foreground" />
-							<span className="text-muted-foreground">
-								{project.propertyId || 'Standalone'}
-							</span>
+							<span className="text-muted-foreground">{project.propertyId || 'Standalone'}</span>
 						</div>
 
 						{/* Participants */}
 						<div className="flex items-center gap-2">
 							<Users className="h-4 w-4 text-muted-foreground" />
 							<span className="text-muted-foreground">
-								{project.participants.length}{' '}
-								{project.participants.length === 1 ? 'person' : 'people'}
+								{project.participants.length} {project.participants.length === 1 ? 'person' : 'people'}
 							</span>
 						</div>
 
@@ -168,8 +142,7 @@ function ProjectListItem({
 						<div className="flex items-center gap-2">
 							<FileText className="h-4 w-4 text-muted-foreground" />
 							<span className="text-muted-foreground">
-								{project.quotationIds.length}{' '}
-								{project.quotationIds.length === 1 ? 'quotation' : 'quotations'}
+								{project.quotationIds.length} {project.quotationIds.length === 1 ? 'quotation' : 'quotations'}
 							</span>
 						</div>
 
@@ -185,9 +158,7 @@ function ProjectListItem({
 							) : project.targetDate ? (
 								<>
 									<Clock className="h-4 w-4 text-muted-foreground" />
-									<span className="text-muted-foreground">
-										Due {new Date(project.targetDate).toLocaleDateString()}
-									</span>
+									<span className="text-muted-foreground">Due {new Date(project.targetDate).toLocaleDateString()}</span>
 								</>
 							) : (
 								<span className="text-muted-foreground">No deadline</span>
@@ -208,7 +179,7 @@ function ProjectListItem({
 						</Badge>
 
 						{/* Tags */}
-						{project.tags.slice(0, 3).map((tag) => (
+						{project.tags.slice(0, 3).map(tag => (
 							<Badge key={tag} variant="outline" className="text-xs">
 								{tag}
 							</Badge>
@@ -222,13 +193,9 @@ function ProjectListItem({
 						{/* Cost */}
 						{project.estimatedCost && (
 							<div className="ml-auto flex items-center gap-1 text-sm font-medium">
-								<span>
-									฿{project.estimatedCost.toLocaleString()}
-								</span>
+								<span>฿{project.estimatedCost.toLocaleString()}</span>
 								{project.actualCost && project.actualCost !== project.estimatedCost && (
-									<span className="text-orange-600">
-										(฿{project.actualCost.toLocaleString()})
-									</span>
+									<span className="text-orange-600">(฿{project.actualCost.toLocaleString()})</span>
 								)}
 							</div>
 						)}
@@ -237,14 +204,14 @@ function ProjectListItem({
 
 				{/* Actions */}
 				<DropdownMenu>
-					<DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+					<DropdownMenuTrigger asChild onClick={e => e.stopPropagation()}>
 						<Button variant="ghost" size="icon" className="h-8 w-8 flex-shrink-0">
 							<MoreVertical className="h-4 w-4" />
 						</Button>
 					</DropdownMenuTrigger>
 					<DropdownMenuContent align="end">
 						<DropdownMenuItem
-							onClick={(e) => {
+							onClick={e => {
 								e.stopPropagation()
 								onProjectClick?.(project)
 							}}
@@ -252,7 +219,7 @@ function ProjectListItem({
 							View Details
 						</DropdownMenuItem>
 						<DropdownMenuItem
-							onClick={(e) => {
+							onClick={e => {
 								e.stopPropagation()
 								onProjectEdit?.(project)
 							}}
@@ -260,7 +227,7 @@ function ProjectListItem({
 							Edit
 						</DropdownMenuItem>
 						<DropdownMenuItem
-							onClick={(e) => {
+							onClick={e => {
 								e.stopPropagation()
 								onProjectDelete?.(project)
 							}}

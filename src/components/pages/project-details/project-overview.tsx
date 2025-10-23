@@ -1,5 +1,5 @@
-import { Badge } from '@/components/ui/badge'
 import { Calendar, DollarSign, Users } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import { useProjectDetails } from '../project-details-page'
 
@@ -64,7 +64,7 @@ export default function ProjectOverview() {
 									<span
 										className={cn(
 											'text-sm ml-2',
-											project.actualCost > (project.estimatedCost || 0) ? 'text-red-600' : 'text-green-600'
+											project.actualCost > (project.estimatedCost || 0) ? 'text-red-600' : 'text-green-600',
 										)}
 									>
 										{project.actualCost > (project.estimatedCost || 0) ? '+' : ''}
@@ -88,12 +88,10 @@ export default function ProjectOverview() {
 					Participants
 				</h4>
 				<div className="space-y-2">
-					{project.participants.map((participant) => (
+					{project.participants.map(participant => (
 						<div key={participant.id} className="flex items-center justify-between p-3 border rounded-lg">
 							<div className="space-y-1">
-								<p className="font-medium">
-									{participant.externalName || participant.userId || 'Unknown'}
-								</p>
+								<p className="font-medium">{participant.externalName || participant.userId || 'Unknown'}</p>
 								<p className="text-sm text-muted-foreground">{participant.role}</p>
 							</div>
 							<Badge variant="outline">{participant.type}</Badge>

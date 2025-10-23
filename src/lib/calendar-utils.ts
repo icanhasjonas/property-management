@@ -1,4 +1,4 @@
-import type { CalendarEvent, ProjectTask, Warranty, Asset, Contract } from '@/types'
+import type { Asset, CalendarEvent, Contract, ProjectTask, Warranty } from '@/types'
 
 /**
  * Aggregate calendar events from all data sources
@@ -8,7 +8,7 @@ export function aggregateCalendarEvents(
 	warranties: Warranty[],
 	assets: Asset[],
 	contracts: Contract[],
-	propertyId?: string
+	propertyId?: string,
 ): CalendarEvent[] {
 	const events: CalendarEvent[] = []
 	const now = new Date()
@@ -178,9 +178,7 @@ export function aggregateCalendarEvents(
 			if (daysUntil <= 90) {
 				// Check if auto-renewable
 				const category = contract.autoRenew ? 'contract_renewal' : 'contract_expiry'
-				const title = contract.autoRenew
-					? `Contract Renewal: ${contract.title}`
-					: `Contract Expiry: ${contract.title}`
+				const title = contract.autoRenew ? `Contract Renewal: ${contract.title}` : `Contract Expiry: ${contract.title}`
 
 				events.push({
 					id: `contract-${contract.id}`,

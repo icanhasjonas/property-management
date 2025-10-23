@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useCallback } from 'react'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
+import { CheckCircle, Clock, Copy, Mail, MoreHorizontal, Plus, Send, Trash2, Users, XCircle } from 'lucide-react'
+import type React from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import {
 	Dialog,
 	DialogContent,
@@ -13,45 +14,16 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from '@/components/ui/dialog'
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/components/ui/select'
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from '@/components/ui/table'
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import {
-	Plus,
-	Mail,
-	MoreHorizontal,
-	Send,
-	CheckCircle,
-	XCircle,
-	Clock,
-	Users,
-	Copy,
-	Trash2,
-} from 'lucide-react'
-import { UserInvitation, InvitationRole, InvitationStatus } from '@/types'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Textarea } from '@/components/ui/textarea'
 import { InvitationsAPI } from '@/lib/api/invitations'
 import { useProperties } from '@/lib/stores/app-store'
-import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
+import type { InvitationRole, InvitationStatus, UserInvitation } from '@/types'
 
 const statusConfig = {
 	sent: {
@@ -86,7 +58,7 @@ const roleConfig = {
 function InvitationStatusBadge({ status }: { status: InvitationStatus }) {
 	const config = statusConfig[status]
 	const Icon = config.icon
-	
+
 	return (
 		<Badge variant="outline" className={config.color}>
 			<Icon className="w-3 h-3 mr-1" />
@@ -118,7 +90,7 @@ function CreateInvitationDialog({ onInvitationCreated }: { onInvitationCreated: 
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault()
-		
+
 		if (!formData.email.trim()) {
 			toast.error('Email address is required')
 			return
@@ -159,7 +131,7 @@ function CreateInvitationDialog({ onInvitationCreated }: { onInvitationCreated: 
 			...prev,
 			propertyIds: prev.propertyIds.includes(propertyId)
 				? prev.propertyIds.filter(id => id !== propertyId)
-				: [...prev.propertyIds, propertyId]
+				: [...prev.propertyIds, propertyId],
 		}))
 	}
 
@@ -188,16 +160,16 @@ function CreateInvitationDialog({ onInvitationCreated }: { onInvitationCreated: 
 								type="email"
 								placeholder="user@example.com"
 								value={formData.email}
-								onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
+								onChange={e => setFormData(prev => ({ ...prev, email: e.target.value }))}
 								required
 							/>
 						</div>
 
 						<div className="space-y-2">
 							<Label htmlFor="role">Role *</Label>
-							<Select 
-								value={formData.role} 
-								onValueChange={(value) => setFormData(prev => ({ ...prev, role: value as InvitationRole }))}
+							<Select
+								value={formData.role}
+								onValueChange={value => setFormData(prev => ({ ...prev, role: value as InvitationRole }))}
 							>
 								<SelectTrigger>
 									<SelectValue placeholder="Select role" />
@@ -215,9 +187,9 @@ function CreateInvitationDialog({ onInvitationCreated }: { onInvitationCreated: 
 					<div className="space-y-2">
 						<Label>Property Access *</Label>
 						<div className="grid grid-cols-2 md:grid-cols-3 gap-2 p-4 border rounded-lg max-h-40 overflow-y-auto">
-							{properties.map((property) => (
-								<label 
-									key={property.id} 
+							{properties.map(property => (
+								<label
+									key={property.id}
 									className="flex items-center space-x-2 cursor-pointer hover:bg-gray-50 p-2 rounded"
 								>
 									<input
@@ -241,7 +213,7 @@ function CreateInvitationDialog({ onInvitationCreated }: { onInvitationCreated: 
 							id="message"
 							placeholder="Add a personal welcome message..."
 							value={formData.message}
-							onChange={(e) => setFormData(prev => ({ ...prev, message: e.target.value }))}
+							onChange={e => setFormData(prev => ({ ...prev, message: e.target.value }))}
 							rows={3}
 						/>
 					</div>
@@ -260,11 +232,11 @@ function CreateInvitationDialog({ onInvitationCreated }: { onInvitationCreated: 
 	)
 }
 
-function InvitationActions({ 
-	invitation, 
-	onResend, 
-	onCancel 
-}: { 
+function InvitationActions({
+	invitation,
+	onResend,
+	onCancel,
+}: {
 	invitation: UserInvitation
 	onResend: (id: string) => void
 	onCancel: (id: string) => void
@@ -293,10 +265,7 @@ function InvitationActions({
 							<Send className="w-4 h-4 mr-2" />
 							Resend
 						</DropdownMenuItem>
-						<DropdownMenuItem 
-							onClick={() => onCancel(invitation.id)}
-							className="text-red-600"
-						>
+						<DropdownMenuItem onClick={() => onCancel(invitation.id)} className="text-red-600">
 							<Trash2 className="w-4 h-4 mr-2" />
 							Cancel
 						</DropdownMenuItem>
@@ -363,9 +332,7 @@ export function UserInvitationsPage() {
 	}
 
 	const getPropertyNames = (propertyIds: string[]) => {
-		return propertyIds
-			.map(id => properties.find(p => p.id === id)?.displayName || id)
-			.join(', ')
+		return propertyIds.map(id => properties.find(p => p.id === id)?.displayName || id).join(', ')
 	}
 
 	const getInvitationStats = () => {
@@ -461,9 +428,7 @@ export function UserInvitationsPage() {
 			<Card>
 				<CardHeader>
 					<CardTitle>Invitations</CardTitle>
-					<CardDescription>
-						All user invitations and their current status
-					</CardDescription>
+					<CardDescription>All user invitations and their current status</CardDescription>
 				</CardHeader>
 				<CardContent>
 					{invitations.length === 0 ? (
@@ -488,7 +453,7 @@ export function UserInvitationsPage() {
 									</TableRow>
 								</TableHeader>
 								<TableBody>
-									{invitations.map((invitation) => (
+									{invitations.map(invitation => (
 										<TableRow key={invitation.id}>
 											<TableCell>
 												<div>
@@ -504,34 +469,28 @@ export function UserInvitationsPage() {
 												<InvitationRoleBadge role={invitation.role} />
 											</TableCell>
 											<TableCell>
-												<div className="text-sm">
-													{getPropertyNames(invitation.propertyIds)}
-												</div>
+												<div className="text-sm">{getPropertyNames(invitation.propertyIds)}</div>
 											</TableCell>
 											<TableCell>
 												<InvitationStatusBadge status={invitation.status} />
 											</TableCell>
 											<TableCell>
-												<div className="text-sm text-muted-foreground">
-													{invitation.sentAt.toLocaleDateString()}
-												</div>
+												<div className="text-sm text-muted-foreground">{invitation.sentAt.toLocaleDateString()}</div>
 											</TableCell>
 											<TableCell>
-												<div className={cn(
-													"text-sm",
-													invitation.expiresAt < new Date() && invitation.status === 'sent'
-														? "text-red-600 font-medium"
-														: "text-muted-foreground"
-												)}>
+												<div
+													className={cn(
+														'text-sm',
+														invitation.expiresAt < new Date() && invitation.status === 'sent'
+															? 'text-red-600 font-medium'
+															: 'text-muted-foreground',
+													)}
+												>
 													{invitation.expiresAt.toLocaleDateString()}
 												</div>
 											</TableCell>
 											<TableCell>
-												<InvitationActions
-													invitation={invitation}
-													onResend={handleResend}
-													onCancel={handleCancel}
-												/>
+												<InvitationActions invitation={invitation} onResend={handleResend} onCancel={handleCancel} />
 											</TableCell>
 										</TableRow>
 									))}

@@ -10,7 +10,7 @@ import { createMigration, type Migration } from './base-migration'
 export const GLOBAL_CURRENT_VERSION = 1
 
 export const globalMigrations: Migration[] = [
-	createMigration(1, 'Initial Global index schema setup', async (storage) => {
+	createMigration(1, 'Initial Global index schema setup', async storage => {
 		/**
 		 * STORAGE SCHEMA V1
 		 * ──────────────────────────────────────────

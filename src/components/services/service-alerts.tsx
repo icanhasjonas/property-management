@@ -1,13 +1,20 @@
-import React, { useState, useMemo } from 'react'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { format, formatDistanceToNow } from 'date-fns'
+import { Bell, BellOff, Calendar, Clock, Settings, Trash2 } from 'lucide-react'
+import React, { useMemo, useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogHeader,
+	DialogTitle,
+	DialogTrigger,
+} from '@/components/ui/dialog'
 import { Switch } from '@/components/ui/switch'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
-import { Bell, BellOff, Calendar, Clock, Settings, Trash2 } from 'lucide-react'
-import { ServiceAlert } from '@/types'
 import { mockServiceAlerts } from '@/data/mock-service-schedules'
-import { format, formatDistanceToNow } from 'date-fns'
+import type { ServiceAlert } from '@/types'
 
 interface ServiceAlertsProps {
 	propertyId: string
@@ -36,13 +43,12 @@ export function ServiceAlerts({ propertyId: _propertyId, className }: ServiceAle
 		serviceCompleted: true,
 		serviceCancelled: false,
 		emailNotifications: true,
-		pushNotifications: true
+		pushNotifications: true,
 	})
 
 	// Mock alerts for the property (in a real app, this would come from an API)
 	const propertyAlerts = useMemo(() => {
-		return mockServiceAlerts
-			.sort((a, b) => new Date(b.scheduledDate).getTime() - new Date(a.scheduledDate).getTime())
+		return mockServiceAlerts.sort((a, b) => new Date(b.scheduledDate).getTime() - new Date(a.scheduledDate).getTime())
 	}, [])
 
 	// Group alerts by read status
@@ -54,20 +60,29 @@ export function ServiceAlerts({ propertyId: _propertyId, className }: ServiceAle
 
 	const getPriorityColor = (priority: ServiceAlert['priority']) => {
 		switch (priority) {
-			case 'high': return 'destructive'
-			case 'medium': return 'secondary'
-			case 'low': return 'outline'
-			default: return 'secondary'
+			case 'high':
+				return 'destructive'
+			case 'medium':
+				return 'secondary'
+			case 'low':
+				return 'outline'
+			default:
+				return 'secondary'
 		}
 	}
 
 	const getAlertIcon = (type: ServiceAlert['type']) => {
 		switch (type) {
-			case 'upcoming_service': return '📅'
-			case 'renewal_reminder': return '🔔'
-			case 'service_completed': return '✅'
-			case 'service_cancelled': return '❌'
-			default: return '🔔'
+			case 'upcoming_service':
+				return '📅'
+			case 'renewal_reminder':
+				return '🔔'
+			case 'service_completed':
+				return '✅'
+			case 'service_cancelled':
+				return '❌'
+			default:
+				return '🔔'
 		}
 	}
 
@@ -94,9 +109,7 @@ export function ServiceAlerts({ propertyId: _propertyId, className }: ServiceAle
 						<Bell className="h-6 w-6" />
 						Service Alerts
 					</h2>
-					<p className="text-muted-foreground">
-						Manage notifications and alerts for your property services
-					</p>
+					<p className="text-muted-foreground">Manage notifications and alerts for your property services</p>
 				</div>
 				<Dialog>
 					<DialogTrigger asChild>
@@ -108,9 +121,7 @@ export function ServiceAlerts({ propertyId: _propertyId, className }: ServiceAle
 					<DialogContent className="max-w-md">
 						<DialogHeader>
 							<DialogTitle>Notification Settings</DialogTitle>
-							<DialogDescription>
-								Configure when and how you receive service notifications
-							</DialogDescription>
+							<DialogDescription>Configure when and how you receive service notifications</DialogDescription>
 						</DialogHeader>
 						<div className="space-y-6">
 							{/* Service Alert Types */}
@@ -124,7 +135,7 @@ export function ServiceAlerts({ propertyId: _propertyId, className }: ServiceAle
 										</div>
 										<Switch
 											checked={alertSettings.upcomingService48h}
-											onCheckedChange={(checked) => updateAlertSettings('upcomingService48h', checked)}
+											onCheckedChange={checked => updateAlertSettings('upcomingService48h', checked)}
 										/>
 									</div>
 									<div className="flex items-center justify-between">
@@ -134,7 +145,7 @@ export function ServiceAlerts({ propertyId: _propertyId, className }: ServiceAle
 										</div>
 										<Switch
 											checked={alertSettings.upcomingServiceDayOf}
-											onCheckedChange={(checked) => updateAlertSettings('upcomingServiceDayOf', checked)}
+											onCheckedChange={checked => updateAlertSettings('upcomingServiceDayOf', checked)}
 										/>
 									</div>
 									<div className="flex items-center justify-between">
@@ -144,7 +155,7 @@ export function ServiceAlerts({ propertyId: _propertyId, className }: ServiceAle
 										</div>
 										<Switch
 											checked={alertSettings.serviceCompleted}
-											onCheckedChange={(checked) => updateAlertSettings('serviceCompleted', checked)}
+											onCheckedChange={checked => updateAlertSettings('serviceCompleted', checked)}
 										/>
 									</div>
 								</div>
@@ -161,7 +172,7 @@ export function ServiceAlerts({ propertyId: _propertyId, className }: ServiceAle
 										</div>
 										<Switch
 											checked={alertSettings.renewalReminder30d}
-											onCheckedChange={(checked) => updateAlertSettings('renewalReminder30d', checked)}
+											onCheckedChange={checked => updateAlertSettings('renewalReminder30d', checked)}
 										/>
 									</div>
 									<div className="flex items-center justify-between">
@@ -171,7 +182,7 @@ export function ServiceAlerts({ propertyId: _propertyId, className }: ServiceAle
 										</div>
 										<Switch
 											checked={alertSettings.renewalReminder14d}
-											onCheckedChange={(checked) => updateAlertSettings('renewalReminder14d', checked)}
+											onCheckedChange={checked => updateAlertSettings('renewalReminder14d', checked)}
 										/>
 									</div>
 									<div className="flex items-center justify-between">
@@ -181,7 +192,7 @@ export function ServiceAlerts({ propertyId: _propertyId, className }: ServiceAle
 										</div>
 										<Switch
 											checked={alertSettings.renewalReminder7d}
-											onCheckedChange={(checked) => updateAlertSettings('renewalReminder7d', checked)}
+											onCheckedChange={checked => updateAlertSettings('renewalReminder7d', checked)}
 										/>
 									</div>
 								</div>
@@ -198,7 +209,7 @@ export function ServiceAlerts({ propertyId: _propertyId, className }: ServiceAle
 										</div>
 										<Switch
 											checked={alertSettings.emailNotifications}
-											onCheckedChange={(checked) => updateAlertSettings('emailNotifications', checked)}
+											onCheckedChange={checked => updateAlertSettings('emailNotifications', checked)}
 										/>
 									</div>
 									<div className="flex items-center justify-between">
@@ -208,7 +219,7 @@ export function ServiceAlerts({ propertyId: _propertyId, className }: ServiceAle
 										</div>
 										<Switch
 											checked={alertSettings.pushNotifications}
-											onCheckedChange={(checked) => updateAlertSettings('pushNotifications', checked)}
+											onCheckedChange={checked => updateAlertSettings('pushNotifications', checked)}
 										/>
 									</div>
 								</div>
@@ -267,9 +278,7 @@ export function ServiceAlerts({ propertyId: _propertyId, className }: ServiceAle
 							<Bell className="h-5 w-5" />
 							Unread Alerts ({unreadAlerts.length})
 						</CardTitle>
-						<CardDescription>
-							New notifications for your property services
-						</CardDescription>
+						<CardDescription>New notifications for your property services</CardDescription>
 					</CardHeader>
 					<CardContent>
 						<div className="space-y-3">
@@ -278,34 +287,20 @@ export function ServiceAlerts({ propertyId: _propertyId, className }: ServiceAle
 									key={alert.id}
 									className="flex items-start gap-3 p-4 border border-orange-200 bg-orange-50/50 rounded-lg"
 								>
-									<div className="text-xl mt-1">
-										{getAlertIcon(alert.type)}
-									</div>
+									<div className="text-xl mt-1">{getAlertIcon(alert.type)}</div>
 									<div className="flex-1">
 										<div className="flex items-start justify-between mb-2">
 											<div className="flex items-center gap-2">
-												<Badge variant={getPriorityColor(alert.priority)}>
-													{alert.priority} priority
-												</Badge>
+												<Badge variant={getPriorityColor(alert.priority)}>{alert.priority} priority</Badge>
 												<span className="text-xs text-muted-foreground">
 													{formatDistanceToNow(new Date(alert.scheduledDate))} ago
 												</span>
 											</div>
 											<div className="flex items-center gap-1">
-												<Button
-													variant="ghost"
-													size="sm"
-													onClick={() => markAsRead(alert.id)}
-													className="h-8 px-2"
-												>
+												<Button variant="ghost" size="sm" onClick={() => markAsRead(alert.id)} className="h-8 px-2">
 													Mark Read
 												</Button>
-												<Button
-													variant="ghost"
-													size="sm"
-													onClick={() => deleteAlert(alert.id)}
-													className="h-8 px-2"
-												>
+												<Button variant="ghost" size="sm" onClick={() => deleteAlert(alert.id)} className="h-8 px-2">
 													<Trash2 className="h-3 w-3" />
 												</Button>
 											</div>
@@ -329,9 +324,7 @@ export function ServiceAlerts({ propertyId: _propertyId, className }: ServiceAle
 						<BellOff className="h-5 w-5" />
 						Alert History
 					</CardTitle>
-					<CardDescription>
-						Previous notifications and alerts
-					</CardDescription>
+					<CardDescription>Previous notifications and alerts</CardDescription>
 				</CardHeader>
 				<CardContent>
 					<div className="space-y-3">
@@ -342,13 +335,8 @@ export function ServiceAlerts({ propertyId: _propertyId, className }: ServiceAle
 							</div>
 						) : (
 							readAlerts.map(alert => (
-								<div
-									key={alert.id}
-									className="flex items-start gap-3 p-4 border rounded-lg opacity-70"
-								>
-									<div className="text-xl mt-1">
-										{getAlertIcon(alert.type)}
-									</div>
+								<div key={alert.id} className="flex items-start gap-3 p-4 border rounded-lg opacity-70">
+									<div className="text-xl mt-1">{getAlertIcon(alert.type)}</div>
 									<div className="flex-1">
 										<div className="flex items-start justify-between mb-2">
 											<div className="flex items-center gap-2">
@@ -364,12 +352,7 @@ export function ServiceAlerts({ propertyId: _propertyId, className }: ServiceAle
 													</span>
 												)}
 											</div>
-											<Button
-												variant="ghost"
-												size="sm"
-												onClick={() => deleteAlert(alert.id)}
-												className="h-8 px-2"
-											>
+											<Button variant="ghost" size="sm" onClick={() => deleteAlert(alert.id)} className="h-8 px-2">
 												<Trash2 className="h-3 w-3" />
 											</Button>
 										</div>

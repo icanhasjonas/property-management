@@ -1,10 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor, act } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import LoginPage from '@/components/pages/login-page'
-import { mockPasskeyAuth } from '../passkey'
-import { mockOAuth } from '../oauth'
 import { mockMagicLink } from '../magic-link'
+import { mockOAuth } from '../oauth'
+import { mockPasskeyAuth } from '../passkey'
 
 // Mock the auth store
 const mockLogin = vi.fn()
@@ -12,14 +12,14 @@ const mockNavigate = vi.fn()
 
 vi.mock('@/lib/stores/app-store', () => ({
 	useAuth: () => ({
-		login: mockLogin
-	})
+		login: mockLogin,
+	}),
 }))
 
 vi.mock('@/lib/navigation', () => ({
 	useNavigation: () => ({
-		navigate: mockNavigate
-	})
+		navigate: mockNavigate,
+	}),
 }))
 
 // Mock window.location for magic link tests
@@ -27,9 +27,9 @@ Object.defineProperty(window, 'location', {
 	value: {
 		search: '',
 		pathname: '/login',
-		origin: 'http://localhost:3000'
+		origin: 'http://localhost:3000',
 	},
-	writable: true
+	writable: true,
 })
 
 describe('Authentication Integration', () => {
@@ -42,14 +42,14 @@ describe('Authentication Integration', () => {
 	describe('Passkey Authentication', () => {
 		it('should authenticate with passkey successfully', async () => {
 			const user = userEvent.setup()
-			
+
 			await act(async () => {
 				render(<LoginPage />)
 			})
 
 			// Click on passkey button (should be available since Passkey tab is default)
 			const passkeyButton = screen.getByRole('button', { name: /sign in with passkey/i })
-			
+
 			await user.click(passkeyButton)
 
 			// Wait for authentication to complete
@@ -57,8 +57,8 @@ describe('Authentication Integration', () => {
 				expect(mockLogin).toHaveBeenCalledWith(
 					expect.objectContaining({
 						authMethod: 'passkey',
-						deviceName: expect.any(String)
-					})
+						deviceName: expect.any(String),
+					}),
 				)
 			})
 
@@ -68,7 +68,7 @@ describe('Authentication Integration', () => {
 
 		it('should show passkey with email', async () => {
 			const user = userEvent.setup()
-			
+
 			await act(async () => {
 				render(<LoginPage />)
 			})
@@ -88,7 +88,7 @@ describe('Authentication Integration', () => {
 	describe('OAuth Authentication', () => {
 		it('should authenticate with Google OAuth', async () => {
 			const user = userEvent.setup()
-			
+
 			await act(async () => {
 				render(<LoginPage />)
 			})
@@ -106,21 +106,24 @@ describe('Authentication Integration', () => {
 			await user.click(googleButton)
 
 			// Wait for authentication to complete (with longer timeout due to 2s delay in mock)
-			await waitFor(() => {
-				expect(mockLogin).toHaveBeenCalledWith(
-					expect.objectContaining({
-						authMethod: 'oauth',
-						provider: 'google'
-					})
-				)
-			}, { timeout: 5000 })
+			await waitFor(
+				() => {
+					expect(mockLogin).toHaveBeenCalledWith(
+						expect.objectContaining({
+							authMethod: 'oauth',
+							provider: 'google',
+						}),
+					)
+				},
+				{ timeout: 5000 },
+			)
 
 			expect(screen.getByText(/signed in with google!/i)).toBeInTheDocument()
 		})
 
 		it('should authenticate with Microsoft OAuth', async () => {
 			const user = userEvent.setup()
-			
+
 			await act(async () => {
 				render(<LoginPage />)
 			})
@@ -138,14 +141,17 @@ describe('Authentication Integration', () => {
 			await user.click(microsoftButton)
 
 			// Wait for authentication to complete (with longer timeout due to 2s delay in mock)
-			await waitFor(() => {
-				expect(mockLogin).toHaveBeenCalledWith(
-					expect.objectContaining({
-						authMethod: 'oauth',
-						provider: 'microsoft'
-					})
-				)
-			}, { timeout: 5000 })
+			await waitFor(
+				() => {
+					expect(mockLogin).toHaveBeenCalledWith(
+						expect.objectContaining({
+							authMethod: 'oauth',
+							provider: 'microsoft',
+						}),
+					)
+				},
+				{ timeout: 5000 },
+			)
 
 			expect(screen.getByText(/signed in with microsoft!/i)).toBeInTheDocument()
 		})
@@ -154,7 +160,7 @@ describe('Authentication Integration', () => {
 	describe('Magic Link Authentication', () => {
 		it('should send magic link successfully', async () => {
 			const user = userEvent.setup()
-			
+
 			await act(async () => {
 				render(<LoginPage />)
 			})
@@ -183,7 +189,7 @@ describe('Authentication Integration', () => {
 
 		it('should validate email before sending magic link', async () => {
 			const user = userEvent.setup()
-			
+
 			await act(async () => {
 				render(<LoginPage />)
 			})
@@ -218,8 +224,8 @@ describe('Authentication Integration', () => {
 			await waitFor(() => {
 				expect(mockLogin).toHaveBeenCalledWith(
 					expect.objectContaining({
-						authMethod: 'magic-link'
-					})
+						authMethod: 'magic-link',
+					}),
 				)
 			})
 
@@ -230,11 +236,9 @@ describe('Authentication Integration', () => {
 	describe('Error Handling', () => {
 		it('should handle passkey authentication errors', async () => {
 			const user = userEvent.setup()
-			
+
 			// Mock passkey auth to fail
-			vi.spyOn(mockPasskeyAuth, 'authenticate').mockRejectedValue(
-				new Error('Passkey not found')
-			)
+			vi.spyOn(mockPasskeyAuth, 'authenticate').mockRejectedValue(new Error('Passkey not found'))
 
 			await act(async () => {
 				render(<LoginPage />)
@@ -250,11 +254,9 @@ describe('Authentication Integration', () => {
 
 		it('should handle OAuth authentication errors', async () => {
 			const user = userEvent.setup()
-			
+
 			// Mock OAuth to fail
-			vi.spyOn(mockOAuth, 'authenticate').mockRejectedValue(
-				new Error('OAuth provider unavailable')
-			)
+			vi.spyOn(mockOAuth, 'authenticate').mockRejectedValue(new Error('OAuth provider unavailable'))
 
 			await act(async () => {
 				render(<LoginPage />)
@@ -279,9 +281,7 @@ describe('Authentication Integration', () => {
 
 		it('should handle magic link verification errors', async () => {
 			// Mock magic link verification to fail
-			vi.spyOn(mockMagicLink, 'verify').mockRejectedValue(
-				new Error('Invalid or expired magic link')
-			)
+			vi.spyOn(mockMagicLink, 'verify').mockRejectedValue(new Error('Invalid or expired magic link'))
 
 			window.location.search = '?token=invalid-token'
 
@@ -298,7 +298,7 @@ describe('Authentication Integration', () => {
 	describe('Loading States', () => {
 		it('should show loading state during passkey authentication', async () => {
 			const user = userEvent.setup()
-			
+
 			// Create a promise we can control to pause the authentication
 			let resolveAuth: (value: {
 				success: boolean
@@ -306,56 +306,50 @@ describe('Authentication Integration', () => {
 				credentialId: string
 				deviceName: string
 			}) => void
-			const authPromise = new Promise((resolve) => {
+			const authPromise = new Promise(resolve => {
 				resolveAuth = resolve
 			})
-			
+
 			// Mock passkey auth to use our controlled promise
 			vi.spyOn(mockPasskeyAuth, 'authenticate').mockImplementation(() => authPromise)
-			
+
 			await act(async () => {
 				render(<LoginPage />)
 			})
 
 			const passkeyButton = screen.getByRole('button', { name: /sign in with passkey/i })
-			
+
 			// Click and immediately check loading state (before resolving promise)
 			await user.click(passkeyButton)
-			
+
 			// Check that the button is now disabled while loading
 			expect(passkeyButton).toBeDisabled()
-			
+
 			// Now resolve the authentication to complete the test
 			resolveAuth!({
 				success: true,
 				user: {
 					id: 'user_1',
 					name: 'Demo User',
-					email: 'demo@maleebeach.com'
+					email: 'demo@maleebeach.com',
 				},
 				credentialId: 'mock_credential_123',
-				deviceName: 'Test Device'
+				deviceName: 'Test Device',
 			})
 		})
 
 		it('should show loading state during OAuth authentication', async () => {
 			const user = userEvent.setup()
-			
+
 			// Create a promise we can control to pause the authentication
-			let resolveAuth: (value: {
-				id: string
-				email: string
-				name: string
-				picture: string
-				provider: string
-			}) => void
-			const authPromise = new Promise((resolve) => {
+			let resolveAuth: (value: { id: string; email: string; name: string; picture: string; provider: string }) => void
+			const authPromise = new Promise(resolve => {
 				resolveAuth = resolve
 			})
-			
+
 			// Mock OAuth auth to use our controlled promise
 			vi.spyOn(mockOAuth, 'authenticate').mockImplementation(() => authPromise)
-			
+
 			await act(async () => {
 				render(<LoginPage />)
 			})
@@ -370,26 +364,26 @@ describe('Authentication Integration', () => {
 			})
 
 			const googleButton = screen.getByRole('button', { name: /continue with google/i })
-			
+
 			// Click and immediately check loading state (before resolving promise)
 			await user.click(googleButton)
-			
+
 			// Check that the button is now disabled while loading
 			expect(googleButton).toBeDisabled()
-			
+
 			// Now resolve the authentication to complete the test
 			resolveAuth!({
 				id: 'google_user_123',
 				email: 'demo@google.com',
 				name: 'Demo Google User',
 				picture: 'https://ui-avatars.com/api/?name=Google+User&background=random',
-				provider: 'google'
+				provider: 'google',
 			})
 		})
 
 		it('should show loading state during magic link sending', async () => {
 			const user = userEvent.setup()
-			
+
 			await act(async () => {
 				render(<LoginPage />)
 			})
@@ -416,7 +410,7 @@ describe('Authentication Integration', () => {
 	describe('Rate Limiting', () => {
 		it('should enforce rate limiting for magic link requests', async () => {
 			const user = userEvent.setup()
-			
+
 			// Simulate a recent magic link request
 			localStorage.setItem('magic_link_test@example.com', Date.now().toString())
 

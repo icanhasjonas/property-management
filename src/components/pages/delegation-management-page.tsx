@@ -1,25 +1,25 @@
-import { useState, useEffect, useCallback } from 'react'
-import { Plus, Users, Clock, AlertTriangle, Shield, Eye, CheckCircle, XCircle } from 'lucide-react'
+import { AlertTriangle, CheckCircle, Clock, Eye, Plus, Shield, Users, XCircle } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import { toast } from 'sonner'
+import {
+	type Delegation,
+	type DelegationStatus,
+	type DelegationTemplate,
+	type DelegationType,
+	delegationsAPI,
+} from '../../lib/api/delegations'
+import { useProperties } from '../../lib/stores/app-store'
 import { PageWrapper } from '../layout/page-wrapper'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '../ui/card'
-import { Button } from '../ui/button'
 import { Badge } from '../ui/badge'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs'
+import { Button } from '../ui/button'
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '../ui/dialog'
 import { Input } from '../ui/input'
 import { Label } from '../ui/label'
-import { Textarea } from '../ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select'
 import { Switch } from '../ui/switch'
-import { toast } from 'sonner'
-import { 
-	delegationsAPI, 
-	type Delegation, 
-	type DelegationTemplate, 
-	type DelegationType,
-	type DelegationStatus 
-} from '../../lib/api/delegations'
-import { useProperties } from '../../lib/stores/app-store'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs'
+import { Textarea } from '../ui/textarea'
 
 interface CreateDelegationData {
 	delegatedToEmail: string
@@ -49,24 +49,27 @@ export default function DelegationManagementPage() {
 		hasEndDate: false,
 	})
 
-	const loadData = useCallback(async function loadData() {
-		try {
-			setLoading(true)
-			const [delegationsData, templatesData, expiringData] = await Promise.all([
-				delegationsAPI.getDelegations(currentProperty?.id),
-				delegationsAPI.getDelegationTemplates(),
-				delegationsAPI.getExpiringDelegations(7)
-			])
+	const loadData = useCallback(
+		async function loadData() {
+			try {
+				setLoading(true)
+				const [delegationsData, templatesData, expiringData] = await Promise.all([
+					delegationsAPI.getDelegations(currentProperty?.id),
+					delegationsAPI.getDelegationTemplates(),
+					delegationsAPI.getExpiringDelegations(7),
+				])
 
-			setDelegations(delegationsData)
-			setTemplates(templatesData)
-			setExpiringDelegations(expiringData)
-		} catch {
-			toast.error('Error loading delegations. Please try again later.')
-		} finally {
-			setLoading(false)
-		}
-	}, [currentProperty])
+				setDelegations(delegationsData)
+				setTemplates(templatesData)
+				setExpiringDelegations(expiringData)
+			} catch {
+				toast.error('Error loading delegations. Please try again later.')
+			} finally {
+				setLoading(false)
+			}
+		},
+		[currentProperty],
+	)
 
 	useEffect(() => {
 		loadData()
@@ -74,7 +77,7 @@ export default function DelegationManagementPage() {
 
 	async function handleCreateDelegation() {
 		if (!currentProperty) return
-		
+
 		if (!formData.delegatedToEmail.trim() || !formData.delegatedToName.trim() || !formData.templateId) {
 			toast.error('Please provide email, name, and delegation type.')
 			return
@@ -82,7 +85,7 @@ export default function DelegationManagementPage() {
 
 		try {
 			setIsSubmitting(true)
-			
+
 			await delegationsAPI.createDelegation(
 				currentProperty.id,
 				formData.delegatedToEmail,
@@ -91,7 +94,7 @@ export default function DelegationManagementPage() {
 				undefined, // Use template permissions
 				new Date(), // Start now
 				formData.hasEndDate ? formData.endDate : undefined,
-				formData.notes
+				formData.notes,
 			)
 
 			toast.success(`Access granted to ${formData.delegatedToName}. They will receive an email notification.`)
@@ -210,9 +213,7 @@ export default function DelegationManagementPage() {
 						<div className="text-right text-xs text-muted-foreground">
 							<div>Property: {delegation.propertyId}</div>
 							<div>Since: {delegation.startDate.toLocaleDateString()}</div>
-							{delegation.endDate && (
-								<div>Until: {delegation.endDate.toLocaleDateString()}</div>
-							)}
+							{delegation.endDate && <div>Until: {delegation.endDate.toLocaleDateString()}</div>}
 						</div>
 					</div>
 				</CardHeader>
@@ -225,7 +226,7 @@ export default function DelegationManagementPage() {
 					<div>
 						<p className="text-sm font-medium mb-1">Permissions</p>
 						<div className="flex flex-wrap gap-1">
-							{delegation.permissions.map((permission) => (
+							{delegation.permissions.map(permission => (
 								<Badge key={permission} variant="outline" className="text-xs">
 									{permission.replace('_', ' ')}
 								</Badge>
@@ -249,8 +250,8 @@ export default function DelegationManagementPage() {
 				{delegation.status === 'active' && (
 					<CardFooter className="pt-0">
 						<div className="flex gap-2 w-full">
-							<Button 
-								variant="outline" 
+							<Button
+								variant="outline"
 								size="sm"
 								onClick={() => {
 									// TODO: Implement edit delegation
@@ -260,8 +261,8 @@ export default function DelegationManagementPage() {
 								<Eye className="h-4 w-4 mr-1" />
 								View Details
 							</Button>
-							<Button 
-								variant="destructive" 
+							<Button
+								variant="destructive"
 								size="sm"
 								onClick={() => handleRevokeDelegation(delegation.id, delegation.delegatedToName)}
 							>
@@ -310,7 +311,7 @@ export default function DelegationManagementPage() {
 										id="email"
 										type="email"
 										value={formData.delegatedToEmail}
-										onChange={(e) => setFormData(prev => ({ ...prev, delegatedToEmail: e.target.value }))}
+										onChange={e => setFormData(prev => ({ ...prev, delegatedToEmail: e.target.value }))}
 										placeholder="person@example.com"
 									/>
 								</div>
@@ -320,40 +321,41 @@ export default function DelegationManagementPage() {
 									<Input
 										id="name"
 										value={formData.delegatedToName}
-										onChange={(e) => setFormData(prev => ({ ...prev, delegatedToName: e.target.value }))}
+										onChange={e => setFormData(prev => ({ ...prev, delegatedToName: e.target.value }))}
 										placeholder="Enter their full name"
 									/>
 								</div>
 
 								<div className="space-y-2">
 									<Label htmlFor="template">Access Level</Label>
-									<Select 
+									<Select
 										value={formData.templateId}
-										onValueChange={(value) => setFormData(prev => ({ ...prev, templateId: value }))}
+										onValueChange={value => setFormData(prev => ({ ...prev, templateId: value }))}
 									>
 										<SelectTrigger>
 											<SelectValue placeholder="Select access level">
-												{formData.templateId && (() => {
-													const selectedTemplate = templates.find(t => t.id === formData.templateId)
-													return selectedTemplate && (
-														<div className="flex items-center gap-2">
-															{getDelegationTypeIcon(selectedTemplate.delegationType)}
-															<span className="font-medium">{selectedTemplate.name}</span>
-														</div>
-													)
-												})()}
+												{formData.templateId &&
+													(() => {
+														const selectedTemplate = templates.find(t => t.id === formData.templateId)
+														return (
+															selectedTemplate && (
+																<div className="flex items-center gap-2">
+																	{getDelegationTypeIcon(selectedTemplate.delegationType)}
+																	<span className="font-medium">{selectedTemplate.name}</span>
+																</div>
+															)
+														)
+													})()}
 											</SelectValue>
 										</SelectTrigger>
 										<SelectContent>
-											{templates.map((template) => (
+											{templates.map(template => (
 												<SelectItem key={template.id} value={template.id}>
 													<div className="flex items-center gap-2">
 														{getDelegationTypeIcon(template.delegationType)}
 														<div>
 															<div className="font-medium">{template.name}</div>
-															<div className="text-xs text-muted-foreground">
-																{template.description}
-															</div>
+															<div className="text-xs text-muted-foreground">{template.description}</div>
 														</div>
 													</div>
 												</SelectItem>
@@ -367,15 +369,17 @@ export default function DelegationManagementPage() {
 										<Switch
 											id="hasEndDate"
 											checked={formData.hasEndDate}
-											onCheckedChange={(checked) => setFormData(prev => ({ 
-												...prev, 
-												hasEndDate: checked,
-												endDate: checked ? new Date() : undefined
-											}))}
+											onCheckedChange={checked =>
+												setFormData(prev => ({
+													...prev,
+													hasEndDate: checked,
+													endDate: checked ? new Date() : undefined,
+												}))
+											}
 										/>
 										<Label htmlFor="hasEndDate">Set expiration date</Label>
 									</div>
-									
+
 									{formData.hasEndDate && (
 										<div className="space-y-2">
 											<Label htmlFor="endDate">Expires On</Label>
@@ -383,10 +387,12 @@ export default function DelegationManagementPage() {
 												id="endDate"
 												type="date"
 												value={formData.endDate?.toISOString().split('T')[0] || ''}
-												onChange={(e) => setFormData(prev => ({ 
-													...prev, 
-													endDate: new Date(e.target.value) 
-												}))}
+												onChange={e =>
+													setFormData(prev => ({
+														...prev,
+														endDate: new Date(e.target.value),
+													}))
+												}
 												min={new Date().toISOString().split('T')[0]}
 											/>
 										</div>
@@ -398,18 +404,14 @@ export default function DelegationManagementPage() {
 									<Textarea
 										id="notes"
 										value={formData.notes || ''}
-										onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
+										onChange={e => setFormData(prev => ({ ...prev, notes: e.target.value }))}
 										placeholder="Add any additional notes or instructions..."
 										rows={2}
 									/>
 								</div>
 
 								<div className="flex justify-end gap-3">
-									<Button 
-										variant="outline" 
-										onClick={() => setShowCreateDialog(false)}
-										disabled={isSubmitting}
-									>
+									<Button variant="outline" onClick={() => setShowCreateDialog(false)} disabled={isSubmitting}>
 										Cancel
 									</Button>
 									<Button onClick={handleCreateDelegation} disabled={isSubmitting}>
@@ -430,12 +432,13 @@ export default function DelegationManagementPage() {
 								Expiring Access
 							</CardTitle>
 							<CardDescription>
-								{expiringDelegations.length} delegation{expiringDelegations.length !== 1 ? 's' : ''} will expire within 7 days
+								{expiringDelegations.length} delegation{expiringDelegations.length !== 1 ? 's' : ''} will expire within
+								7 days
 							</CardDescription>
 						</CardHeader>
 						<CardContent>
 							<div className="space-y-2">
-								{expiringDelegations.map((delegation) => (
+								{expiringDelegations.map(delegation => (
 									<div key={delegation.id} className="flex items-center justify-between p-2 bg-white rounded border">
 										<div>
 											<p className="font-medium">{delegation.delegatedToName}</p>
@@ -458,12 +461,8 @@ export default function DelegationManagementPage() {
 				) : (
 					<Tabs value={selectedTab} onValueChange={setSelectedTab} className="space-y-6">
 						<TabsList className="grid w-full grid-cols-2">
-							<TabsTrigger value="active">
-								Active ({activeDelegations.length})
-							</TabsTrigger>
-							<TabsTrigger value="inactive">
-								Inactive ({inactiveDelegations.length})
-							</TabsTrigger>
+							<TabsTrigger value="active">Active ({activeDelegations.length})</TabsTrigger>
+							<TabsTrigger value="inactive">Inactive ({inactiveDelegations.length})</TabsTrigger>
 						</TabsList>
 
 						<TabsContent value="active" className="space-y-4">
@@ -483,7 +482,7 @@ export default function DelegationManagementPage() {
 								</Card>
 							) : (
 								<div className="grid gap-4 md:grid-cols-2">
-									{activeDelegations.map((delegation) => (
+									{activeDelegations.map(delegation => (
 										<DelegationCard key={delegation.id} delegation={delegation} />
 									))}
 								</div>
@@ -495,14 +494,12 @@ export default function DelegationManagementPage() {
 								<Card>
 									<CardContent className="text-center py-8">
 										<h3 className="text-lg font-semibold mb-2">No inactive delegations</h3>
-										<p className="text-muted-foreground">
-											Expired or revoked access will appear here.
-										</p>
+										<p className="text-muted-foreground">Expired or revoked access will appear here.</p>
 									</CardContent>
 								</Card>
 							) : (
 								<div className="grid gap-4 md:grid-cols-2">
-									{inactiveDelegations.map((delegation) => (
+									{inactiveDelegations.map(delegation => (
 										<DelegationCard key={delegation.id} delegation={delegation} />
 									))}
 								</div>

@@ -1,18 +1,9 @@
-
-
+import { Camera, ChevronLeft, ChevronRight, Filter, X, ZoomIn } from 'lucide-react'
 import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { 
-	Camera, 
-	ZoomIn, 
-	Filter, 
-	X,
-	ChevronLeft,
-	ChevronRight
-} from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 interface PropertyImage {
@@ -32,14 +23,14 @@ const categoryLabels = {
 	exterior: 'Exterior',
 	interior: 'Interior',
 	pool: 'Pool Area',
-	amenities: 'Amenities'
+	amenities: 'Amenities',
 }
 
 const categoryColors = {
 	exterior: 'bg-blue-100 text-blue-700',
 	interior: 'bg-green-100 text-green-700',
 	pool: 'bg-cyan-100 text-cyan-700',
-	amenities: 'bg-purple-100 text-purple-700'
+	amenities: 'bg-purple-100 text-purple-700',
 }
 
 export function PropertyImageGallery({ images }: PropertyImageGalleryProps) {
@@ -49,11 +40,9 @@ export function PropertyImageGallery({ images }: PropertyImageGalleryProps) {
 
 	// Get unique categories from images
 	const categories = Array.from(new Set(images.map(img => img.category)))
-	
+
 	// Filter images by category
-	const filteredImages = selectedCategory === 'all' 
-		? images 
-		: images.filter(img => img.category === selectedCategory)
+	const filteredImages = selectedCategory === 'all' ? images : images.filter(img => img.category === selectedCategory)
 
 	const openFullscreen = (index: number) => {
 		setSelectedImageIndex(index)
@@ -61,15 +50,11 @@ export function PropertyImageGallery({ images }: PropertyImageGalleryProps) {
 	}
 
 	const nextImage = () => {
-		setSelectedImageIndex((prev) => 
-			prev === filteredImages.length - 1 ? 0 : prev + 1
-		)
+		setSelectedImageIndex(prev => (prev === filteredImages.length - 1 ? 0 : prev + 1))
 	}
 
 	const previousImage = () => {
-		setSelectedImageIndex((prev) => 
-			prev === 0 ? filteredImages.length - 1 : prev - 1
-		)
+		setSelectedImageIndex(prev => (prev === 0 ? filteredImages.length - 1 : prev - 1))
 	}
 
 	return (
@@ -118,7 +103,7 @@ export function PropertyImageGallery({ images }: PropertyImageGalleryProps) {
 									<div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200">
 										<Camera className="w-8 h-8 text-gray-400" />
 									</div>
-									
+
 									{/* Hover overlay */}
 									<div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-200 flex items-center justify-center">
 										<Button
@@ -133,32 +118,21 @@ export function PropertyImageGallery({ images }: PropertyImageGalleryProps) {
 									</div>
 
 									{/* Primary badge */}
-									{image.isPrimary && (
-										<Badge className="absolute top-2 left-2">
-											Primary
-										</Badge>
-									)}
+									{image.isPrimary && <Badge className="absolute top-2 left-2">Primary</Badge>}
 
 									{/* Category badge */}
-									<Badge 
+									<Badge
 										variant="secondary"
-										className={cn(
-											"absolute top-2 right-2 text-xs",
-											categoryColors[image.category]
-										)}
+										className={cn('absolute top-2 right-2 text-xs', categoryColors[image.category])}
 									>
 										{categoryLabels[image.category]}
 									</Badge>
 								</div>
-								
+
 								{/* Image info */}
 								<div className="p-3">
 									<p className="font-medium text-sm truncate">{image.title}</p>
-									{image.roomId && (
-										<p className="text-xs text-muted-foreground">
-											Room specific
-										</p>
-									)}
+									{image.roomId && <p className="text-xs text-muted-foreground">Room specific</p>}
 								</div>
 							</CardContent>
 						</Card>
@@ -209,12 +183,9 @@ export function PropertyImageGallery({ images }: PropertyImageGalleryProps) {
 									<div className="text-center text-gray-400">
 										<Camera className="w-16 h-16 mx-auto mb-4" />
 										<p className="text-lg font-medium">{filteredImages[selectedImageIndex]?.title}</p>
-										<Badge 
+										<Badge
 											variant="secondary"
-											className={cn(
-												"mt-2",
-												categoryColors[filteredImages[selectedImageIndex]?.category]
-											)}
+											className={cn('mt-2', categoryColors[filteredImages[selectedImageIndex]?.category])}
 										>
 											{categoryLabels[filteredImages[selectedImageIndex]?.category]}
 										</Badge>

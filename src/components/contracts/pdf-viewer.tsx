@@ -1,8 +1,8 @@
-import React, { useState, useCallback } from 'react'
+import { ChevronLeft, ChevronRight, Download, RotateCw, ZoomIn, ZoomOut } from 'lucide-react'
+import React, { useCallback, useState } from 'react'
 import { Document, Page, pdfjs } from 'react-pdf'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { ZoomIn, ZoomOut, RotateCw, Download, ChevronLeft, ChevronRight } from 'lucide-react'
 
 // Set up the worker
 pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`
@@ -86,34 +86,20 @@ export function PDFViewer({ fileUrl, className }: PDFViewerProps) {
 			{/* Toolbar */}
 			<div className="flex items-center justify-between p-2 border-b bg-gray-50">
 				<div className="flex items-center gap-2">
-					<Button 
-						variant="outline" 
-						size="sm" 
-						onClick={goToPreviousPage}
-						disabled={pageNumber <= 1 || isLoading}
-					>
+					<Button variant="outline" size="sm" onClick={goToPreviousPage} disabled={pageNumber <= 1 || isLoading}>
 						<ChevronLeft className="w-4 h-4" />
 					</Button>
-					<span className="text-sm font-medium px-2">
-						{isLoading ? 'Loading...' : `${pageNumber} of ${numPages}`}
-					</span>
-					<Button 
-						variant="outline" 
-						size="sm" 
-						onClick={goToNextPage}
-						disabled={pageNumber >= numPages || isLoading}
-					>
+					<span className="text-sm font-medium px-2">{isLoading ? 'Loading...' : `${pageNumber} of ${numPages}`}</span>
+					<Button variant="outline" size="sm" onClick={goToNextPage} disabled={pageNumber >= numPages || isLoading}>
 						<ChevronRight className="w-4 h-4" />
 					</Button>
 				</div>
-				
+
 				<div className="flex items-center gap-1">
 					<Button variant="outline" size="sm" onClick={zoomOut} disabled={scale <= 0.5}>
 						<ZoomOut className="w-4 h-4" />
 					</Button>
-					<span className="text-xs px-2 min-w-12 text-center">
-						{Math.round(scale * 100)}%
-					</span>
+					<span className="text-xs px-2 min-w-12 text-center">{Math.round(scale * 100)}%</span>
 					<Button variant="outline" size="sm" onClick={zoomIn} disabled={scale >= 3.0}>
 						<ZoomIn className="w-4 h-4" />
 					</Button>
@@ -133,7 +119,7 @@ export function PDFViewer({ fileUrl, className }: PDFViewerProps) {
 						<div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
 					</div>
 				)}
-				
+
 				<Document
 					file={fileUrl}
 					onLoadSuccess={onDocumentLoadSuccess}
@@ -141,7 +127,7 @@ export function PDFViewer({ fileUrl, className }: PDFViewerProps) {
 					loading=""
 					className="flex items-center justify-center"
 				>
-					<Page 
+					<Page
 						pageNumber={pageNumber}
 						scale={scale}
 						rotate={rotation}

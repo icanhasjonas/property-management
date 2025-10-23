@@ -1,4 +1,4 @@
-import { LucideProps } from 'lucide-react'
+import type { LucideProps } from 'lucide-react'
 
 export const Icons = {
 	spinner: (props: LucideProps) => (
@@ -15,7 +15,7 @@ export const Icons = {
 			className="animate-spin"
 			{...props}
 		>
-			<path d="M21 12a9 9 0 11-6.219-8.56"/>
+			<path d="M21 12a9 9 0 11-6.219-8.56" />
 		</svg>
 	),
 }

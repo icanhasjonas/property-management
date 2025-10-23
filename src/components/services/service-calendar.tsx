@@ -1,14 +1,14 @@
-import React, { useState, useMemo } from 'react'
-import { Calendar } from '@/components/ui/calendar'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { format } from 'date-fns'
+import { CalendarDays, Clock, Download, User } from 'lucide-react'
+import React, { useMemo, useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Calendar } from '@/components/ui/calendar'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { CalendarDays, Clock, User, Download } from 'lucide-react'
-import { ServiceEvent } from '@/types'
 import { mockServiceEvents } from '@/data/mock-service-schedules'
-import { format } from 'date-fns'
+import type { ServiceEvent } from '@/types'
 
 interface ServiceCalendarProps {
 	propertyId: string
@@ -43,7 +43,7 @@ export function ServiceCalendar({ propertyId, className }: ServiceCalendarProps)
 	const upcomingEvents = useMemo(() => {
 		const today = new Date()
 		const thirtyDaysFromNow = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000)
-		
+
 		return propertyEvents
 			.filter(event => {
 				const eventDate = new Date(event.scheduledDate)
@@ -54,12 +54,18 @@ export function ServiceCalendar({ propertyId, className }: ServiceCalendarProps)
 
 	const getEventBadgeVariant = (status: ServiceEvent['status']) => {
 		switch (status) {
-			case 'completed': return 'default'
-			case 'scheduled': return 'secondary'
-			case 'in_progress': return 'destructive'
-			case 'cancelled': return 'outline'
-			case 'rescheduled': return 'secondary'
-			default: return 'secondary'
+			case 'completed':
+				return 'default'
+			case 'scheduled':
+				return 'secondary'
+			case 'in_progress':
+				return 'destructive'
+			case 'cancelled':
+				return 'outline'
+			case 'rescheduled':
+				return 'secondary'
+			default:
+				return 'secondary'
 		}
 	}
 
@@ -69,15 +75,15 @@ export function ServiceCalendar({ propertyId, className }: ServiceCalendarProps)
 			'BEGIN:VCALENDAR',
 			'VERSION:2.0',
 			'PRODID:-//Malee Beach Community//Service Calendar//EN',
-			...upcomingEvents.map(event => [
+			...upcomingEvents.flatMap(event => [
 				'BEGIN:VEVENT',
 				`UID:${event.id}@malee.beach`,
 				`DTSTART:${new Date(event.scheduledDate).toISOString().replace(/[-:]/g, '').split('.')[0]}Z`,
 				`SUMMARY:${event.serviceName}`,
 				`DESCRIPTION:Service scheduled for property ${event.propertyId}`,
-				'END:VEVENT'
-			]).flat(),
-			'END:VCALENDAR'
+				'END:VEVENT',
+			]),
+			'END:VCALENDAR',
 		].join('\n')
 
 		const blob = new Blob([icsContent], { type: 'text/calendar' })
@@ -96,16 +102,14 @@ export function ServiceCalendar({ propertyId, className }: ServiceCalendarProps)
 			<div className="flex items-center justify-between mb-6">
 				<div>
 					<h2 className="text-2xl font-bold">Service Calendar</h2>
-					<p className="text-muted-foreground">
-						Track scheduled services and maintenance for your property
-					</p>
+					<p className="text-muted-foreground">Track scheduled services and maintenance for your property</p>
 				</div>
 				<div className="flex items-center gap-2">
 					<Button variant="outline" size="sm" onClick={exportToCalendar}>
 						<Download className="h-4 w-4 mr-2" />
 						Export
 					</Button>
-					<Tabs value={viewMode} onValueChange={(value) => setViewMode(value as 'calendar' | 'list')}>
+					<Tabs value={viewMode} onValueChange={value => setViewMode(value as 'calendar' | 'list')}>
 						<TabsList>
 							<TabsTrigger value="calendar">Calendar</TabsTrigger>
 							<TabsTrigger value="list">List</TabsTrigger>
@@ -123,9 +127,7 @@ export function ServiceCalendar({ propertyId, className }: ServiceCalendarProps)
 									<CalendarDays className="h-5 w-5" />
 									Service Schedule
 								</CardTitle>
-								<CardDescription>
-									Select a date to view scheduled services
-								</CardDescription>
+								<CardDescription>Select a date to view scheduled services</CardDescription>
 							</CardHeader>
 							<CardContent>
 								<Calendar
@@ -133,10 +135,10 @@ export function ServiceCalendar({ propertyId, className }: ServiceCalendarProps)
 									selected={selectedDate}
 									onSelect={setSelectedDate}
 									modifiers={{
-										hasEvent: eventDates
+										hasEvent: eventDates,
 									}}
 									modifiersClassNames={{
-										hasEvent: 'bg-primary/10 text-primary font-semibold'
+										hasEvent: 'bg-primary/10 text-primary font-semibold',
 									}}
 									className="rounded-md border w-full"
 								/>
@@ -153,16 +155,12 @@ export function ServiceCalendar({ propertyId, className }: ServiceCalendarProps)
 									<CalendarDays className="h-5 w-5" />
 									Upcoming Services
 								</CardTitle>
-								<CardDescription>
-									All scheduled services in the next 30 days
-								</CardDescription>
+								<CardDescription>All scheduled services in the next 30 days</CardDescription>
 							</CardHeader>
 							<CardContent>
 								<div className="space-y-4">
 									{upcomingEvents.length === 0 ? (
-										<p className="text-muted-foreground text-center py-8">
-											No upcoming services scheduled
-										</p>
+										<p className="text-muted-foreground text-center py-8">No upcoming services scheduled</p>
 									) : (
 										upcomingEvents.map(event => (
 											<div
@@ -173,9 +171,7 @@ export function ServiceCalendar({ propertyId, className }: ServiceCalendarProps)
 												<div className="flex-1">
 													<div className="flex items-center gap-2 mb-1">
 														<h4 className="font-medium">{event.serviceName}</h4>
-														<Badge variant={getEventBadgeVariant(event.status)}>
-															{event.status}
-														</Badge>
+														<Badge variant={getEventBadgeVariant(event.status)}>{event.status}</Badge>
 													</div>
 													<div className="flex items-center gap-4 text-sm text-muted-foreground">
 														<div className="flex items-center gap-1">
@@ -208,9 +204,7 @@ export function ServiceCalendar({ propertyId, className }: ServiceCalendarProps)
 					{viewMode === 'calendar' && selectedDate && (
 						<Card>
 							<CardHeader>
-								<CardTitle className="text-lg">
-									{format(selectedDate, 'MMMM d, yyyy')}
-								</CardTitle>
+								<CardTitle className="text-lg">{format(selectedDate, 'MMMM d, yyyy')}</CardTitle>
 								<CardDescription>
 									{selectedDateEvents.length} service{selectedDateEvents.length !== 1 ? 's' : ''} scheduled
 								</CardDescription>
@@ -218,9 +212,7 @@ export function ServiceCalendar({ propertyId, className }: ServiceCalendarProps)
 							<CardContent>
 								<div className="space-y-3">
 									{selectedDateEvents.length === 0 ? (
-										<p className="text-muted-foreground text-sm">
-											No services scheduled for this date
-										</p>
+										<p className="text-muted-foreground text-sm">No services scheduled for this date</p>
 									) : (
 										selectedDateEvents.map(event => (
 											<div
@@ -263,12 +255,13 @@ export function ServiceCalendar({ propertyId, className }: ServiceCalendarProps)
 								<div className="flex justify-between items-center">
 									<span className="text-sm text-muted-foreground">This Month</span>
 									<span className="font-medium">
-										{propertyEvents.filter(event => {
-											const eventDate = new Date(event.scheduledDate)
-											const now = new Date()
-											return eventDate.getMonth() === now.getMonth() && 
-												   eventDate.getFullYear() === now.getFullYear()
-										}).length}
+										{
+											propertyEvents.filter(event => {
+												const eventDate = new Date(event.scheduledDate)
+												const now = new Date()
+												return eventDate.getMonth() === now.getMonth() && eventDate.getFullYear() === now.getFullYear()
+											}).length
+										}
 									</span>
 								</div>
 								<div className="flex justify-between items-center">
@@ -298,20 +291,14 @@ export function ServiceCalendar({ propertyId, className }: ServiceCalendarProps)
 						</DialogHeader>
 						<div className="space-y-4">
 							<div className="flex items-center gap-2">
-								<Badge variant={getEventBadgeVariant(selectedEvent.status)}>
-									{selectedEvent.status}
-								</Badge>
-								<span className="text-sm text-muted-foreground">
-									Property {selectedEvent.propertyId}
-								</span>
+								<Badge variant={getEventBadgeVariant(selectedEvent.status)}>{selectedEvent.status}</Badge>
+								<span className="text-sm text-muted-foreground">Property {selectedEvent.propertyId}</span>
 							</div>
-							
+
 							<div className="grid grid-cols-2 gap-4 text-sm">
 								<div>
 									<div className="font-medium mb-1">Scheduled Time</div>
-									<div className="text-muted-foreground">
-										{format(new Date(selectedEvent.scheduledDate), 'h:mm a')}
-									</div>
+									<div className="text-muted-foreground">{format(new Date(selectedEvent.scheduledDate), 'h:mm a')}</div>
 								</div>
 								{selectedEvent.duration && (
 									<div>
@@ -346,16 +333,12 @@ export function ServiceCalendar({ propertyId, className }: ServiceCalendarProps)
 										{Array.from({ length: 5 }, (_, i) => (
 											<span
 												key={i}
-												className={`text-sm ${
-													i < selectedEvent.userRating! ? 'text-yellow-500' : 'text-gray-300'
-												}`}
+												className={`text-sm ${i < selectedEvent.userRating! ? 'text-yellow-500' : 'text-gray-300'}`}
 											>
 												★
 											</span>
 										))}
-										<span className="text-sm text-muted-foreground ml-2">
-											{selectedEvent.userRating}/5
-										</span>
+										<span className="text-sm text-muted-foreground ml-2">{selectedEvent.userRating}/5</span>
 									</div>
 								</div>
 							)}

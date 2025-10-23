@@ -17,7 +17,7 @@
 
 import { DurableObject } from 'cloudflare:workers'
 import { MigrationManager } from './base-migration'
-import { globalMigrations, GLOBAL_CURRENT_VERSION } from './global-migrations'
+import { GLOBAL_CURRENT_VERSION, globalMigrations } from './global-migrations'
 
 // ═══════════════════════════════════════════
 //  USER INDEX TYPES
@@ -136,10 +136,7 @@ export class Global extends DurableObject {
 	 * Register a user credential (passkey, OAuth, etc.)
 	 * Called by User DO when auth method is added
 	 */
-	async registerUserCredential(
-		credentialId: string,
-		credential: GlobalUserCredential
-	): Promise<void> {
+	async registerUserCredential(credentialId: string, credential: GlobalUserCredential): Promise<void> {
 		await this.ctx.storage.put(`global:users:by-credential:${credentialId}`, credential)
 	}
 
@@ -147,9 +144,7 @@ export class Global extends DurableObject {
 	 * Find user by email (for login)
 	 */
 	async findUserByEmail(email: string): Promise<GlobalUserIndex | null> {
-		const result = await this.ctx.storage.get<GlobalUserIndex>(
-			`global:users:by-email:${email.toLowerCase()}`
-		)
+		const result = await this.ctx.storage.get<GlobalUserIndex>(`global:users:by-email:${email.toLowerCase()}`)
 		return result ?? null
 	}
 
@@ -157,9 +152,7 @@ export class Global extends DurableObject {
 	 * Find user by credential ID (for passkey auth)
 	 */
 	async findUserByCredential(credentialId: string): Promise<GlobalUserCredential | null> {
-		const result = await this.ctx.storage.get<GlobalUserCredential>(
-			`global:users:by-credential:${credentialId}`
-		)
+		const result = await this.ctx.storage.get<GlobalUserCredential>(`global:users:by-credential:${credentialId}`)
 		return result ?? null
 	}
 
@@ -167,11 +160,10 @@ export class Global extends DurableObject {
 	 * Search users (admin only)
 	 */
 	async searchUsers(query: string): Promise<GlobalUserSearchResult[]> {
-		const searchIndex =
-			(await this.ctx.storage.get<GlobalUserSearchResult[]>('global:users:search-index')) || []
+		const searchIndex = (await this.ctx.storage.get<GlobalUserSearchResult[]>('global:users:search-index')) || []
 		const lowerQuery = query.toLowerCase()
 
-		return searchIndex.filter((user) => user.searchTerms.includes(lowerQuery))
+		return searchIndex.filter(user => user.searchTerms.includes(lowerQuery))
 	}
 
 	/**
@@ -183,11 +175,10 @@ export class Global extends DurableObject {
 	}
 
 	private async updateUserSearchIndex(user: GlobalUserIndex): Promise<void> {
-		const searchIndex =
-			(await this.ctx.storage.get<GlobalUserSearchResult[]>('global:users:search-index')) || []
+		const searchIndex = (await this.ctx.storage.get<GlobalUserSearchResult[]>('global:users:search-index')) || []
 
 		// Remove old entry
-		const filtered = searchIndex.filter((u) => u.userId !== user.userId)
+		const filtered = searchIndex.filter(u => u.userId !== user.userId)
 
 		// Add new entry
 		const searchTerms = `${user.email} ${user.name} ${user.role}`.toLowerCase()
@@ -236,11 +227,10 @@ export class Global extends DurableObject {
 	 * Search areas
 	 */
 	async searchAreas(query: string): Promise<GlobalAreaSearchResult[]> {
-		const searchIndex =
-			(await this.ctx.storage.get<GlobalAreaSearchResult[]>('global:areas:search-index')) || []
+		const searchIndex = (await this.ctx.storage.get<GlobalAreaSearchResult[]>('global:areas:search-index')) || []
 		const lowerQuery = query.toLowerCase()
 
-		return searchIndex.filter((area) => area.searchTerms.includes(lowerQuery))
+		return searchIndex.filter(area => area.searchTerms.includes(lowerQuery))
 	}
 
 	/**
@@ -252,11 +242,10 @@ export class Global extends DurableObject {
 	}
 
 	private async updateAreaSearchIndex(area: GlobalAreaIndex): Promise<void> {
-		const searchIndex =
-			(await this.ctx.storage.get<GlobalAreaSearchResult[]>('global:areas:search-index')) || []
+		const searchIndex = (await this.ctx.storage.get<GlobalAreaSearchResult[]>('global:areas:search-index')) || []
 
 		// Remove old entry
-		const filtered = searchIndex.filter((a) => a.areaId !== area.areaId)
+		const filtered = searchIndex.filter(a => a.areaId !== area.areaId)
 
 		// Add new entry
 		const searchTerms = `${area.name} ${area.type}`.toLowerCase()
@@ -313,9 +302,7 @@ export class Global extends DurableObject {
 	 * Limit: 10 refreshes per 5 minutes
 	 */
 	async canRefreshToken(userId: string): Promise<{ allowed: boolean; retryAfter?: number }> {
-		const limiter = await this.ctx.storage.get<TokenRefreshLimiter>(
-			`global:token-refresh:${userId}`
-		)
+		const limiter = await this.ctx.storage.get<TokenRefreshLimiter>(`global:token-refresh:${userId}`)
 
 		const now = new Date()
 		const fiveMinutesAgo = new Date(now.getTime() - 5 * 60 * 1000)
@@ -327,9 +314,7 @@ export class Global extends DurableObject {
 
 		// Check if limit exceeded
 		if (limiter.count >= 10) {
-			const retryAfter = Math.ceil(
-				(new Date(limiter.windowStart).getTime() + 5 * 60 * 1000 - now.getTime()) / 1000
-			)
+			const retryAfter = Math.ceil((new Date(limiter.windowStart).getTime() + 5 * 60 * 1000 - now.getTime()) / 1000)
 			return { allowed: false, retryAfter }
 		}
 
@@ -340,9 +325,7 @@ export class Global extends DurableObject {
 	 * Record a token refresh
 	 */
 	async recordTokenRefresh(userId: string): Promise<void> {
-		const limiter = await this.ctx.storage.get<TokenRefreshLimiter>(
-			`global:token-refresh:${userId}`
-		)
+		const limiter = await this.ctx.storage.get<TokenRefreshLimiter>(`global:token-refresh:${userId}`)
 
 		const now = new Date()
 		const fiveMinutesAgo = new Date(now.getTime() - 5 * 60 * 1000)

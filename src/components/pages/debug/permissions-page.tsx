@@ -1,22 +1,15 @@
+import { AlertTriangle, CheckCircle, Code, Eye, Shield, XCircle } from 'lucide-react'
 import React, { useState } from 'react'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
+import { PermissionDeniedDialog } from '@/components/permissions/permission-denied-dialog'
 import { Badge } from '@/components/ui/badge'
-import { Textarea } from '@/components/ui/textarea'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import {
-	Shield,
-	CheckCircle,
-	XCircle,
-	Code,
-	Eye,
-	AlertTriangle
-} from 'lucide-react'
-import { PA } from '@/lib/permissions/parser'
+import { Textarea } from '@/components/ui/textarea'
 import { evaluatePermission, tracePermissionEvaluation } from '@/lib/permissions/evaluator'
-import { UserPermission, PolicyContext, PolicyAssertion, PermissionType } from '@/lib/permissions/types'
-import { PermissionDeniedDialog } from '@/components/permissions/permission-denied-dialog'
+import { PA } from '@/lib/permissions/parser'
+import type { PermissionType, PolicyAssertion, PolicyContext, UserPermission } from '@/lib/permissions/types'
 
 export const displayName = 'Debug Permissions Page'
 export const description = 'A page to test and debug the Policy-Based Access Control (PBAC) system'
@@ -31,7 +24,7 @@ const mockUserPermissions: UserPermission[] = [
 		grantedBy: 'admin-1',
 		grantedAt: new Date('2024-01-01'),
 		notBefore: new Date('2024-01-01'),
-		notAfter: new Date('2026-01-01')
+		notAfter: new Date('2026-01-01'),
 	},
 	{
 		id: 'perm-2',
@@ -39,7 +32,7 @@ const mockUserPermissions: UserPermission[] = [
 		permission: 'can-view-invoices',
 		context: { type: 'property', propertyId: 'E9' },
 		grantedBy: 'admin-1',
-		grantedAt: new Date('2024-01-01')
+		grantedAt: new Date('2024-01-01'),
 	},
 	{
 		id: 'perm-3',
@@ -47,8 +40,8 @@ const mockUserPermissions: UserPermission[] = [
 		permission: 'can-submit-work-orders',
 		context: { type: 'global' },
 		grantedBy: 'admin-1',
-		grantedAt: new Date('2024-01-01')
-	}
+		grantedAt: new Date('2024-01-01'),
+	},
 ]
 
 const mockAdminPermissions: UserPermission[] = [
@@ -58,7 +51,7 @@ const mockAdminPermissions: UserPermission[] = [
 		permission: 'can-manage-permissions',
 		context: { type: 'global' },
 		grantedBy: 'system',
-		grantedAt: new Date('2024-01-01')
+		grantedAt: new Date('2024-01-01'),
 	},
 	{
 		id: 'admin-perm-2',
@@ -66,8 +59,8 @@ const mockAdminPermissions: UserPermission[] = [
 		permission: 'can-view-all-properties',
 		context: { type: 'global' },
 		grantedBy: 'system',
-		grantedAt: new Date('2024-01-01')
-	}
+		grantedAt: new Date('2024-01-01'),
+	},
 ]
 
 const prebuiltPolicies = {
@@ -76,16 +69,10 @@ const prebuiltPolicies = {
 	'Work Order Management': PA.canManageWorkOrders(),
 	'Property Management': PA.canManageProperty(),
 	'Financial Access': PA.canAccessFinancials(),
-	'Complex AND Logic': PA.all([
-		PA.can('can-view-property'),
-		PA.can('can-view-invoices')
-	]),
+	'Complex AND Logic': PA.all([PA.can('can-view-property'), PA.can('can-view-invoices')]),
 	'Complex OR Logic': PA.some([
 		PA.can('can-manage-permissions'),
-		PA.all([
-			PA.can('can-view-property'),
-			PA.can('can-view-invoices')
-		])
+		PA.all([PA.can('can-view-property'), PA.can('can-view-invoices')]),
 	]),
 }
 
@@ -111,7 +98,7 @@ export default function PermissionsDebugPage() {
 					type: 'resource',
 					resourceType: 'invoice',
 					resourceId: 'inv-123',
-					propertyId: 'E9'
+					propertyId: 'E9',
 				}
 			default:
 				return { type: 'global' }
@@ -152,9 +139,7 @@ export default function PermissionsDebugPage() {
 			{/* Header */}
 			<div>
 				<h1 className="text-3xl font-bold">Permission System Debug</h1>
-				<p className="text-muted-foreground mt-2">
-					Test and debug the Policy-Based Access Control (PBAC) system
-				</p>
+				<p className="text-muted-foreground mt-2">Test and debug the Policy-Based Access Control (PBAC) system</p>
 			</div>
 
 			<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -166,14 +151,15 @@ export default function PermissionsDebugPage() {
 								<Shield className="w-5 h-5" />
 								<span>Test Configuration</span>
 							</CardTitle>
-							<CardDescription>
-								Configure the test scenario for permission evaluation
-							</CardDescription>
+							<CardDescription>Configure the test scenario for permission evaluation</CardDescription>
 						</CardHeader>
 						<CardContent className="space-y-4">
 							<div>
 								<Label>User Type</Label>
-								<Select value={selectedUserType} onValueChange={(value: 'user' | 'admin') => setSelectedUserType(value)}>
+								<Select
+									value={selectedUserType}
+									onValueChange={(value: 'user' | 'admin') => setSelectedUserType(value)}
+								>
 									<SelectTrigger>
 										<SelectValue />
 									</SelectTrigger>
@@ -186,7 +172,10 @@ export default function PermissionsDebugPage() {
 
 							<div>
 								<Label>Context</Label>
-								<Select value={selectedContext} onValueChange={(value: 'global' | 'property' | 'resource') => setSelectedContext(value)}>
+								<Select
+									value={selectedContext}
+									onValueChange={(value: 'global' | 'property' | 'resource') => setSelectedContext(value)}
+								>
 									<SelectTrigger>
 										<SelectValue />
 									</SelectTrigger>
@@ -200,13 +189,18 @@ export default function PermissionsDebugPage() {
 
 							<div>
 								<Label>Policy to Test</Label>
-								<Select value={selectedPolicy} onValueChange={(value: keyof typeof prebuiltPolicies) => setSelectedPolicy(value)}>
+								<Select
+									value={selectedPolicy}
+									onValueChange={(value: keyof typeof prebuiltPolicies) => setSelectedPolicy(value)}
+								>
 									<SelectTrigger>
 										<SelectValue />
 									</SelectTrigger>
 									<SelectContent>
 										{Object.keys(prebuiltPolicies).map(key => (
-											<SelectItem key={key} value={key}>{key}</SelectItem>
+											<SelectItem key={key} value={key}>
+												{key}
+											</SelectItem>
 										))}
 									</SelectContent>
 								</Select>
@@ -217,7 +211,7 @@ export default function PermissionsDebugPage() {
 								<Textarea
 									placeholder="Enter custom policy JSON or leave empty to use selected policy above"
 									value={customPolicy}
-									onChange={(e) => setCustomPolicy(e.target.value)}
+									onChange={e => setCustomPolicy(e.target.value)}
 									rows={4}
 								/>
 							</div>
@@ -243,9 +237,7 @@ export default function PermissionsDebugPage() {
 					<Card>
 						<CardHeader>
 							<CardTitle>Current User Permissions</CardTitle>
-							<CardDescription>
-								{selectedUserType === 'admin' ? 'Admin' : 'Regular'} user permissions
-							</CardDescription>
+							<CardDescription>{selectedUserType === 'admin' ? 'Admin' : 'Regular'} user permissions</CardDescription>
 						</CardHeader>
 						<CardContent>
 							<div className="space-y-2">
@@ -282,7 +274,7 @@ export default function PermissionsDebugPage() {
 							</CardHeader>
 							<CardContent className="space-y-4">
 								<div className="flex items-center space-x-2">
-									<Badge variant={evaluationResult.allowed ? "default" : "destructive"}>
+									<Badge variant={evaluationResult.allowed ? 'default' : 'destructive'}>
 										{evaluationResult.allowed ? 'ALLOWED' : 'DENIED'}
 									</Badge>
 								</div>
@@ -313,9 +305,7 @@ export default function PermissionsDebugPage() {
 										<div className="space-y-1">
 											{evaluationResult.failedAssertions.map((failure: any, idx: number) => (
 												<div key={idx} className="text-xs p-2 bg-muted rounded">
-													<p className="font-mono text-muted-foreground">
-														{failure.path.join(' → ') || 'root'}
-													</p>
+													<p className="font-mono text-muted-foreground">{failure.path.join(' → ') || 'root'}</p>
 													<p>{failure.reason}</p>
 												</div>
 											))}
@@ -334,9 +324,7 @@ export default function PermissionsDebugPage() {
 									<Code className="w-5 h-5" />
 									<span>Evaluation Trace</span>
 								</CardTitle>
-								<CardDescription>
-									Step-by-step evaluation process
-								</CardDescription>
+								<CardDescription>Step-by-step evaluation process</CardDescription>
 							</CardHeader>
 							<CardContent>
 								<div className="space-y-1">
@@ -375,7 +363,7 @@ export default function PermissionsDebugPage() {
 					result={evaluationResult}
 					action="access this debug feature"
 					resourceName="Permission Debug Page"
-					onRequestPermission={(request) => {
+					onRequestPermission={request => {
 						console.log('Permission request:', request)
 						alert('Permission request logged to console')
 					}}

@@ -1,5 +1,5 @@
-import { Service, PropertyService, PropertyType } from '@/types'
-import { mockServices, mockPropertyServices } from './mock-data'
+import type { PropertyService, PropertyType, Service } from '@/types'
+import { mockPropertyServices, mockServices } from './mock-data'
 
 // Simulate API delay
 function delay(ms: number): Promise<void> {
@@ -15,9 +15,7 @@ export async function getServices(): Promise<Service[]> {
 // Get services by property type
 export async function getServicesByPropertyType(propertyType: string): Promise<Service[]> {
 	await delay(150)
-	return mockServices.filter(service => 
-		service.availableForTypes.includes(propertyType as PropertyType)
-	)
+	return mockServices.filter(service => service.availableForTypes.includes(propertyType as PropertyType))
 }
 
 // Get service by ID
@@ -31,18 +29,18 @@ export async function getService(id: string): Promise<Service | null> {
 export async function calculateServiceCost(
 	serviceId: string,
 	propertyId: string,
-	tierId?: string
+	tierId?: string,
 ): Promise<{ cost: number; details: string }> {
 	await delay(100)
-	
+
 	const service = mockServices.find(s => s.id === serviceId)
 	if (!service) {
 		throw new Error('Service not found')
 	}
-	
+
 	let cost = service.basePricing.baseAmount || 0
 	let details = service.description
-	
+
 	// If service has tiers and tier is selected
 	if (service.tiers && tierId) {
 		const tier = service.tiers.find(t => t.id === tierId)
@@ -51,7 +49,7 @@ export async function calculateServiceCost(
 			details = `${service.name} - ${tier.name}: ${tier.description}`
 		}
 	}
-	
+
 	// Apply property-specific calculations (mock)
 	if (service.basePricing.calculationMethod) {
 		switch (service.basePricing.calculationMethod) {
@@ -71,7 +69,7 @@ export async function calculateServiceCost(
 				break
 		}
 	}
-	
+
 	return { cost, details }
 }
 
@@ -88,24 +86,24 @@ export async function subscribeToService({
 	startDate?: Date
 }): Promise<{ success: boolean; message: string; subscriptionId?: string }> {
 	await delay(800) // Simulate processing time
-	
+
 	const service = mockServices.find(s => s.id === serviceId)
 	if (!service) {
 		return { success: false, message: 'Service not found' }
 	}
-	
+
 	// Check if already subscribed
 	const existingSubscription = mockPropertyServices.find(
-		ps => ps.propertyId === propertyId && ps.serviceId === serviceId && ps.status === 'active'
+		ps => ps.propertyId === propertyId && ps.serviceId === serviceId && ps.status === 'active',
 	)
-	
+
 	if (existingSubscription) {
 		return { success: false, message: 'Already subscribed to this service' }
 	}
-	
+
 	// Mock subscription creation
 	const { cost } = await calculateServiceCost(serviceId, propertyId, tierId)
-	
+
 	const newSubscription: PropertyService = {
 		id: `ps-${Date.now()}`,
 		propertyId,
@@ -117,13 +115,13 @@ export async function subscribeToService({
 		billingFrequency: service.billingFrequency,
 		nextBillingDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days from now
 	}
-	
+
 	// Add to mock data
 	mockPropertyServices.push(newSubscription)
-	
+
 	return {
 		success: true,
-		message: service.isMandatory 
+		message: service.isMandatory
 			? 'Subscription activated successfully'
 			: 'Subscription request submitted for approval',
 		subscriptionId: newSubscription.id,
@@ -133,22 +131,22 @@ export async function subscribeToService({
 // Unsubscribe from a service
 export async function unsubscribeFromService(
 	subscriptionId: string,
-	effectiveDate?: Date
+	effectiveDate?: Date,
 ): Promise<{ success: boolean; message: string }> {
 	await delay(500)
-	
+
 	const subscriptionIndex = mockPropertyServices.findIndex(ps => ps.id === subscriptionId)
 	if (subscriptionIndex === -1) {
 		return { success: false, message: 'Subscription not found' }
 	}
-	
+
 	const subscription = mockPropertyServices[subscriptionIndex]
 	const service = mockServices.find(s => s.id === subscription.serviceId)
-	
+
 	if (service?.isMandatory) {
 		return { success: false, message: 'Cannot unsubscribe from mandatory services' }
 	}
-	
+
 	// Update subscription status
 	mockPropertyServices[subscriptionIndex] = {
 		...subscription,
@@ -156,7 +154,7 @@ export async function unsubscribeFromService(
 		cancellationRequestDate: new Date(),
 		cancellationEffectiveDate: effectiveDate || new Date(Date.now() + 14 * 24 * 60 * 60 * 1000), // 14 days notice
 	}
-	
+
 	return {
 		success: true,
 		message: 'Cancellation request submitted. Service will remain active until the end of the current billing period.',
@@ -165,25 +163,23 @@ export async function unsubscribeFromService(
 
 // Get service adoption metrics (for admin)
 export async function getServiceAdoptionMetrics() {
-		await delay(300)
-		
-		const metrics = mockServices.map(service => {
-			const subscriptions = mockPropertyServices.filter(
-				ps => ps.serviceId === service.id && ps.status === 'active'
-			)
-			
-			const totalProperties = mockServices.length // Mock total
-			const adoptionRate = Math.round((subscriptions.length / totalProperties) * 100)
-			
-			return {
-				serviceId: service.id,
-				serviceName: service.name,
-				category: service.category,
-				subscriptions: subscriptions.length,
-				adoptionRate,
-				monthlyRevenue: subscriptions.reduce((total, sub) => total + sub.currentRate, 0),
-			}
-		})
-		
+	await delay(300)
+
+	const metrics = mockServices.map(service => {
+		const subscriptions = mockPropertyServices.filter(ps => ps.serviceId === service.id && ps.status === 'active')
+
+		const totalProperties = mockServices.length // Mock total
+		const adoptionRate = Math.round((subscriptions.length / totalProperties) * 100)
+
+		return {
+			serviceId: service.id,
+			serviceName: service.name,
+			category: service.category,
+			subscriptions: subscriptions.length,
+			adoptionRate,
+			monthlyRevenue: subscriptions.reduce((total, sub) => total + sub.currentRate, 0),
+		}
+	})
+
 	return metrics
 }

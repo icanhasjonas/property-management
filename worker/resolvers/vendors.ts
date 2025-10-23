@@ -5,7 +5,7 @@
  */
 
 import type { GraphQLContext } from '../types'
-import { mockVendors, mockUsers, mockProperties } from './mock-data'
+import { mockProperties, mockUsers, mockVendors } from './mock-data'
 
 // Mock RFQs (not in mock-data yet)
 const mockRFQs: any[] = []
@@ -182,11 +182,14 @@ export const vendorMutations = {
 			serviceType: input.serviceType,
 			urgency: input.urgency,
 			preferredStartDate: input.preferredStartDate || null,
-			budgetRange: input.budgetMin && input.budgetMax ? {
-				min: input.budgetMin,
-				max: input.budgetMax,
-				currency: 'THB',
-			} : null,
+			budgetRange:
+				input.budgetMin && input.budgetMax
+					? {
+							min: input.budgetMin,
+							max: input.budgetMax,
+							currency: 'THB',
+						}
+					: null,
 			siteVisitRequired: input.siteVisitRequired,
 			contactName: input.contactName,
 			contactEmail: input.contactEmail,
@@ -212,14 +215,14 @@ export const vendorFieldResolvers = {
 
 // Field resolvers for VendorReview type
 export const vendorReviewFieldResolvers = {
-	reviewer: (review) => {
+	reviewer: review => {
 		return mockUsers.find(u => u.id === review.reviewerId)
 	},
 }
 
 // Field resolvers for RFQ type
 export const rfqFieldResolvers = {
-	property: (rfq) => {
+	property: rfq => {
 		return mockProperties.find(p => p.id === rfq.propertyId)
 	},
 }

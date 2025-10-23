@@ -1,20 +1,13 @@
-import { useState, useEffect, createContext, useContext } from 'react'
-import { useParams, useNavigate, Outlet, Link, useLocation, useMatchRoute } from '@tanstack/react-router'
-import { Project, ProjectTask, ProjectStatus } from '@/types'
-import { mockProjects } from '@/lib/api/mock-data'
+import { Link, Outlet, useLocation, useMatchRoute, useNavigate, useParams } from '@tanstack/react-router'
+import { ArrowLeft, Building2, DollarSign, FileText, LayoutGrid, Pencil } from 'lucide-react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import { PageWrapper } from '@/components/layout/page-wrapper'
 import { TaskDetailsDialog } from '@/components/projects/task-details-dialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-	Building2,
-	ArrowLeft,
-	Pencil,
-	FileText,
-	LayoutGrid,
-	DollarSign,
-} from 'lucide-react'
+import { mockProjects } from '@/lib/api/mock-data'
 import { cn } from '@/lib/utils'
+import type { Project, ProjectStatus, ProjectTask } from '@/types'
 
 const statusConfig = {
 	todo: { label: 'To Do', color: 'bg-slate-100 text-slate-800' },
@@ -62,20 +55,20 @@ export default function ProjectDetailsPage() {
 			setIsLoading(true)
 			// Simulate API call
 			setTimeout(() => {
-				const foundProject = mockProjects.find((p) => p.id === projectId)
+				const foundProject = mockProjects.find(p => p.id === projectId)
 				setProject(foundProject || null)
 				setIsLoading(false)
 			}, 200)
 		},
-		[projectId]
+		[projectId],
 	)
 
 	function handleTaskMove(taskId: string, newStatus: ProjectStatus) {
 		if (!project) return
 
 		// Update task status in state
-		const updatedTasks = project.tasks.map((task) =>
-			task.id === taskId ? { ...task, status: newStatus, updatedAt: new Date() } : task
+		const updatedTasks = project.tasks.map(task =>
+			task.id === taskId ? { ...task, status: newStatus, updatedAt: new Date() } : task,
 		)
 
 		setProject({
@@ -101,9 +94,7 @@ export default function ProjectDetailsPage() {
 		if (!project) return
 
 		// Update task in state
-		const updatedTasks = project.tasks.map((task) =>
-			task.id === updatedTask.id ? updatedTask : task
-		)
+		const updatedTasks = project.tasks.map(task => (task.id === updatedTask.id ? updatedTask : task))
 
 		setProject({
 			...project,
@@ -161,9 +152,7 @@ export default function ProjectDetailsPage() {
 								</Button>
 							</div>
 							<h1 className="text-3xl font-bold tracking-tight">{project.title}</h1>
-							{project.description && (
-								<p className="text-muted-foreground mt-2">{project.description}</p>
-							)}
+							{project.description && <p className="text-muted-foreground mt-2">{project.description}</p>}
 						</div>
 						<Button variant="outline" size="icon">
 							<Pencil className="h-4 w-4" />
@@ -184,7 +173,7 @@ export default function ProjectDetailsPage() {
 								{project.propertyId}
 							</Badge>
 						)}
-						{project.tags.slice(0, 3).map((tag) => (
+						{project.tags.slice(0, 3).map(tag => (
 							<Badge key={tag} variant="secondary" className="text-xs">
 								{tag}
 							</Badge>
@@ -204,11 +193,12 @@ export default function ProjectDetailsPage() {
 								activeProps={{
 									className: cn(
 										'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
-										'bg-background text-foreground shadow'
-									)
+										'bg-background text-foreground shadow',
+									),
 								}}
 								inactiveProps={{
-									className: 'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50'
+									className:
+										'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
 								}}
 							>
 								<FileText className="h-4 w-4 mr-2" />
@@ -219,11 +209,12 @@ export default function ProjectDetailsPage() {
 								activeProps={{
 									className: cn(
 										'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
-										'bg-background text-foreground shadow'
-									)
+										'bg-background text-foreground shadow',
+									),
 								}}
 								inactiveProps={{
-									className: 'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50'
+									className:
+										'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
 								}}
 							>
 								<LayoutGrid className="h-4 w-4 mr-2" />
@@ -234,11 +225,12 @@ export default function ProjectDetailsPage() {
 								activeProps={{
 									className: cn(
 										'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
-										'bg-background text-foreground shadow'
-									)
+										'bg-background text-foreground shadow',
+									),
 								}}
 								inactiveProps={{
-									className: 'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50'
+									className:
+										'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
 								}}
 							>
 								<DollarSign className="h-4 w-4 mr-2" />

@@ -6,8 +6,8 @@
  */
 
 import { DurableObject } from 'cloudflare:workers'
+import { AREA_CURRENT_VERSION, areaMigrations } from './area-migrations'
 import { MigrationManager } from './base-migration'
-import { areaMigrations, AREA_CURRENT_VERSION } from './area-migrations'
 
 export interface AreaMetadata {
 	id: string
@@ -207,7 +207,7 @@ export class Area extends DurableObject {
 		const permissions = await this.getUnitPermissions(unitId)
 
 		// Check if access already exists
-		const existing = permissions.find((p) => p.userId === userId)
+		const existing = permissions.find(p => p.userId === userId)
 		if (existing) {
 			throw new Error(`User ${userId} already has access to unit ${unitId}`)
 		}
@@ -239,7 +239,7 @@ export class Area extends DurableObject {
 
 	async revokeUnitAccess(unitId: string, userId: string): Promise<boolean> {
 		const permissions = await this.getUnitPermissions(unitId)
-		const filtered = permissions.filter((p) => p.userId !== userId)
+		const filtered = permissions.filter(p => p.userId !== userId)
 
 		if (filtered.length === permissions.length) {
 			return false // No permission found
@@ -260,7 +260,7 @@ export class Area extends DurableObject {
 
 	async checkUnitAccess(unitId: string, userId: string): Promise<UnitPermission | null> {
 		const permissions = await this.getUnitPermissions(unitId)
-		const permission = permissions.find((p) => p.userId === userId)
+		const permission = permissions.find(p => p.userId === userId)
 
 		if (!permission) return null
 
@@ -277,7 +277,7 @@ export class Area extends DurableObject {
 	// ═══════════════════════════════════════════
 
 	async createWorkOrder(
-		input: Omit<WorkOrder, 'id' | 'areaId' | 'referenceNumber' | 'createdAt' | 'updatedAt'>
+		input: Omit<WorkOrder, 'id' | 'areaId' | 'referenceNumber' | 'createdAt' | 'updatedAt'>,
 	): Promise<WorkOrder> {
 		const metadata = await this.getMetadata()
 		if (!metadata) {
@@ -302,8 +302,7 @@ export class Area extends DurableObject {
 		allWorkOrders.push(workOrder.id)
 		await this.ctx.storage.put('workorder:list', allWorkOrders)
 
-		const unitWorkOrders =
-			(await this.ctx.storage.get<string[]>(`workorder:byUnit:${input.unitId}`)) || []
+		const unitWorkOrders = (await this.ctx.storage.get<string[]>(`workorder:byUnit:${input.unitId}`)) || []
 		unitWorkOrders.push(workOrder.id)
 		await this.ctx.storage.put(`workorder:byUnit:${input.unitId}`, unitWorkOrders)
 

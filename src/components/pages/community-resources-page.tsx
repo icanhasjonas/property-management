@@ -1,10 +1,10 @@
+import { Clock, Download, MapPin, Phone, Search, Star } from 'lucide-react'
 import { useState } from 'react'
-import { Search, Download, Phone, MapPin, Clock, Star } from 'lucide-react'
 import { PageWrapper } from '../layout/page-wrapper'
+import { Badge } from '../ui/badge'
+import { Button } from '../ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card'
 import { Input } from '../ui/input'
-import { Button } from '../ui/button'
-import { Badge } from '../ui/badge'
 import { Separator } from '../ui/separator'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs'
 
@@ -126,14 +126,16 @@ const mockRules: Rule[] = [
 		id: '2',
 		title: 'Pool Usage Guidelines',
 		category: 'property',
-		content: 'Pool hours are 6:00 AM to 10:00 PM. Children must be supervised at all times. No glass containers in pool area.',
+		content:
+			'Pool hours are 6:00 AM to 10:00 PM. Children must be supervised at all times. No glass containers in pool area.',
 		lastUpdated: new Date('2024-11-15'),
 	},
 	{
 		id: '3',
 		title: 'Rental Property Requirements',
 		category: 'rental',
-		content: 'All rental properties must be registered with community management. Maximum occupancy limits must be observed.',
+		content:
+			'All rental properties must be registered with community management. Maximum occupancy limits must be observed.',
 		lastUpdated: new Date('2024-10-20'),
 	},
 ]
@@ -141,19 +143,22 @@ const mockRules: Rule[] = [
 export default function CommunityResourcesPage() {
 	const [searchTerm, setSearchTerm] = useState('')
 
-	const filteredContacts = mockContacts.filter(contact =>
-		contact.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-		contact.description?.toLowerCase().includes(searchTerm.toLowerCase())
+	const filteredContacts = mockContacts.filter(
+		contact =>
+			contact.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+			contact.description?.toLowerCase().includes(searchTerm.toLowerCase()),
 	)
 
-	const filteredBusinesses = mockBusinesses.filter(business =>
-		business.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-		business.description?.toLowerCase().includes(searchTerm.toLowerCase())
+	const filteredBusinesses = mockBusinesses.filter(
+		business =>
+			business.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+			business.description?.toLowerCase().includes(searchTerm.toLowerCase()),
 	)
 
-	const filteredRules = mockRules.filter(rule =>
-		rule.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-		rule.content.toLowerCase().includes(searchTerm.toLowerCase())
+	const filteredRules = mockRules.filter(
+		rule =>
+			rule.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+			rule.content.toLowerCase().includes(searchTerm.toLowerCase()),
 	)
 
 	function handleExportPDF() {
@@ -176,9 +181,7 @@ export default function CommunityResourcesPage() {
 					<div className="flex items-start justify-between">
 						<div className="space-y-1">
 							<CardTitle className="text-lg">{contact.name}</CardTitle>
-							<Badge className={categoryColors[contact.category]}>
-								{contact.category}
-							</Badge>
+							<Badge className={categoryColors[contact.category]}>{contact.category}</Badge>
 						</div>
 						{contact.rating && (
 							<div className="flex items-center gap-1">
@@ -195,7 +198,7 @@ export default function CommunityResourcesPage() {
 							{contact.phone}
 						</a>
 					</div>
-					
+
 					{contact.altPhone && (
 						<div className="flex items-center gap-2">
 							<Phone className="h-4 w-4 text-muted-foreground" />
@@ -219,9 +222,7 @@ export default function CommunityResourcesPage() {
 						</div>
 					)}
 
-					{contact.description && (
-						<p className="text-sm text-muted-foreground">{contact.description}</p>
-					)}
+					{contact.description && <p className="text-sm text-muted-foreground">{contact.description}</p>}
 				</CardContent>
 			</Card>
 		)
@@ -242,12 +243,8 @@ export default function CommunityResourcesPage() {
 						<div className="space-y-1">
 							<CardTitle className="text-lg">{business.name}</CardTitle>
 							<div className="flex gap-2">
-								<Badge className={categoryColors[business.category]}>
-									{business.category}
-								</Badge>
-								{business.price && (
-									<Badge variant="outline">{business.price}</Badge>
-								)}
+								<Badge className={categoryColors[business.category]}>{business.category}</Badge>
+								{business.price && <Badge variant="outline">{business.price}</Badge>}
 							</div>
 						</div>
 						{business.rating && (
@@ -282,9 +279,7 @@ export default function CommunityResourcesPage() {
 						</div>
 					)}
 
-					{business.description && (
-						<p className="text-sm text-muted-foreground">{business.description}</p>
-					)}
+					{business.description && <p className="text-sm text-muted-foreground">{business.description}</p>}
 				</CardContent>
 			</Card>
 		)
@@ -304,13 +299,9 @@ export default function CommunityResourcesPage() {
 					<div className="flex items-start justify-between">
 						<div className="space-y-1">
 							<CardTitle className="text-lg">{rule.title}</CardTitle>
-							<Badge className={categoryColors[rule.category]}>
-								{rule.category}
-							</Badge>
+							<Badge className={categoryColors[rule.category]}>{rule.category}</Badge>
 						</div>
-						<span className="text-xs text-muted-foreground">
-							Updated {rule.lastUpdated.toLocaleDateString()}
-						</span>
+						<span className="text-xs text-muted-foreground">Updated {rule.lastUpdated.toLocaleDateString()}</span>
 					</div>
 				</CardHeader>
 				<CardContent>
@@ -330,7 +321,7 @@ export default function CommunityResourcesPage() {
 						<Input
 							placeholder="Search resources..."
 							value={searchTerm}
-							onChange={(e) => setSearchTerm(e.target.value)}
+							onChange={e => setSearchTerm(e.target.value)}
 							className="pl-9"
 						/>
 					</div>
@@ -351,7 +342,7 @@ export default function CommunityResourcesPage() {
 
 					<TabsContent value="contacts" className="space-y-4">
 						<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-							{filteredContacts.map((contact) => (
+							{filteredContacts.map(contact => (
 								<ContactCard key={contact.id} contact={contact} />
 							))}
 						</div>
@@ -359,7 +350,7 @@ export default function CommunityResourcesPage() {
 
 					<TabsContent value="businesses" className="space-y-4">
 						<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-							{filteredBusinesses.map((business) => (
+							{filteredBusinesses.map(business => (
 								<BusinessCard key={business.id} business={business} />
 							))}
 						</div>
@@ -367,7 +358,7 @@ export default function CommunityResourcesPage() {
 
 					<TabsContent value="rules" className="space-y-4">
 						<div className="grid gap-4">
-							{filteredRules.map((rule) => (
+							{filteredRules.map(rule => (
 								<RuleCard key={rule.id} rule={rule} />
 							))}
 						</div>
@@ -384,23 +375,23 @@ export default function CommunityResourcesPage() {
 									<div>
 										<h4 className="font-semibold mb-2">Motorbike Rental</h4>
 										<p className="text-sm text-muted-foreground">
-											Most convenient way to explore the island. Available at many locations, 
-											~300-400 THB per day. Remember to wear helmets and drive carefully.
+											Most convenient way to explore the island. Available at many locations, ~300-400 THB per day.
+											Remember to wear helmets and drive carefully.
 										</p>
 									</div>
 									<Separator />
 									<div>
 										<h4 className="font-semibold mb-2">Songthaews (Local Trucks)</h4>
 										<p className="text-sm text-muted-foreground">
-											Shared transportation between beaches and towns. 
-											Flag them down or ask at your accommodation.
+											Shared transportation between beaches and towns. Flag them down or ask at your accommodation.
 										</p>
 									</div>
 									<Separator />
 									<div>
 										<h4 className="font-semibold mb-2">Ferry Schedule</h4>
 										<p className="text-sm text-muted-foreground">
-											Ferries to Krabi: 8:00 AM, 11:00 AM, 2:00 PM, 5:00 PM<br />
+											Ferries to Krabi: 8:00 AM, 11:00 AM, 2:00 PM, 5:00 PM
+											<br />
 											Duration: ~2 hours to mainland
 										</p>
 									</div>
@@ -416,24 +407,22 @@ export default function CommunityResourcesPage() {
 									<div>
 										<h4 className="font-semibold mb-2">Banking & ATMs</h4>
 										<p className="text-sm text-muted-foreground">
-											ATMs available in Saladan town and at larger beaches. 
-											Some accept international cards, but fees may apply.
+											ATMs available in Saladan town and at larger beaches. Some accept international cards, but fees
+											may apply.
 										</p>
 									</div>
 									<Separator />
 									<div>
 										<h4 className="font-semibold mb-2">Internet & Mobile</h4>
 										<p className="text-sm text-muted-foreground">
-											Good 4G coverage on most of the island. WiFi available 
-											at most accommodations and restaurants.
+											Good 4G coverage on most of the island. WiFi available at most accommodations and restaurants.
 										</p>
 									</div>
 									<Separator />
 									<div>
 										<h4 className="font-semibold mb-2">Grocery Shopping</h4>
 										<p className="text-sm text-muted-foreground">
-											7-Eleven stores in main areas. Fresh markets in Saladan 
-											for local produce and seafood.
+											7-Eleven stores in main areas. Fresh markets in Saladan for local produce and seafood.
 										</p>
 									</div>
 								</CardContent>

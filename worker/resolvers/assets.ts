@@ -151,16 +151,16 @@ export const assetMutations = {
 
 // Field resolvers for Asset type
 export const assetFieldResolvers = {
-	property: (asset) => {
+	property: asset => {
 		return mockProperties.find(p => p.id === asset.propertyId)
 	},
 
-	warranty: (asset) => {
+	warranty: asset => {
 		if (!asset.warrantyId) return null
 		return mockWarranties.find(w => w.id === asset.warrantyId) || null
 	},
 
-	vendor: (asset) => {
+	vendor: asset => {
 		if (!asset.vendorId) return null
 		return mockVendors.find(v => v.id === asset.vendorId) || null
 	},
@@ -168,7 +168,7 @@ export const assetFieldResolvers = {
 
 // Field resolvers for AssetServiceRecord type
 export const assetServiceRecordFieldResolvers = {
-	vendor: (record) => {
+	vendor: record => {
 		if (!record.vendorId) return null
 		return mockVendors.find(v => v.id === record.vendorId) || null
 	},

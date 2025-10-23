@@ -1,26 +1,11 @@
+import { Building2, Calendar, DollarSign, FileText, LayoutGrid, Pencil, Plus, Users, X } from 'lucide-react'
 import { useState } from 'react'
-import { Project, ProjectTask, ProjectStatus } from '@/types'
-import {
-	Dialog,
-	DialogContent,
-	DialogHeader,
-	DialogTitle,
-} from '@/components/ui/dialog'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-	Building2,
-	Calendar,
-	DollarSign,
-	Users,
-	FileText,
-	LayoutGrid,
-	Pencil,
-	X,
-	Plus,
-} from 'lucide-react'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
+import type { Project, ProjectStatus, ProjectTask } from '@/types'
 import { ProjectTaskKanban } from './project-task-kanban'
 
 interface ProjectDetailsDialogProps {
@@ -55,9 +40,7 @@ export function ProjectDetailsDialog({ project, open, onClose }: ProjectDetailsD
 					<div className="flex items-start justify-between gap-4">
 						<div className="flex-1">
 							<DialogTitle className="text-2xl">{project.title}</DialogTitle>
-							{project.description && (
-								<p className="text-sm text-muted-foreground mt-2">{project.description}</p>
-							)}
+							{project.description && <p className="text-sm text-muted-foreground mt-2">{project.description}</p>}
 						</div>
 						<div className="flex items-center gap-2">
 							<Button variant="outline" size="icon">
@@ -83,7 +66,7 @@ export function ProjectDetailsDialog({ project, open, onClose }: ProjectDetailsD
 								{project.propertyId}
 							</Badge>
 						)}
-						{project.tags.slice(0, 3).map((tag) => (
+						{project.tags.slice(0, 3).map(tag => (
 							<Badge key={tag} variant="secondary" className="text-xs">
 								{tag}
 							</Badge>
@@ -195,7 +178,7 @@ function ProjectOverviewTab({ project }: ProjectOverviewTabProps) {
 									<span
 										className={cn(
 											'text-sm ml-2',
-											project.actualCost > (project.estimatedCost || 0) ? 'text-red-600' : 'text-green-600'
+											project.actualCost > (project.estimatedCost || 0) ? 'text-red-600' : 'text-green-600',
 										)}
 									>
 										{project.actualCost > (project.estimatedCost || 0) ? '+' : ''}
@@ -219,12 +202,10 @@ function ProjectOverviewTab({ project }: ProjectOverviewTabProps) {
 					Participants
 				</h4>
 				<div className="space-y-2">
-					{project.participants.map((participant) => (
+					{project.participants.map(participant => (
 						<div key={participant.id} className="flex items-center justify-between p-3 border rounded-lg">
 							<div className="space-y-1">
-								<p className="font-medium">
-									{participant.externalName || participant.userId || 'Unknown'}
-								</p>
+								<p className="font-medium">{participant.externalName || participant.userId || 'Unknown'}</p>
 								<p className="text-sm text-muted-foreground">{participant.role}</p>
 							</div>
 							<Badge variant="outline">{participant.type}</Badge>
@@ -279,11 +260,7 @@ function ProjectTasksTab({ project }: ProjectTasksTabProps) {
 					<span>New Task</span>
 				</Button>
 			</div>
-			<ProjectTaskKanban
-				project={project}
-				onTaskMove={handleTaskMove}
-				onTaskClick={handleTaskClick}
-			/>
+			<ProjectTaskKanban project={project} onTaskMove={handleTaskMove} onTaskClick={handleTaskClick} />
 		</div>
 	)
 }

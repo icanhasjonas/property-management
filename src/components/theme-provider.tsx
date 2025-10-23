@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react'
-import { ThemeProviderContext, type Theme } from '../hooks/useTheme'
+import type React from 'react'
+import { useEffect, useState } from 'react'
+import { type Theme, ThemeProviderContext } from '../hooks/useTheme'
 
 type ThemeProviderProps = {
 	children: React.ReactNode
@@ -13,9 +14,7 @@ export function ThemeProvider({
 	storageKey = 'malee-ui-theme',
 	...props
 }: ThemeProviderProps) {
-	const [theme, setTheme] = useState<Theme>(
-		() => (localStorage.getItem(storageKey) as Theme) || defaultTheme
-	)
+	const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem(storageKey) as Theme) || defaultTheme)
 
 	useEffect(() => {
 		const root = window.document.documentElement
@@ -23,15 +22,12 @@ export function ThemeProvider({
 		// Use requestAnimationFrame to ensure atomic DOM updates
 		requestAnimationFrame(() => {
 			if (theme === 'system') {
-				const systemTheme = window.matchMedia('(prefers-color-scheme: dark)')
-					.matches
-					? 'dark'
-					: 'light'
+				const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 
 				// Atomically switch themes to prevent flash
 				root.classList.remove('light', 'dark')
 				root.classList.add(systemTheme)
-				
+
 				// Listen for system theme changes
 				const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
 				const handleChange = () => {

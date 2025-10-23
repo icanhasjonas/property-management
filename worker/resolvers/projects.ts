@@ -252,22 +252,22 @@ export const projectMutations = {
 
 // Field resolvers for Project type
 export const projectFieldResolvers = {
-	property: (project) => {
+	property: project => {
 		return mockProperties.find(p => p.id === project.propertyId)
 	},
 
-	tasks: (project) => {
+	tasks: project => {
 		return mockProjectTasks.filter(t => t.projectId === project.id)
 	},
 
-	quotations: (project) => {
+	quotations: project => {
 		return mockQuotations.filter(q => q.projectId === project.id)
 	},
 }
 
 // Field resolvers for Quotation type
 export const quotationFieldResolvers = {
-	vendor: (quotation) => {
+	vendor: quotation => {
 		return mockVendors.find(v => v.id === quotation.vendorId)
 	},
 }

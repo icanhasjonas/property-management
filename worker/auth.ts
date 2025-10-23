@@ -5,9 +5,9 @@
  * DO routing information for direct access to user's DOs.
  */
 
-import type { Env, JWTPayload, JWTGrant } from './types'
-import type { UserProfile, UserUnitAccess, TeamMembership } from './durable-objects/user'
 import { getGlobalDO, getUserDO } from './durable-objects/helpers'
+import type { TeamMembership, UserProfile, UserUnitAccess } from './durable-objects/user'
+import type { Env, JWTGrant, JWTPayload } from './types'
 
 /**
  * Generate JWT with DO routing information
@@ -23,7 +23,7 @@ import { getGlobalDO, getUserDO } from './durable-objects/helpers'
 export async function generateJWT(
 	userId: string,
 	env: Env,
-	expiresInSeconds: number = 7 * 24 * 60 * 60 // 7 days default
+	expiresInSeconds: number = 7 * 24 * 60 * 60, // 7 days default
 ): Promise<string> {
 	// Get user DO to fetch current state
 	const userDO = getUserDO(env, userId)
@@ -53,7 +53,7 @@ export async function generateJWT(
 		grants.push({
 			type: `unit:${access.accessType.toLowerCase()}`,
 			sub: access.unitId,
-			selector: { areaId: access.areaId }
+			selector: { areaId: access.areaId },
 		})
 	}
 
@@ -62,14 +62,18 @@ export async function generateJWT(
 		// Find highest access level for this area
 		const areaAccess = unitAccess.filter(a => a.areaId === areaId)
 		const accessTypes = areaAccess.map(a => a.accessType)
-		const highestAccess = accessTypes.includes('OWNER') ? 'owner' :
-							  accessTypes.includes('RESIDENT') ? 'resident' :
-							  accessTypes.includes('TENANT') ? 'tenant' : 'guest'
+		const highestAccess = accessTypes.includes('OWNER')
+			? 'owner'
+			: accessTypes.includes('RESIDENT')
+				? 'resident'
+				: accessTypes.includes('TENANT')
+					? 'tenant'
+					: 'guest'
 
 		grants.push({
 			type: `area:${highestAccess}`,
 			sub: areaId,
-			selector: { unitIds: Array.from(unitIds) }
+			selector: { unitIds: Array.from(unitIds) },
 		})
 	}
 
@@ -169,13 +173,7 @@ function base64UrlDecode(str: string): string {
  * Sign JWT using HMAC SHA-256
  */
 async function signJWT(data: string, secret: Uint8Array): Promise<string> {
-	const key = await crypto.subtle.importKey(
-		'raw',
-		secret,
-		{ name: 'HMAC', hash: 'SHA-256' },
-		false,
-		['sign']
-	)
+	const key = await crypto.subtle.importKey('raw', secret, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
 
 	const signature = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(data))
 
@@ -200,7 +198,7 @@ export function extractBearerToken(request: Request): string | null {
 export async function refreshUserToken(
 	userId: string,
 	env: Env,
-	currentToken?: string
+	currentToken?: string,
 ): Promise<{ token: string; expiresIn: number }> {
 	// NOTE: Rate limiting now handled by native Cloudflare Rate Limiting API
 	// in the /api/auth/refresh endpoint (worker.ts)
@@ -236,7 +234,7 @@ export async function refreshUserToken(
 export async function loginWithEmail(
 	email: string,
 	password: string, // In production, verify against hashed password
-	env: Env
+	env: Env,
 ): Promise<{
 	token: string
 	userId: string
@@ -269,7 +267,7 @@ export async function loginWithEmail(
  */
 export async function authenticateWithPasskey(
 	credentialId: string,
-	env: Env
+	env: Env,
 ): Promise<{
 	token: string
 	userId: string

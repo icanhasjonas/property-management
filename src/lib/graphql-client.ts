@@ -5,14 +5,14 @@
  * It handles authentication, caching, and error handling.
  */
 
-import { createClient, cacheExchange, fetchExchange, Client } from 'urql'
-import { authExchange } from '@urql/exchange-auth'
 import { devtoolsExchange } from '@urql/devtools'
+import { authExchange } from '@urql/exchange-auth'
+import { type Client, cacheExchange, createClient, fetchExchange } from 'urql'
 
 // GraphQL endpoint configuration
 const GRAPHQL_ENDPOINT = import.meta.env.PROD
-	? 'https://app.maleebeach.com/graphql'  // Production endpoint
-	: '/graphql'  // Development proxy
+	? 'https://app.maleebeach.com/graphql' // Production endpoint
+	: '/graphql' // Development proxy
 
 /**
  * Get auth token from localStorage (matches existing auth store)
@@ -44,7 +44,7 @@ export function createGraphQLClient(): Client {
 			cacheExchange,
 
 			// Auth exchange for JWT token injection
-			authExchange(async (utils) => {
+			authExchange(async utils => {
 				return {
 					addAuthToOperation(operation) {
 						const token = getAuthToken()
@@ -56,9 +56,7 @@ export function createGraphQLClient(): Client {
 					},
 					didAuthError(error) {
 						// Check if error is authentication related
-						return error.graphQLErrors.some(
-							e => e.extensions?.code === 'UNAUTHENTICATED'
-						)
+						return error.graphQLErrors.some(e => e.extensions?.code === 'UNAUTHENTICATED')
 					},
 					async refreshAuth() {
 						// TODO: Implement token refresh logic if needed

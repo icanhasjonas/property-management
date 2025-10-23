@@ -1,36 +1,32 @@
-import React, { useState, useEffect } from 'react'
 import { useParams } from '@tanstack/react-router'
-import { 
-	PolicyAssertion, 
-	PolicyContext, 
-	UserPermission,
-	PolicyEvaluationResult
-} from '@/lib/permissions/types'
-import { evaluatePermission } from '@/lib/permissions/evaluator'
+import type React from 'react'
+import { useEffect, useState } from 'react'
 import { PermissionDeniedDialog } from '@/components/permissions/permission-denied-dialog'
+import { evaluatePermission } from '@/lib/permissions/evaluator'
+import type { PolicyAssertion, PolicyContext, PolicyEvaluationResult, UserPermission } from '@/lib/permissions/types'
 
 interface PermissionRouteGuardProps {
 	/** Policy assertion that must be satisfied to access this route */
 	requiredPolicy: PolicyAssertion
-	
+
 	/** Context for permission evaluation - if not provided, will try to extract from route params */
 	context?: PolicyContext
-	
+
 	/** User permissions - in real implementation this would come from auth context */
 	userPermissions?: UserPermission[]
-	
+
 	/** Children to render if permissions are satisfied */
 	children: React.ReactNode
-	
+
 	/** Action description for the permission dialog */
 	action?: string
-	
+
 	/** Resource name for the permission dialog */
 	resourceName?: string
-	
+
 	/** Custom fallback component to show instead of dialog */
 	fallback?: React.ReactNode
-	
+
 	/** Callback when permission request is sent */
 	onRequestPermission?: (request: any) => void
 }
@@ -47,7 +43,7 @@ export function PermissionRouteGuard({
 	action = 'access this page',
 	resourceName,
 	fallback,
-	onRequestPermission
+	onRequestPermission,
 }: PermissionRouteGuardProps) {
 	const params = useParams()
 	const [evaluationResult, setEvaluationResult] = useState<PolicyEvaluationResult | null>(null)
@@ -60,7 +56,7 @@ export function PermissionRouteGuard({
 		// Evaluate the policy assertion
 		const result = evaluatePermission(userPermissions, requiredPolicy, evaluationContext)
 		setEvaluationResult(result)
-		
+
 		// Show dialog if access is denied
 		if (!result.allowed) {
 			setShowPermissionDialog(true)
@@ -93,9 +89,7 @@ export function PermissionRouteGuard({
 			<div className="flex items-center justify-center min-h-screen">
 				<div className="text-center space-y-4 p-8">
 					<h2 className="text-2xl font-semibold">Access Restricted</h2>
-					<p className="text-muted-foreground">
-						You don't have permission to access this page.
-					</p>
+					<p className="text-muted-foreground">You don't have permission to access this page.</p>
 				</div>
 			</div>
 
@@ -121,7 +115,7 @@ function deriveContextFromRoute(params: Record<string, string | undefined>): Pol
 	if (params.id) {
 		return {
 			type: 'property',
-			propertyId: params.id
+			propertyId: params.id,
 		}
 	}
 
@@ -131,7 +125,7 @@ function deriveContextFromRoute(params: Record<string, string | undefined>): Pol
 			type: 'resource',
 			resourceType: 'invoice',
 			resourceId: params.invoiceId,
-			propertyId: params.id // Property context if available
+			propertyId: params.id, // Property context if available
 		}
 	}
 
@@ -140,7 +134,7 @@ function deriveContextFromRoute(params: Record<string, string | undefined>): Pol
 			type: 'resource',
 			resourceType: 'contract',
 			resourceId: params.contractId,
-			propertyId: params.id
+			propertyId: params.id,
 		}
 	}
 
@@ -149,13 +143,13 @@ function deriveContextFromRoute(params: Record<string, string | undefined>): Pol
 			type: 'resource',
 			resourceType: 'work-order',
 			resourceId: params.workOrderId,
-			propertyId: params.id
+			propertyId: params.id,
 		}
 	}
 
 	// Default to global context
 	return {
-		type: 'global'
+		type: 'global',
 	}
 }
 
@@ -171,7 +165,7 @@ export function withPermissionGuard<P extends object>(
 		action?: string
 		resourceName?: string
 		onRequestPermission?: (request: any) => void
-	}
+	},
 ) {
 	return function PermissionGuardedComponent(props: P) {
 		return (
@@ -195,23 +189,19 @@ export function withPermissionGuard<P extends object>(
 export function usePermissionCheck(
 	requiredPolicy: PolicyAssertion,
 	context?: PolicyContext,
-	userPermissions?: UserPermission[]
+	userPermissions?: UserPermission[],
 ): PolicyEvaluationResult {
 	const params = useParams()
-	const [result, setResult] = useState<PolicyEvaluationResult>({ 
-		allowed: false, 
-		missingPermissions: [], 
-		failedAssertions: [] 
+	const [result, setResult] = useState<PolicyEvaluationResult>({
+		allowed: false,
+		missingPermissions: [],
+		failedAssertions: [],
 	})
 
 	const evaluationContext: PolicyContext | undefined = context || deriveContextFromRoute(params)
 
 	useEffect(() => {
-		const evaluationResult = evaluatePermission(
-			userPermissions || [], 
-			requiredPolicy, 
-			evaluationContext
-		)
+		const evaluationResult = evaluatePermission(userPermissions || [], requiredPolicy, evaluationContext)
 		setResult(evaluationResult)
 	}, [userPermissions, requiredPolicy, evaluationContext])
 
@@ -227,7 +217,7 @@ export function PolicyGate({
 	context,
 	userPermissions,
 	children,
-	fallback = null
+	fallback = null,
 }: {
 	policy: PolicyAssertion
 	context?: PolicyContext
@@ -236,10 +226,10 @@ export function PolicyGate({
 	fallback?: React.ReactNode
 }) {
 	const result = usePermissionCheck(policy, context, userPermissions)
-	
+
 	if (result.allowed) {
 		return <>{children}</>
 	}
-	
+
 	return <>{fallback}</>
 }

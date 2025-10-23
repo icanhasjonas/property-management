@@ -1,48 +1,11 @@
-import { useState } from 'react'
-import { ProjectTask, ProjectStatus, ChecklistItem } from '@/types'
 import {
-	Dialog,
-	DialogContent,
-	DialogHeader,
-	DialogTitle,
-} from '@/components/ui/dialog'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Textarea } from '@/components/ui/textarea'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Input } from '@/components/ui/input'
-import {
-	Calendar,
-	Clock,
-	Users,
-	AlertCircle,
-	FileText,
-	Pencil,
-	CheckCircle2,
-	Paperclip,
-	Download,
-	Eye,
-	Edit3,
-	ListTodo,
-	Plus,
-	Trash2,
-	X,
-	Check,
-	GripVertical,
-	Bell,
-} from 'lucide-react'
-import { cn } from '@/lib/utils'
-import ReactMarkdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
-import {
-	DndContext,
 	closestCenter,
+	DndContext,
+	type DragEndEvent,
 	KeyboardSensor,
 	PointerSensor,
 	useSensor,
 	useSensors,
-	DragEndEvent,
 } from '@dnd-kit/core'
 import {
 	arrayMove,
@@ -52,6 +15,38 @@ import {
 	verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
+import {
+	AlertCircle,
+	Bell,
+	Calendar,
+	Check,
+	CheckCircle2,
+	Clock,
+	Download,
+	Edit3,
+	Eye,
+	FileText,
+	GripVertical,
+	ListTodo,
+	Paperclip,
+	Pencil,
+	Plus,
+	Trash2,
+	Users,
+	X,
+} from 'lucide-react'
+import { useState } from 'react'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Textarea } from '@/components/ui/textarea'
+import { cn } from '@/lib/utils'
+import { type ChecklistItem, ProjectStatus, type ProjectTask } from '@/types'
 
 interface TaskDetailsDialogProps {
 	task: ProjectTask | null
@@ -86,7 +81,7 @@ export function TaskDetailsDialog({ task, open, onClose, onUpdate }: TaskDetails
 		useSensor(PointerSensor),
 		useSensor(KeyboardSensor, {
 			coordinateGetter: sortableKeyboardCoordinates,
-		})
+		}),
 	)
 
 	if (!task) return null
@@ -111,7 +106,7 @@ export function TaskDetailsDialog({ task, open, onClose, onUpdate }: TaskDetails
 		if (!onUpdate || !task.checklist) return
 
 		const updatedChecklist = task.checklist.map(item =>
-			item.id === itemId ? { ...item, completed: !item.completed } : item
+			item.id === itemId ? { ...item, completed: !item.completed } : item,
 		)
 
 		onUpdate({ ...task, checklist: updatedChecklist, updatedAt: new Date() })
@@ -148,9 +143,7 @@ export function TaskDetailsDialog({ task, open, onClose, onUpdate }: TaskDetails
 		if (!onUpdate || !task.checklist || !editingChecklistItemId) return
 
 		const updatedChecklist = task.checklist.map(item =>
-			item.id === editingChecklistItemId
-				? { ...item, text: editingChecklistItemText.trim() }
-				: item
+			item.id === editingChecklistItemId ? { ...item, text: editingChecklistItemText.trim() } : item,
 		)
 
 		onUpdate({ ...task, checklist: updatedChecklist, updatedAt: new Date() })
@@ -325,10 +318,12 @@ function TaskDetailsTab({
 							<Calendar className="h-4 w-4" />
 							<span>Due Date</span>
 						</div>
-						<p className={cn(
-							"text-base font-medium",
-							task.dueDate && new Date(task.dueDate) < new Date() && !task.completedDate && "text-red-600"
-						)}>
+						<p
+							className={cn(
+								'text-base font-medium',
+								task.dueDate && new Date(task.dueDate) < new Date() && !task.completedDate && 'text-red-600',
+							)}
+						>
 							{new Date(task.dueDate).toLocaleDateString()}
 						</p>
 					</div>
@@ -339,9 +334,7 @@ function TaskDetailsTab({
 							<Calendar className="h-4 w-4" />
 							<span>Completed Date</span>
 						</div>
-						<p className="text-base font-medium text-green-600">
-							{new Date(task.completedDate).toLocaleDateString()}
-						</p>
+						<p className="text-base font-medium text-green-600">{new Date(task.completedDate).toLocaleDateString()}</p>
 					</div>
 				)}
 			</div>
@@ -369,11 +362,11 @@ function TaskDetailsTab({
 										<span
 											className={cn(
 												'text-sm ml-2',
-												task.actualHours > task.estimatedHours ? 'text-red-600' : 'text-green-600'
+												task.actualHours > task.estimatedHours ? 'text-red-600' : 'text-green-600',
 											)}
 										>
 											{task.actualHours > task.estimatedHours ? '+' : ''}
-											{((task.actualHours - task.estimatedHours) / task.estimatedHours * 100).toFixed(0)}%
+											{(((task.actualHours - task.estimatedHours) / task.estimatedHours) * 100).toFixed(0)}%
 										</span>
 									)}
 								</p>
@@ -411,7 +404,7 @@ function TaskDetailsTab({
 					<div className="space-y-2">
 						<Textarea
 							value={bodyContent}
-							onChange={(e) => onBodyChange(e.target.value)}
+							onChange={e => onBodyChange(e.target.value)}
 							placeholder="Write task description using markdown...
 
 **Bold text**
@@ -453,11 +446,8 @@ function TaskDetailsTab({
 				<DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
 					<div className="space-y-2">
 						{task.checklist && task.checklist.length > 0 ? (
-							<SortableContext
-								items={task.checklist.map(item => item.id)}
-								strategy={verticalListSortingStrategy}
-							>
-								{task.checklist.map((item) => (
+							<SortableContext items={task.checklist.map(item => item.id)} strategy={verticalListSortingStrategy}>
+								{task.checklist.map(item => (
 									<SortableChecklistItem
 										key={item.id}
 										item={item}
@@ -481,28 +471,24 @@ function TaskDetailsTab({
 					</div>
 				</DndContext>
 
-					{/* Add new checklist item */}
-					<div className="flex gap-2 pt-2">
-						<Input
-							value={newChecklistItem}
-							onChange={(e) => onNewChecklistItemChange(e.target.value)}
-							placeholder="Add new checklist item..."
-							className="flex-1"
-							onKeyDown={(e) => {
-								if (e.key === 'Enter' && !e.shiftKey) {
-									e.preventDefault()
-									onAddChecklistItem()
-								}
-							}}
-						/>
-						<Button
-							size="icon"
-							onClick={onAddChecklistItem}
-							disabled={!newChecklistItem.trim()}
-						>
-							<Plus className="h-4 w-4" />
-						</Button>
-					</div>
+				{/* Add new checklist item */}
+				<div className="flex gap-2 pt-2">
+					<Input
+						value={newChecklistItem}
+						onChange={e => onNewChecklistItemChange(e.target.value)}
+						placeholder="Add new checklist item..."
+						className="flex-1"
+						onKeyDown={e => {
+							if (e.key === 'Enter' && !e.shiftKey) {
+								e.preventDefault()
+								onAddChecklistItem()
+							}
+						}}
+					/>
+					<Button size="icon" onClick={onAddChecklistItem} disabled={!newChecklistItem.trim()}>
+						<Plus className="h-4 w-4" />
+					</Button>
+				</div>
 			</div>
 
 			{/* Assigned to */}
@@ -513,7 +499,7 @@ function TaskDetailsTab({
 						Assigned To
 					</h4>
 					<div className="flex flex-wrap gap-2">
-						{task.assignedTo.map((userId) => (
+						{task.assignedTo.map(userId => (
 							<Badge key={userId} variant="outline">
 								{userId}
 							</Badge>
@@ -534,7 +520,7 @@ function TaskDetailsTab({
 							This task depends on {task.dependencies.length} other task(s)
 						</p>
 						<div className="flex flex-wrap gap-2">
-							{task.dependencies.map((depId) => (
+							{task.dependencies.map(depId => (
 								<Badge key={depId} variant="outline">
 									{depId}
 								</Badge>
@@ -552,7 +538,7 @@ function TaskDetailsTab({
 						Linked Quotations
 					</h4>
 					<div className="flex flex-wrap gap-2">
-						{task.quotationIds.map((quotId) => (
+						{task.quotationIds.map(quotId => (
 							<Badge key={quotId} variant="outline" className="cursor-pointer hover:bg-accent">
 								{quotId}
 							</Badge>
@@ -566,7 +552,7 @@ function TaskDetailsTab({
 				<div className="space-y-3">
 					<h4 className="text-sm font-semibold">Tags</h4>
 					<div className="flex flex-wrap gap-2">
-						{task.tags.map((tag) => (
+						{task.tags.map(tag => (
 							<Badge key={tag} variant="secondary">
 								{tag}
 							</Badge>
@@ -583,7 +569,7 @@ function TaskDetailsTab({
 						Alerts
 					</h4>
 					<div className="space-y-2">
-						{task.alerts.map((alert) => {
+						{task.alerts.map(alert => {
 							const alertDate = new Date(alert.date)
 							const isUpcoming = alertDate > new Date()
 							const isPast = alertDate <= new Date()
@@ -593,40 +579,42 @@ function TaskDetailsTab({
 								<div
 									key={alert.id}
 									className={cn(
-										"p-3 rounded-lg border text-sm",
-										isUpcoming && daysUntil <= 7 ? "bg-yellow-50 border-yellow-200" :
-										isPast ? "bg-gray-50 border-gray-200 opacity-60" :
-										"bg-blue-50 border-blue-200"
+										'p-3 rounded-lg border text-sm',
+										isUpcoming && daysUntil <= 7
+											? 'bg-yellow-50 border-yellow-200'
+											: isPast
+												? 'bg-gray-50 border-gray-200 opacity-60'
+												: 'bg-blue-50 border-blue-200',
 									)}
 								>
 									<div className="flex items-start gap-2">
-										<Bell className={cn(
-											"h-4 w-4 mt-0.5 flex-shrink-0",
-											isUpcoming && daysUntil <= 7 ? "text-yellow-600" :
-											isPast ? "text-gray-400" :
-											"text-blue-600"
-										)} />
+										<Bell
+											className={cn(
+												'h-4 w-4 mt-0.5 flex-shrink-0',
+												isUpcoming && daysUntil <= 7 ? 'text-yellow-600' : isPast ? 'text-gray-400' : 'text-blue-600',
+											)}
+										/>
 										<div className="flex-1 space-y-1">
-											<div className={cn(
-												"font-medium",
-												isUpcoming && daysUntil <= 7 ? "text-yellow-900" :
-												isPast ? "text-gray-600" :
-												"text-blue-900"
-											)}>
+											<div
+												className={cn(
+													'font-medium',
+													isUpcoming && daysUntil <= 7 ? 'text-yellow-900' : isPast ? 'text-gray-600' : 'text-blue-900',
+												)}
+											>
 												{alertDate.toLocaleDateString()}
 												{isUpcoming && daysUntil <= 7 && (
-													<span className="ml-2 text-xs">({daysUntil} {daysUntil === 1 ? 'day' : 'days'} away)</span>
+													<span className="ml-2 text-xs">
+														({daysUntil} {daysUntil === 1 ? 'day' : 'days'} away)
+													</span>
 												)}
-												{isPast && (
-													<span className="ml-2 text-xs">(Past)</span>
-												)}
+												{isPast && <span className="ml-2 text-xs">(Past)</span>}
 											</div>
-											<p className={cn(
-												"text-xs",
-												isUpcoming && daysUntil <= 7 ? "text-yellow-800" :
-												isPast ? "text-gray-500" :
-												"text-blue-800"
-											)}>
+											<p
+												className={cn(
+													'text-xs',
+													isUpcoming && daysUntil <= 7 ? 'text-yellow-800' : isPast ? 'text-gray-500' : 'text-blue-800',
+												)}
+											>
 												{alert.note}
 											</p>
 										</div>
@@ -734,14 +722,7 @@ function SortableChecklistItem({
 	onDelete,
 	onTextChange,
 }: SortableChecklistItemProps) {
-	const {
-		attributes,
-		listeners,
-		setNodeRef,
-		transform,
-		transition,
-		isDragging,
-	} = useSortable({ id: item.id })
+	const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.id })
 
 	const style = {
 		transform: CSS.Transform.toString(transform),
@@ -751,17 +732,13 @@ function SortableChecklistItem({
 
 	if (isEditing) {
 		return (
-			<div
-				ref={setNodeRef}
-				style={style}
-				className="flex items-center gap-2 p-3 rounded-lg border bg-accent/20"
-			>
+			<div ref={setNodeRef} style={style} className="flex items-center gap-2 p-3 rounded-lg border bg-accent/20">
 				<Input
 					value={editingText}
-					onChange={(e) => onTextChange(e.target.value)}
+					onChange={e => onTextChange(e.target.value)}
 					className="flex-1"
 					autoFocus
-					onKeyDown={(e) => {
+					onKeyDown={e => {
 						if (e.key === 'Enter') {
 							e.preventDefault()
 							onSave()
@@ -770,13 +747,7 @@ function SortableChecklistItem({
 						}
 					}}
 				/>
-				<Button
-					size="icon"
-					variant="ghost"
-					className="h-8 w-8"
-					onClick={onSave}
-					disabled={!editingText.trim()}
-				>
+				<Button size="icon" variant="ghost" className="h-8 w-8" onClick={onSave} disabled={!editingText.trim()}>
 					<Check className="h-4 w-4 text-green-600" />
 				</Button>
 				<Button size="icon" variant="ghost" className="h-8 w-8" onClick={onCancel}>
@@ -801,14 +772,7 @@ function SortableChecklistItem({
 			</div>
 			<Checkbox checked={item.completed} onCheckedChange={onToggle} className="mt-0.5" />
 			<div className="flex-1 min-w-0">
-				<p
-					className={cn(
-						'text-sm break-words',
-						item.completed && 'line-through text-muted-foreground'
-					)}
-				>
-					{item.text}
-				</p>
+				<p className={cn('text-sm break-words', item.completed && 'line-through text-muted-foreground')}>{item.text}</p>
 			</div>
 			<div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
 				<Button variant="ghost" size="icon" className="h-6 w-6" onClick={onEdit}>

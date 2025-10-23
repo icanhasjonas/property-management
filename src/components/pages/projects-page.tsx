@@ -1,19 +1,19 @@
-import { useState, useEffect } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { Plus, LayoutGrid, Calendar, Table as TableIcon, List as ListIcon, FileText } from 'lucide-react'
+import { Calendar, FileText, LayoutGrid, List as ListIcon, Plus, Table as TableIcon } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { PageWrapper } from '@/components/layout/page-wrapper'
+import { type ProjectFormData, ProjectFormDialog } from '@/components/projects/project-form-dialog'
+import { ProjectGanttView } from '@/components/projects/project-gantt-view'
+import { ProjectKanbanView } from '@/components/projects/project-kanban-view'
+import { ProjectListView } from '@/components/projects/project-list-view'
+import { ProjectTableView } from '@/components/projects/project-table-view'
+import { type QuotationFormData, QuotationFormDialog } from '@/components/projects/quotation-form-dialog'
+import { QuotationsListView } from '@/components/projects/quotations-list-view'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Project, ProjectViewMode, ProjectStatus, ProjectQuotation } from '@/types'
 import { mockProjects, mockQuotations } from '@/lib/api/mock-data'
-import { ProjectKanbanView } from '@/components/projects/project-kanban-view'
-import { ProjectGanttView } from '@/components/projects/project-gantt-view'
-import { ProjectTableView } from '@/components/projects/project-table-view'
-import { ProjectListView } from '@/components/projects/project-list-view'
-import { QuotationsListView } from '@/components/projects/quotations-list-view'
-import { ProjectFormDialog, ProjectFormData } from '@/components/projects/project-form-dialog'
-import { QuotationFormDialog, QuotationFormData } from '@/components/projects/quotation-form-dialog'
 import { cn } from '@/lib/utils'
+import type { Project, ProjectQuotation, ProjectStatus, ProjectViewMode } from '@/types'
 
 export default function ProjectsPage() {
 	const navigate = useNavigate()
@@ -39,9 +39,7 @@ export default function ProjectsPage() {
 	}, [])
 
 	function handleProjectMove(projectId: string, newStatus: ProjectStatus) {
-		setProjects((prev) =>
-			prev.map((p) => (p.id === projectId ? { ...p, status: newStatus } : p))
-		)
+		setProjects(prev => prev.map(p => (p.id === projectId ? { ...p, status: newStatus } : p)))
 		console.log(`Project ${projectId} moved to ${newStatus}`)
 	}
 
@@ -62,8 +60,8 @@ export default function ProjectsPage() {
 	function handleSaveProject(data: ProjectFormData) {
 		if (editingProject) {
 			// Update existing project
-			setProjects((prev) =>
-				prev.map((p) =>
+			setProjects(prev =>
+				prev.map(p =>
 					p.id === editingProject.id
 						? {
 								...p,
@@ -71,9 +69,9 @@ export default function ProjectsPage() {
 								startDate: data.startDate ? new Date(data.startDate) : undefined,
 								targetDate: data.targetDate ? new Date(data.targetDate) : undefined,
 								updatedAt: new Date(),
-						  }
-						: p
-				)
+							}
+						: p,
+				),
 			)
 			console.log('Project updated:', data)
 		} else {
@@ -91,7 +89,7 @@ export default function ProjectsPage() {
 				createdAt: new Date(),
 				updatedAt: new Date(),
 			}
-			setProjects((prev) => [newProject, ...prev])
+			setProjects(prev => [newProject, ...prev])
 			console.log('Project created:', newProject)
 		}
 		// TODO: Save to API
@@ -114,8 +112,8 @@ export default function ProjectsPage() {
 	function handleSaveQuotation(data: QuotationFormData) {
 		if (editingQuotation) {
 			// Update existing quotation
-			setQuotations((prev) =>
-				prev.map((q) =>
+			setQuotations(prev =>
+				prev.map(q =>
 					q.id === editingQuotation.id
 						? {
 								...q,
@@ -128,9 +126,9 @@ export default function ProjectsPage() {
 								submittedAt: data.submittedAt ? new Date(data.submittedAt) : undefined,
 								validUntil: data.validUntil ? new Date(data.validUntil) : undefined,
 								updatedAt: new Date(),
-						  }
-						: q
-				)
+							}
+						: q,
+				),
 			)
 			console.log('Quotation updated:', data)
 		} else {
@@ -153,7 +151,7 @@ export default function ProjectsPage() {
 				createdAt: new Date(),
 				updatedAt: new Date(),
 			}
-			setQuotations((prev) => [newQuotation, ...prev])
+			setQuotations(prev => [newQuotation, ...prev])
 			console.log('Quotation created:', newQuotation)
 		}
 		// TODO: Save to API
@@ -223,24 +221,10 @@ export default function ProjectsPage() {
 										onProjectClick={handleProjectClick}
 									/>
 								)}
-								{viewMode === 'gantt' && (
-									<ProjectGanttView
-										projects={projects}
-										onProjectClick={handleProjectClick}
-									/>
-								)}
-								{viewMode === 'table' && (
-									<ProjectTableView
-										projects={projects}
-										onProjectClick={handleProjectClick}
-									/>
-								)}
+								{viewMode === 'gantt' && <ProjectGanttView projects={projects} onProjectClick={handleProjectClick} />}
+								{viewMode === 'table' && <ProjectTableView projects={projects} onProjectClick={handleProjectClick} />}
 								{viewMode === 'list' && (
-									<ProjectListView
-										projects={projects}
-										onProjectClick={handleProjectClick}
-										groupByStatus={true}
-									/>
+									<ProjectListView projects={projects} onProjectClick={handleProjectClick} groupByStatus={true} />
 								)}
 							</div>
 						)}
@@ -280,10 +264,7 @@ export default function ProjectsPage() {
 								<div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
 							</div>
 						) : (
-							<QuotationsListView
-								quotations={quotations}
-								onQuotationClick={handleQuotationClick}
-							/>
+							<QuotationsListView quotations={quotations} onQuotationClick={handleQuotationClick} />
 						)}
 
 						{/* Quotations count */}
@@ -328,7 +309,7 @@ function ViewModeToggle({ value, onChange }: ViewModeToggleProps) {
 
 	return (
 		<div className="inline-flex items-center rounded-md border">
-			{views.map((view) => {
+			{views.map(view => {
 				const Icon = view.icon
 				const isActive = value === view.mode
 
@@ -340,7 +321,7 @@ function ViewModeToggle({ value, onChange }: ViewModeToggleProps) {
 							'inline-flex items-center gap-2 px-3 py-2 text-sm font-medium transition-colors',
 							'hover:bg-accent hover:text-accent-foreground',
 							'first:rounded-l-md last:rounded-r-md',
-							isActive && 'bg-accent text-accent-foreground'
+							isActive && 'bg-accent text-accent-foreground',
 						)}
 						title={view.label}
 					>

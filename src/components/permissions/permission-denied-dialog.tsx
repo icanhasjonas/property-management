@@ -1,30 +1,23 @@
+import { AlertTriangle, CheckCircle, Copy, Info, Lock, Mail } from 'lucide-react'
 import React, { useState } from 'react'
-import { 
-	Dialog, 
-	DialogContent, 
-	DialogDescription, 
-	DialogFooter, 
-	DialogHeader, 
-	DialogTitle 
-} from '@/components/ui/dialog'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Textarea } from '@/components/ui/textarea'
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+} from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
-import { 
-	Lock, 
-	AlertTriangle, 
-	Copy, 
-	Mail, 
-	CheckCircle,
-	Info
-} from 'lucide-react'
-import { 
-	PolicyEvaluationResult, 
-	PermissionType, 
-	formatPermissionName, 
-	getPermissionDescription 
+import { Textarea } from '@/components/ui/textarea'
+import {
+	formatPermissionName,
+	getPermissionDescription,
+	type PermissionType,
+	type PolicyEvaluationResult,
 } from '@/lib/permissions/types'
 import { cn } from '@/lib/utils'
 
@@ -51,7 +44,7 @@ export function PermissionDeniedDialog({
 	result,
 	action = 'perform this action',
 	resourceName,
-	onRequestPermission
+	onRequestPermission,
 }: PermissionDeniedDialogProps) {
 	const [copied, setCopied] = useState(false)
 	const [customMessage, setCustomMessage] = useState('')
@@ -64,8 +57,8 @@ export function PermissionDeniedDialog({
 			.join('\n')
 
 		const context = resourceName ? ` for ${resourceName}` : ''
-		
-		let message = `Permission Request
+
+		const message = `Permission Request
 
 I need access to ${action}${context}.
 
@@ -98,7 +91,7 @@ ${includeCustom && customMessage ? `Additional Context:\n${customMessage}\n\n` :
 			action,
 			resourceName,
 			reason: result.reason || 'Access denied',
-			message: generateRequestMessage(true)
+			message: generateRequestMessage(true),
 		}
 
 		onRequestPermission(request)
@@ -108,7 +101,7 @@ ${includeCustom && customMessage ? `Additional Context:\n${customMessage}\n\n` :
 	const getFailureHierarchy = () => {
 		// Group failures by path depth for better visualization
 		const pathGroups: Record<number, typeof result.failedAssertions> = {}
-		
+
 		result.failedAssertions.forEach(failure => {
 			const depth = failure.path.length
 			if (!pathGroups[depth]) pathGroups[depth] = []
@@ -141,9 +134,7 @@ ${includeCustom && customMessage ? `Additional Context:\n${customMessage}\n\n` :
 							<div className="flex items-start space-x-3">
 								<AlertTriangle className="w-5 h-5 text-red-600 mt-0.5 flex-shrink-0" />
 								<div className="flex-1">
-									<p className="font-medium text-red-900">
-										{result.reason || 'Insufficient permissions'}
-									</p>
+									<p className="font-medium text-red-900">{result.reason || 'Insufficient permissions'}</p>
 									<p className="text-sm text-red-700 mt-1">
 										Contact your administrator to request the necessary permissions.
 									</p>
@@ -162,17 +153,10 @@ ${includeCustom && customMessage ? `Additional Context:\n${customMessage}\n\n` :
 								</h3>
 								<div className="space-y-3">
 									{result.missingPermissions.map(permission => (
-										<div 
-											key={permission} 
-											className="flex items-start justify-between p-3 bg-gray-50 rounded-lg"
-										>
+										<div key={permission} className="flex items-start justify-between p-3 bg-gray-50 rounded-lg">
 											<div className="flex-1">
-												<p className="font-medium text-sm">
-													{formatPermissionName(permission)}
-												</p>
-												<p className="text-xs text-muted-foreground mt-1">
-													{getPermissionDescription(permission)}
-												</p>
+												<p className="font-medium text-sm">{formatPermissionName(permission)}</p>
+												<p className="text-xs text-muted-foreground mt-1">{getPermissionDescription(permission)}</p>
 											</div>
 											<Badge variant="secondary" className="ml-2">
 												Missing
@@ -195,16 +179,14 @@ ${includeCustom && customMessage ? `Additional Context:\n${customMessage}\n\n` :
 									{Object.entries(pathGroups).map(([depth, failures]) => (
 										<div key={depth} className="space-y-1">
 											{failures.map((failure, idx) => (
-												<div 
+												<div
 													key={idx}
 													className={cn(
-														"text-xs p-2 rounded border-l-2",
-														parseInt(depth) === 0 ? "border-red-300 bg-red-50" : "border-gray-300 bg-gray-50"
+														'text-xs p-2 rounded border-l-2',
+														parseInt(depth) === 0 ? 'border-red-300 bg-red-50' : 'border-gray-300 bg-gray-50',
 													)}
 												>
-													<p className="font-mono text-muted-foreground">
-														{failure.path.join(' → ') || 'root'}
-													</p>
+													<p className="font-mono text-muted-foreground">{failure.path.join(' → ') || 'root'}</p>
 													<p>{failure.reason}</p>
 												</div>
 											))}
@@ -219,15 +201,15 @@ ${includeCustom && customMessage ? `Additional Context:\n${customMessage}\n\n` :
 					<Card>
 						<CardContent className="p-4">
 							<h3 className="font-medium mb-3">Request Permissions</h3>
-							
+
 							{!showCustomMessage ? (
 								<div className="space-y-3">
 									<p className="text-sm text-muted-foreground">
 										You can copy the permission request details or send them directly to an administrator.
 									</p>
 									<div className="flex space-x-2">
-										<Button 
-											variant="outline" 
+										<Button
+											variant="outline"
 											size="sm"
 											onClick={handleCopyRequest}
 											className="flex items-center space-x-1"
@@ -244,10 +226,10 @@ ${includeCustom && customMessage ? `Additional Context:\n${customMessage}\n\n` :
 												</>
 											)}
 										</Button>
-										
+
 										{onRequestPermission && (
-											<Button 
-												variant="outline" 
+											<Button
+												variant="outline"
 												size="sm"
 												onClick={handleSendRequest}
 												className="flex items-center space-x-1"
@@ -256,12 +238,8 @@ ${includeCustom && customMessage ? `Additional Context:\n${customMessage}\n\n` :
 												<span>Send Request</span>
 											</Button>
 										)}
-										
-										<Button 
-											variant="ghost" 
-											size="sm"
-											onClick={() => setShowCustomMessage(true)}
-										>
+
+										<Button variant="ghost" size="sm" onClick={() => setShowCustomMessage(true)}>
 											Add Message
 										</Button>
 									</div>
@@ -276,14 +254,14 @@ ${includeCustom && customMessage ? `Additional Context:\n${customMessage}\n\n` :
 											id="custom-message"
 											placeholder="Add any additional context about why you need these permissions..."
 											value={customMessage}
-											onChange={(e) => setCustomMessage(e.target.value)}
+											onChange={e => setCustomMessage(e.target.value)}
 											rows={3}
 											className="mt-1"
 										/>
 									</div>
 									<div className="flex space-x-2">
-										<Button 
-											variant="outline" 
+										<Button
+											variant="outline"
 											size="sm"
 											onClick={handleCopyRequest}
 											className="flex items-center space-x-1"
@@ -300,10 +278,10 @@ ${includeCustom && customMessage ? `Additional Context:\n${customMessage}\n\n` :
 												</>
 											)}
 										</Button>
-										
+
 										{onRequestPermission && (
-											<Button 
-												variant="outline" 
+											<Button
+												variant="outline"
 												size="sm"
 												onClick={handleSendRequest}
 												className="flex items-center space-x-1"
@@ -312,12 +290,8 @@ ${includeCustom && customMessage ? `Additional Context:\n${customMessage}\n\n` :
 												<span>Send Request</span>
 											</Button>
 										)}
-										
-										<Button 
-											variant="ghost" 
-											size="sm"
-											onClick={() => setShowCustomMessage(false)}
-										>
+
+										<Button variant="ghost" size="sm" onClick={() => setShowCustomMessage(false)}>
 											Cancel
 										</Button>
 									</div>
@@ -334,9 +308,9 @@ ${includeCustom && customMessage ? `Additional Context:\n${customMessage}\n\n` :
 								<div>
 									<p className="font-medium text-blue-900">About Permissions</p>
 									<p className="text-sm text-blue-700 mt-1">
-										Permissions control what actions you can perform in the system. 
-										They are assigned based on your role and the specific resources you need access to. 
-										Contact an administrator if you believe you should have access to this functionality.
+										Permissions control what actions you can perform in the system. They are assigned based on your role
+										and the specific resources you need access to. Contact an administrator if you believe you should
+										have access to this functionality.
 									</p>
 								</div>
 							</div>
@@ -345,10 +319,7 @@ ${includeCustom && customMessage ? `Additional Context:\n${customMessage}\n\n` :
 				</div>
 
 				<DialogFooter>
-					<Button 
-						variant="outline" 
-						onClick={() => onOpenChange(false)}
-					>
+					<Button variant="outline" onClick={() => onOpenChange(false)}>
 						Close
 					</Button>
 				</DialogFooter>

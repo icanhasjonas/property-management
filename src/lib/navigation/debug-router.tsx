@@ -1,6 +1,7 @@
-import React, { lazy, Suspense } from 'react'
-import { RouteObject } from '@tanstack/react-router'
+import type { RouteObject } from '@tanstack/react-router'
 import debug from 'debug'
+import type React from 'react'
+import { lazy, Suspense } from 'react'
 
 const logger = debug('app:lib:debug-router')
 
@@ -19,10 +20,7 @@ function LazyPage({ children }: { children: React.ReactNode }) {
 }
 
 // Get all debug page modules using Vite's import.meta.glob
-const debugPageModules = import.meta.glob(
-	'../../components/pages/debug/*-page.tsx',
-	{ eager: false }
-)
+const debugPageModules = import.meta.glob('../../components/pages/debug/*-page.tsx', { eager: false })
 
 interface DebugPageModule {
 	default: React.ComponentType<unknown>
@@ -34,10 +32,7 @@ interface DebugPageModule {
  * Generate debug routes dynamically from the available modules
  */
 function createDebugRoutes(): RouteObject[] {
-	logger(
-		'Generating debug routes from modules:',
-		Object.keys(debugPageModules)
-	)
+	logger('Generating debug routes from modules:', Object.keys(debugPageModules))
 
 	const routes: RouteObject[] = []
 
@@ -52,9 +47,7 @@ function createDebugRoutes(): RouteObject[] {
 		const pageName = match[1]
 
 		// Create lazy component for this module
-		const LazyComponent = lazy(
-			moduleLoader as () => Promise<DebugPageModule>
-		)
+		const LazyComponent = lazy(moduleLoader as () => Promise<DebugPageModule>)
 
 		// Handle index page specially
 		if (pageName === 'index') {
@@ -128,7 +121,7 @@ export async function getDebugPageInfo(): Promise<Array<DebugPageInfo>> {
 			module.displayName ??
 			pageName
 				.split('-')
-				.map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+				.map(word => word.charAt(0).toUpperCase() + word.slice(1))
 				.join(' ')
 
 		logger('adding page:', {

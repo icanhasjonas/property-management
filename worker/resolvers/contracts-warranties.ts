@@ -5,7 +5,7 @@
  */
 
 import type { GraphQLContext } from '../types'
-import { mockContracts, mockWarranties, mockProperties } from './mock-data'
+import { mockContracts, mockProperties, mockWarranties } from './mock-data'
 
 // ============================================
 // CONTRACTS
@@ -208,19 +208,19 @@ export const warrantyMutations = {
 
 // Field resolvers
 export const contractFieldResolvers = {
-	property: (contract) => {
+	property: contract => {
 		if (!contract.propertyId) return null
 		return mockProperties.find(p => p.id === contract.propertyId) || null
 	},
 }
 
 export const warrantyFieldResolvers = {
-	property: (warranty) => {
+	property: warranty => {
 		if (!warranty.propertyId) return null
 		return mockProperties.find(p => p.id === warranty.propertyId) || null
 	},
 
-	asset: (warranty) => {
+	asset: warranty => {
 		if (!warranty.assetId) return null
 		const { mockAssets } = require('./mock-data')
 		return mockAssets.find(a => a.id === warranty.assetId) || null

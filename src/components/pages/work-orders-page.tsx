@@ -1,27 +1,22 @@
-import React, { useState } from 'react'
-import { Button } from '@/components/ui/button'
 import {
-	Card,
-	CardContent,
-	CardHeader,
-	CardTitle,
-} from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { 
-	Plus,
-	FileText,
-	Clock,
 	AlertTriangle,
-	CheckCircle,
-	Calendar,
-	User,
-	DollarSign,
 	ArrowDown,
-	Zap
+	Calendar,
+	CheckCircle,
+	Clock,
+	DollarSign,
+	FileText,
+	Plus,
+	User,
+	Zap,
 } from 'lucide-react'
-import { cn } from '@/lib/utils'
-import { WorkOrder, WorkOrderStatus } from '@/types'
+import React, { useState } from 'react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useWorkOrderDialog } from '@/lib/stores/app-store'
+import { cn } from '@/lib/utils'
+import type { WorkOrder, WorkOrderStatus } from '@/types'
 
 // Mock work orders data
 const mockWorkOrders: WorkOrder[] = [
@@ -30,7 +25,8 @@ const mockWorkOrders: WorkOrder[] = [
 		referenceNumber: 'WO-2024-001',
 		propertyId: 'E9',
 		title: 'Pool pump making noise',
-		description: 'The pool pump has been making a loud grinding noise for the past few days. It seems to be getting worse.',
+		description:
+			'The pool pump has been making a loud grinding noise for the past few days. It seems to be getting worse.',
 		category: 'pool',
 		priority: 'NORMAL',
 		status: 'in_progress',
@@ -39,20 +35,20 @@ const mockWorkOrders: WorkOrder[] = [
 				status: 'submitted',
 				changedBy: 'user-1',
 				changedAt: new Date('2024-01-15'),
-				notes: 'Initial submission'
+				notes: 'Initial submission',
 			},
 			{
 				status: 'acknowledged',
 				changedBy: 'admin-1',
 				changedAt: new Date('2024-01-16'),
-				notes: 'Assigned to maintenance team'
+				notes: 'Assigned to maintenance team',
 			},
 			{
 				status: 'in_progress',
 				changedBy: 'tech-1',
 				changedAt: new Date('2024-01-17'),
-				notes: 'Started diagnosis'
-			}
+				notes: 'Started diagnosis',
+			},
 		],
 		submittedBy: 'user-1',
 		assignedTo: 'tech-1',
@@ -60,7 +56,7 @@ const mockWorkOrders: WorkOrder[] = [
 		scheduledDate: new Date('2024-01-18'),
 		estimatedCost: 1200,
 		createdAt: new Date('2024-01-15'),
-		updatedAt: new Date('2024-01-17')
+		updatedAt: new Date('2024-01-17'),
 	},
 	{
 		id: 'wo-2',
@@ -81,8 +77,8 @@ const mockWorkOrders: WorkOrder[] = [
 				status: 'completed',
 				changedBy: 'tech-2',
 				changedAt: new Date('2024-01-12'),
-				notes: 'Replaced faucet gasket'
-			}
+				notes: 'Replaced faucet gasket',
+			},
 		],
 		submittedBy: 'user-1',
 		assignedTo: 'tech-2',
@@ -91,15 +87,15 @@ const mockWorkOrders: WorkOrder[] = [
 		estimatedCost: 300,
 		actualCost: 250,
 		createdAt: new Date('2024-01-10'),
-		updatedAt: new Date('2024-01-12')
-	}
+		updatedAt: new Date('2024-01-12'),
+	},
 ]
 
 const priorityConfig = {
 	LOW: { label: 'Low', color: 'bg-gray-500/10 text-gray-700 dark:text-gray-300', icon: ArrowDown },
 	NORMAL: { label: 'Normal', color: 'bg-blue-500/10 text-blue-700 dark:text-blue-300', icon: Clock },
 	URGENT: { label: 'Urgent', color: 'bg-orange-500/10 text-orange-700 dark:text-orange-300', icon: Zap },
-	CRITICAL: { label: 'Critical', color: 'bg-red-500/10 text-red-700 dark:text-red-300', icon: AlertTriangle }
+	CRITICAL: { label: 'Critical', color: 'bg-red-500/10 text-red-700 dark:text-red-300', icon: AlertTriangle },
 }
 
 const statusConfig = {
@@ -108,7 +104,7 @@ const statusConfig = {
 	acknowledged: { label: 'Acknowledged', color: 'bg-yellow-500/10 text-yellow-700 dark:text-yellow-300' },
 	in_progress: { label: 'In Progress', color: 'bg-orange-500/10 text-orange-700 dark:text-orange-300' },
 	completed: { label: 'Completed', color: 'bg-green-500/10 text-green-700 dark:text-green-300' },
-	cancelled: { label: 'Cancelled', color: 'bg-red-500/10 text-red-700 dark:text-red-300' }
+	cancelled: { label: 'Cancelled', color: 'bg-red-500/10 text-red-700 dark:text-red-300' },
 }
 
 export default function WorkOrdersPage() {
@@ -137,9 +133,7 @@ export default function WorkOrdersPage() {
 			<div className="flex items-center justify-between">
 				<div>
 					<h1 className="text-3xl font-bold tracking-tight">Work Orders</h1>
-					<p className="text-muted-foreground">
-						Submit and track maintenance requests for your property
-					</p>
+					<p className="text-muted-foreground">Submit and track maintenance requests for your property</p>
 				</div>
 				<Button onClick={() => openDialog()}>
 					<Plus className="w-4 h-4 mr-2" />
@@ -150,7 +144,7 @@ export default function WorkOrdersPage() {
 			{/* Work Orders List */}
 			<div className="space-y-4">
 				<h2 className="text-xl font-semibold">Your Work Orders</h2>
-				{workOrders.map((workOrder) => {
+				{workOrders.map(workOrder => {
 					const PriorityIcon = priorityConfig[workOrder.priority].icon
 					return (
 						<Card key={workOrder.id} className="transition-all hover:shadow-md">
@@ -159,7 +153,7 @@ export default function WorkOrdersPage() {
 									<div className="space-y-1">
 										<div className="flex items-center space-x-3">
 											<CardTitle className="text-lg">{workOrder.title}</CardTitle>
-											<Badge className={cn("text-xs", statusConfig[workOrder.status].color)}>
+											<Badge className={cn('text-xs', statusConfig[workOrder.status].color)}>
 												{statusConfig[workOrder.status].label}
 											</Badge>
 										</div>
@@ -171,7 +165,9 @@ export default function WorkOrdersPage() {
 											</div>
 											<div className="flex items-center space-x-1">
 												<PriorityIcon className="w-3 h-3" />
-												<span className={cn("px-2 py-1 rounded-full text-xs", priorityConfig[workOrder.priority].color)}>
+												<span
+													className={cn('px-2 py-1 rounded-full text-xs', priorityConfig[workOrder.priority].color)}
+												>
 													{priorityConfig[workOrder.priority].label}
 												</span>
 											</div>
@@ -182,10 +178,8 @@ export default function WorkOrdersPage() {
 							</CardHeader>
 							<CardContent>
 								<div className="space-y-3">
-									<p className="text-sm text-muted-foreground">
-										{workOrder.description}
-									</p>
-									
+									<p className="text-sm text-muted-foreground">{workOrder.description}</p>
+
 									<div className="grid grid-cols-2 gap-4 text-sm">
 										{workOrder.scheduledDate && (
 											<div className="flex items-center space-x-2">
@@ -193,14 +187,14 @@ export default function WorkOrdersPage() {
 												<span>Scheduled: {workOrder.scheduledDate.toLocaleDateString()}</span>
 											</div>
 										)}
-										
+
 										{workOrder.assignedTo && (
 											<div className="flex items-center space-x-2">
 												<User className="w-4 h-4 text-muted-foreground" />
 												<span>Assigned to: {workOrder.assignedTo}</span>
 											</div>
 										)}
-										
+
 										{workOrder.estimatedCost && (
 											<div className="flex items-center space-x-2">
 												<DollarSign className="w-4 h-4 text-muted-foreground" />
@@ -216,21 +210,29 @@ export default function WorkOrdersPage() {
 										<div className="mt-4">
 											<h4 className="font-medium text-sm mb-2">Status History</h4>
 											<div className="space-y-1">
-												{workOrder.statusHistory.slice().reverse().map((status, idx) => (
-													<div key={idx} className="flex items-center space-x-2 text-xs text-muted-foreground">
-														<span>{status.changedAt.toLocaleDateString()}</span>
-														<span>•</span>
-														<span className={cn("px-2 py-1 rounded", statusConfig[status.status as WorkOrderStatus]?.color || 'bg-gray-100')}>
-															{statusConfig[status.status as WorkOrderStatus]?.label || status.status}
-														</span>
-														{status.notes && (
-															<>
-																<span>•</span>
-																<span>{status.notes}</span>
-															</>
-														)}
-													</div>
-												))}
+												{workOrder.statusHistory
+													.slice()
+													.reverse()
+													.map((status, idx) => (
+														<div key={idx} className="flex items-center space-x-2 text-xs text-muted-foreground">
+															<span>{status.changedAt.toLocaleDateString()}</span>
+															<span>•</span>
+															<span
+																className={cn(
+																	'px-2 py-1 rounded',
+																	statusConfig[status.status as WorkOrderStatus]?.color || 'bg-gray-100',
+																)}
+															>
+																{statusConfig[status.status as WorkOrderStatus]?.label || status.status}
+															</span>
+															{status.notes && (
+																<>
+																	<span>•</span>
+																	<span>{status.notes}</span>
+																</>
+															)}
+														</div>
+													))}
 											</div>
 										</div>
 									)}

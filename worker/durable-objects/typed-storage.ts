@@ -1,4 +1,4 @@
-import type { Property, WorkOrder, Invoice, Service, Contract, Announcement } from '../../src/types'
+import type { Announcement, Contract, Invoice, Property, Service, WorkOrder } from '../../src/types'
 
 export interface OrganizationStorageData {
 	properties: Property[]
@@ -106,16 +106,14 @@ export class TypedStorage {
 	/**
 	 * Get multiple storage items efficiently in a single call
 	 */
-	async getMultiple<K extends keyof OrganizationStorageData>(
-		keys: K[]
-	): Promise<Pick<OrganizationStorageData, K>> {
+	async getMultiple<K extends keyof OrganizationStorageData>(keys: K[]): Promise<Pick<OrganizationStorageData, K>> {
 		const result = await this.storage.get(keys)
 		const typedResult = {} as Pick<OrganizationStorageData, K>
-		
+
 		for (const key of keys) {
 			typedResult[key] = (result.get(key) || this.getDefaultValue(key)) as OrganizationStorageData[K]
 		}
-		
+
 		return typedResult
 	}
 
@@ -123,7 +121,7 @@ export class TypedStorage {
 	 * Put multiple storage items efficiently in a single call
 	 */
 	async putMultiple<K extends keyof OrganizationStorageData>(
-		data: Partial<Pick<OrganizationStorageData, K>>
+		data: Partial<Pick<OrganizationStorageData, K>>,
 	): Promise<void> {
 		const entries = Object.entries(data).filter(([_, value]) => value !== undefined)
 		if (entries.length > 0) {
@@ -131,12 +129,10 @@ export class TypedStorage {
 		}
 	}
 
-	private getDefaultValue<K extends keyof OrganizationStorageData>(
-		key: K
-	): OrganizationStorageData[K] {
+	private getDefaultValue<K extends keyof OrganizationStorageData>(key: K): OrganizationStorageData[K] {
 		switch (key) {
 			case 'properties':
-			case 'workOrders': 
+			case 'workOrders':
 			case 'invoices':
 			case 'services':
 			case 'contracts':
