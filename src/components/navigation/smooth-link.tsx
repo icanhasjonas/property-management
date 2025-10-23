@@ -1,5 +1,5 @@
 import React, { ReactNode, forwardRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { cn } from '@/lib/utils'
 
 interface SmoothLinkProps {
@@ -16,15 +16,15 @@ interface SmoothLinkProps {
  * Enhanced Link component with smooth transitions and loading states
  */
 export const SmoothLink = forwardRef<HTMLAnchorElement, SmoothLinkProps>(
-	({ 
-		href, 
-		children, 
+	({
+		href,
+		children,
 		className,
 		replace = false,
 		onClick,
 		disabled = false,
 		external = false,
-		...props 
+		...props
 	}, ref) => {
 		const navigate = useNavigate()
 		const [isNavigating, setIsNavigating] = useState(false)
@@ -50,13 +50,13 @@ export const SmoothLink = forwardRef<HTMLAnchorElement, SmoothLinkProps>(
 
 			// Prevent default link behavior for internal navigation
 			e.preventDefault()
-			
+
 			// Set loading state
 			setIsNavigating(true)
 
 			try {
 				// Use navigate for navigation with options
-				navigate(href, { replace })
+				navigate({ to: href, replace })
 			} catch (error) {
 				console.error('Navigation error:', error)
 			} finally {
@@ -127,9 +127,9 @@ interface NavigationButtonProps {
 	onClick?: () => void
 }
 
-export function NavigationButton({ 
-	href, 
-	children, 
+export function NavigationButton({
+	href,
+	children,
 	variant = 'default',
 	size = 'default',
 	className,

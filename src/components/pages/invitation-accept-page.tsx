@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -116,8 +116,9 @@ function AcceptanceSuccess() {
 }
 
 export function InvitationAcceptPage() {
-	const { token } = useParams<{ token: string }>()
-	
+	const params = useParams({ strict: false })
+	const token = params.token as string
+
 	const [invitation, setInvitation] = useState<UserInvitation | null>(null)
 	const [loading, setLoading] = useState(true)
 	const [submitting, setSubmitting] = useState(false)

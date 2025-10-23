@@ -1,7 +1,7 @@
 
 
 import { useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams } from '@tanstack/react-router'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -309,10 +309,11 @@ const mockPropertiesExtended = [
 ]
 
 export default function PropertyDetailsPage() {
-	const { id } = useParams<{ id: string }>()
+	const params = useParams({ strict: false })
+	const id = params.id as string | undefined
 	const { currentProperty } = useProperties()
 	const [activeTab, setActiveTab] = useState('overview')
-	
+
 	// Use URL parameter ID or fall back to current property ID
 	const propertyId = id || currentProperty?.id
 	const property = mockPropertiesExtended.find(p => p.id === propertyId)

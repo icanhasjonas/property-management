@@ -2,26 +2,9 @@ import React from 'react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { SmoothLink, NavigationButton } from '../smooth-link'
+import { mockNavigate } from '../../../test-setup'
 
-const mockPush = vi.fn()
-const mockReplace = vi.fn()
-
-vi.mock('next/navigation', () => ({
-	useRouter: () => ({
-		push: mockPush,
-		replace: mockReplace
-	})
-}))
-
-vi.mock('next/link', () => {
-	return {
-		default: ({ children, onClick, ...props }: React.PropsWithChildren<{ onClick?: () => void; [key: string]: unknown }>) => (
-			<a onClick={onClick} {...props}>
-				{children}
-			</a>
-		)
-	}
-})
+// TanStack Router mocks are already set up in test-setup.ts
 
 describe('SmoothLink', () => {
 	beforeEach(() => {
@@ -46,7 +29,8 @@ describe('SmoothLink', () => {
 		)
 
 		fireEvent.click(screen.getByText('Properties'))
-		expect(mockPush).toHaveBeenCalledWith('/properties', { scroll: true })
+		// TanStack Router navigate uses object syntax
+		expect(mockNavigate).toHaveBeenCalledWith({ to: '/properties', replace: false })
 	})
 
 	it('should navigate with replace option', () => {
@@ -57,7 +41,7 @@ describe('SmoothLink', () => {
 		)
 
 		fireEvent.click(screen.getByText('Dashboard'))
-		expect(mockReplace).toHaveBeenCalledWith('/dashboard', { scroll: true })
+		expect(mockNavigate).toHaveBeenCalledWith({ to: '/dashboard', replace: true })
 	})
 
 	it('should prevent navigation when disabled', () => {
@@ -68,7 +52,7 @@ describe('SmoothLink', () => {
 		)
 
 		fireEvent.click(screen.getByText('Properties'))
-		expect(mockPush).not.toHaveBeenCalled()
+		expect(mockNavigate).not.toHaveBeenCalled()
 	})
 
 	it('should handle external links', () => {
@@ -121,6 +105,6 @@ describe('NavigationButton', () => {
 		)
 
 		fireEvent.click(screen.getByText('Invoices'))
-		expect(mockPush).toHaveBeenCalledWith('/invoices', { scroll: true })
+		expect(mockNavigate).toHaveBeenCalledWith({ to: '/invoices', replace: false })
 	})
 })

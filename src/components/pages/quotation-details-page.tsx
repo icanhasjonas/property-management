@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate } from '@tanstack/react-router'
 import { ProjectQuotation, Project, ProjectTask } from '@/types'
 import { mockQuotations, mockProjects } from '@/lib/api/mock-data'
 import { PageWrapper } from '@/components/layout/page-wrapper'
@@ -31,7 +31,8 @@ const statusConfig = {
 }
 
 export default function QuotationDetailsPage() {
-	const { quotationId } = useParams<{ quotationId: string }>()
+	const params = useParams({ strict: false })
+	const quotationId = params.quotationId as string
 	const navigate = useNavigate()
 	const [quotation, setQuotation] = useState<ProjectQuotation | null>(null)
 	const [associatedProject, setAssociatedProject] = useState<Project | null>(null)

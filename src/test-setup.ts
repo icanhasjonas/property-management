@@ -1,24 +1,38 @@
 import '@testing-library/jest-dom'
 import { vi } from 'vitest'
+import * as React from 'react'
 
-// Mock Next.js router
-const mockRouter = {
-	push: vi.fn(),
-	replace: vi.fn(),
-	back: vi.fn(),
-	forward: vi.fn(),
-	prefetch: vi.fn(),
-	pathname: '/',
-	route: '/',
-	query: {},
-	asPath: '/'
+// Mock TanStack Router
+const mockNavigate = vi.fn()
+const mockRouterState = {
+	location: {
+		pathname: '/',
+		search: '',
+		hash: '',
+		state: {},
+	},
+	matches: [],
+	status: 'idle' as const,
 }
 
-vi.mock('next/navigation', () => ({
-	useRouter: () => mockRouter,
-	usePathname: () => '/',
-	useSearchParams: () => new URLSearchParams()
-}))
+vi.mock('@tanstack/react-router', async () => {
+	const actual = await vi.importActual('@tanstack/react-router')
+	return {
+		...actual,
+		useNavigate: () => mockNavigate,
+		useRouterState: () => mockRouterState,
+		useLocation: () => mockRouterState.location,
+		useParams: () => ({}),
+		useMatchRoute: () => vi.fn(),
+		Link: ({ children, to, ...props }: any) =>
+			React.createElement('a', { href: to, ...props }, children),
+		Outlet: ({ children }: any) =>
+			React.createElement('div', {}, children),
+	}
+})
+
+// Export mocks for test utilities
+export { mockNavigate, mockRouterState }
 
 // Mock window.matchMedia
 Object.defineProperty(window, 'matchMedia', {

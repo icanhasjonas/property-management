@@ -1,9 +1,12 @@
 import { useEffect } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useRouterState } from '@tanstack/react-router'
 
 export default function MicrosoftCallbackPage() {
 	const navigate = useNavigate()
-	const [searchParams] = useSearchParams()
+	const routerState = useRouterState()
+
+	// TanStack Router: access search params from location.search
+	const searchParams = new URLSearchParams(routerState.location.search as string)
 
 	useEffect(() => {
 		const code = searchParams.get('code')
@@ -12,7 +15,7 @@ export default function MicrosoftCallbackPage() {
 
 		if (error) {
 			console.error('Microsoft OAuth error:', error)
-			navigate('/login?error=oauth_error', { replace: true })
+			navigate({ to: '/login', search: { error: 'oauth_error' }, replace: true })
 			return
 		}
 
@@ -20,12 +23,12 @@ export default function MicrosoftCallbackPage() {
 			// Handle OAuth code exchange
 			// This would typically make an API call to exchange the code for tokens
 			console.log('Microsoft OAuth code received:', code, 'state:', state)
-			
+
 			// For now, redirect to dashboard
 			// In a real implementation, you'd exchange the code for tokens
-			navigate('/dashboard', { replace: true })
+			navigate({ to: '/dashboard', replace: true })
 		} else {
-			navigate('/login?error=no_code', { replace: true })
+			navigate({ to: '/login', search: { error: 'no_code' }, replace: true })
 		}
 	}, [navigate, searchParams])
 

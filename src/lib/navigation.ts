@@ -1,4 +1,4 @@
-import { useNavigate, useLocation } from 'react-router-dom'
+import { useNavigate, useRouterState } from '@tanstack/react-router'
 import { useCallback } from 'react'
 import debug from 'debug'
 
@@ -16,18 +16,18 @@ export interface NavigationOptions {
 
 export function useNavigation() {
 	const navigateFunction = useNavigate()
-	const location = useLocation()
-	const pathname = location.pathname
+	const routerState = useRouterState()
+	const pathname = routerState.location.pathname
 
 	const navigate = useCallback((
-		path: string, 
+		path: string,
 		options: NavigationOptions = {}
 	) => {
 		logger('navigate called with path:', path, 'options:', options, 'current pathname:', pathname)
 		const { replace = false } = options
 
 		logger('calling navigateFunction with path:', path, 'replace:', replace)
-		navigateFunction(path, { replace })
+		navigateFunction({ to: path, replace })
 		logger('navigateFunction called successfully')
 	}, [navigateFunction, pathname])
 
@@ -40,7 +40,7 @@ export function useNavigation() {
 	}, [])
 
 	const prefetch = useCallback((_path: string) => {
-		// React Router handles prefetching automatically for Link components
+		// TanStack Router handles prefetching automatically with defaultPreload
 		// This is a no-op for compatibility
 	}, [])
 
@@ -71,8 +71,8 @@ export function usePropertyNavigation() {
 
 	const goToPropertyDashboard = useCallback((propertyId?: string) => {
 		// Pure client-side routing - no dynamic routes needed
-		const path = propertyId 
-			? `/properties?id=${propertyId}` 
+		const path = propertyId
+			? `/properties?id=${propertyId}`
 			: '/properties'
 		navigate(path)
 	}, [navigate])

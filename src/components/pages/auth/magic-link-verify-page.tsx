@@ -1,26 +1,29 @@
 import { useEffect } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useRouterState } from '@tanstack/react-router'
 
 export default function MagicLinkVerifyPage() {
 	const navigate = useNavigate()
-	const [searchParams] = useSearchParams()
+	const routerState = useRouterState()
+
+	// TanStack Router: access search params from location.search
+	const searchParams = new URLSearchParams(routerState.location.search as string)
 
 	useEffect(() => {
 		const token = searchParams.get('token')
 		const email = searchParams.get('email')
 
 		if (!token || !email) {
-			navigate('/login?error=invalid_magic_link', { replace: true })
+			navigate({ to: '/login', search: { error: 'invalid_magic_link' }, replace: true })
 			return
 		}
 
 		// Handle magic link verification
 		// This would typically make an API call to verify the token
 		console.log('Magic link verification:', { token, email })
-		
+
 		// For now, redirect to dashboard
 		// In a real implementation, you'd verify the token with the backend
-		navigate('/dashboard', { replace: true })
+		navigate({ to: '/dashboard', replace: true })
 	}, [navigate, searchParams])
 
 	return (

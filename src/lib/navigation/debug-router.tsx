@@ -1,5 +1,5 @@
 import React, { lazy, Suspense } from 'react'
-import { RouteObject } from 'react-router-dom'
+import { RouteObject } from '@tanstack/react-router'
 import debug from 'debug'
 
 const logger = debug('app:lib:debug-router')

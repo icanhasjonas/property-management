@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from '@tanstack/react-router'
 import { Plus, LayoutGrid, Calendar, Table as TableIcon, List as ListIcon, FileText } from 'lucide-react'
 import { PageWrapper } from '@/components/layout/page-wrapper'
 import { Button } from '@/components/ui/button'

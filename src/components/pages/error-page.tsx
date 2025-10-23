@@ -3,7 +3,7 @@ import { AlertTriangle, Home, RefreshCw, ArrowLeft, Bug, ChevronDown, ChevronUp,
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from '@tanstack/react-router'
 
 interface ErrorPageProps {
 	error?: Error

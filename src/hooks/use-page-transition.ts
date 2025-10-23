@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useRouterState } from '@tanstack/react-router'
 
 /**
  * Hook for managing page transition states and animations
  */
 export function usePageTransition() {
-	const location = useLocation()
-	const pathname = location.pathname
+	const routerState = useRouterState()
+	const pathname = routerState.location.pathname
 	const [isTransitioning, setIsTransitioning] = useState(false)
 	const [previousPath, setPreviousPath] = useState<string | null>(null)
 
@@ -14,7 +14,7 @@ export function usePageTransition() {
 		// Start transition when pathname changes
 		if (previousPath && previousPath !== pathname) {
 			setIsTransitioning(true)
-			
+
 			// End transition after animation completes
 			const timer = setTimeout(() => {
 				setIsTransitioning(false)
@@ -22,7 +22,7 @@ export function usePageTransition() {
 
 			return () => clearTimeout(timer)
 		}
-		
+
 		setPreviousPath(pathname)
 	}, [pathname, previousPath])
 
@@ -38,8 +38,8 @@ export function usePageTransition() {
  */
 export function useNavigationLoading() {
 	const [isLoading, setIsLoading] = useState(false)
-	const location = useLocation()
-	const pathname = location.pathname
+	const routerState = useRouterState()
+	const pathname = routerState.location.pathname
 
 	useEffect(() => {
 		setIsLoading(false)
@@ -59,8 +59,8 @@ export function useNavigationLoading() {
  * Hook for managing breadcrumb navigation
  */
 export function useBreadcrumbs() {
-	const location = useLocation()
-	const pathname = location.pathname
+	const routerState = useRouterState()
+	const pathname = routerState.location.pathname
 
 	const generateBreadcrumbs = () => {
 		const segments = pathname.split('/').filter(Boolean)
@@ -77,7 +77,7 @@ export function useBreadcrumbs() {
 		let currentPath = ''
 		segments.forEach((segment, index) => {
 			currentPath += `/${segment}`
-			
+
 			// Skip dashboard since it's already added
 			if (segment === 'dashboard') return
 

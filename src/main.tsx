@@ -1,6 +1,6 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import { RouterProvider } from 'react-router-dom'
+import { RouterProvider } from '@tanstack/react-router'
 import { Provider as URQLProvider } from 'urql'
 import { router } from './router'
 import { graphqlClient } from './lib/graphql-client'

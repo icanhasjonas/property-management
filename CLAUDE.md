@@ -1,13 +1,15 @@
 # Malee Beach Community Portal
 
 ## Project Overview
+
 This is a property management system for a vacation rental community in Ko Lanta, Thailand. The platform enables property owners and agents to manage services, view invoices, submit work orders, and access community information.
 
 ## Technology Stack
+
 - **Build Tool**: Vite 7 with React SWC plugin and TypeScript paths
-- **Router**: React Router v7 with lazy loading and programmatic routing
+- **Router**: TanStack Router (code-based) with lazy loading and programmatic routing
 - **UI Components**: React + TypeScript with shadcn/ui
-- **Navigation**: React Router navigation with smooth transitions
+- **Navigation**: TanStack Router navigation with smooth transitions and type safety
 - **Fonts**: @fontsource packages (Geist + Geist Mono)
 - **Backend**: Multi-tenant architecture with Cloudflare Workers + Durable Objects (see ARCHITECTURE.md)
 - **Database**: D1 for global tenant registry + Durable Objects for per-tenant data
@@ -18,10 +20,11 @@ This is a property management system for a vacation rental community in Ko Lanta
 - **State Management**: Zustand with persistence
 
 ## SPA Architecture
+
 - **NO SSR**: This is a client-side only application - no server-side rendering
 - **NO window checks**: All code runs in browser, no need for `typeof window !== 'undefined'`
 - **Static deployment**: Optimized static files deployed to CloudFlare Workers
-- **Dynamic routing**: Client-side routing handled by React Router v7
+- **Dynamic routing**: Client-side routing handled by TanStack Router
 - **Development SPA routing**: Vite dev server with history API fallback
 - **Route-based code splitting**: Automatic lazy loading with React.lazy()
 - **Path-based routes**: Clean URLs like `/property/E9` instead of query parameters
@@ -29,12 +32,12 @@ This is a property management system for a vacation rental community in Ko Lanta
 - **External redirects only**: Use `window.location.href` only for OAuth external redirects to providers
 
 ## Architecture References
+
 - **🏗️ ARCHITECTURE.md**: Complete multi-tenant system architecture with Durable Objects
   - **CRITICAL**: This is the definitive architectural design for the backend system
   - Documents the three-layer design: Worker (routing) + D1 (tenant registry) + Durable Objects (per-tenant logic)
   - Essential reading for understanding scalability, security, and multi-tenant isolation
   - Includes request flows, data patterns, and deployment strategies
-  
 - **📋 COMPONENTS.md**: Complete architectural map of all 112 components, features, and systems
   - **IMPORTANT**: Keep this file updated when adding/modifying components or features
   - Provides quick reference for locating any functionality in the codebase
@@ -42,6 +45,7 @@ This is a property management system for a vacation rental community in Ko Lanta
   - Essential reading for understanding the frontend application architecture
 
 ## Project Structure
+
 - `src/` - Frontend React components and pages
   - `components/navigation/` - Navigation system (SmoothLink, navigation utils)
   - `components/layout/` - Layout components (Header, Sidebar, PageWrapper)
@@ -60,7 +64,7 @@ This is a property management system for a vacation rental community in Ko Lanta
   - `lib/navigation.ts` - Navigation utilities and hooks
   - `lib/api/mock-data.ts` - Comprehensive mock data for all features
   - `types/index.ts` - TypeScript type definitions
-  - `router.tsx` - React Router configuration with lazy routes
+  - `router.tsx` - TanStack Router configuration with code-based routing
   - `main.tsx` - Application entry point
   - `__tests__/` - Component and utility tests
 - `worker/` - Cloudflare Worker backend API
@@ -71,6 +75,7 @@ This is a property management system for a vacation rental community in Ko Lanta
 - `vitest.config.ts` - Vitest testing configuration
 
 ## Development Commands
+
 - `npm run dev` - Start Vite development server (lightning fast HMR on port 3001)
 - `npm run dev:worker` - Start Cloudflare Worker development server
 - `npm run test` - Run Vitest tests
@@ -79,38 +84,44 @@ This is a property management system for a vacation rental community in Ko Lanta
 - `npm run deploy` - Build and deploy to Cloudflare
 
 ## Debug Logging
+
 The project uses the `debug` package for structured logging:
 
 - **Namespace Format**: `app:{page/lib/component}:{name}`
-- **Examples**: 
+- **Examples**:
   - `app:page:login` - Login page specific logs
   - `app:lib:store` - Store/state management logs
   - `app:component:header` - Header component logs
 - **Enable in browser**: `window.app.debug.enable('app:*')` or specific namespace like `window.app.debug.enable('app:page:*')`
 - **Usage in code**:
+
   ```typescript
-  import debug from 'debug'
-  const logger = debug('app:page:login')
-  logger('Message with data:', data)
+  import debug from "debug";
+  const logger = debug("app:page:login");
+  logger("Message with data:", data);
   ```
 
 ## Testing Setup
+
 - **Vitest** configured with JSdom environment for React component testing
 - **Testing Library** for React component testing utilities
-- Test setup includes mocks for React Router, matchMedia, ResizeObserver, and IntersectionObserver
+- Test setup includes mocks for TanStack Router, matchMedia, ResizeObserver, and IntersectionObserver
 - Run tests with: `npm run test`, `npm run test:ui`, `npm run test:coverage`
 
 ## Navigation Architecture
-The app uses a smooth navigation system with React Router and custom transition animations:
 
-- **SmoothLink component**: Enhanced React Router Link with loading states and transitions
-- **Navigation hooks**: `useNavigate`, `useMainNavigation`, `usePropertyNavigation`
+The app uses a smooth navigation system with TanStack Router and custom transition animations:
+
+- **SmoothLink component**: Enhanced TanStack Router Link with loading states and transitions
+- **Navigation hooks**: `useNavigate`, `useMainNavigation`, `usePropertyNavigation`, `useRouterState`
 - **Route-based code splitting**: Lazy loaded pages with React.lazy() and Suspense
 - **Page transitions**: CSS animations with opacity and transform effects
 - **Property context switching**: Seamless switching between multiple properties
 - **Breadcrumb system**: Automatic breadcrumb generation from routes
+- **Type Safety**: 100% inferred TypeScript types for routes, params, and navigation
 
 ## Authentication System
+
 Multi-method authentication supporting both demo and production modes:
 
 - **Passkey Authentication**: WebAuthn implementation with platform authenticator detection
@@ -121,6 +132,7 @@ Multi-method authentication supporting both demo and production modes:
 - **State Management**: Zustand store with persistent authentication state
 
 ## Permission & Access Control
+
 Role-based permission system with fine-grained access control:
 
 - **Permission Types**: Granular permissions (view_property, submit_work_orders, view_invoices, etc.)
@@ -132,6 +144,7 @@ Role-based permission system with fine-grained access control:
 - **Contract-based**: Permissions can be tied to contracts or mandates
 
 ## Component Architecture
+
 Structured component organization following domain-driven design:
 
 - **Pages**: Top-level page components in `src/components/pages/`
@@ -141,6 +154,7 @@ Structured component organization following domain-driven design:
 - **Compound Components**: Complex components broken into composable parts
 
 ## Data Management & APIs
+
 Mock-first development with production-ready API structure:
 
 - **Mock Data**: Comprehensive mock data in `src/lib/api/mock-data.ts` and `src/data/`
@@ -150,6 +164,7 @@ Mock-first development with production-ready API structure:
 - **Caching Strategy**: Client-side caching with Zustand persistence
 
 ## UI/UX Patterns & Best Practices
+
 Consistent design patterns across the application:
 
 - **Loading States**: All async operations show loading indicators
@@ -161,6 +176,7 @@ Consistent design patterns across the application:
 - **Confirmation Dialogs**: User confirmation for destructive actions
 
 ## Development Workflow & Standards
+
 Established patterns for consistent development:
 
 - **Component Naming**: PascalCase for components, kebab-case for files
@@ -172,15 +188,18 @@ Established patterns for consistent development:
 - **Documentation**: User stories in `docs/stories/` with PROGRESS.md tracking
 
 ### Code Evolution Philosophy
+
 **IMPORTANT: Improve in place, don't create new versions**
 
 When improving or refactoring code:
+
 - ✅ **DO**: Modify existing functions/modules/files directly
 - ❌ **DON'T**: Create "enhanced", "v2", "new", or "improved" versions alongside old code
 - ✅ **DO**: Let tests break and fix them - this reveals all dependencies immediately
 - ❌ **DON'T**: Maintain multiple versions of the same functionality for "compatibility"
 
 **Why this matters:**
+
 - Tests immediately show what breaks when you change code
 - No ambiguity about which version to use
 - Prevents code duplication and maintenance burden
@@ -188,19 +207,22 @@ When improving or refactoring code:
 - Cleaner codebase with single source of truth
 
 **Example - What NOT to do:**
+
 ```typescript
 // ❌ BAD: Creating parallel versions
-import { generateJWT } from './auth'
-import { generateEnhancedJWT } from './auth-enhanced'  // Don't do this!
+import { generateJWT } from "./auth";
+import { generateEnhancedJWT } from "./auth-enhanced"; // Don't do this!
 ```
 
 **Example - What TO do:**
+
 ```typescript
 // ✅ GOOD: Improve the existing function
-import { generateJWT } from './auth'  // Same import, better implementation
+import { generateJWT } from "./auth"; // Same import, better implementation
 ```
 
 **Exceptions (rare):**
+
 - Major breaking changes requiring gradual migration across many files
 - Temporary parallel implementations during active development
 - **Must have explicit justification and removal timeline**
@@ -208,6 +230,7 @@ import { generateJWT } from './auth'  // Same import, better implementation
 ## User Story Documentation
 
 ### Story Structure & Location
+
 All user stories are maintained in `docs/stories/` with comprehensive documentation:
 
 - **Story Files**: Individual `.md` files for each user story with detailed acceptance criteria
@@ -219,7 +242,9 @@ All user stories are maintained in `docs/stories/` with comprehensive documentat
 ### Progress Tracking System
 
 #### PROGRESS.md - Detailed Implementation Status
+
 The root `PROGRESS.md` file tracks implementation progress with:
+
 - **Epic-level tracking**: Progress by user story epic
 - **Checkbox status**: Detailed acceptance criteria completion tracking
 - **Story point tracking**: Completion metrics and remaining work
@@ -227,30 +252,37 @@ The root `PROGRESS.md` file tracks implementation progress with:
 - **Phase tracking**: Development phase progress and timeline
 
 #### docs/story-index.md - Story Overview
+
 The story index provides:
-- **Complete story catalog**: All 26 stories across 12 epics  
+
+- **Complete story catalog**: All 26 stories across 12 epics
 - **Visual status indicators**: ✅ completed, 🔄 in progress, unmarked for not started
 - **Story point totals**: 149 total points, ~36% completion rate
 - **Priority classification**: High/Medium/Low priority organization
 - **Documentation structure**: File organization and naming conventions
 
 ### Updating Progress
+
 When implementing features:
+
 1. **Update PROGRESS.md**: Mark acceptance criteria as complete with `[x]`
-2. **Update story-index.md**: Change status indicators (✅ 🔄) as needed  
+2. **Update story-index.md**: Change status indicators (✅ 🔄) as needed
 3. **Update story files**: Add implementation notes and technical details
 4. **Commit tracking**: Use git commits to track story completion milestones
 
 ### Story Point System
+
 - **Scale**: 1-13 Fibonacci scale for complexity estimation
 - **Current totals**: 149 total story points across 26 stories
 - **Completion tracking**: 53 points completed, 13 in progress, 83 remaining
 - **Epic breakdown**: Points tracked per epic for milestone planning
 
 ## Management Systems
+
 Comprehensive property and asset management features:
 
 ### Warranty Management System
+
 Track warranties for property items and community equipment:
 
 - **Warranty Types**: Manufacturer, extended, insurance, service contracts
@@ -265,6 +297,7 @@ Track warranties for property items and community equipment:
 - **Mock Data**: `src/lib/api/mock-data.ts` lines 589-898
 
 ### Asset Management System
+
 Comprehensive tracking for property assets (appliances, HVAC, pool equipment, etc.):
 
 - **Asset Categories**: HVAC, appliances, plumbing, electrical, pool, security, furniture, electronics, structural, landscaping
@@ -283,6 +316,7 @@ Comprehensive tracking for property assets (appliances, HVAC, pool equipment, et
 - **Page**: `src/components/pages/assets-page.tsx`
 
 ### Vendor Management System
+
 Directory of service providers with dual registration types:
 
 - **Registration Types**:
@@ -302,6 +336,7 @@ Directory of service providers with dual registration types:
 - **Page**: `src/components/pages/vendors-page.tsx`
 
 ### RFQ (Request for Quote) System
+
 Simple quote request workflow for vendor services:
 
 - **Project Details**: Title, description, category, service type (one-time, recurring, project, contract)
@@ -316,6 +351,7 @@ Simple quote request workflow for vendor services:
 - **Types**: `src/types/index.ts` (RFQ, RFQResponse interfaces)
 
 ### Project Task Management System
+
 Advanced task tracking for project management:
 
 - **Task Organization**: Kanban board with drag-and-drop (todo, in progress, checking, completed)
@@ -342,6 +378,7 @@ Advanced task tracking for project management:
   - `src/components/projects/project-task-kanban.tsx`
 
 ### Contracts Management System
+
 Track property contracts, agreements, and warranties:
 
 - **Contract Types**: Management agreements, service contracts, vendor contracts
@@ -355,16 +392,18 @@ Track property contracts, agreements, and warranties:
 - **Page**: `src/components/pages/contracts-page.tsx`
 
 ## Feature Implementation Status
+
 Current implementation progress (updated October 14, 2025):
 
 - **✅ Completed**: Multi-method auth, property management, work orders, invoices, dashboard, assets, warranties, vendors, contracts, task alerts
-- **✅ Migration Complete**: Successfully migrated from Next.js to Vite + React Router v7
-- **🚀 Performance**: 10-100x faster dev server, optimized bundle (279KB), instant HMR
+- **✅ Migration Complete**: Successfully migrated from Next.js → Vite + React Router v7 → TanStack Router
+- **🚀 Performance**: 10-100x faster dev server, optimized bundle (279KB), instant HMR, type-safe routing
 - **⏳ Remaining**: Service subscriptions, analytics, user invitations, global calendar view, announcements
 
 ## Upcoming Features
 
 ### Global Calendar View (Planned)
+
 Unified calendar dashboard showing all time-sensitive items across the platform:
 
 - **Task Due Dates & Alerts**: Project task deadlines and alert reminders
@@ -381,6 +420,7 @@ Unified calendar dashboard showing all time-sensitive items across the platform:
 - **Status**: 🔄 Planned - Not yet implemented
 
 ## Performance & Optimization
+
 Key performance improvements with Vite:
 
 - **Lightning Fast Dev**: 10-100x faster startup than Next.js
@@ -393,6 +433,7 @@ Key performance improvements with Vite:
 - **Caching**: Aggressive caching of static assets via Cloudflare
 
 ## Security Considerations
+
 Security measures implemented:
 
 - **Authentication**: Secure multi-method authentication with proper session management
@@ -437,36 +478,48 @@ simple = { limit = 50, period = 60 }  # 50 requests per 60 seconds
 ### Protected Endpoints
 
 #### 1. GraphQL API (`/api/graphql`)
+
 - **Key**: `graphql:user:{userId}` (from JWT `sub` claim)
 - **Limit**: 100 requests per 60 seconds per user
 - **Scope**: Per-user (requires authentication)
 - **Why**: Prevents abuse of expensive GraphQL queries and protects backend resources
 
 **Implementation** (`worker.ts:76-104`):
+
 ```typescript
-app.use('/api/graphql', async (c, next) => {
-	const user = c.get('user')
-	if (!user) {
-		return c.json({ error: 'Authentication required for GraphQL API' }, 401)
-	}
+app.use("/api/graphql", async (c, next) => {
+  const user = c.get("user");
+  if (!user) {
+    return c.json({ error: "Authentication required for GraphQL API" }, 401);
+  }
 
-	const rateLimitKey = `graphql:user:${user.id}`
-	const { success } = await c.env.GRAPHQL_RATE_LIMITER.limit({ key: rateLimitKey })
+  const rateLimitKey = `graphql:user:${user.id}`;
+  const { success } = await c.env.GRAPHQL_RATE_LIMITER.limit({
+    key: rateLimitKey,
+  });
 
-	if (!success) {
-		const response = c.json({ error: 'Rate limit exceeded. Too many GraphQL requests.', retryAfter: 60 }, 429)
-		response.headers.set('Retry-After', '60')
-		return response
-	}
+  if (!success) {
+    const response = c.json(
+      {
+        error: "Rate limit exceeded. Too many GraphQL requests.",
+        retryAfter: 60,
+      },
+      429,
+    );
+    response.headers.set("Retry-After", "60");
+    return response;
+  }
 
-	await next()
-})
+  await next();
+});
 ```
 
 #### 2. Authentication Endpoints
+
 **Dual-layer rate limiting** on all auth endpoints following Cloudflare best practices:
 
 ##### Primary Defense: Per-Identifier (email/userId/credentialId)
+
 - **Key Format**:
   - Login: `auth:email:{email}`
   - Passkey: `auth:credential:{credentialId}`
@@ -475,6 +528,7 @@ app.use('/api/graphql', async (c, next) => {
 - **Why**: Prevents targeted attacks on specific accounts without false positives from shared IPs
 
 ##### Secondary Defense: Per-IP
+
 - **Key Format**: `auth:ip:{CF-Connecting-IP}`
 - **Limit**: 50 requests per 60 seconds (LOOSE - to avoid blocking shared IPs)
 - **Why**:
@@ -483,57 +537,74 @@ app.use('/api/graphql', async (c, next) => {
   - Set very high to avoid false positives while still providing secondary protection
 
 **Protected Endpoints**:
+
 - `POST /api/auth/login` - Email/password authentication
 - `POST /api/auth/passkey` - Passkey authentication
 - `POST /api/auth/refresh` - JWT token refresh
 
 **Example Implementation Pattern** (`worker.ts:165-221`):
+
 ```typescript
-app.post('/api/auth/login', async (c) => {
-	const { email, password } = await c.req.json()
+app.post("/api/auth/login", async (c) => {
+  const { email, password } = await c.req.json();
 
-	// PRIMARY: Per-email rate limiting
-	const emailKey = `auth:email:${email.toLowerCase()}`
-	const { success: emailRateLimitOk } = await c.env.AUTH_IDENTIFIER_RATE_LIMITER.limit({ key: emailKey })
-	if (!emailRateLimitOk) {
-		const response = c.json({
-			error: 'Too many login attempts for this email address. Please try again in 5 minutes.',
-			retryAfter: 300
-		}, 429)
-		response.headers.set('Retry-After', '300')
-		return response
-	}
+  // PRIMARY: Per-email rate limiting
+  const emailKey = `auth:email:${email.toLowerCase()}`;
+  const { success: emailRateLimitOk } =
+    await c.env.AUTH_IDENTIFIER_RATE_LIMITER.limit({ key: emailKey });
+  if (!emailRateLimitOk) {
+    const response = c.json(
+      {
+        error:
+          "Too many login attempts for this email address. Please try again in 5 minutes.",
+        retryAfter: 300,
+      },
+      429,
+    );
+    response.headers.set("Retry-After", "300");
+    return response;
+  }
 
-	// SECONDARY: Per-IP rate limiting (loose limit)
-	const ip = c.req.header('CF-Connecting-IP') || 'unknown'
-	const ipKey = `auth:ip:${ip}`
-	const { success: ipRateLimitOk } = await c.env.AUTH_IP_RATE_LIMITER.limit({ key: ipKey })
-	if (!ipRateLimitOk) {
-		const response = c.json({
-			error: 'Too many authentication requests from your network. Please try again in 1 minute.',
-			retryAfter: 60
-		}, 429)
-		response.headers.set('Retry-After', '60')
-		return response
-	}
+  // SECONDARY: Per-IP rate limiting (loose limit)
+  const ip = c.req.header("CF-Connecting-IP") || "unknown";
+  const ipKey = `auth:ip:${ip}`;
+  const { success: ipRateLimitOk } = await c.env.AUTH_IP_RATE_LIMITER.limit({
+    key: ipKey,
+  });
+  if (!ipRateLimitOk) {
+    const response = c.json(
+      {
+        error:
+          "Too many authentication requests from your network. Please try again in 1 minute.",
+        retryAfter: 60,
+      },
+      429,
+    );
+    response.headers.set("Retry-After", "60");
+    return response;
+  }
 
-	// Continue with authentication...
-})
+  // Continue with authentication...
+});
 ```
 
 ### Rate Limiting Strategy
 
 #### Why Identifier-First (Not IP-First)
+
 Following Cloudflare's official guidance:
+
 > "It is not recommended to use IP addresses or locations (regions or countries), since these can be shared by many users in many valid cases, and you may find yourself unintentionally rate limiting a wider group of users than you intended."
 
 **Common Shared IP Scenarios**:
+
 - 📱 Mobile networks (thousands of users per IP)
 - 🔒 Privacy proxies (iCloud Private Relay, VPNs)
 - 🏢 Corporate networks (entire companies behind one IP)
 - 🌍 CGNAT (Carrier-Grade NAT - entire neighborhoods share one IP)
 
 **Solution**: Use user-specific identifiers as primary rate limit key:
+
 - ✅ Email address (login)
 - ✅ Credential ID (passkey authentication)
 - ✅ User ID (token refresh, GraphQL)
@@ -543,6 +614,7 @@ IP-based limiting is only a **secondary defense** with very loose limits.
 ### HTTP Headers
 
 All rate-limited responses include standard `Retry-After` header (in seconds):
+
 - GraphQL: `Retry-After: 60`
 - Auth (identifier): `Retry-After: 300`
 - Auth (IP): `Retry-After: 60`
@@ -559,12 +631,14 @@ All rate-limited responses include standard `Retry-After` header (in seconds):
 ### Migration from Durable Objects
 
 The application previously used a custom Durable Objects-based rate limiter for token refresh (10 refreshes per 5 minutes via Global DO). This has been **replaced** with the native Rate Limiting API for:
+
 - ✅ Better performance (<1ms vs ~5-15ms)
 - ✅ Zero maintenance overhead
 - ✅ Official Cloudflare support (GA status)
 - ✅ Consistent pattern across all endpoints
 
 **Removed Code**:
+
 - `Global.canRefreshToken()` - Removed from `worker/durable-objects/global.ts`
 - `Global.recordTokenRefresh()` - Removed from `worker/durable-objects/global.ts`
 - Rate limit check in `refreshUserToken()` - Removed from `worker/auth.ts:205-216`
@@ -574,12 +648,14 @@ The application previously used a custom Durable Objects-based rate limiter for 
 To add rate limiting to a new endpoint:
 
 1. **Choose appropriate rate limiter binding**:
+
    - User-specific operations: `GRAPHQL_RATE_LIMITER` or `AUTH_IDENTIFIER_RATE_LIMITER`
    - Authentication flows: `AUTH_IDENTIFIER_RATE_LIMITER` (primary) + `AUTH_IP_RATE_LIMITER` (secondary)
 
 2. **Generate unique key**: Use user identifier, not IP
+
    ```typescript
-   const key = `namespace:type:${identifier}`
+   const key = `namespace:type:${identifier}`;
    // Examples:
    // - graphql:user:${userId}
    // - auth:email:${email}
@@ -587,16 +663,21 @@ To add rate limiting to a new endpoint:
    ```
 
 3. **Check rate limit**:
+
    ```typescript
-   const { success } = await c.env.RATE_LIMITER_NAME.limit({ key })
+   const { success } = await c.env.RATE_LIMITER_NAME.limit({ key });
    if (!success) {
-   	const response = c.json({ error: 'Rate limit exceeded', retryAfter: SECONDS }, 429)
-   	response.headers.set('Retry-After', SECONDS.toString())
-   	return response
+     const response = c.json(
+       { error: "Rate limit exceeded", retryAfter: SECONDS },
+       429,
+     );
+     response.headers.set("Retry-After", SECONDS.toString());
+     return response;
    }
    ```
 
 4. **Add new binding to `wrangler.toml`** if needed:
+
    ```toml
    [[unsafe.bindings]]
    name = "NEW_RATE_LIMITER"
@@ -606,24 +687,28 @@ To add rate limiting to a new endpoint:
    ```
 
 5. **Update TypeScript types** in `worker/types.ts`:
+
    ```typescript
    export interface Env {
-   	// ...
-   	NEW_RATE_LIMITER: RateLimiter
+     // ...
+     NEW_RATE_LIMITER: RateLimiter;
    }
    ```
 
 ## Important Notes
 
 ### Navigation & Routing
-- **Use React Router navigation**: Always use `SmoothLink` or `useNavigate()` hook, never `<a href>` or `window.history`
+
+- **Use TanStack Router navigation**: Always use `SmoothLink` or `useNavigate()` hook, never `<a href>` or `window.history`
 - **Property context**: All navigation respects the current property selection
-- **Property-specific routes**: Many pages require property ID in URL (e.g., `/properties/:id/assets`, `/properties/:id/contracts`)
+- **Property-specific routes**: Many pages require property ID in URL (e.g., `/properties/$id/assets`, `/properties/$id/contracts`)
 - **Sidebar navigation**: Property-specific links automatically resolve to current property via `resolveHref` function
 - **Route-based splitting**: Pages are automatically lazy loaded for optimal performance
 - **Smooth UX**: Page transitions are handled automatically with loading states
+- **Type Safety**: TanStack Router provides full TypeScript inference for all routes and parameters
 
 ### Development Best Practices
+
 - **Mock data first**: Implement with mock data, then connect to real APIs
 - **Permission checks**: Always use PermissionGate or usePermissions for access control
 - **Testing coverage**: All navigation utilities and components have comprehensive tests
@@ -634,10 +719,182 @@ To add rate limiting to a new endpoint:
 - Keep COMPONENTS.md in sync with component additions/modifications
 
 ### Type Safety
+
 - **Full TypeScript coverage**: All data structures have complete type definitions in `src/types/index.ts`
 - **Mock data alignment**: Mock data must match TypeScript interfaces exactly
 - **API contracts**: Maintain consistent API response structures
 
 ### Component Discovery
+
 - Find good react/html components using `shadcn` tool or `magic` tool
-- **✅ SUCCESS**: Successfully escaped Next.js garbage! Now running on blazing fast Vite + React Router stack!
+- **✅ SUCCESS**: Successfully escaped Next.js garbage! Now running on blazing fast Vite + TanStack Router stack!
+
+### Code Search Strategy
+
+**ChunkHound MCP provides semantic search and intelligent chunking - use it strategically with fallbacks:**
+
+#### When to Use ChunkHound MCP Tools
+
+**1. Semantic/Conceptual Searches** - Use `mcp__ChunkHound__search_semantic`:
+
+- "Find code that handles authentication errors"
+- "Where do we validate user input?"
+- "Show me rate limiting implementation"
+- "How are products transformed for display?"
+- Searches by **MEANING**, not exact keywords
+- Returns logical code chunks (complete functions/classes) not just line fragments
+- Better for exploratory refactoring and understanding code relationships
+
+**2. Pattern-Based Exploration** - Use `mcp__ChunkHound__search_regex`:
+
+- Returns complete function/class chunks with surrounding context
+- Better than grep's line-by-line output for understanding code structure
+- Pagination support for large result sets (`page_size`, `offset`)
+- Path scoping to limit search scope: `path: "src/components/"`
+- Ideal for finding all implementations of a pattern to refactor
+
+**3. Cross-File Pattern Analysis**:
+
+- Use semantic search to find similar implementations across the codebase
+- Identify refactoring candidates (duplicate logic with different naming)
+- Find all error handling patterns even if they use different approaches
+
+#### When to Use Built-In Tools
+
+**Grep** - For exact string matches and simple regex:
+
+- Fast lookups of known identifiers, function names, imports
+- Exact string matching when you know what you're looking for
+- Quick "does this exist anywhere?" checks
+- Line-by-line context with `-A`, `-B`, `-C` flags
+
+**Glob** - For file discovery:
+
+- Finding files by name patterns: `**/*.ts`, `src/components/**/*.tsx`
+- Faster than ChunkHound for pure file discovery
+- No semantic processing overhead
+
+**Read** - For reading specific known files:
+
+- When you already know the file path
+- No search needed, just want to see the contents
+
+#### Fallback Strategy (When ChunkHound Fails)
+
+**If ChunkHound is unavailable or returns errors:**
+
+1. **Fall back to Grep for keyword search**:
+
+   ```typescript
+   // Try ChunkHound semantic search first
+   mcp__ChunkHound__search_semantic: query="error handling logic"
+
+   // If it fails, fall back to Grep with multiple patterns
+   Grep: pattern="(handleError|onError|catchError|try.*catch)"
+   Grep: pattern="Error.*handler|handler.*Error" -i=true
+   ```
+
+2. **Fall back to Glob + Read for exploration**:
+
+   ```typescript
+   // Try ChunkHound regex with chunking
+   mcp__ChunkHound__search_regex: pattern = "MutationObserver";
+
+   // If it fails, use Glob to find files, then Read them
+   Glob: pattern = "**/*.ts";
+   Read: file_path = "src/utils/product-scanner.ts";
+   Read: file_path = "src/components/floating-panel.tsx";
+   ```
+
+3. **Combine multiple Grep searches for semantic-like results**:
+
+   ```typescript
+   // ChunkHound would find "authentication flow" semantically
+   // Fallback: Search for related terms
+   Grep: pattern="auth|login|session|token" -i=true
+   Grep: pattern="credential|password|jwt" -i=true
+   Grep: pattern="authenticate|authorize" -i=true
+   ```
+
+4. **Use Task agent for complex exploration**:
+
+   ```typescript
+   // When both ChunkHound and simple searches fail
+   Task: subagent_type="Explore"
+     prompt="Find all code related to product detection and scanning.
+            Check utils, components, and background script.
+            Thoroughness: medium"
+   ```
+
+#### Examples
+
+**✅ GOOD: Semantic search for conceptual code**
+
+```typescript
+mcp__ChunkHound__search_semantic:
+  query="product data transformation and formatting"
+  path="src/utils/"
+
+// Fallback if ChunkHound fails:
+Grep: pattern="(transform|format|parse).*product" -i=true path="src/utils/"
+```
+
+**✅ GOOD: Regex with chunking for refactoring**
+
+```typescript
+mcp__ChunkHound__search_regex:
+  pattern="useState|useEffect"
+  path="src/components/"
+  page_size: 20
+
+// Fallback if ChunkHound fails:
+Grep: pattern="useState|useEffect" path="src/components/" output_mode="content"
+```
+
+**✅ GOOD: Scoped semantic search**
+
+```typescript
+mcp__ChunkHound__search_semantic:
+  query="Shadow DOM setup and initialization"
+  path="src/content/"
+
+// Fallback if ChunkHound fails:
+Grep: pattern="shadow.*root|attachShadow" -i=true path="src/content/"
+```
+
+**❌ BAD: Using ChunkHound for exact identifier (overkill)**
+
+```typescript
+mcp__ChunkHound__search_regex: pattern = "MutationObserver";
+
+// Better: Use Grep (faster for exact matches)
+Grep: pattern = "MutationObserver";
+```
+
+**❌ BAD: Using Grep for conceptual search (will miss variations)**
+
+```typescript
+Grep: pattern = "error.*handle|handle.*error"; // Fragile, misses many patterns
+
+// Better: Use ChunkHound semantic search
+mcp__ChunkHound__search_semantic: query = "error handling logic";
+```
+
+#### Key Benefits of ChunkHound
+
+1. **Context Preservation**: Returns entire functions/classes, not line fragments
+2. **Semantic Understanding**: Finds code by intent, not just syntax matching
+3. **Refactoring Power**: Identify similar patterns across files for consolidation
+4. **Path Scoping**: Reduce noise in large codebases with targeted searches
+5. **Pagination**: Handle large result sets efficiently
+
+#### When ChunkHound Excels (For This Project)
+
+- "Find all product detection logic" (across different domain implementations)
+- "Where do we handle Chrome messaging between content and background?"
+- "Show me Shadow DOM setup and mounting code"
+- "How are overlays positioned and shown/hidden?"
+- "Find retry logic and error handling patterns"
+
+**Always have a Grep/Glob fallback ready when using ChunkHound!**
+

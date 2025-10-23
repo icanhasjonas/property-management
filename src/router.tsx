@@ -1,5 +1,11 @@
 import React, { lazy, Suspense } from 'react'
-import { createBrowserRouter, Navigate } from 'react-router-dom'
+import {
+	createRootRoute,
+	createRoute,
+	createRouter,
+	redirect,
+	Outlet,
+} from '@tanstack/react-router'
 import { Layout } from './components/layout/layout'
 import { PropertyLayout } from './components/layout/property-layout'
 import { DebugLayout } from './components/layout/debug-layout'
@@ -60,265 +66,392 @@ function LazyPage({ children }: { children: React.ReactNode }) {
 	)
 }
 
-export const router = createBrowserRouter([
-	{
-		path: '/',
-		element: <Navigate to="/dashboard" replace />,
+// Root route
+const rootRoute = createRootRoute({
+	component: () => <Outlet />,
+})
+
+// Redirect root to dashboard
+const indexRoute = createRoute({
+	getParentRoute: () => rootRoute,
+	path: '/',
+	beforeLoad: () => {
+		throw redirect({ to: '/dashboard' })
 	},
-	{
-		path: '/login',
-		element: (
-			<LazyPage>
-				<LoginPage />
-			</LazyPage>
-		),
-	},
-	// OAuth callback routes (no lazy loading for proper redirect handling)
-	{
-		path: '/auth/callback/google',
-		element: <GoogleCallbackPage />,
-	},
-	{
-		path: '/auth/callback/microsoft',
-		element: <MicrosoftCallbackPage />,
-	},
-	{
-		path: '/auth/magic-link/verify',
-		element: <MagicLinkVerifyPage />,
-	},
-	// Invitation acceptance (public route)
-	{
-		path: '/invitation/accept/:token',
-		element: (
-			<LazyPage>
-				<InvitationAcceptPage />
-			</LazyPage>
-		),
-	},
-	// Protected routes with layout
-	{
-		path: '/',
-		element: (
-			<AuthGuard>
-				<Layout />
-			</AuthGuard>
-		),
-		children: [
-			{
-				path: 'dashboard',
-				element: (
-					<LazyPage>
-						<DashboardPage />
-					</LazyPage>
-				),
-			},
-			// Property routes with nested structure
-			{
-				path: 'properties/:id',
-				element: <PropertyLayout />,
-				children: [
-					{
-						index: true,
-						element: (
-							<LazyPage>
-								<PropertyDetailsPage />
-							</LazyPage>
-						),
-					},
-					{
-						path: 'services',
-						element: (
-							<LazyPage>
-								<ServicesPage />
-							</LazyPage>
-						),
-					},
-					{
-						path: 'work-orders',
-						element: (
-							<LazyPage>
-								<WorkOrdersPage />
-							</LazyPage>
-						),
-					},
-					{
-						path: 'invoices',
-						element: (
-							<LazyPage>
-								<InvoicesPage />
-							</LazyPage>
-						),
-					},
-					{
-						path: 'contracts',
-						element: (
-							<LazyPage>
-								<ContractsPage />
-							</LazyPage>
-						),
-					},
-					{
-						path: 'assets',
-						element: (
-							<LazyPage>
-								<AssetsPage />
-							</LazyPage>
-						),
-					},
-					{
-						path: 'usage',
-						element: (
-							<LazyPage>
-								<UsageTrackingPage />
-							</LazyPage>
-						),
-					},
-				],
-			},
-			{
-				path: 'account/properties',
-				element: (
-					<LazyPage>
-						<AccountPropertiesPage />
-					</LazyPage>
-				),
-			},
-			{
-				path: 'management/properties',
-				element: (
-					<LazyPage>
-						<ManagementPropertiesPage />
-					</LazyPage>
-				),
-			},
-			{
-				path: 'scheduling',
-				element: (
-					<LazyPage>
-						<ServiceSchedulingPage />
-					</LazyPage>
-				),
-			},
-			{
-				path: 'settings',
-				element: (
-					<LazyPage>
-						<AccountSettingsPage />
-					</LazyPage>
-				),
-			},
-			{
-				path: 'invitations',
-				element: (
-					<LazyPage>
-						<UserInvitationsPage />
-					</LazyPage>
-				),
-			},
-			{
-				path: 'community/resources',
-				element: (
-					<LazyPage>
-						<CommunityResourcesPage />
-					</LazyPage>
-				),
-			},
-			{
-				path: 'community/announcements',
-				element: (
-					<LazyPage>
-						<AnnouncementsPage />
-					</LazyPage>
-				),
-			},
-			{
-				path: 'management/delegations',
-				element: (
-					<LazyPage>
-						<DelegationManagementPage />
-					</LazyPage>
-				),
-			},
-			{
-				path: 'projects',
-				element: (
-					<LazyPage>
-						<ProjectsPage />
-					</LazyPage>
-				),
-			},
-			{
-				path: 'vendors',
-				element: (
-					<LazyPage>
-						<VendorsPage />
-					</LazyPage>
-				),
-			},
-			{
-				path: 'calendar',
-				element: (
-					<LazyPage>
-						<CalendarPage />
-					</LazyPage>
-				),
-			},
-			{
-				path: 'projects/:projectId',
-				element: (
-					<LazyPage>
-						<ProjectDetailsPage />
-					</LazyPage>
-				),
-				children: [
-					{
-						index: true,
-						element: (
-							<LazyPage>
-								<ProjectOverview />
-							</LazyPage>
-						),
-					},
-					{
-						path: 'tasks',
-						element: (
-							<LazyPage>
-								<ProjectTasks />
-							</LazyPage>
-						),
-					},
-					{
-						path: 'quotations',
-						element: (
-							<LazyPage>
-								<ProjectQuotations />
-							</LazyPage>
-						),
-					},
-				],
-			},
-			{
-				path: 'quotations/:quotationId',
-				element: (
-					<LazyPage>
-						<QuotationDetailsPage />
-					</LazyPage>
-				),
-			},
-			// Dynamic debug routes (development only)
-			...(isDebugModeEnabled() ? [
-				// Debug index route
-				{
-					path: 'debug',
-					element: <DebugLayout />,
-					children: generateDebugRoutes()
-				}
-			] : []),
-		],
-	},
-	// Catch all route - redirect to dashboard
-	{
-		path: '*',
-		element: <Navigate to="/dashboard" replace />,
-	},
+})
+
+// Login route (public)
+const loginRoute = createRoute({
+	getParentRoute: () => rootRoute,
+	path: '/login',
+	component: () => (
+		<LazyPage>
+			<LoginPage />
+		</LazyPage>
+	),
+})
+
+// OAuth callback routes (public, no lazy loading for proper redirect handling)
+const googleCallbackRoute = createRoute({
+	getParentRoute: () => rootRoute,
+	path: '/auth/callback/google',
+	component: GoogleCallbackPage,
+})
+
+const microsoftCallbackRoute = createRoute({
+	getParentRoute: () => rootRoute,
+	path: '/auth/callback/microsoft',
+	component: MicrosoftCallbackPage,
+})
+
+const magicLinkVerifyRoute = createRoute({
+	getParentRoute: () => rootRoute,
+	path: '/auth/magic-link/verify',
+	component: MagicLinkVerifyPage,
+})
+
+// Invitation acceptance route (public)
+const invitationAcceptRoute = createRoute({
+	getParentRoute: () => rootRoute,
+	path: '/invitation/accept/$token',
+	component: () => (
+		<LazyPage>
+			<InvitationAcceptPage />
+		</LazyPage>
+	),
+})
+
+// Protected layout route (with auth guard)
+const protectedLayoutRoute = createRoute({
+	getParentRoute: () => rootRoute,
+	id: 'protected',
+	component: () => (
+		<AuthGuard>
+			<Layout />
+		</AuthGuard>
+	),
+})
+
+// Dashboard route
+const dashboardRoute = createRoute({
+	getParentRoute: () => protectedLayoutRoute,
+	path: '/dashboard',
+	component: () => (
+		<LazyPage>
+			<DashboardPage />
+		</LazyPage>
+	),
+})
+
+// Property layout route (nested under protected)
+const propertyLayoutRoute = createRoute({
+	getParentRoute: () => protectedLayoutRoute,
+	path: '/properties/$id',
+	component: PropertyLayout,
+})
+
+// Property detail routes (nested under property layout)
+const propertyDetailsRoute = createRoute({
+	getParentRoute: () => propertyLayoutRoute,
+	path: '/',
+	component: () => (
+		<LazyPage>
+			<PropertyDetailsPage />
+		</LazyPage>
+	),
+})
+
+const propertyServicesRoute = createRoute({
+	getParentRoute: () => propertyLayoutRoute,
+	path: '/services',
+	component: () => (
+		<LazyPage>
+			<ServicesPage />
+		</LazyPage>
+	),
+})
+
+const propertyWorkOrdersRoute = createRoute({
+	getParentRoute: () => propertyLayoutRoute,
+	path: '/work-orders',
+	component: () => (
+		<LazyPage>
+			<WorkOrdersPage />
+		</LazyPage>
+	),
+})
+
+const propertyInvoicesRoute = createRoute({
+	getParentRoute: () => propertyLayoutRoute,
+	path: '/invoices',
+	component: () => (
+		<LazyPage>
+			<InvoicesPage />
+		</LazyPage>
+	),
+})
+
+const propertyContractsRoute = createRoute({
+	getParentRoute: () => propertyLayoutRoute,
+	path: '/contracts',
+	component: () => (
+		<LazyPage>
+			<ContractsPage />
+		</LazyPage>
+	),
+})
+
+const propertyAssetsRoute = createRoute({
+	getParentRoute: () => propertyLayoutRoute,
+	path: '/assets',
+	component: () => (
+		<LazyPage>
+			<AssetsPage />
+		</LazyPage>
+	),
+})
+
+const propertyUsageRoute = createRoute({
+	getParentRoute: () => propertyLayoutRoute,
+	path: '/usage',
+	component: () => (
+		<LazyPage>
+			<UsageTrackingPage />
+		</LazyPage>
+	),
+})
+
+// Account routes
+const accountPropertiesRoute = createRoute({
+	getParentRoute: () => protectedLayoutRoute,
+	path: '/account/properties',
+	component: () => (
+		<LazyPage>
+			<AccountPropertiesPage />
+		</LazyPage>
+	),
+})
+
+// Management routes
+const managementPropertiesRoute = createRoute({
+	getParentRoute: () => protectedLayoutRoute,
+	path: '/management/properties',
+	component: () => (
+		<LazyPage>
+			<ManagementPropertiesPage />
+		</LazyPage>
+	),
+})
+
+const delegationManagementRoute = createRoute({
+	getParentRoute: () => protectedLayoutRoute,
+	path: '/management/delegations',
+	component: () => (
+		<LazyPage>
+			<DelegationManagementPage />
+		</LazyPage>
+	),
+})
+
+// Scheduling route
+const schedulingRoute = createRoute({
+	getParentRoute: () => protectedLayoutRoute,
+	path: '/scheduling',
+	component: () => (
+		<LazyPage>
+			<ServiceSchedulingPage />
+		</LazyPage>
+	),
+})
+
+// Settings route
+const settingsRoute = createRoute({
+	getParentRoute: () => protectedLayoutRoute,
+	path: '/settings',
+	component: () => (
+		<LazyPage>
+			<AccountSettingsPage />
+		</LazyPage>
+	),
+})
+
+// Invitations route
+const invitationsRoute = createRoute({
+	getParentRoute: () => protectedLayoutRoute,
+	path: '/invitations',
+	component: () => (
+		<LazyPage>
+			<UserInvitationsPage />
+		</LazyPage>
+	),
+})
+
+// Community routes
+const communityResourcesRoute = createRoute({
+	getParentRoute: () => protectedLayoutRoute,
+	path: '/community/resources',
+	component: () => (
+		<LazyPage>
+			<CommunityResourcesPage />
+		</LazyPage>
+	),
+})
+
+const communityAnnouncementsRoute = createRoute({
+	getParentRoute: () => protectedLayoutRoute,
+	path: '/community/announcements',
+	component: () => (
+		<LazyPage>
+			<AnnouncementsPage />
+		</LazyPage>
+	),
+})
+
+// Projects routes
+const projectsRoute = createRoute({
+	getParentRoute: () => protectedLayoutRoute,
+	path: '/projects',
+	component: () => (
+		<LazyPage>
+			<ProjectsPage />
+		</LazyPage>
+	),
+})
+
+// Project details layout route
+const projectDetailsLayoutRoute = createRoute({
+	getParentRoute: () => protectedLayoutRoute,
+	path: '/projects/$projectId',
+	component: () => (
+		<LazyPage>
+			<ProjectDetailsPage />
+		</LazyPage>
+	),
+})
+
+// Project detail tab routes
+const projectOverviewRoute = createRoute({
+	getParentRoute: () => projectDetailsLayoutRoute,
+	path: '/',
+	component: () => (
+		<LazyPage>
+			<ProjectOverview />
+		</LazyPage>
+	),
+})
+
+const projectTasksRoute = createRoute({
+	getParentRoute: () => projectDetailsLayoutRoute,
+	path: '/tasks',
+	component: () => (
+		<LazyPage>
+			<ProjectTasks />
+		</LazyPage>
+	),
+})
+
+const projectQuotationsRoute = createRoute({
+	getParentRoute: () => projectDetailsLayoutRoute,
+	path: '/quotations',
+	component: () => (
+		<LazyPage>
+			<ProjectQuotations />
+		</LazyPage>
+	),
+})
+
+// Vendors route
+const vendorsRoute = createRoute({
+	getParentRoute: () => protectedLayoutRoute,
+	path: '/vendors',
+	component: () => (
+		<LazyPage>
+			<VendorsPage />
+		</LazyPage>
+	),
+})
+
+// Calendar route
+const calendarRoute = createRoute({
+	getParentRoute: () => protectedLayoutRoute,
+	path: '/calendar',
+	component: () => (
+		<LazyPage>
+			<CalendarPage />
+		</LazyPage>
+	),
+})
+
+// Quotation details route
+const quotationDetailsRoute = createRoute({
+	getParentRoute: () => protectedLayoutRoute,
+	path: '/quotations/$quotationId',
+	component: () => (
+		<LazyPage>
+			<QuotationDetailsPage />
+		</LazyPage>
+	),
+})
+
+// Debug routes (development only)
+const debugLayoutRoute = isDebugModeEnabled()
+	? createRoute({
+			getParentRoute: () => protectedLayoutRoute,
+			path: '/debug',
+			component: DebugLayout,
+	  })
+	: null
+
+// Build the route tree
+const routeTree = rootRoute.addChildren([
+	indexRoute,
+	loginRoute,
+	googleCallbackRoute,
+	microsoftCallbackRoute,
+	magicLinkVerifyRoute,
+	invitationAcceptRoute,
+	protectedLayoutRoute.addChildren([
+		dashboardRoute,
+		propertyLayoutRoute.addChildren([
+			propertyDetailsRoute,
+			propertyServicesRoute,
+			propertyWorkOrdersRoute,
+			propertyInvoicesRoute,
+			propertyContractsRoute,
+			propertyAssetsRoute,
+			propertyUsageRoute,
+		]),
+		accountPropertiesRoute,
+		managementPropertiesRoute,
+		delegationManagementRoute,
+		schedulingRoute,
+		settingsRoute,
+		invitationsRoute,
+		communityResourcesRoute,
+		communityAnnouncementsRoute,
+		projectsRoute,
+		projectDetailsLayoutRoute.addChildren([
+			projectOverviewRoute,
+			projectTasksRoute,
+			projectQuotationsRoute,
+		]),
+		vendorsRoute,
+		calendarRoute,
+		quotationDetailsRoute,
+		...(debugLayoutRoute ? [debugLayoutRoute] : []),
+	]),
 ])
+
+// Create the router instance
+export const router = createRouter({
+	routeTree,
+	defaultPreload: 'intent',
+	defaultPreloadDelay: 100,
+})
+
+// Register router for type safety
+declare module '@tanstack/react-router' {
+	interface Register {
+		router: typeof router
+	}
+}

@@ -1,5 +1,5 @@
 import React from 'react'
-import { Outlet, useLocation } from 'react-router-dom'
+import { Outlet, useRouterState } from '@tanstack/react-router'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { SmoothLink } from '@/components/navigation/smooth-link'
@@ -12,9 +12,14 @@ import {
 import { getDebugPageInfo, isDebugModeEnabled } from '@/lib/navigation/debug-router'
 
 export function DebugLayout() {
-	const location = useLocation()
-	const debugPages = getDebugPageInfo()
+	const routerState = useRouterState()
+	const location = routerState.location
+	const [debugPages, setDebugPages] = React.useState<Array<{name: string, path: string, displayName: string}>>([])
 	const isDebugIndex = location.pathname === '/debug' || location.pathname === '/debug/'
+
+	React.useEffect(() => {
+		getDebugPageInfo().then(setDebugPages)
+	}, [])
 	
 	// Only show debug layout in development mode
 	if (!isDebugModeEnabled()) {

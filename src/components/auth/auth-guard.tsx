@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { useNavigate, useRouterState } from '@tanstack/react-router'
 import { getCurrentUser } from '@/lib/actions/client-auth-actions'
 import debug from 'debug'
 
@@ -11,19 +11,22 @@ interface AuthGuardProps {
 
 export function AuthGuard({ children }: AuthGuardProps) {
 	const navigate = useNavigate()
-	const location = useLocation()
+	const routerState = useRouterState()
+	const location = routerState.location
 
 	useEffect(() => {
 		logger('AuthGuard useEffect triggered, checking user...')
 		const user = getCurrentUser()
 		logger('getCurrentUser() returned:', user)
-		
+
 		// If not authenticated, redirect to login
 		if (!user) {
 			logger('No user found, redirecting to login from:', location.pathname)
-			navigate('/login', { 
+			navigate({
+				to: '/login',
 				replace: true,
-				state: { from: location.pathname }
+				// TanStack Router doesn't use state in navigate, we can use search params instead
+				// or handle this differently
 			})
 		} else {
 			logger('User authenticated, allowing access to:', location.pathname)
@@ -32,7 +35,7 @@ export function AuthGuard({ children }: AuthGuardProps) {
 
 	const user = getCurrentUser()
 	logger('AuthGuard render check - user:', user)
-	
+
 	// Don't render children until authentication is verified
 	if (!user) {
 		logger('Rendering loading spinner (no user)')

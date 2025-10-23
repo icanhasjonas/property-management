@@ -1,5 +1,5 @@
 import { useState, useEffect, createContext, useContext } from 'react'
-import { useParams, useNavigate, Outlet, NavLink, useLocation } from 'react-router-dom'
+import { useParams, useNavigate, Outlet, Link, useLocation, useMatchRoute } from '@tanstack/react-router'
 import { Project, ProjectTask, ProjectStatus } from '@/types'
 import { mockProjects } from '@/lib/api/mock-data'
 import { PageWrapper } from '@/components/layout/page-wrapper'
@@ -48,7 +48,8 @@ export function useProjectDetails() {
 }
 
 export default function ProjectDetailsPage() {
-	const { projectId } = useParams<{ projectId: string }>()
+	const params = useParams({ strict: false })
+	const projectId = params.projectId as string
 	const navigate = useNavigate()
 	const location = useLocation()
 	const [project, setProject] = useState<Project | null>(null)
@@ -195,46 +196,54 @@ export default function ProjectDetailsPage() {
 						)}
 					</div>
 
-					{/* Navigation tabs using NavLink (React Router convention) */}
+					{/* Navigation tabs using Link with active state checking */}
 					<div className="flex flex-col">
 						<div className="inline-flex h-9 items-center justify-start rounded-lg bg-muted p-1 text-muted-foreground w-fit">
-							<NavLink
+							<Link
 								to={`/projects/${projectId}`}
-								end
-								className={({ isActive }) =>
-									cn(
+								activeProps={{
+									className: cn(
 										'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
-										isActive && 'bg-background text-foreground shadow'
+										'bg-background text-foreground shadow'
 									)
-								}
+								}}
+								inactiveProps={{
+									className: 'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50'
+								}}
 							>
 								<FileText className="h-4 w-4 mr-2" />
 								Overview
-							</NavLink>
-							<NavLink
+							</Link>
+							<Link
 								to={`/projects/${projectId}/tasks`}
-								className={({ isActive }) =>
-									cn(
+								activeProps={{
+									className: cn(
 										'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
-										isActive && 'bg-background text-foreground shadow'
+										'bg-background text-foreground shadow'
 									)
-								}
+								}}
+								inactiveProps={{
+									className: 'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50'
+								}}
 							>
 								<LayoutGrid className="h-4 w-4 mr-2" />
 								Tasks ({project.tasks.length})
-							</NavLink>
-							<NavLink
+							</Link>
+							<Link
 								to={`/projects/${projectId}/quotations`}
-								className={({ isActive }) =>
-									cn(
+								activeProps={{
+									className: cn(
 										'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
-										isActive && 'bg-background text-foreground shadow'
+										'bg-background text-foreground shadow'
 									)
-								}
+								}}
+								inactiveProps={{
+									className: 'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50'
+								}}
 							>
 								<DollarSign className="h-4 w-4 mr-2" />
 								Quotations ({project.quotationIds.length})
-							</NavLink>
+							</Link>
 						</div>
 
 						<div className="mt-6">

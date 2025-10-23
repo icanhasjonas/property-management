@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import { usePropertyNavigation } from '@/lib/navigation'
 import { useProperties } from '@/lib/stores/app-store'
-import { useLocation } from 'react-router-dom'
+import { useLocation } from '@tanstack/react-router'
 
 // Mock property data matching PRD specifications
 const mockProperties = [
